@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: Copyright 2026 北京凌矩阵科技有限责任公司
+#
+# The experiment reports, review and metering draft in the E1-E6 directories
+# are copies of the files cited by appendix A of the element-memoization white
+# paper. Some carry Markdown hard breaks (two trailing spaces). The
+# documentation channel of local-validation runs "git diff --check" on the
+# increment, which would fail on those records. The copies keep their bytes:
+# only the Markdown files one level below this directory are exempt.
+*/*.md whitespace=-blank-at-eol

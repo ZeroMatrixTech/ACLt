@@ -1,0 +1,47 @@
+
+=== S1_heavy15_always_taken_N50 ===
+{"static_discovery": {"total_ast_nodes": 69, "total_cand_classes": 18, "nondom_classes": 2, "selected_ops": 33, "selected_mult_in_branch": 1, "selected_fv": ["x"], "hoist_legal": true, "W_search_unfolded": 818}, "baseline": {"acc": 38075, "task_launches": 1, "loop_iterations": 50, "branch_taken_count": 50, "g_execs": 50, "W_run": 1850, "peak_words": 3}}
+{"strategy": "lift_in_branch", "task_launches": 1, "loop_iterations": 50, "branch_taken_count": 50, "g_execs_base_vs_var": [50, 50], "W_prep_breakdown": {"W_search": 818, "W_rw": 7, "W_plan": 2, "W_prep": 827}, "exec_delta": 200, "all_in_delta_W": 1027, "all_in_admitted": false, "peak_words_base_vs_var": [3, 4]}
+{"strategy": "hoist_unconditional", "task_launches": 1, "loop_iterations": 50, "branch_taken_count": 50, "g_execs_base_vs_var": [50, 1], "W_prep_breakdown": {"W_search": 818, "W_rw": 7, "W_plan": 2, "W_prep": 827}, "exec_delta": -1515, "all_in_delta_W": -688, "all_in_admitted": true, "peak_words_base_vs_var": [3, 4]}
+{"strategy": "lazy_on_demand", "task_launches": 1, "loop_iterations": 50, "branch_taken_count": 50, "g_execs_base_vs_var": [50, 1], "W_prep_breakdown": {"W_search": 818, "W_rw": 7, "W_plan": 4, "W_prep": 829}, "exec_delta": -1411, "all_in_delta_W": -582, "all_in_admitted": true, "peak_words_base_vs_var": [3, 5]}
+
+=== S2_heavy15_sparse_1of10_N50 ===
+{"static_discovery": {"total_ast_nodes": 69, "total_cand_classes": 18, "nondom_classes": 2, "selected_ops": 33, "selected_mult_in_branch": 1, "selected_fv": ["x"], "hoist_legal": true, "W_search_unfolded": 818}, "baseline": {"acc": 4955, "task_launches": 1, "loop_iterations": 50, "branch_taken_count": 5, "g_execs": 5, "W_run": 365, "peak_words": 3}}
+{"strategy": "lift_in_branch", "task_launches": 1, "loop_iterations": 50, "branch_taken_count": 5, "g_execs_base_vs_var": [5, 5], "W_prep_breakdown": {"W_search": 818, "W_rw": 7, "W_plan": 2, "W_prep": 827}, "exec_delta": 20, "all_in_delta_W": 847, "all_in_admitted": false, "peak_words_base_vs_var": [3, 4]}
+{"strategy": "hoist_unconditional", "task_launches": 1, "loop_iterations": 50, "branch_taken_count": 5, "g_execs_base_vs_var": [5, 1], "W_prep_breakdown": {"W_search": 818, "W_rw": 7, "W_plan": 2, "W_prep": 827}, "exec_delta": -120, "all_in_delta_W": 707, "all_in_admitted": false, "peak_words_base_vs_var": [3, 4]}
+{"strategy": "lazy_on_demand", "task_launches": 1, "loop_iterations": 50, "branch_taken_count": 5, "g_execs_base_vs_var": [5, 1], "W_prep_breakdown": {"W_search": 818, "W_rw": 7, "W_plan": 4, "W_prep": 829}, "exec_delta": -106, "all_in_delta_W": 723, "all_in_admitted": false, "peak_words_base_vs_var": [3, 5]}
+
+=== S3_heavy15_dead_branch_N50 ===
+{"static_discovery": {"total_ast_nodes": 69, "total_cand_classes": 18, "nondom_classes": 2, "selected_ops": 33, "selected_mult_in_branch": 1, "selected_fv": ["x"], "hoist_legal": true, "W_search_unfolded": 818}, "baseline": {"acc": 1275, "task_launches": 1, "loop_iterations": 50, "branch_taken_count": 0, "g_execs": 0, "W_run": 200, "peak_words": 3}}
+{"strategy": "lift_in_branch", "task_launches": 1, "loop_iterations": 50, "branch_taken_count": 0, "g_execs_base_vs_var": [0, 0], "W_prep_breakdown": {"W_search": 818, "W_rw": 7, "W_plan": 2, "W_prep": 827}, "exec_delta": 0, "all_in_delta_W": 827, "all_in_admitted": false, "peak_words_base_vs_var": [3, 3]}
+{"strategy": "hoist_unconditional", "task_launches": 1, "loop_iterations": 50, "branch_taken_count": 0, "g_execs_base_vs_var": [0, 1], "W_prep_breakdown": {"W_search": 818, "W_rw": 7, "W_plan": 2, "W_prep": 827}, "exec_delta": 35, "all_in_delta_W": 862, "all_in_admitted": false, "peak_words_base_vs_var": [3, 4]}
+{"strategy": "lazy_on_demand", "task_launches": 1, "loop_iterations": 50, "branch_taken_count": 0, "g_execs_base_vs_var": [0, 0], "W_prep_breakdown": {"W_search": 818, "W_rw": 7, "W_plan": 4, "W_prep": 829}, "exec_delta": 2, "all_in_delta_W": 831, "all_in_admitted": false, "peak_words_base_vs_var": [3, 4]}
+
+=== S4a_partial_variant_hoist_N100 ===
+{"static_discovery": {"total_ast_nodes": 69, "total_cand_classes": 15, "nondom_classes": 4, "selected_ops": 7, "selected_mult_in_branch": 2, "selected_fv": ["x"], "hoist_legal": true, "W_search_unfolded": 826}, "baseline": {"acc": 218150, "task_launches": 1, "loop_iterations": 100, "branch_taken_count": 100, "g_execs": 200, "W_run": 3700, "peak_words": 3}}
+{"strategy": "lift_in_branch", "task_launches": 1, "loop_iterations": 100, "branch_taken_count": 100, "g_execs_base_vs_var": [200, 100], "W_prep_breakdown": {"W_search": 826, "W_rw": 47, "W_plan": 2, "W_prep": 875}, "exec_delta": -100, "all_in_delta_W": 775, "all_in_admitted": false, "peak_words_base_vs_var": [3, 4]}
+{"strategy": "hoist_unconditional", "task_launches": 1, "loop_iterations": 100, "branch_taken_count": 100, "g_execs_base_vs_var": [200, 1], "W_prep_breakdown": {"W_search": 826, "W_rw": 47, "W_plan": 2, "W_prep": 875}, "exec_delta": -991, "all_in_delta_W": -116, "all_in_admitted": true, "peak_words_base_vs_var": [3, 4]}
+{"strategy": "lazy_on_demand", "task_launches": 1, "loop_iterations": 100, "branch_taken_count": 100, "g_execs_base_vs_var": [200, 1], "W_prep_breakdown": {"W_search": 826, "W_rw": 47, "W_plan": 4, "W_prep": 877}, "exec_delta": -787, "all_in_delta_W": 90, "all_in_admitted": false, "peak_words_base_vs_var": [3, 5]}
+
+=== S4b_all_variant_no_hoist_N100 ===
+{"static_discovery": {"total_ast_nodes": 69, "total_cand_classes": 15, "nondom_classes": 1, "selected_ops": 15, "selected_mult_in_branch": 2, "selected_fv": ["i"], "hoist_legal": false, "W_search_unfolded": 806}, "baseline": {"acc": 4510250, "task_launches": 1, "loop_iterations": 100, "branch_taken_count": 100, "g_execs": 200, "W_run": 3700, "peak_words": 3}}
+{"strategy": "lift_in_branch", "task_launches": 1, "loop_iterations": 100, "branch_taken_count": 100, "g_execs_base_vs_var": [200, 100], "W_prep_breakdown": {"W_search": 806, "W_rw": 15, "W_plan": 2, "W_prep": 823}, "exec_delta": -900, "all_in_delta_W": -77, "all_in_admitted": true, "peak_words_base_vs_var": [3, 4]}
+{"strategy": "hoist_unconditional", "legal": false, "reason": "loop variable 'i' is in FV(['i']); hoisting forbidden"}
+{"strategy": "lazy_on_demand", "legal": false, "reason": "loop variable 'i' is in FV(['i']); hoisting forbidden"}
+
+=== S5_true_1op_invariant_N500 ===
+{"static_discovery": {"total_ast_nodes": 5, "total_cand_classes": 1, "nondom_classes": 1, "selected_ops": 1, "selected_mult_in_branch": 1, "selected_fv": ["x"], "hoist_legal": true, "W_search_unfolded": 61}, "baseline": {"acc": 126750, "task_launches": 1, "loop_iterations": 500, "branch_taken_count": 500, "g_execs": 500, "W_run": 2500, "peak_words": 3}}
+{"strategy": "lift_in_branch", "task_launches": 1, "loop_iterations": 500, "branch_taken_count": 500, "g_execs_base_vs_var": [500, 500], "W_prep_breakdown": {"W_search": 61, "W_rw": 7, "W_plan": 2, "W_prep": 70}, "exec_delta": 2000, "all_in_delta_W": 2070, "all_in_admitted": false, "peak_words_base_vs_var": [3, 4]}
+{"strategy": "hoist_unconditional", "task_launches": 1, "loop_iterations": 500, "branch_taken_count": 500, "g_execs_base_vs_var": [500, 1], "W_prep_breakdown": {"W_search": 61, "W_rw": 7, "W_plan": 2, "W_prep": 70}, "exec_delta": 503, "all_in_delta_W": 573, "all_in_admitted": false, "peak_words_base_vs_var": [3, 4]}
+{"strategy": "lazy_on_demand", "task_launches": 1, "loop_iterations": 500, "branch_taken_count": 500, "g_execs_base_vs_var": [500, 1], "W_prep_breakdown": {"W_search": 61, "W_rw": 7, "W_plan": 4, "W_prep": 72}, "exec_delta": 1507, "all_in_delta_W": 1579, "all_in_admitted": false, "peak_words_base_vs_var": [3, 5]}
+
+=== S6_medium3op_always_N500 ===
+{"static_discovery": {"total_ast_nodes": 21, "total_cand_classes": 6, "nondom_classes": 2, "selected_ops": 9, "selected_mult_in_branch": 1, "selected_fv": ["x"], "hoist_legal": true, "W_search_unfolded": 242}, "baseline": {"acc": 157250, "task_launches": 1, "loop_iterations": 500, "branch_taken_count": 500, "g_execs": 500, "W_run": 6500, "peak_words": 3}}
+{"strategy": "lift_in_branch", "task_launches": 1, "loop_iterations": 500, "branch_taken_count": 500, "g_execs_base_vs_var": [500, 500], "W_prep_breakdown": {"W_search": 242, "W_rw": 7, "W_plan": 2, "W_prep": 251}, "exec_delta": 2000, "all_in_delta_W": 2251, "all_in_admitted": false, "peak_words_base_vs_var": [3, 4]}
+{"strategy": "hoist_unconditional", "task_launches": 1, "loop_iterations": 500, "branch_taken_count": 500, "g_execs_base_vs_var": [500, 1], "W_prep_breakdown": {"W_search": 242, "W_rw": 7, "W_plan": 2, "W_prep": 251}, "exec_delta": -3489, "all_in_delta_W": -3238, "all_in_admitted": true, "peak_words_base_vs_var": [3, 4]}
+{"strategy": "lazy_on_demand", "task_launches": 1, "loop_iterations": 500, "branch_taken_count": 500, "g_execs_base_vs_var": [500, 1], "W_prep_breakdown": {"W_search": 242, "W_rw": 7, "W_plan": 4, "W_prep": 253}, "exec_delta": -2485, "all_in_delta_W": -2232, "all_in_admitted": true, "peak_words_base_vs_var": [3, 5]}
+
+=== S1_boundary_check: Exact symbolic k_min vs replay (N=50, hoist_unconditional) ===
+{"k": 27, "k_min_certified": 28, "W_prep": 827, "fixed_cost": 862, "save_per_hit": 31, "all_in_delta_W": 25, "all_in_admitted": false}
+{"k": 28, "k_min_certified": 28, "W_prep": 827, "fixed_cost": 862, "save_per_hit": 31, "all_in_delta_W": -6, "all_in_admitted": true}
+{"k": 29, "k_min_certified": 28, "W_prep": 827, "fixed_cost": 862, "save_per_hit": 31, "all_in_delta_W": -37, "all_in_admitted": true}

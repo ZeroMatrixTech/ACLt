@@ -30,6 +30,7 @@ make test
 3. [协议骨架](docs/03-protocol/protocol-spec.md)与[Profile 对象](docs/03-protocol/verification-profile-schema.md)：当前结构与接口。
 4. [当前状态](docs/07-roadmap/current-status.md)：已实现路径、证据与后续工作。
 5. [文档中心](docs/README.md)：规范、研究和历史记录索引。
+6. [研究基线](study/README.md)：要素记忆化基础白皮书 1.0.1（中英文）及实验 E1–E6 的脚本、日志与报告。
 
 ## 工程阶段
 
@@ -46,6 +47,6 @@ make test
 
 当前由组织内协作者推进，组织外 Pull Request 暂停接收。贡献说明见 [CONTRIBUTING.md](CONTRIBUTING.md)，安全问题的联系入口见 [SECURITY.md](SECURITY.md)。
 
-项目代码、规范、文档、研究和测试材料采用 [Apache License 2.0](LICENSE)。另有标注的 Unicode 数据与字体保留原许可，清单见[第三方材料](docs/08-governance/third-party-materials.md)。代理提交的 DCO 由维护者处理。
+项目代码、规范、文档、研究和测试材料采用 [Apache License 2.0](LICENSE)。另有标注的 Unicode 数据与字体保留原许可，清单见[第三方材料](docs/08-governance/third-party-materials.md)。[`study/`](study/README.md) 中的白皮书正文保留版权，允许免费复制和转发完整、未经修改的副本，条文见各文件题名页；同目录的实验材料仍采用 Apache-2.0。代理提交的 DCO 由维护者处理。
 
 ACLt 是受 accurate 启发的项目名称。DistributedCompute、RUDCP、DCP 和 BigMind 用于历史追踪。`research-preview-1` 的发布快照与既有失败证据保留原文。

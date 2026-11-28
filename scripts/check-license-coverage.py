@@ -31,7 +31,8 @@ Excluded, with the reason recorded per class in OQ-01
 (docs/07-roadmap/open-questions.md):
 
 - Markdown, data JSON, plain-text logs and captured outputs, files named
-  exactly `Cargo.lock` or `SHA256SUMS`, archives, and the exact relative paths
+  exactly `Cargo.lock` or `SHA256SUMS`, archives and binary documents
+  (`.docx`, `.pdf`), and the exact relative paths
   `LICENSE`, `SINGLEHOST-SHA256SUMS` and `WORKFLOW-SHA256SUMS`. The table in
   OQ-01 lists these classes and their counts; a `package.lock`, a
   `tool.pySHA256SUMS`, a `CARGO.LOCK` or a nested `LICENSE` is not one of them
@@ -80,7 +81,7 @@ OFL_LICENSE = "OFL-1.1"
 # Exclusion is exact: the OQ-01 table names these suffixes, file names and
 # relative paths literally, so a differently cased or prefixed name is not
 # excluded and fails as unclassified.
-EXCLUDED_SUFFIXES = frozenset({".md", ".json", ".txt", ".tsv", ".log", ".gz", ".cbor", ".docx"})
+EXCLUDED_SUFFIXES = frozenset({".md", ".json", ".txt", ".tsv", ".log", ".gz", ".cbor", ".docx", ".pdf"})
 EXCLUDED_NAMES = frozenset({"Cargo.lock", "SHA256SUMS"})
 EXCLUDED_PATHS = frozenset({"LICENSE", "SINGLEHOST-SHA256SUMS", "WORKFLOW-SHA256SUMS"})
 DEFAULT_LICENSE = "Apache-2.0"

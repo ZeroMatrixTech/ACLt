@@ -9,6 +9,7 @@
     "scripts",
     "docs",
     "experiments",
+    "study",
     ".github"
   ],
   "top_level_files": [
@@ -69,7 +70,8 @@
     "docs/workflow/example/**"
   ],
   "delivery_only_patterns": [
-    "docs/**"
+    "docs/**",
+    "study/**"
   ],
   "trust_boundary": "Checksums establish inventory/byte consistency, not publisher authenticity. No external signing root is established. Git coverage is checked only when the repository itself is a Git checkout; archive verification reports that dimension NOT_RUN. Files outside the digest set are covered by the whole source archive SHA-256 recorded in the release and by Git history."
 }

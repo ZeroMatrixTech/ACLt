@@ -413,6 +413,7 @@ class LicenseCoverageTests(unittest.TestCase):
             "bundle.tar.gz",
             "artifact.cbor",
             "report.docx",
+            "paper.pdf",
             "SHA256SUMS",
             "LICENSE",
             "SINGLEHOST-SHA256SUMS",
@@ -420,7 +421,7 @@ class LicenseCoverageTests(unittest.TestCase):
         ):
             self.write(relative, "text\n")
         result = self.result()
-        self.assertEqual((result.covered, result.excluded, result.missing), (1, 13, 0))
+        self.assertEqual((result.covered, result.excluded, result.missing), (1, 14, 0))
 
     def test_untracked_declared_file_is_rejected(self):
         self.write("scratch.py", "print(1)\n")
