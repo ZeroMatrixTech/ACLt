@@ -353,9 +353,27 @@ def activate(dispatch, worker, verifier, roles, epoch, *, slot, attempt, action,
     return None
 
 
+def reuse_key(operation, frame):
+    question = c.decode(frame["question"])
+    return (operation, frame["artifact"], frame["data"], question["rule"],
+            c.encode(question["limits"]))
+
+
+def original_reuse_index(source):
+    tasks = source.job.tasks
+    index = {}
+    for event in source.events:
+        if event["kind"] == "ACCEPT":
+            slot = event["slot"]
+            operation = next(iter(tasks[slot]))
+            key = reuse_key(operation, c.decode(event["request"]))
+            index.setdefault(key, slot)
+    return index
+
+
 def run(job, roles, path, exchange=None, *, order, checkpoint=0, previous=None,
         placement=None, retry_worker=None, retry_remote=False, source=None, reuse=None,
-        journal_factory=Journal, dispatch=None):
+        journal_factory=Journal, dispatch=None, auto_reuse=False):
     """Drive one execution in the trusted-host experiment.
 
     With a dispatch object every SOLVE and VERIFY is frozen for the serving boot that
@@ -365,6 +383,13 @@ def run(job, roles, path, exchange=None, *, order, checkpoint=0, previous=None,
     """
     c.need(dispatch is not None or exchange is not None, "run needs an exchange or a dispatch")
     c.need(reuse is None or source is not None, "reuse needs verified source evidence")
+    index = None
+    if auto_reuse:
+        c.need(reuse is None, "choose automatic or explicit reuse")
+        c.need(type(job) is Job and source is not None and type(source.job) is Job
+               and source.final is not None, "automatic reuse needs a published M9 source")
+        index = original_reuse_index(source) if source.job.execution != job.execution else {}
+        target_tasks = job.tasks
     history = c.decode(previous.read_bytes()) if previous else ()
     journal = journal_factory(job, path, history, source=source)
     if previous:
@@ -373,10 +398,17 @@ def run(job, roles, path, exchange=None, *, order, checkpoint=0, previous=None,
         journal.add("START", execution=job.execution)
     if placement is None:
         placement = assignments(roles, len(job.tasks))
+    no_match = object()
     while journal.ready():
         slot = next(slot for slot in order if slot in journal.ready())
-        if reuse is not None and slot in reuse:
+        source_slot = no_match
+        if index is not None:
+            operation = next(iter(target_tasks[slot]))
+            bound = job.question(slot, journal.accepted)
+            source_slot = index.get(reuse_key(operation, bound), no_match)
+        elif reuse is not None and slot in reuse:
             source_slot = reuse[slot]
+        if source_slot is not no_match:
             receipt = source.accepted.get(source_slot)
             c.need(receipt is not None, "missing source acceptance")
             question = job.question(slot, journal.accepted)["question"]
