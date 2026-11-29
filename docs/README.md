@@ -50,6 +50,7 @@
 16. [`07-roadmap/open-questions.md`](07-roadmap/open-questions.md)
 17. [`07-roadmap/formal-object-migration.md`](07-roadmap/formal-object-migration.md)（工程规划草案，非规范）
 18. [`08-governance/audit-procedure.md`](08-governance/audit-procedure.md)
+19. [研究基线 `study/`](../study/README.md)：要素记忆化基础白皮书 1.0.1 与实验 E1–E6
 
 ### 工程证据与维护
 
@@ -100,6 +101,7 @@
 | 行政成本与治理扩张门槛 | `04-analysis/administrative-cost.md` |
 | 架构决定及理由 | `05-decisions/` |
 | 论断、来源及引用边界 | `06-research/claims-and-sources.md` |
+| 要素记忆化基础理论（封版白皮书）及其实验 | `../study/element-memoization/` |
 | 当前完成度 | `07-roadmap/current-status.md` |
 | 未决问题和候选方案 | `07-roadmap/open-questions.md` |
 | 审计程序与报告格式 | `08-governance/` |

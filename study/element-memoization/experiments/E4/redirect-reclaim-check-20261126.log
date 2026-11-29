@@ -1,0 +1,8 @@
+{"n_words": 1, "policy": "P0", "traces": 14888, "failed": 2256, "steps": [65, 65], "peak": [5, 9], "forwarded_max": 0, "A_copy_deleted_in_all_ok_traces": true, "shortest_failing_trace": ["C2->H resolve", "H answers C2: A", "C2->A fetch", "H redirect t->B", "A deletes on notify", "A has nothing for C2: FAIL"]}
+{"n_words": 1, "policy": "P1", "traces": 20354, "failed": 0, "steps": [66, 84], "peak": [5, 9], "forwarded_max": 2, "A_copy_deleted_in_all_ok_traces": true, "shortest_failing_trace": null}
+{"n_words": 1, "policy": "P2", "traces": 16632, "failed": 0, "steps": [67, 71], "peak": [6, 10], "forwarded_max": 0, "A_copy_deleted_in_all_ok_traces": true, "shortest_failing_trace": null}
+{"n_words": 1, "policy": "P3", "traces": 2772, "failed": 0, "steps": [59, 59], "peak": [5, 7], "forwarded_max": 0, "A_copy_deleted_in_all_ok_traces": true, "shortest_failing_trace": null}
+{"n_words": 16, "policy": "P0", "traces": 14888, "failed": 2256, "steps": [125, 125], "peak": [35, 69], "forwarded_max": 0, "A_copy_deleted_in_all_ok_traces": true, "shortest_failing_trace": ["C2->H resolve", "H answers C2: A", "C2->A fetch", "H redirect t->B", "A deletes on notify", "A has nothing for C2: FAIL"]}
+{"n_words": 16, "policy": "P1", "traces": 20354, "failed": 0, "steps": [126, 144], "peak": [35, 69], "forwarded_max": 2, "A_copy_deleted_in_all_ok_traces": true, "shortest_failing_trace": null}
+{"n_words": 16, "policy": "P2", "traces": 16632, "failed": 0, "steps": [127, 131], "peak": [36, 70], "forwarded_max": 0, "A_copy_deleted_in_all_ok_traces": true, "shortest_failing_trace": null}
+{"n_words": 16, "policy": "P3", "traces": 2772, "failed": 0, "steps": [119, 119], "peak": [50, 67], "forwarded_max": 0, "A_copy_deleted_in_all_ok_traces": true, "shortest_failing_trace": null}

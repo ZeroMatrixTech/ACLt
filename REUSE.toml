@@ -149,3 +149,22 @@ path = [
 precedence = "closest"
 SPDX-FileCopyrightText = "Copyright 2026 北京凌矩阵科技有限责任公司"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Experiment scripts archived under study/ with the element-memoization white
+# paper. They keep the bytes its appendix A cites, except that the two replay
+# scripts load their sibling experiment by a path relative to themselves; the
+# changes are listed in study/element-memoization/README.md.
+[[annotations]]
+path = [
+  "study/element-memoization/experiments/E1/zero-probe-convex-discovery-20261124.py",
+  "study/element-memoization/experiments/E2/e2-loop-branch-discovery-20261124.py",
+  "study/element-memoization/experiments/E3/e3-element-merge-and-schedulability-20261125.py",
+  "study/element-memoization/experiments/E4/plan-reuse-delivery-20261127.py",
+  "study/element-memoization/experiments/E4/redirect-reclaim-check-20261126.py",
+  "study/element-memoization/experiments/E5/e5-payload-inflight-check-20261127.py",
+  "study/element-memoization/experiments/E5/e5-schedule-gated-delivery-timeline-20261127.py",
+  "study/element-memoization/experiments/E6/e6-push-pull-race-interleaving-20261127.py",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "Copyright 2026 北京凌矩阵科技有限责任公司"
+SPDX-License-Identifier = "Apache-2.0"

@@ -1,0 +1,18 @@
+{"reproduces_E5_at_n1": true}
+{"n": 1, "hold_c1_req": false, "policy": "P0", "W_total": 1575, "dW_vs_A0": -2203, "delivery_x3_x4": [60, 18], "peak_x3_x4": [10, 9], "peak_at": ["send:C2_fetch_to_A", "send:C1_fetch_to_A"]}
+{"n": 1, "hold_c1_req": false, "policy": "P1_eager", "W_total": 1587, "dW_vs_A0": -2191, "delivery_x3_x4": [48, 42], "peak_x3_x4": [10, 10], "peak_at": ["send:A_reply_to_C1", "send:A_reply_to_C1"]}
+{"n": 1, "hold_c1_req": false, "policy": "P2a", "W_total": 1563, "dW_vs_A0": -2215, "delivery_x3_x4": [48, 18], "peak_x3_x4": [10, 9], "peak_at": ["send:A_reply_to_C1", "send:C1_fetch_to_A"]}
+{"n": 1, "hold_c1_req": false, "policy": "P2a_freeB", "W_total": 1563, "dW_vs_A0": -2215, "delivery_x3_x4": [48, 18], "peak_x3_x4": [9, 9], "peak_at": ["send:C1_fetch_to_A", "send:C1_fetch_to_A"]}
+{"n": 1, "hold_c1_req": true, "policy": "P0", "W_total": 1575, "dW_vs_A0": -2203, "delivery_x3_x4": [60, 18], "peak_x3_x4": [12, 9], "peak_at": ["send:C2_fetch_to_A", "send:C1_fetch_to_A"]}
+{"n": 1, "hold_c1_req": true, "policy": "P1_eager", "W_total": 1587, "dW_vs_A0": -2191, "delivery_x3_x4": [48, 42], "peak_x3_x4": [11, 11], "peak_at": ["send:A_copy_to_B", "send:A_copy_to_B"]}
+{"n": 1, "hold_c1_req": true, "policy": "P2a", "W_total": 1563, "dW_vs_A0": -2215, "delivery_x3_x4": [48, 18], "peak_x3_x4": [11, 9], "peak_at": ["send:A_copy_to_B", "send:C1_fetch_to_A"]}
+{"n": 1, "hold_c1_req": true, "policy": "P2a_freeB", "W_total": 1563, "dW_vs_A0": -2215, "delivery_x3_x4": [48, 18], "peak_x3_x4": [11, 9], "peak_at": ["send:A_copy_to_B", "send:C1_fetch_to_A"]}
+{"n": 16, "hold_c1_req": false, "policy": "P0", "W_total": 1725, "dW_vs_A0": -2203, "delivery_x3_x4": [165, 63], "peak_x3_x4": [40, 39], "peak_at": ["send:A_reply_to_C2", "send:A_reply_to_C1"]}
+{"n": 16, "hold_c1_req": false, "policy": "P1_eager", "W_total": 1842, "dW_vs_A0": -2086, "delivery_x3_x4": [183, 162], "peak_x3_x4": [55, 55], "peak_at": ["send:A_reply_to_C1", "send:A_reply_to_C1"]}
+{"n": 16, "hold_c1_req": false, "policy": "P2a", "W_total": 1743, "dW_vs_A0": -2185, "delivery_x3_x4": [183, 63], "peak_x3_x4": [55, 39], "peak_at": ["send:A_reply_to_C1", "send:A_reply_to_C1"]}
+{"n": 16, "hold_c1_req": false, "policy": "P2a_freeB", "W_total": 1743, "dW_vs_A0": -2185, "delivery_x3_x4": [183, 63], "peak_x3_x4": [39, 39], "peak_at": ["send:A_copy_to_B", "send:A_reply_to_C1"]}
+{"n": 16, "hold_c1_req": true, "policy": "P0", "W_total": 1725, "dW_vs_A0": -2203, "delivery_x3_x4": [165, 63], "peak_x3_x4": [42, 39], "peak_at": ["send:A_reply_to_C2", "send:A_reply_to_C1"]}
+{"n": 16, "hold_c1_req": true, "policy": "P1_eager", "W_total": 1842, "dW_vs_A0": -2086, "delivery_x3_x4": [183, 162], "peak_x3_x4": [55, 55], "peak_at": ["send:A_reply_to_C1", "send:A_reply_to_C1"]}
+{"n": 16, "hold_c1_req": true, "policy": "P2a", "W_total": 1743, "dW_vs_A0": -2185, "delivery_x3_x4": [183, 63], "peak_x3_x4": [55, 39], "peak_at": ["send:A_reply_to_C1", "send:A_reply_to_C1"]}
+{"n": 16, "hold_c1_req": true, "policy": "P2a_freeB", "W_total": 1743, "dW_vs_A0": -2185, "delivery_x3_x4": [183, 63], "peak_x3_x4": [41, 39], "peak_at": ["send:A_copy_to_B", "send:A_reply_to_C1"]}
+{"x3_push_minus_pull_by_n": {"1": -12, "2": -10, "3": -8, "4": -6, "5": -4, "6": -2, "7": 0, "8": 2, "9": 4, "10": 6}, "formula": "2n + 4 - 6d, d = 3"}
