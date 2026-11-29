@@ -389,6 +389,12 @@ class PushTests(DcoTestCase):
                                               "Co-authored-by: dsh <dsh@localhost>",
             "coauthor suffix, unsigned above": "Change: x\n\n---------\n\n"
                                                "Co-authored-by: dsh <dsh@localhost>",
+            "plain coauthor paragraph": "Change: x\n\n" + SIGNOFF + "\n\n"
+                                        "Co-authored-by: dsh <dsh@localhost>",
+            "plain coauthor paragraph, unsigned above": "Change: x\n\n"
+                                                        "Co-authored-by: dsh <dsh@localhost>",
+            "plain coauthor paragraph, glued dash line": "Change: x\n\n" + SIGNOFF + "\n--------\n\n"
+                                                         "Co-authored-by: dsh <dsh@localhost>",
         }
         for name, text in cases.items():
             with self.subTest(case=name):
@@ -684,6 +690,181 @@ class CoauthorSuffixTests(DcoTestCase):
         self.assertEqual(lf.returncode, 0, lf.stdout)
         self.assertEqual(lf.stdout, crlf.stdout)
 
+
+# The squash message GitHub would have written for #220: the headline and body
+# it computed as the default (GraphQL viewerMergeHeadlineText and
+# viewerMergeBodyText with mergeType SQUASH, read on 2026-11-29).  The branch
+# commit carried its own Co-authored-by trailer, so GitHub put one plain
+# co-author paragraph after the maintainer's sign-off, with no separator, and
+# the trailer parser read only that paragraph.  The commit that actually landed
+# as ec0f9c2 holds the headline alone, because the body was not submitted at
+# merge time.  Keep the text byte-for-byte identical.
+PR220_DEFAULT_MESSAGE = """docs: 新增 study/ 存放要素记忆化基础白皮书 1.0.1 与实验材料 (#220)
+
+<!-- 当前开发政策：docs/development-policy.md。 -->
+
+无对应 Issue。由维护者在会话中直接提出，2026-11-28。
+
+## Change
+
+具体问题与改后行为：
+
+- 新增顶层目录 `study/`，保存已封版的研究文稿及其引用的实验材料，每个研究主题占一个子目录。首个主题是
+`study/element-memoization/`。
+- `whitepaper/`：要素记忆化基础白皮书 1.0.1 的中英文版，各有 PDF、Word、Markdown 三种格式，共 6
+个文件。
+    - 相对当天封版的 1.0，附录 A 和“数据与代码可用性”一节改用本仓库路径，版权人改为北京凌矩阵科技有限责任公司。正文不变。
+    - 这两处修改都是维护者的决定。1.0 没有进入仓库。
+  - `experiments/E1`–`E6`：白皮书附录 A 引用的实验脚本、日志与报告。
+- 有两个回放脚本原来按作者工作区的绝对路径加载同组脚本，现改为按自身位置加载，改动逐行列在
+`study/element-memoization/README.md`。
+    - 新增 E4 回放脚本的重跑日志。
+    - 其余文件按原样复制。
+- `DELIVERY-SCOPE.json`：`study` 登记为源目录。`study/**` 归入 delivery-only 类，与
+`docs/**` 相同，不进入 SHA 清单。
+- `scripts/check-license-coverage.py`：`.pdf` 归入排除类，与 `.docx`
+同属二进制文档。`tests/workflow/test_license_coverage.py` 同步更新。
+- `REUSE.toml`：8 个实验脚本保持原字节、不加文件头，以 Apache-2.0 外置声明覆盖。
+- `study/element-memoization/experiments/.gitattributes`：归档报告中的 Markdown
+硬换行免于 `git diff --check`，做法与 `docs/08-governance/audits/.gitattributes`
+相同。
+- 许可：白皮书正文保留版权，任何人可免费复制和转发完整、未经修改的副本，须保留版权声明，不适用 Apache-2.0。这是维护者
+2026-11-28 的决定，写入了 README、CONTRIBUTING §11、OQ-01 第 4
+项和排除类别表。实验脚本、日志与报告沿用 Apache-2.0。
+- 文档中心的阅读路径和权威范围表加入 `study/` 入口。
+
+## 本次验证
+
+命令、退出码与结果：
+
+- `make -k -j"$(nproc)" -O check`（最终树，提交 `5a2bcc2`）：退出 0，23 组测试全部
+OK，没有失败行。
+- 加 `.gitattributes` 之前先跑过一次 `make -j"$(nproc)" -O check`：退出 2。失败的是
+`check-task-replay` 的 `test_modified_object_rejected`（`Rejected not
+raised`）。
+  - 在未改动的 main `496cc7f` 上单独运行 `make check-task-replay`，同样失败。
+  - 最终树那一轮，这个测试通过了。
+  - 三次运行失败两次，判断为 main 上原有的不稳定测试，与本 PR 无关。
+- `python3 -B scripts/check-license-coverage.py --require-git`：退出
+0，`PASS: covered=367 headers=264 declared=103 excluded=484 missing=0`。
+- `repository_files.tracked_coverage`：`PASS`。`study/` 下 32 个已跟踪文件全部归为
+`DELIVERY_ONLY`（提交 `5a2bcc2`，含 `.gitattributes`）。
+- `git diff --cached --check`：退出 0。
+- 在 Linux、Python 3.14.4 下，从 `study/` 逐个运行 8 个实验脚本，退出码均为 0。
+  - 7 个原有日志的脚本，标准输出与日志逐字节相同。
+  - E4 回放脚本输出搜索 818、改写 7、规划 2；x=3 时为 114225，x=4 时为 47675，与白皮书 6.4 节一致。
+  - 两个改过路径的脚本又在其他工作目录下运行了一次，输出不变。
+- 用 `cmp` 与工作区原件逐个比较 23 个实验文件：除上述 2 个脚本外都相同，另有 1 个新增日志。
+- 白皮书 1.0.1 与 1.0 的 Markdown 做了 diff：中英文都只在题名页版本行、版权行、附录
+A、修订记录和数据可用性这几处不同。
+  - 附录 A 引用的 11 个路径在 `study/element-memoization/experiments/` 下都存在。
+  - 重新生成的 PDF 中文 28 页、英文 26 页，字体全部嵌入。附录页逐页看过，含路径的段落改为左对齐。
+
+## 相关文档与研究
+
+受影响的接口说明、证据和已有研究问题：
+
+- 白皮书的研究边界和 14 条结论的前提见正文第 1 节。数学主张由维护者确认，本 PR 只做归档，不改动文稿内容。
+- OQ-01 第 4 项原决定仓库内研究文稿采用 Apache-2.0。本 PR 记录维护者为这份白皮书正文定的例外。
+
+## 剩余事项
+
+维护者审计与合并前需处理的具体事项：
+
+- 英文版的版权行沿用中文法定名称“北京凌矩阵科技有限责任公司”，没有译名。如果公司有正式英文名，需要另行替换。
+- `check-task-replay` 的 `test_modified_object_rejected`
+时好时坏，可能让必需检查偶发失败。建议另开条目处理。
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+<!-- DCO（CONTRIBUTING §11）：签名者（维护者，或签名名单中由维护者授权的人类协作者）合并前在本行下方另起一段加上签名行
+`Signed-off-by: 姓名 <邮箱>`。只有正文最末尾的 trailer 区才算数；正文中只含 `---`
+的行会把之后的内容当成补丁区。代理不填写本段。 -->
+
+Signed-off-by: inpac <inpac@lingmatrix.cn>
+
+Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+"""
+EC0F9C2_MESSAGE = "docs: 新增 study/ 存放要素记忆化基础白皮书 1.0.1 与实验材料 (#220)\n"
+
+
+class PlainCoauthorParagraphTests(DcoTestCase):
+    """GitHub adds a commit's own Co-authored-by trailer as a plain final paragraph.
+
+    Both checks must read the sign-off above that paragraph, and every near
+    miss of the shape must keep the verdict it had before.
+    """
+
+    SIGNED = "Change: x\n\n" + SIGNOFF
+    PLAIN = "\n\nCo-authored-by: Claude <noreply@anthropic.com>"
+    commit_verbatim = CoauthorSuffixTests.commit_verbatim
+    push_verdict = CoauthorSuffixTests.push_verdict
+
+    def assert_no_signoff(self, message):
+        result = self.push_verdict(message)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("no Signed-off-by trailer", result.stdout)
+
+    def test_the_pr220_default_message_passes_the_push_check(self):
+        result = self.push_verdict(PR220_DEFAULT_MESSAGE)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("PASS: 1 commit(s)", result.stdout)
+
+    def test_the_pr220_default_message_is_the_one_the_trailer_parser_misses(self):
+        parsed = subprocess.run(["git", "interpret-trailers", "--parse"],
+                                input=PR220_DEFAULT_MESSAGE, capture_output=True, text=True)
+        self.assertEqual(parsed.returncode, 0, parsed.stderr)
+        self.assertEqual(parsed.stdout.strip(), "Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>")
+
+    def test_the_pr220_default_message_passes_the_body_check(self):
+        base = self.commit("a", "base", author=AGENT)
+        head = self.commit("b", "agent work", author=AGENT)
+        result = self.pr(base, head, "false", PR220_DEFAULT_MESSAGE)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("signed off by inpac <inpac@lingmatrix.cn>", result.stdout)
+
+    def test_the_headline_that_landed_as_ec0f9c2_still_fails(self):
+        self.assert_no_signoff(EC0F9C2_MESSAGE)
+
+    def test_several_plain_coauthors_pass(self):
+        result = self.push_verdict(self.SIGNED + self.PLAIN + "\nCo-authored-by: dsh <dsh@localhost>")
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_both_shapes_together_pass(self):
+        message = self.SIGNED + self.PLAIN + "\n\n---------\n\nCo-authored-by: dsh <dsh@localhost>"
+        result = self.push_verdict(message)
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_a_missing_signoff_above_the_plain_paragraph_fails(self):
+        self.assert_no_signoff("Change: x" + self.PLAIN)
+
+    def test_a_dash_line_above_the_plain_paragraph_keeps_the_earlier_verdict(self):
+        for dashes in ("-", "---------", "--------", "----------", "--------- "):
+            with self.subTest(dashes=dashes):
+                self.tearDown()
+                self.setUp()
+                self.assert_no_signoff("Change: x\n\n" + SIGNOFF + "\n" + dashes + self.PLAIN)
+
+    def test_two_blank_lines_before_the_plain_paragraph_keep_the_earlier_verdict(self):
+        self.assert_no_signoff(self.SIGNED + "\n" + self.PLAIN)
+
+    def test_a_plain_paragraph_with_another_trailer_is_not_stripped(self):
+        self.assert_no_signoff(self.SIGNED + "\n\nReviewed-by: R <r@example.invalid>\n"
+                               "Co-authored-by: dsh <dsh@localhost>")
+
+    def test_prose_after_the_plain_paragraph_keeps_the_earlier_verdict(self):
+        self.assert_no_signoff(self.SIGNED + self.PLAIN + "\nmore prose")
+
+    def test_the_signer_must_still_be_on_the_list(self):
+        base = self.commit("a", "base", author=AGENT)
+        head = self.commit("b", "agent work", author=AGENT)
+        result = self.pr(base, head, "false", "Change: x\n\n" + UNKNOWN_SIGNOFF + self.PLAIN)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("not a sign-off identity", result.stdout)
+
+    def test_the_committed_fixture_is_kept_verbatim(self):
+        head = self.commit_verbatim("c", PR220_DEFAULT_MESSAGE)
+        self.assertEqual(self.git("show", "-s", "--format=%B", head), PR220_DEFAULT_MESSAGE.rstrip("\n"))
 
 class DcoWorkflowTrustTests(unittest.TestCase):
     @classmethod
