@@ -71,3 +71,18 @@ Documents updated:
 ```bash
 PR_BODY="$(cat /path/to/pr-body.md)" python3 -B scripts/check-dco.py --base origin/main --head HEAD --fork false --body-env PR_BODY
 ```
+
+`dco` 在 PR 阶段检查的是正文，落到 `main` 的却是合并时实际提交的说明，后者由推送检查判断。合并时提交的说明须为完整正文，最后一段是签名行。两种做法任选其一：
+
+- 命令行：显式传入标题与正文，不依赖网页上的默认值。
+
+  ```bash
+  N=<PR 编号>
+  gh pr merge "$N" --squash --subject "$(gh pr view "$N" --json title --jq .title) (#$N)" --body "$(gh pr view "$N" --json body --jq .body)"
+  ```
+
+- 网页：点击 Squash and merge 后先展开提交说明，确认内容是完整正文、最后一段是签名行，再确认合并。
+
+GitHub 生成默认说明时会在正文后追加 `Co-authored-by`：PR 的提交有多位作者时，追加 `---------` 分隔行加共同作者行；提交说明自带 `Co-authored-by` 时，追加一段不带分隔行的共同作者行。`scripts/check-dco.py` 只剥离这两种形状，再读取其上的签名。
+
+`496cc7f`（#219）与 `ec0f9c2`（#220）合并时只提交了标题，正文与签名没有进入 `main`，两次推送检查失败（运行 [44827653924](https://github.com/ZeroMatrixTech/ACLt/actions/runs/44827653924)、[46247385162](https://github.com/ZeroMatrixTech/ACLt/actions/runs/46247385162)）。两份 PR 正文末尾都有维护者签名。补签由加入本段的同一合并提交写入 `main`，原提交与失败记录保留。

@@ -26,11 +26,14 @@ Earlier history is not rewritten and is out of scope.
 Both the body and commit messages go through the same
 `git interpret-trailers --parse`: a line containing only `---` starts the
 patch section, so anything after it is not a trailer, and CRLF is normalised to
-LF first so the same text is judged the same way.  When a merged pull request
-had several authors, GitHub appends a `---------` separator and one
-`Co-authored-by` line per author to the squash message; that exact suffix is
-stripped before parsing, so the sign-off written above it is read as the last
-trailer paragraph again.
+LF first so the same text is judged the same way.  GitHub appends co-authors
+to the squash message it builds from the body in two shapes: when the pull
+request's commits had several authors, a `---------` separator and one
+`Co-authored-by` line per author; when a commit message carried its own
+`Co-authored-by` trailer, one paragraph of `Co-authored-by` lines right after
+the body, with no separator.  Those exact suffixes are stripped before
+parsing, so the sign-off written above them is read as the last trailer
+paragraph again.
 
 The sign-off identities live in `.github/dco-maintainers.txt` next to the
 checkout that holds this script.  The workflow runs the script from the trusted
@@ -49,6 +52,7 @@ MAINTAINERS = ".github/dco-maintainers.txt"
 SIGNOFF = re.compile(r"^Signed-off-by:\s*(.+?)\s*<([^<>\s]+@[^<>\s]+)>\s*$", re.MULTILINE)
 IDENTITY = re.compile(r"^(?P<name>.+?)\s*<(?P<email>[^<>\s]+@[^<>\s]+)>$")
 SEPARATOR = "-" * 9
+DASHES = re.compile(r"^\s*-+\s*$")
 COAUTHOR = re.compile(r"^Co-authored-by:\s*(?P<name>.+?)\s*<(?P<email>[^<>\s]+@[^<>\s]+)>$")
 ROLES = {"signoff"}
 REPO = "."
@@ -62,37 +66,73 @@ def git(*args, check=True, stdin=None):
     return result
 
 
-def without_coauthor_suffix(text):
-    """The text minus the co-author block GitHub appends to a squash message.
-
-    A pull request whose commits have more than one author gets a fixed suffix
-    added to the message GitHub builds from its body: a line of exactly nine
-    dashes, a blank line, then one `Co-authored-by: name <e-mail>` line per
-    co-author.  That moves the body sign-off into the second-to-last
-    paragraph, which `git interpret-trailers --parse` does not read.
-
-    Only that shape is stripped.  A separator of any other length, a missing
-    blank line on either side of the separator, or a line inside the suffix
-    that is not a `Co-authored-by` trailer all leave the text unchanged, so
-    every other use of a dash line keeps the verdict it had before.
-    """
-    lines = text.replace("\r\n", "\n").split("\n")
+def _coauthor_start(lines):
+    """Index of the first `Co-authored-by` line among those ending the text, or None."""
     end = len(lines)
     while end and not lines[end - 1].strip():
         end -= 1
     first = end
     while first and COAUTHOR.match(lines[first - 1]):
         first -= 1
-    if first == end:
-        return text
-    if first < 3 or lines[first - 1].strip() or lines[first - 2] != SEPARATOR:
-        return text
+    return None if first == end else first
+
+
+def _without_separated_block(lines):
+    """Several authors: a nine-dash separator paragraph, then the co-author lines."""
+    first = _coauthor_start(lines)
+    if first is None or first < 3 or lines[first - 1].strip() or lines[first - 2] != SEPARATOR:
+        return None
     if lines[first - 3].strip():
         # GitHub writes the separator as its own paragraph; anywhere else the
         # line is ordinary body text and keeps its current meaning.
-        return text
-    body = "\n".join(lines[:first - 2])
-    return body if body.strip() else text
+        return None
+    return lines[:first - 2]
+
+
+def _without_plain_paragraph(lines):
+    """Commit trailers: one paragraph of co-author lines straight after the body."""
+    first = _coauthor_start(lines)
+    if first is None or first < 2 or lines[first - 1].strip() or not lines[first - 2].strip():
+        return None
+    start = first - 2
+    while start and lines[start - 1].strip():
+        start -= 1
+    if any(DASHES.match(line) for line in lines[start:first - 1]):
+        # A dash line in the paragraph above keeps the verdict it had before,
+        # so a mistyped or glued separator is never read as this shape.
+        return None
+    return lines[:first - 1]
+
+
+def without_coauthor_suffix(text):
+    """The text minus the co-author block GitHub appends to a squash message.
+
+    GitHub adds co-authors to the message it builds from the body in two
+    shapes, and both move the body sign-off out of the last paragraph, which is
+    the only one `git interpret-trailers --parse` reads:
+
+    * a pull request whose commits have more than one author gets a line of
+      exactly nine dashes, a blank line, then one `Co-authored-by: name
+      <e-mail>` line per co-author;
+    * a commit message that carries its own `Co-authored-by` trailer makes
+      GitHub add one paragraph of `Co-authored-by` lines, separated from the
+      body by exactly one blank line and with no dash line.
+
+    Only those shapes are stripped, the separated one first.  A separator of
+    any other length, a missing blank line on either side of the separator, a
+    dash line in the paragraph just above a plain co-author paragraph, two
+    blank lines before it, or a line inside the suffix that is not a
+    `Co-authored-by` trailer all leave the text unchanged, so every other use
+    of a dash line keeps the verdict it had before.
+    """
+    lines = text.replace("\r\n", "\n").split("\n")
+    changed = False
+    for strip in (_without_separated_block, _without_plain_paragraph):
+        shorter = strip(lines)
+        if shorter is not None:
+            lines, changed = shorter, True
+    body = "\n".join(lines)
+    return body if changed and body.strip() else text
 
 
 def trailers(text):

@@ -82,6 +82,13 @@ def scenarios(agent_head, outside_head):
            "false", agent_head, 1, "no Signed-off-by trailer")
     yield ("co-author suffix, unsigned above", "Change: x" + suffix, "false", agent_head, 1,
            "no Signed-off-by trailer")
+    plain = "\n\nCo-authored-by: Claude <noreply@anthropic.com>"
+    yield ("plain co-author paragraph", "Change: x\n\n" + SIGNOFF + plain, "false", agent_head, 0,
+           "signed off by")
+    yield ("plain co-author paragraph, unsigned above", "Change: x" + plain, "false", agent_head, 1,
+           "no Signed-off-by trailer")
+    yield ("plain co-author paragraph, glued dash line", "Change: x\n\n" + SIGNOFF + "\n---------" + plain,
+           "false", agent_head, 1, "no Signed-off-by trailer")
     yield ("CRLF body", "Change: x\r\n\r\n" + SIGNOFF + "\r\n", "false", agent_head, 0, "signed off by")
     yield ("signer outside the list", "Change: x\n\n" + UNKNOWN, "false", agent_head, 1,
            "not a sign-off identity")
