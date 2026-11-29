@@ -14,15 +14,16 @@
 
 观察点位于**可信宿主机协调器进程内**，直接驱动 `experiments/aclt-minimal-verifier-baseline/general_vm.py` 的 `run(...)` 与 `source_journal(...)`，通过进程内 `exchange(role, raw) -> general_job.handle(raw, independent_executor)` 调用 Python 端 `baseline.solve` 与 Rust 独立执行器二进制 `independent_executor`（由 `experiments/aclt-rir-stats-probe/src/independent_executor.rs` 编译）。
 
-回放脚本在进程内以临时包装器记录：
+下表说明后文各列的取数方式。同一列在 S1、S2、S3 使用相同口径。
 
-1. `exchange` 边界的 `SOLVE` / `VERIFY` 派发次数、精确 CBOR 请求/响应字节数与载荷字节数；
-2. `Journal.add` 提交次数、文件/目录 `fsync` 次数、每次重写 `journal.cbor` 的累计字节数与最终文件大小；
-3. `Journal.apply_event`、`Journal.apply_reuse` 在 `Journal.add` 增量重放与最终单遍重放中的精确调用次数及 `apply_reuse` 扫描 `source.events` 的线性步数；
-4. `Job.question` 与 `baseline.ask` / `baseline.solve` / `baseline.verify`（含 Rust 复核子进程）调用次数，按调用上下文分桶；
-5. PR #227 新增 `general_vm.original_reuse_index` 与 `general_vm.reuse_key` 的扫描事件数、CBOR 解码/编码字节数、唯一键数、重复键跳过数与键载荷字节数。
+| 账目 | 取数方式 |
+| --- | --- |
+| 派发、帧长、协议计费 | 在进程内 `exchange` 边界计数，取已编码请求和响应的字节长度；目标计费读自日志状态的 `charged`。表中“线缆字节”指这些应用层帧的长度。 |
+| 提交、求解、复核与重放 | 包装器按日志实际增长统计提交，按函数入口统计 `question`、`ask`、`solve`、`verify`、`apply_event` 和 `apply_reuse` 的调用。Rust 复核数按带执行器的 `verify` 调用计。 |
+| 同步次数和累计写入量 | 依据本版 `Journal.add` 的成功路径，每次新增提交计文件和目录各一次 `fsync`；重新编码当时的完整事件列表，累计其字节长度。两列均按实现推算。 |
+| 查找与扫描 | 直接计建索引和构键调用。源扫描步数按目标来源在事件列表中的位置重算；索引扫描量、相关编码字节和目标探测次数由本批次的事件、字段及槽位核算。探测单位是一次逻辑查找。 |
 
-本实验**不修改**任何 M9 运行时源码。所有默认输出指标均为确定性整数计数、字节数或 `gas`，重跑与 `.log` 逐字节一致（墙钟耗时仅在显式传 `--timing` 时作为非确定性参考输出，不作为验收指标）。
+默认输出只含可重复的计数、字节数和 gas。`--timing` 另报含上述计量工作的墙钟时间。
 
 ### 1.2 三层统计口径（是否包含源历史支出与源记录加载）
 
