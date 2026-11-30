@@ -50,7 +50,7 @@
 16. [`07-roadmap/open-questions.md`](07-roadmap/open-questions.md)
 17. [`07-roadmap/formal-object-migration.md`](07-roadmap/formal-object-migration.md)（工程规划草案，非规范）
 18. [`08-governance/audit-procedure.md`](08-governance/audit-procedure.md)
-19. [研究基线 `study/`](../study/README.md)：要素记忆化基础白皮书 1.0.1 与实验 E1–E6
+19. [研究基线 `study/`](../study/README.md)：要素记忆化基础白皮书 1.0.2 与实验 E1–E6
 
 ### 工程证据与维护
 
