@@ -1,0 +1,170 @@
+========================================================================================
+M9 Reuse Accounting Replay (Issue #224; auto_reuse from PR #227)
+========================================================================================
+SHA consistency status : DISABLED
+Unit policy            : separate-units-only (no cross-unit conversion; see #124)
+Roles / Placement      : roles=('A', 'B', 'C'), placement=[('A', 'B'), ('B', 'C'), ('C', 'A'), ('A', 'B')]
+Execution orders       : source=(0, 1, 2, 3), target=(2, 0, 1, 3)
+Observation point      : trusted-host coordinator process wrapping in-process exchange(role, raw) -> general_job.handle(raw, independent_executor), Journal.add/apply_event/apply_reuse/frame, Job.question, baseline.ask/solve/verify, and general_vm.original_reuse_index/reuse_key
+
+----------------------------------------------------------------------------------------
+Phase 0a: Source Historical Expenditure (published once before target runs)
+----------------------------------------------------------------------------------------
+Source job             : tasks=[{'literal': 2}, {'literal': 2}, {'double': 0}, {'literal': 11}], tree=[[0, 1], [2, 3]], caps=[8232, 8232, 8242, 8232], budget=41170 gas
+Source execution_id    : d3b9e57ddb5c8a90e3f25109348af46c405c7ddd45ba0cdc61ed9f3aaa9bf3f5
+Source status / output : PUBLISHED / [2, 2, 4, 11]
+Protocol charged_gas   : 32938 gas
+Dispatches / Executions: 4 SOLVE (Python) + 4 VERIFY (4 Rust subprocesses) = 8 exchange calls
+Wire CBOR bytes        : SOLVE req=2634 B / resp=588 B; VERIFY req=3054 B / resp=232 B; total=6508 B
+Journal & persistence  : 14 events, 14 Journal.add commits (14 file fsync + 14 dir fsync), written_cum=54794 B, final_cbor=7285 B
+Live replay work       : apply_event=105 calls, Job.question=68 calls, baseline.ask=68 calls
+Single-pass replay     : apply_event=14 calls, Job.question=8 calls
+
+----------------------------------------------------------------------------------------
+Phase 0b: Source Record Loading & Re-Verification (source_journal; EXCLUDED from target tables)
+----------------------------------------------------------------------------------------
+Function               : general_vm.source_journal(source_job, source.cbor, executor)
+Disk / Replay work     : read=7285 B (14 events), apply_event=14 calls, Job.question=8 calls, baseline.ask=8 calls
+Re-verification work   : 4 ACCEPT events re-checked -> 4 Rust verifier subprocesses, 0 Python solves; req=3054 B, resp=232 B
+Protocol charged_gas   : 0 gas
+
+========================================================================================
+Batch B1_plan_change_same_decl: Primary ReuseTests batch: same declaration [lit(2), lit(2), double(0), lit(11)], plan tree changed from [[0,1],[2,3]] to [0,1,2,3], caps=[8232,8232,8242,8232], order=(2,0,1,3)
+========================================================================================
+Target spec            : tasks=[{'literal': 2}, {'literal': 2}, {'double': 0}, {'literal': 11}], tree=[0, 1, 2, 3], caps=[8232, 8232, 8242, 8232], expected_output=[2, 2, 4, 11]
+IDs vs source          : decl_same=True, plan_same=False, execution_id=9da0d7cff6517ee7...
+
+  [Path: no_reuse] status=PUBLISHED output=[2, 2, 4, 11]
+    1) Protocol billing  : charged_gas=32938 gas (budget=41170 gas, reserved_final=0 gas, attempts=4)
+    2) Actual dispatch   : solve=4 (Python=4), verify=4 (Rust_subproc=4), wire_total=6508 B (SOLVE 2634+588 B; VERIFY 3054+232 B)
+    3) Actual admission  : ACCEPT=4, REUSE=0, reuse_map={}, events=14, Journal.add=14 (fsync=14 file+14 dir)
+       Journal storage   : written_cum=55070 B, final_cbor=7285 B
+       Live replay work  : apply_event=105 calls, apply_reuse=0 calls (source.events_scan=0 steps, req_decoded=0 B), Job.question=68 calls (ctx={'run_lookup_or_reuse_prep': 0, 'journal_frame_live': 8, 'journal_frame_add_replay': 60, 'apply_reuse_add_replay': 0, 'other': 0}), baseline.ask=68 calls
+       Single-pass check : apply_event=14 calls, apply_reuse=0 calls (source.events_scan=0 steps, req_decoded=0 B), Job.question=8 calls
+    4) Candidate lookup  : index_builds=0 (source_events_scanned=0, accepts_indexed=0, unique_keys=0, dup_skipped=0, req_decoded=0 B, key_payload=0 B); reuse_key_calls=(index:0, lookup:0), q_cbor_decoded=(index:0 B, lookup:0 B), limits_cbor_encoded=(index:0 B, lookup:0 B); probes=0 (hits=0, misses=0), manual_table_entries=0
+    5) Delivery & merge  : dep_edges=1 (data=8 B, evidence=32 B, channel=wire-SOLVE-and-VERIFY-frames-for-slot2, slot2_dep_wire=80 B); merge_leaves=4 (32 B), final_evidence=4 (128 B)
+    6) Per-slot trace    : step1:s0(literal)->ACCEPT[gas=8232,wire=1604B], step2:s2(double)->ACCEPT[gas=8242,wire=1696B], step3:s1(literal)->ACCEPT[gas=8232,wire=1604B], step4:s3(literal)->ACCEPT[gas=8232,wire=1604B]
+
+  [Path: manual_reuse] status=PUBLISHED output=[2, 2, 4, 11]
+    1) Protocol billing  : charged_gas=0 gas (budget=41170 gas, reserved_final=0 gas, attempts=0)
+    2) Actual dispatch   : solve=0 (Python=0), verify=0 (Rust_subproc=0), wire_total=0 B (SOLVE 0+0 B; VERIFY 0+0 B)
+    3) Actual admission  : ACCEPT=0, REUSE=4, reuse_map={0: 1, 2: 2, 1: 0, 3: 3}, events=6, Journal.add=6 (fsync=6 file+6 dir)
+       Journal storage   : written_cum=3508 B, final_cbor=893 B
+       Live replay work  : apply_event=21 calls, apply_reuse=14 calls (source.events_scan=113 steps, req_decoded=10712 B), Job.question=18 calls (ctx={'run_lookup_or_reuse_prep': 4, 'journal_frame_live': 0, 'journal_frame_add_replay': 0, 'apply_reuse_add_replay': 14, 'other': 0}), baseline.ask=18 calls
+       Single-pass check : apply_event=6 calls, apply_reuse=4 calls (source.events_scan=34 steps, req_decoded=3054 B), Job.question=4 calls
+    4) Candidate lookup  : index_builds=0 (source_events_scanned=0, accepts_indexed=0, unique_keys=0, dup_skipped=0, req_decoded=0 B, key_payload=0 B); reuse_key_calls=(index:0, lookup:0), q_cbor_decoded=(index:0 B, lookup:0 B), limits_cbor_encoded=(index:0 B, lookup:0 B); probes=4 (hits=4, misses=0), manual_table_entries=4
+    5) Delivery & merge  : dep_edges=1 (data=8 B, evidence=32 B, channel=local-memory-to-reuse-match, slot2_dep_wire=0 B); merge_leaves=4 (32 B), final_evidence=4 (128 B)
+    6) Per-slot trace    : step1:s0(literal)->REUSE[src=1,scan=7], step2:s2(double)->REUSE[src=2,scan=10], step3:s1(literal)->REUSE[src=0,scan=4], step4:s3(literal)->REUSE[src=3,scan=13]
+
+  [Path: auto_reuse] status=PUBLISHED output=[2, 2, 4, 11]
+    1) Protocol billing  : charged_gas=0 gas (budget=41170 gas, reserved_final=0 gas, attempts=0)
+    2) Actual dispatch   : solve=0 (Python=0), verify=0 (Rust_subproc=0), wire_total=0 B (SOLVE 0+0 B; VERIFY 0+0 B)
+    3) Actual admission  : ACCEPT=0, REUSE=4, reuse_map={0: 0, 2: 2, 1: 0, 3: 3}, events=6, Journal.add=6 (fsync=6 file+6 dir)
+       Journal storage   : written_cum=3508 B, final_cbor=893 B
+       Live replay work  : apply_event=21 calls, apply_reuse=14 calls (source.events_scan=98 steps, req_decoded=10712 B), Job.question=22 calls (ctx={'run_lookup_or_reuse_prep': 8, 'journal_frame_live': 0, 'journal_frame_add_replay': 0, 'apply_reuse_add_replay': 14, 'other': 0}), baseline.ask=22 calls
+       Single-pass check : apply_event=6 calls, apply_reuse=4 calls (source.events_scan=31 steps, req_decoded=3054 B), Job.question=4 calls
+    4) Candidate lookup  : index_builds=1 (source_events_scanned=14, accepts_indexed=4, unique_keys=3, dup_skipped=1, req_decoded=3054 B, key_payload=1266 B); reuse_key_calls=(index:4, lookup:4), q_cbor_decoded=(index:816 B, lookup:816 B), limits_cbor_encoded=(index:264 B, lookup:264 B); probes=4 (hits=4, misses=0), manual_table_entries=0
+    5) Delivery & merge  : dep_edges=1 (data=8 B, evidence=32 B, channel=local-memory-to-reuse-match, slot2_dep_wire=0 B); merge_leaves=4 (32 B), final_evidence=4 (128 B)
+    6) Per-slot trace    : step1:s0(literal)->REUSE[src=0,scan=4], step2:s2(double)->REUSE[src=2,scan=10], step3:s1(literal)->REUSE[src=0,scan=4], step4:s3(literal)->REUSE[src=3,scan=13]
+
+  [Scope Rollup for B1_plan_change_same_decl — Separate Units Only, No Conversion (#124)]
+  Scope 1 = target run(...) only (verified_source fixed as initial object; excludes Phase 0a & 0b)
+  Scope 2 = target run(...) + 1x cold Phase 0b source_journal (for reuse paths; excludes Phase 0a)
+  Scope 3 = Phase 0a source run + 1x Phase 0b (if reuse) + target run(...)
+    no_reuse                   | S1: gas=32938, solve=4, rust_v=4, wire= 6508B, commits=14 | S2(+load): gas=32938, solve=4, rust_v=4, src_read=   0B | S3(+hist+load): gas=65876, solve=8, rust_v=8, wire=13016B, commits=28
+    manual_reuse               | S1: gas=    0, solve=0, rust_v=0, wire=    0B, commits= 6 | S2(+load): gas=    0, solve=0, rust_v=4, src_read=7285B | S3(+hist+load): gas=32938, solve=4, rust_v=8, wire= 6508B, commits=20
+    auto_reuse                 | S1: gas=    0, solve=0, rust_v=0, wire=    0B, commits= 6 | S2(+load): gas=    0, solve=0, rust_v=4, src_read=7285B | S3(+hist+load): gas=32938, solve=4, rust_v=8, wire= 6508B, commits=20
+
+========================================================================================
+Batch B2_changed_literal0_partial: Input change on slot 0 (literal 2 -> 3) cascading to slot 2 (double(0): 4 -> 6); slots 1 and 3 remain reusable; flat tree, order=(2,0,1,3)
+========================================================================================
+Target spec            : tasks=[{'literal': 3}, {'literal': 2}, {'double': 0}, {'literal': 11}], tree=[0, 1, 2, 3], caps=[8232, 8232, 8242, 8232], expected_output=[3, 2, 6, 11]
+IDs vs source          : decl_same=False, plan_same=False, execution_id=0ec17d012d1c1c65...
+
+  [Path: no_reuse] status=PUBLISHED output=[3, 2, 6, 11]
+    1) Protocol billing  : charged_gas=32938 gas (budget=41170 gas, reserved_final=0 gas, attempts=4)
+    2) Actual dispatch   : solve=4 (Python=4), verify=4 (Rust_subproc=4), wire_total=6508 B (SOLVE 2634+588 B; VERIFY 3054+232 B)
+    3) Actual admission  : ACCEPT=4, REUSE=0, reuse_map={}, events=14, Journal.add=14 (fsync=14 file+14 dir)
+       Journal storage   : written_cum=55070 B, final_cbor=7285 B
+       Live replay work  : apply_event=105 calls, apply_reuse=0 calls (source.events_scan=0 steps, req_decoded=0 B), Job.question=68 calls (ctx={'run_lookup_or_reuse_prep': 0, 'journal_frame_live': 8, 'journal_frame_add_replay': 60, 'apply_reuse_add_replay': 0, 'other': 0}), baseline.ask=68 calls
+       Single-pass check : apply_event=14 calls, apply_reuse=0 calls (source.events_scan=0 steps, req_decoded=0 B), Job.question=8 calls
+    4) Candidate lookup  : index_builds=0 (source_events_scanned=0, accepts_indexed=0, unique_keys=0, dup_skipped=0, req_decoded=0 B, key_payload=0 B); reuse_key_calls=(index:0, lookup:0), q_cbor_decoded=(index:0 B, lookup:0 B), limits_cbor_encoded=(index:0 B, lookup:0 B); probes=0 (hits=0, misses=0), manual_table_entries=0
+    5) Delivery & merge  : dep_edges=1 (data=8 B, evidence=32 B, channel=wire-SOLVE-and-VERIFY-frames-for-slot2, slot2_dep_wire=80 B); merge_leaves=4 (32 B), final_evidence=4 (128 B)
+    6) Per-slot trace    : step1:s0(literal)->ACCEPT[gas=8232,wire=1604B], step2:s2(double)->ACCEPT[gas=8242,wire=1696B], step3:s1(literal)->ACCEPT[gas=8232,wire=1604B], step4:s3(literal)->ACCEPT[gas=8232,wire=1604B]
+
+  [Path: manual_reuse] status=PUBLISHED output=[3, 2, 6, 11]
+    1) Protocol billing  : charged_gas=16474 gas (budget=41170 gas, reserved_final=0 gas, attempts=2)
+    2) Actual dispatch   : solve=2 (Python=2), verify=2 (Rust_subproc=2), wire_total=3300 B (SOLVE 1340+294 B; VERIFY 1550+116 B)
+    3) Actual admission  : ACCEPT=2, REUSE=2, reuse_map={1: 0, 3: 3}, events=10, Journal.add=10 (fsync=10 file+10 dir)
+       Journal storage   : written_cum=25473 B, final_cbor=4135 B
+       Live replay work  : apply_event=55 calls, apply_reuse=5 calls (source.events_scan=38 steps, req_decoded=3760 B), Job.question=37 calls (ctx={'run_lookup_or_reuse_prep': 2, 'journal_frame_live': 4, 'journal_frame_add_replay': 26, 'apply_reuse_add_replay': 5, 'other': 0}), baseline.ask=37 calls
+       Single-pass check : apply_event=10 calls, apply_reuse=2 calls (source.events_scan=17 steps, req_decoded=1504 B), Job.question=6 calls
+    4) Candidate lookup  : index_builds=0 (source_events_scanned=0, accepts_indexed=0, unique_keys=0, dup_skipped=0, req_decoded=0 B, key_payload=0 B); reuse_key_calls=(index:0, lookup:0), q_cbor_decoded=(index:0 B, lookup:0 B), limits_cbor_encoded=(index:0 B, lookup:0 B); probes=4 (hits=2, misses=2), manual_table_entries=2
+    5) Delivery & merge  : dep_edges=1 (data=8 B, evidence=32 B, channel=wire-SOLVE-and-VERIFY-frames-for-slot2, slot2_dep_wire=80 B); merge_leaves=4 (32 B), final_evidence=4 (128 B)
+    6) Per-slot trace    : step1:s0(literal)->ACCEPT[gas=8232,wire=1604B], step2:s2(double)->ACCEPT[gas=8242,wire=1696B], step3:s1(literal)->REUSE[src=0,scan=4], step4:s3(literal)->REUSE[src=3,scan=13]
+
+  [Path: auto_reuse] status=PUBLISHED output=[3, 2, 6, 11]
+    1) Protocol billing  : charged_gas=16474 gas (budget=41170 gas, reserved_final=0 gas, attempts=2)
+    2) Actual dispatch   : solve=2 (Python=2), verify=2 (Rust_subproc=2), wire_total=3300 B (SOLVE 1340+294 B; VERIFY 1550+116 B)
+    3) Actual admission  : ACCEPT=2, REUSE=2, reuse_map={1: 0, 3: 3}, events=10, Journal.add=10 (fsync=10 file+10 dir)
+       Journal storage   : written_cum=25473 B, final_cbor=4135 B
+       Live replay work  : apply_event=55 calls, apply_reuse=5 calls (source.events_scan=38 steps, req_decoded=3760 B), Job.question=41 calls (ctx={'run_lookup_or_reuse_prep': 6, 'journal_frame_live': 4, 'journal_frame_add_replay': 26, 'apply_reuse_add_replay': 5, 'other': 0}), baseline.ask=41 calls
+       Single-pass check : apply_event=10 calls, apply_reuse=2 calls (source.events_scan=17 steps, req_decoded=1504 B), Job.question=6 calls
+    4) Candidate lookup  : index_builds=1 (source_events_scanned=14, accepts_indexed=4, unique_keys=3, dup_skipped=1, req_decoded=3054 B, key_payload=1266 B); reuse_key_calls=(index:4, lookup:4), q_cbor_decoded=(index:816 B, lookup:816 B), limits_cbor_encoded=(index:264 B, lookup:264 B); probes=4 (hits=2, misses=2), manual_table_entries=0
+    5) Delivery & merge  : dep_edges=1 (data=8 B, evidence=32 B, channel=wire-SOLVE-and-VERIFY-frames-for-slot2, slot2_dep_wire=80 B); merge_leaves=4 (32 B), final_evidence=4 (128 B)
+    6) Per-slot trace    : step1:s0(literal)->ACCEPT[gas=8232,wire=1604B], step2:s2(double)->ACCEPT[gas=8242,wire=1696B], step3:s1(literal)->REUSE[src=0,scan=4], step4:s3(literal)->REUSE[src=3,scan=13]
+
+  [Scope Rollup for B2_changed_literal0_partial — Separate Units Only, No Conversion (#124)]
+  Scope 1 = target run(...) only (verified_source fixed as initial object; excludes Phase 0a & 0b)
+  Scope 2 = target run(...) + 1x cold Phase 0b source_journal (for reuse paths; excludes Phase 0a)
+  Scope 3 = Phase 0a source run + 1x Phase 0b (if reuse) + target run(...)
+    no_reuse                   | S1: gas=32938, solve=4, rust_v=4, wire= 6508B, commits=14 | S2(+load): gas=32938, solve=4, rust_v=4, src_read=   0B | S3(+hist+load): gas=65876, solve=8, rust_v=8, wire=13016B, commits=28
+    manual_reuse               | S1: gas=16474, solve=2, rust_v=2, wire= 3300B, commits=10 | S2(+load): gas=16474, solve=2, rust_v=6, src_read=7285B | S3(+hist+load): gas=49412, solve=6, rust_v=10, wire= 9808B, commits=24
+    auto_reuse                 | S1: gas=16474, solve=2, rust_v=2, wire= 3300B, commits=10 | S2(+load): gas=16474, solve=2, rust_v=6, src_read=7285B | S3(+hist+load): gas=49412, solve=6, rust_v=10, wire= 9808B, commits=24
+
+========================================================================================
+Batch B3_changed_cap0_partial: Cap change on slot 0 only (8232 -> 8233); tasks unchanged; auto_reuse misses slot 0 (limits mismatch) and reuses slots 1, 2, 3 (slot 2 bound input stays 2)
+========================================================================================
+Target spec            : tasks=[{'literal': 2}, {'literal': 2}, {'double': 0}, {'literal': 11}], tree=[0, 1, 2, 3], caps=[8233, 8232, 8242, 8232], expected_output=[2, 2, 4, 11]
+IDs vs source          : decl_same=True, plan_same=False, execution_id=8bef507a6ff0156b...
+
+  [Path: no_reuse] status=PUBLISHED output=[2, 2, 4, 11]
+    1) Protocol billing  : charged_gas=32938 gas (budget=41170 gas, reserved_final=0 gas, attempts=4)
+    2) Actual dispatch   : solve=4 (Python=4), verify=4 (Rust_subproc=4), wire_total=6508 B (SOLVE 2634+588 B; VERIFY 3054+232 B)
+    3) Actual admission  : ACCEPT=4, REUSE=0, reuse_map={}, events=14, Journal.add=14 (fsync=14 file+14 dir)
+       Journal storage   : written_cum=55070 B, final_cbor=7285 B
+       Live replay work  : apply_event=105 calls, apply_reuse=0 calls (source.events_scan=0 steps, req_decoded=0 B), Job.question=68 calls (ctx={'run_lookup_or_reuse_prep': 0, 'journal_frame_live': 8, 'journal_frame_add_replay': 60, 'apply_reuse_add_replay': 0, 'other': 0}), baseline.ask=68 calls
+       Single-pass check : apply_event=14 calls, apply_reuse=0 calls (source.events_scan=0 steps, req_decoded=0 B), Job.question=8 calls
+    4) Candidate lookup  : index_builds=0 (source_events_scanned=0, accepts_indexed=0, unique_keys=0, dup_skipped=0, req_decoded=0 B, key_payload=0 B); reuse_key_calls=(index:0, lookup:0), q_cbor_decoded=(index:0 B, lookup:0 B), limits_cbor_encoded=(index:0 B, lookup:0 B); probes=0 (hits=0, misses=0), manual_table_entries=0
+    5) Delivery & merge  : dep_edges=1 (data=8 B, evidence=32 B, channel=wire-SOLVE-and-VERIFY-frames-for-slot2, slot2_dep_wire=80 B); merge_leaves=4 (32 B), final_evidence=4 (128 B)
+    6) Per-slot trace    : step1:s0(literal)->ACCEPT[gas=8232,wire=1604B], step2:s2(double)->ACCEPT[gas=8242,wire=1696B], step3:s1(literal)->ACCEPT[gas=8232,wire=1604B], step4:s3(literal)->ACCEPT[gas=8232,wire=1604B]
+
+  [Path: manual_reuse_cap_aligned] status=PUBLISHED output=[2, 2, 4, 11]
+    1) Protocol billing  : charged_gas=8232 gas (budget=41170 gas, reserved_final=0 gas, attempts=1)
+    2) Actual dispatch   : solve=1 (Python=1), verify=1 (Rust_subproc=1), wire_total=1604 B (SOLVE 647+147 B; VERIFY 752+58 B)
+    3) Actual admission  : ACCEPT=1, REUSE=3, reuse_map={2: 2, 1: 0, 3: 3}, events=8, Journal.add=8 (fsync=8 file+8 dir)
+       Journal storage   : written_cum=13295 B, final_cbor=2468 B
+       Live replay work  : apply_event=36 calls, apply_reuse=9 calls (source.events_scan=78 steps, req_decoded=6952 B), Job.question=26 calls (ctx={'run_lookup_or_reuse_prep': 3, 'journal_frame_live': 2, 'journal_frame_add_replay': 12, 'apply_reuse_add_replay': 9, 'other': 0}), baseline.ask=26 calls
+       Single-pass check : apply_event=8 calls, apply_reuse=3 calls (source.events_scan=27 steps, req_decoded=2302 B), Job.question=5 calls
+    4) Candidate lookup  : index_builds=0 (source_events_scanned=0, accepts_indexed=0, unique_keys=0, dup_skipped=0, req_decoded=0 B, key_payload=0 B); reuse_key_calls=(index:0, lookup:0), q_cbor_decoded=(index:0 B, lookup:0 B), limits_cbor_encoded=(index:0 B, lookup:0 B); probes=4 (hits=3, misses=1), manual_table_entries=3
+    5) Delivery & merge  : dep_edges=1 (data=8 B, evidence=32 B, channel=dispatched-slot0-output-to-local-reuse-match, slot2_dep_wire=0 B); merge_leaves=4 (32 B), final_evidence=4 (128 B)
+    6) Per-slot trace    : step1:s0(literal)->ACCEPT[gas=8232,wire=1604B], step2:s2(double)->REUSE[src=2,scan=10], step3:s1(literal)->REUSE[src=0,scan=4], step4:s3(literal)->REUSE[src=3,scan=13]
+
+  [Path: auto_reuse] status=PUBLISHED output=[2, 2, 4, 11]
+    1) Protocol billing  : charged_gas=8232 gas (budget=41170 gas, reserved_final=0 gas, attempts=1)
+    2) Actual dispatch   : solve=1 (Python=1), verify=1 (Rust_subproc=1), wire_total=1604 B (SOLVE 647+147 B; VERIFY 752+58 B)
+    3) Actual admission  : ACCEPT=1, REUSE=3, reuse_map={2: 2, 1: 0, 3: 3}, events=8, Journal.add=8 (fsync=8 file+8 dir)
+       Journal storage   : written_cum=13295 B, final_cbor=2468 B
+       Live replay work  : apply_event=36 calls, apply_reuse=9 calls (source.events_scan=78 steps, req_decoded=6952 B), Job.question=30 calls (ctx={'run_lookup_or_reuse_prep': 7, 'journal_frame_live': 2, 'journal_frame_add_replay': 12, 'apply_reuse_add_replay': 9, 'other': 0}), baseline.ask=30 calls
+       Single-pass check : apply_event=8 calls, apply_reuse=3 calls (source.events_scan=27 steps, req_decoded=2302 B), Job.question=5 calls
+    4) Candidate lookup  : index_builds=1 (source_events_scanned=14, accepts_indexed=4, unique_keys=3, dup_skipped=1, req_decoded=3054 B, key_payload=1266 B); reuse_key_calls=(index:4, lookup:4), q_cbor_decoded=(index:816 B, lookup:816 B), limits_cbor_encoded=(index:264 B, lookup:264 B); probes=4 (hits=3, misses=1), manual_table_entries=0
+    5) Delivery & merge  : dep_edges=1 (data=8 B, evidence=32 B, channel=dispatched-slot0-output-to-local-reuse-match, slot2_dep_wire=0 B); merge_leaves=4 (32 B), final_evidence=4 (128 B)
+    6) Per-slot trace    : step1:s0(literal)->ACCEPT[gas=8232,wire=1604B], step2:s2(double)->REUSE[src=2,scan=10], step3:s1(literal)->REUSE[src=0,scan=4], step4:s3(literal)->REUSE[src=3,scan=13]
+
+  [Scope Rollup for B3_changed_cap0_partial — Separate Units Only, No Conversion (#124)]
+  Scope 1 = target run(...) only (verified_source fixed as initial object; excludes Phase 0a & 0b)
+  Scope 2 = target run(...) + 1x cold Phase 0b source_journal (for reuse paths; excludes Phase 0a)
+  Scope 3 = Phase 0a source run + 1x Phase 0b (if reuse) + target run(...)
+    no_reuse                   | S1: gas=32938, solve=4, rust_v=4, wire= 6508B, commits=14 | S2(+load): gas=32938, solve=4, rust_v=4, src_read=   0B | S3(+hist+load): gas=65876, solve=8, rust_v=8, wire=13016B, commits=28
+    manual_reuse_cap_aligned   | S1: gas= 8232, solve=1, rust_v=1, wire= 1604B, commits= 8 | S2(+load): gas= 8232, solve=1, rust_v=5, src_read=7285B | S3(+hist+load): gas=41170, solve=5, rust_v=9, wire= 8112B, commits=22
+    auto_reuse                 | S1: gas= 8232, solve=1, rust_v=1, wire= 1604B, commits= 8 | S2(+load): gas= 8232, solve=1, rust_v=5, src_read=7285B | S3(+hist+load): gas=41170, solve=5, rust_v=9, wire= 8112B, commits=22
