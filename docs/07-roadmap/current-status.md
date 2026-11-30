@@ -174,6 +174,7 @@ v0.5 和 V1 继续用于标识语义基线与实现目标；维护者可以按�
 
 | 日期 | 基线 | 变化 | 证据/文档 | 影响的 Gate |
 |---|---|---|---|---|
+| 2026-11-30 | v0.5 | 新增白皮书小剧场 `docs/00-overview/whitepaper-theater.html`：沿用 `aclt-theater.html` 的像素引擎和导游，用 13 关演示要素记忆化白皮书的求解过程。剧场字体按两页用字重新子集化 ZCOOL KuaiLe 与 Noto Sans SC 400 档，5 个 WOFF2 合计 386,792 字节，其余三档保持原文件 | [白皮书小剧场](../00-overview/whitepaper-theater.html)、[第三方材料](../08-governance/third-party-materials.md)、`study/element-memoization/README.md` | 不变 |
 | 2026-11-29 | v0.5 | `dco` 合并说明修复：#219（`496cc7f`）与 #220（`ec0f9c2`）合并时实际提交的说明只有标题，GitHub 为两者计算的默认说明（`viewerMergeBodyText`）含完整正文与签名，原推送检查失败记录保留；另发现提交自带 `Co-authored-by` 时，GitHub 在签名后追加一段不带分隔行的共同作者行，推送检查读不到签名。`check-dco.py` 增加剥离这一形状，仅当该段全是 `Co-authored-by`、与上一段之间恰有一个空行、上一段没有横线行时剥离，其余判定不变；#220 的默认说明作为夹具；CONTRIBUTING §11 写明合并时须提交完整正文；两次漏签由本条的合并提交补签 | `scripts/check-dco.py`、`tests/repository_hardening/test_check_dco.py`、`tests/repository_hardening/dco_pr_simulation.py`、`CONTRIBUTING.md` §11 | 不变 |
 | 2026-11-19 | v0.5 | 维护者授权整肃：停用仓库及协议内 SHA 一致性判定，摘要字段记录；维护者审计；组织外 PR 暂停。实际入口同步与运行结果分别记录 | [当前开发政策](../development-policy.md) | 按具体行为和证据推进 |
 | 2026-11-19 | v0.5 | SR-1（#216）：落实 REPO-AUDIT R1 第一轮裁定中的文本项——把 #171 改坏的 threat-model §11 引导句与 project-overview:101 恢复为正向限定表述；`TimeRange` 线上形式固定为 2 元数组，旧 map 向量保留为历史；冻结恒等 wire-key 通则与 `VersionRange` 例外；澄清对象 tag 与编码 Profile 版本独立；终态集合同步 ADR-0005 D-02(a)；补齐 R1-049/061/064/066 与复核补充的文档同步。不改代码、向量、摘要 | 各规范与概览文档、#211、#216 | 不变 |
