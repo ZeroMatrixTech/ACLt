@@ -162,6 +162,16 @@ When two independent demands miss at the same time, they may be solved separatel
 
 Accounting records the cost of planning and keeping locations, as well as the location broadcasts or repeated route selection actually saved during execution. Shared solving is counted once; state-key construction, table lookup and maintenance, result retrieval and delivery that actually occur are each counted. The nodes and paths through which different deliveries pass are decided by the execution arrangement.
 
+### 3.3 From Result Delivery to a Ready Activation
+
+One production can feed several consumers while making only some of them ready. Suppose A produces t. The plan links that production to one input slot on B and another on C. The activation on B needs only t; the one on C still needs v as well. Delivery of t fills the last required slot on B, so that activation enters B’s ready queue. The slot on C retains t or a valid reference to it. Only when v arrives does the activation on C become ready. Meanwhile, C can run another ready element. The required slots follow the branch actually taken, including the inputs needed to evaluate its condition.
+
+The plan identifies the consuming slots for each production. Delivery can follow those links directly. An implementation may keep a count of the missing slots for each pending activation. Update the count once when a required slot first receives its designated production, and enqueue the activation once when its last slot is filled. If one production supplies both operands of an addition, update each operand slot separately. This confines readiness checks to the affected consumers. A pending demand can retain its slots and continuation information without occupying a host thread.
+
+When an answer comes from an in-progress record, C7’s register-or-fetch operation applies. If the consumer arrives first, the holder registers its slot and delivers to it on completion. If the producer finishes first, the later consumer can fetch the answer directly. Linux completions retain completion state even when signaling precedes waiting [15]. In the solving network, the designated slot must also receive the correct production or a valid reference. Registration and completion on the same record are ordered. The implementation determines whether serving stored state competes with an ongoing evaluation for processing resources.
+
+For an initial scheduling policy, a logical node selects a ready activation according to the existing plan and runs an ordinary element through to delivery. When the plan permits a choice, a fixed slot order can break ties. If the host suspends and resumes the same evaluation, it remains one activation. Linux EEVDF selects runnable tasks using fair-share and latency objectives [16]; this model does not require those priorities. If an arrangement adopts preemption or a different queue policy, charge the actual work of saving and restoring state and selecting a ready item. Forwarding may overlap a solve. Linux NAPI can process network events in softirq context or in dedicated kernel threads [17]. An elapsed-time estimate must still account for the processors, memory and links used by computation and forwarding. Charge forwarding work per hop under §6.
+
 ## 4 Discovery of the Element-Problem Set
 
 The discovery task for B takes as input the first-order formula construction tree of the target problem, the permitted logical decompositions and the agreed applicability conditions, and outputs the element set for the solver to use, the corresponding expression boundaries and the scope of application. The discovery phase checks offline the coverage of the target computation, the solving semantics after rewriting, and the step benefit of the decomposition within the agreed scope. When a task satisfies the applicability conditions of a known scheme, the solver may use it directly; other tasks follow the existing path. The solver arranges dependencies, execution and reuse according to the determined B, without re-proving the economy of the partition each time an element is activated.
@@ -445,6 +455,12 @@ Under the word-length convention of §6, M(t) is the sum of the word lengths of 
 
 [14] SLEATOR D D, TARJAN R E. Amortized efficiency of list update and paging rules[J]. Communications of the ACM, 1985, 28(2): 202-208
 
+[15] Linux Kernel Documentation. Completions. https://docs.kernel.org/scheduler/completion.html
+
+[16] Linux Kernel Documentation. EEVDF Scheduler. https://docs.kernel.org/scheduler/sched-eevdf.html
+
+[17] Linux Kernel Documentation. NAPI. https://docs.kernel.org/networking/napi.html
+
 ## Appendix A　Experiments and Reproduction Materials
 
 The main text cites the following project experiments as [E1]–[E6]. The experiment materials are published with the ACLt repository, and the paths below are relative to its study/element-memoization/experiments directory. The scripts use only the Python standard library and can be run directly from the repository root; the directory is described in study/element-memoization/README.md. Each experiment is a prototype check within a finite scope, and its figures depend on the reference cost model and settings used by its script.
@@ -497,7 +513,7 @@ Summaries of the revisions of each draft version. “This version” refers to t
 - **v1.0.1** Appendix A and the Data and Code Availability statement now give paths in the ACLt repository, where the experiment materials are published; the copyright holder is now 北京凌矩阵科技有限责任公司. The main text is identical to v1.0.
 - **v1.0.2** Illustrated the construction tree, pseudo-DAG and local pseudo-fully-connected graph; aligned the granularity definitions and specified E1’s discovery method and break-even conditions in the abstract.
 
-- **v1.0.3** Defined the task pseudo-DAG as a subgraph, revised Figures 1 and 2, corrected evaluation accounting in C3 and the release condition in C13, and clarified the scope of C9 and cross-task accounting.
+- **v1.0.3** Defined the task pseudo-DAG as a subgraph, revised Figures 1 and 2, corrected evaluation accounting in C3 and the release condition in C13, and clarified the scope of C9 and cross-task accounting. Added delivery-driven readiness and a first scheduling policy in §3.3.
 
 ## Author Contributions
 
