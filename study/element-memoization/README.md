@@ -1,4 +1,4 @@
-# 要素记忆化基础白皮书 1.0.2
+# 要素记忆化基础白皮书 1.0.3
 
 《ACLt 要素问题与记忆化计算网络基础白皮书：从逻辑分解到全网步数与空间》
 
@@ -7,9 +7,23 @@
 - 2026-11-28 封版 1.0，依据草案 v0.30。正文的 14 条主要结论 C1–C14 已由维护者确认。
 - 同日修订为 1.0.1：附录 A 和“数据与代码可用性”一节改用本仓库路径，版权人改为北京凌矩阵科技有限责任公司，正文不变。1.0 没有进入仓库。
 - 2026-11-30 的 1.0.2 图解修订用同一例子说明构造树、伪 DAG 和局部伪全连通图。
-- 英文版译自中文版 1.0.2，两版有出入时以中文版为准。
+- 2026-12-01 的 1.0.3 修订明确任务子图、共享产出的全网核算与释放条件。
+- 英文版译自中文版 1.0.3，两版有出入时以中文版为准。
 
 ## 文稿
+
+| 文件 | 语言 | 格式 |
+|---|---|---|
+| [ACLT-ELEMENT-MEMOIZATION-WHITEPAPER-v1.0.3-20261201.pdf](whitepaper/ACLT-ELEMENT-MEMOIZATION-WHITEPAPER-v1.0.3-20261201.pdf) | 中文 | PDF，30 页 |
+| [ACLT-ELEMENT-MEMOIZATION-WHITEPAPER-v1.0.3-20261201.docx](whitepaper/ACLT-ELEMENT-MEMOIZATION-WHITEPAPER-v1.0.3-20261201.docx) | 中文 | Word |
+| [ACLT-ELEMENT-MEMOIZATION-WHITEPAPER-v1.0.3-20261201.md](whitepaper/ACLT-ELEMENT-MEMOIZATION-WHITEPAPER-v1.0.3-20261201.md) | 中文 | Markdown |
+| [ACLT-ELEMENT-MEMOIZATION-WHITEPAPER-v1.0.3-EN-20261201.pdf](whitepaper/ACLT-ELEMENT-MEMOIZATION-WHITEPAPER-v1.0.3-EN-20261201.pdf) | 英文 | PDF，28 页 |
+| [ACLT-ELEMENT-MEMOIZATION-WHITEPAPER-v1.0.3-EN-20261201.docx](whitepaper/ACLT-ELEMENT-MEMOIZATION-WHITEPAPER-v1.0.3-EN-20261201.docx) | 英文 | Word |
+| [ACLT-ELEMENT-MEMOIZATION-WHITEPAPER-v1.0.3-EN-20261201.md](whitepaper/ACLT-ELEMENT-MEMOIZATION-WHITEPAPER-v1.0.3-EN-20261201.md) | 英文 | Markdown |
+
+三种格式内容相同。Word 与 PDF 由同一 Markdown 排版生成。版权条文见题名页，许可范围见 [study/README.md](../README.md)。
+
+### 1.0.2 图解稿
 
 | 文件 | 语言 | 格式 |
 |---|---|---|
@@ -19,8 +33,6 @@
 | [ACLT-ELEMENT-MEMOIZATION-WHITEPAPER-v1.0.2-EN-20261130.pdf](whitepaper/ACLT-ELEMENT-MEMOIZATION-WHITEPAPER-v1.0.2-EN-20261130.pdf) | 英文 | PDF，27 页 |
 | [ACLT-ELEMENT-MEMOIZATION-WHITEPAPER-v1.0.2-EN-20261130.docx](whitepaper/ACLT-ELEMENT-MEMOIZATION-WHITEPAPER-v1.0.2-EN-20261130.docx) | 英文 | Word |
 | [ACLT-ELEMENT-MEMOIZATION-WHITEPAPER-v1.0.2-EN-20261130.md](whitepaper/ACLT-ELEMENT-MEMOIZATION-WHITEPAPER-v1.0.2-EN-20261130.md) | 英文 | Markdown |
-
-三种格式内容相同。Word 与 PDF 由同一 Markdown 排版生成。版权条文见题名页，许可范围见 [study/README.md](../README.md)。
 
 ### 1.0.1 封版稿
 

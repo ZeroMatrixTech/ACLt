@@ -30,7 +30,7 @@ make test
 3. [协议骨架](docs/03-protocol/protocol-spec.md)与[Profile 对象](docs/03-protocol/verification-profile-schema.md)：当前结构与接口。
 4. [当前状态](docs/07-roadmap/current-status.md)：已实现路径、证据与后续工作。
 5. [文档中心](docs/README.md)：规范、研究和历史记录索引。
-6. [研究基线](study/README.md)：要素记忆化基础白皮书 1.0.2（中英文）及实验 E1–E6 的脚本、日志与报告。
+6. [研究基线](study/README.md)：要素记忆化基础白皮书 1.0.3（中英文）及实验 E1–E6 的脚本、日志与报告。
 
 ## 工程阶段
 

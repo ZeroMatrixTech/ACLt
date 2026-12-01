@@ -4,7 +4,7 @@
 
 | 主题 | 当前基线 | 目录内容 |
 |---|---|---|
-| [要素记忆化](element-memoization/README.md) | 基础白皮书 1.0.2，2026-11-30，图解修订 | 中英文 PDF、Word、Markdown；实验 E1–E6 的脚本、日志与报告 |
+| [要素记忆化](element-memoization/README.md) | 基础白皮书 1.0.3，2026-12-01，求解图修订 | 中英文 PDF、Word、Markdown；实验 E1–E6 的脚本、日志与报告 |
 
 ## 存放规则
 
