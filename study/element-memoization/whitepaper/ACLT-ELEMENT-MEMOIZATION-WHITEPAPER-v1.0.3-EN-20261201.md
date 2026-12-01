@@ -107,7 +107,7 @@ The formula construction tree still has atomic formulas as its leaves. If the re
 
 ## 3 Nodes and On-Demand Evaluation
 
-A node is a deterministic Turing machine that carries out solving. One physical device may host several such logical nodes. A node may solve several different element problems; the execution intervals of the solves scheduled on that node do not overlap. All elements of a complete problem may also be executed one after another on the same node.
+Logical nodes operate under common deterministic semantics. A node may compute, forward, serve stored state, or combine these roles. Its computation is modeled by a deterministic Turing machine. One physical device may host several such logical nodes. A node may solve several different element problems; the execution intervals of the solves scheduled on that node do not overlap. All elements of a complete problem may also be executed one after another on the same node.
 
 The first-order formula construction tree keeps the occurrence position of every subformula, and scheduling delivers results according to these positions. Data dependencies between states determine when a computation obtains its inputs. Node assignment then determines where a computation that is ready is executed. Hence two independent states may queue on the same node, and a parent expression waiting for input may first be kept as a pending demand so that the same node can first execute child states that are ready. The number of logical nodes and the parallel resources actually available underneath are recorded separately.
 
@@ -138,7 +138,7 @@ flowchart LR
 
 **Figure 1. Formula occurrences and a task subgraph in the full solving graph**
 
-The two leaves on the left are formula occurrences. On the right A1, B1 and B2 are three activations; subscripts distinguish executions on a node. Task 1 uses A1 → B1; Task 2 uses A1 → B2. When x = 3, both consumers read the 4 produced by the same activation.
+The two leaves on the left are formula occurrences. On the right A1, B1 and B2 are three activations; A executes A1, while B executes B1 and B2. Task 1 uses A1 → B1; Task 2 uses A1 → B2. When x = 3, both consumers read the 4 produced by the same activation. Both consumers already know their source. Discovering a reusable production whose source is initially unknown is a separate question.
 
 ### 3.2 Planning-Time State Compression and Delivery Locations
 
@@ -218,7 +218,7 @@ The same fragment may occur only once on the construction tree and yet be activa
 
 ## 5 Network Communication and Result Locations
 
-The participants of each task form a local pseudo-fully-connected graph. When paths are available and nodes along them forward as agreed, participants may exchange information directly or through relays. A relay need not take part in solving the elements of this task. One logical result delivery may correspond to reads, forwards and writes on several nodes. A finite task description also allows repeated activation, and the cumulative message volume depends on the actual run.
+The participants of each task form a local pseudo-fully-connected graph. When paths are available and nodes along them forward as agreed, participants may exchange information directly or through relays. A relay is a role that a logical node assumes on a delivery path. The node may also retain an answer or compute for another task. One logical result delivery may correspond to reads, forwards and writes on several nodes. A finite task description also allows repeated activation, and the cumulative message volume depends on the actual run.
 
 For dependencies with predetermined delivery locations, upstream and downstream can deliver in a directed manner, saving broadcasts to search for states. If forwarding paths are chosen at planning time, or the underlying layer already has reusable routes, executing each dependency can also save the work of searching for shortest paths again. Knowing the destination only solves location; actual transmission is still counted by the path traversed. For shared demands not covered by the plan, participants may still broadcast existing answers, or announce their locations so that nodes needing them can fetch them. Receivers are determined by demand and assignment, and relay paths may extend across the whole network. A dependency that the same node can satisfy locally may pass the value directly. Indexes, announcements, cache locations and replication methods are optional arrangements.
 
@@ -229,16 +229,16 @@ At planning time several productions may be placed into one message. Treat sendi
 ```mermaid
 flowchart LR
   subgraph one["One computer"]
-    A((A)) --- B((B))
+    A((A)) --> B((B))
   end
   subgraph three["Three devices"]
-    AA((A)) --- R((R)) --- BB((B))
+    AA((A)) --> R((R)) --> BB((B))
   end
 ```
 
 **Figure 2. Two placements of the same dependency**
 
-On the left, two logical nodes A and B on one computer solve Task 1. On the right, A and B occupy separate devices and R only forwards. Both placements implement A1 → B1 in Figure 1. Charge communication hops along the actual path. Placing both activations on one logical node also permits serial execution and a local read.
+On the left, two logical nodes A and B on one computer solve Task 1. On the right, R only forwards for this task. Both placements use A and B for computation. The participating nodes are {A, B} on the left and {A, R, B} on the right. Both placements implement A1 → B1 in Figure 1. Charge communication hops along the actual path. Placing both activations on one logical node also permits serial execution and a local read.
 
 ### 5.2 In-Flight Requests and Release of Old Copies
 
@@ -267,7 +267,7 @@ If every request actually sent to the old address must complete delivery before 
 
 ## 6 Network-Wide Steps, Space and Strategy Selection
 
-Time complexity is examined as the total number of steps executed across the network. If two nodes each execute one step at the same time, two steps of work are done. Serial execution on a single node is an execution constraint; elapsed wall-clock time and total steps can vary separately. Operations executed to send, read and save results are attributed to the corresponding nodes; time spent idle waiting and steps actually executed in polling are treated separately.
+Time complexity is examined as the total number of steps executed across the network. If two nodes each execute one step at the same time, two steps of work are done. The serial constraint applies to solves on the same logical node. Forwarding may overlap a solve, and each hop still counts toward total work. Estimating elapsed time also requires specifying how these operations use the underlying resources. Operations executed to send, read and save results are attributed to the corresponding nodes; time spent idle waiting and steps actually executed in polling are treated separately.
 
 Space examines the working state, queues, indexes, answers and data in transit kept by the solving network. The candidate measure adopted in this paper accumulates the storage units actually occupied at the same moment and then takes the peak over the observation interval. Shared storage and actual copies must be attributed according to the chosen model. Before a model is fixed, the number of logical nodes by itself says nothing about occupancy.
 
@@ -351,7 +351,9 @@ Before completeness is formalized, the task and input scope, the permitted parti
 
 ### 7.3 Execution and Communication (§3, §5)
 
-**Logical node**　A deterministic Turing machine that carries out solving in the network. One node executes element problems serially, and one physical device may host several logical nodes.
+**Logical node**　An entity that can compute, forward and serve stored state. Solves on one node are serial. A physical device can host several logical nodes.
+
+**Participating nodes**　The set of logical nodes that actually compute, forward or serve stored state for one task instance. A node performing several roles occurs once in the set.
 
 **State key**　The basis for table lookup that identifies an element problem and its complete input once the input is bound. The steps needed to form the key are charged to the network.
 
@@ -393,15 +395,15 @@ Write F_b : X(b) ⇀ Y(b) for the partial function evaluated by b. If an answer 
 
 ### 8.3 Dependency, Location and Nodes
 
-In the full solving graph for a common execution scope, U denotes the set of productions and C the set of consuming input slots. The partial map src : C ⇀ U records known sources; src(c) = u means that the answer of u feeds slot c. Write Act for the set of activations unfolded in this run. The map gen : U → Act sends a production u to the activation that generates it, and own : C → Act sends an input slot c to the activation that uses it. For each slot c with a known source, the data dependency edge between activations is gen(src(c)) → own(c). §4 simultaneously contracts the selected groups of activations on the unfolded graph formed by these edges. Each activation has its own productions; several activations in a loop may correspond to the same construction position.
+In the full solving graph for a common execution scope, U denotes the set of productions and C the set of consuming input slots. The partial map src : C ⇀ U records known sources; src(c) = u means that the answer of u feeds slot c. Write Act for the activations of the full solving graph in that observation scope. The map gen : U → Act sends a production u to the activation that generates it, and own : C → Act sends an input slot c to the activation that uses it. For each slot c with a known source, the data dependency edge between activations is gen(src(c)) → own(c). §4 simultaneously contracts the selected groups of activations on the unfolded graph formed by these edges. Each activation has its own productions; several activations in a loop may correspond to the same construction position.
 
 Let G be the full solving graph. Selecting the vertices and edges used for an execution ρ of task q yields the subgraph G_ρ ⊆ G. Each edge retains its consuming slot c: a single production filling both operands of an addition gives two uses. Inputs or initially stored answers produced outside the observed scope enter as boundary inputs. Conditional edges may guide planning before activation; the realized subgraph contains the dependencies that took effect.
 
 Λ denotes the set of logical delivery locations. For a planned production, loc : U ⇀ Λ assigns its delivery location. Recording p = loc(src(c)) for slot c at planning time represents this dependency before the input value exists. This is state compression. If src(c₁) = src(c₂), the two slots share the delivery location of that production while each keeps its own assembly role.
 
-N denotes the set of logical execution nodes. For an execution time t, Hₜ ⊆ Λ × N records the hosting relation; (p, n) ∈ Hₜ means that node n hosts location p at that time. For the same n, the execution intervals occupied by its solves are pairwise disjoint. Directed paths in the communication graph describe the actual forwarding between nodes; src, loc and Hₜ express data source, planned location and actual hosting respectively.
+N denotes the set of logical nodes. For an execution time t, Hₜ ⊆ Λ × N records the hosting relation; (p, n) ∈ Hₜ means that node n hosts location p at that time. For the same n, the execution intervals occupied by its solves are pairwise disjoint. Directed paths in the communication graph describe the actual forwarding between nodes; src, loc and Hₜ express data source, planned location and actual hosting respectively.
 
-Execution placement identifies the logical node running an activation. Hₜ identifies holders at time t. Copying or redirection can change the holders while gen continues to identify the original activation.
+Execution placement identifies the logical node running an activation. Hₜ identifies holders at time t. Copying or redirection can change the holders while gen continues to identify the original activation. Mapping the activations of the task subgraph to N by execution placement gives the nodes performing those computations. Include the nodes that actually forward or serve stored state to obtain the participating nodes. For example, an answer supplied from initial memory counts its serving node as a participant without charging a new evaluation of the stored answer.
 
 If an element reads an immutable object T, its binding may use a source reference sufficient to identify that production uniquely. The physical slot holding T may be reused, and the meaning of the reference must be preserved according to §5. Across tasks, an existing stable and resolvable immutable version identifier may likewise be used; when a record is located by a content fingerprint, the corresponding interface and binding must be confirmed. The extra cost of generating and checking identifiers is charged to the phase in which it actually occurs. When the available information is insufficient to form a complete binding, solving may still proceed along the original path.
 
