@@ -1,0 +1,1123 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>白皮书小剧场</title>
+<style>
+/* Local WOFF2 subsets. "ACLt Pixel" is a modified version of Press Start 2P
+   (OFL-1.1, Reserved Font Name); see fonts/OFL-PressStart2P.txt. Noto Sans SC
+   and ZCOOL KuaiLe keep their family names; see their OFL files. */
+@font-face{font-family:"ACLt Pixel";src:url("fonts/aclt-pixel-subset.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"ZCOOL KuaiLe";src:url("fonts/zcool-kuaile-subset.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans SC";src:url("fonts/noto-sans-sc-400-subset.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans SC";src:url("fonts/noto-sans-sc-500-subset.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans SC";src:url("fonts/noto-sans-sc-700-subset.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+/* Layout: one pixel-art side-scrolling stage (320x180 world, upscaled 4x), a caption rail with the host, then the stage list. Single committed night-sky look. */
+:root{
+  --night:#0d1324; --night-2:#161e36; --line:#2a3656; --paper:#F2EDE4; --mute:#8D97AB;
+  --frost:#9FD0EE; --amber:#F2A65A; --clawd:#E8774A; --sage:#74C7A5; --coral:#EC6F5F; --ink:#0B0F1A;
+  --fun:"ZCOOL KuaiLe","Noto Sans SC","PingFang SC",sans-serif;
+  --body:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --px:"ACLt Pixel",ui-monospace,monospace;
+  color-scheme:dark;
+}
+html{background:var(--night)}
+[hidden]{display:none!important}
+body{margin:0;background:var(--night);min-height:100%;color:var(--paper);font-family:var(--body);font-size:15px;line-height:1.6}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px;display:grid;gap:18px}
+.top{display:grid;gap:8px}
+.eyebrow{font-family:var(--px);font-size:10px;letter-spacing:.1em;color:var(--amber);line-height:1.8}
+h1{font-family:var(--fun);font-weight:400;font-size:clamp(30px,5vw,50px);line-height:1.1;margin:0;text-wrap:balance}
+.lede{margin:0;color:var(--mute);max-width:68ch}
+.stage{position:relative;width:100%;aspect-ratio:16/9;max-width:100%;border:4px solid var(--line);border-radius:6px;overflow:hidden;background:var(--night);image-rendering:pixelated}
+.stage canvas{display:block;width:100%;height:100%}
+.start{position:absolute;inset:0;width:100%;height:100%;border:0;margin:0;padding:0 0 6%;background:linear-gradient(to top,rgba(8,11,24,.82),rgba(8,11,24,0) 55%);cursor:pointer;display:flex;align-items:flex-end;justify-content:center;font:inherit;color:var(--paper)}
+.start span{display:grid;justify-items:center;gap:6px;padding:14px 26px;background:var(--clawd);color:var(--ink);box-shadow:0 0 0 4px var(--ink),0 0 0 8px var(--paper),0 8px 0 8px rgba(0,0,0,.35)}
+.start b{font-family:var(--fun);font-weight:400;font-size:clamp(18px,2.6vw,26px)}
+.start small{font-family:var(--px);font-size:9px;letter-spacing:.06em}
+.start:hover span{background:#F59B6E}
+.start:focus-visible span,.ctl button:focus-visible,.acts button:focus-visible,#scrub:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.ctl button{font-family:var(--fun);font-size:15px;background:var(--night-2);color:var(--paper);border:2px solid var(--line);border-radius:4px;padding:6px 12px;cursor:pointer;min-width:44px}
+.ctl button:hover{border-color:var(--amber)}
+.ctl button[aria-pressed="false"]{color:var(--mute);text-decoration:line-through}
+#scrub{flex:1 1 220px;min-width:0;accent-color:var(--clawd)}
+.time{font-family:var(--px);font-size:10px;color:var(--mute);font-variant-numeric:tabular-nums}
+.caption{display:flex;gap:14px;align-items:flex-start;background:var(--night-2);border:2px solid var(--line);border-radius:6px;padding:14px 16px;min-height:96px}
+.caption canvas{flex:0 0 auto;width:64px;height:64px;image-rendering:pixelated}
+.caption .say{min-width:0;display:grid;gap:4px}
+.who{font-family:var(--px);font-size:10px;color:var(--clawd);letter-spacing:.06em}
+#line{font-family:var(--fun);font-size:19px;line-height:1.6;margin:0}
+#ref{font-size:12px;color:var(--mute);margin:0}
+.acts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.acts button{width:100%;text-align:left;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;background:transparent;color:var(--paper);border:2px solid var(--line);border-radius:4px;padding:10px 12px;cursor:pointer;font:inherit}
+.acts button:hover{border-color:var(--mute)}
+.acts button[aria-current="true"]{border-color:var(--clawd);background:var(--night-2)}
+.acts .n{font-family:var(--px);font-size:9px;color:var(--amber);grid-row:span 2;padding-top:5px}
+.acts .t{font-family:var(--fun);font-size:17px}
+.acts .r{font-size:12px;color:var(--mute);min-width:0}
+.note{font-size:13px;color:var(--mute);max-width:80ch;margin:0}
+.note code{font-size:12px;color:var(--frost)}
+@media (max-width:560px){#line{font-size:16px}.caption canvas{width:48px;height:48px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">ELEMENT MEMOIZATION · PIXEL TOUR</div>
+    <h1>白皮书小剧场</h1>
+    <p class="lede">跟着 Claude 走一遍要素记忆化白皮书：电脑承载逻辑节点，节点连成求解网络，题目画成构造树，离线发现要素，再按伪 DAG 先定交付位置、只算一次、按账取舍。全程不到四分钟。</p>
+  </header>
+
+  <div class="stage">
+    <canvas id="stage" role="img" aria-label="白皮书像素动画，Claude 在画面中当导游"></canvas>
+    <button class="start" id="start" type="button"><span><b>▶ 开演</b><small>MUSIC + SFX · 3:44</small></span></button>
+  </div>
+
+  <div class="ctl" role="group" aria-label="播放控制">
+    <button id="prev" type="button" aria-label="上一关">⏮</button>
+    <button id="play" type="button" aria-label="播放">▶</button>
+    <button id="next" type="button" aria-label="下一关">⏭</button>
+    <input id="scrub" type="range" min="0" max="100" step="0.05" value="0" aria-label="播放进度">
+    <span class="time" id="time">0:00 / 0:00</span>
+    <button id="music" type="button" aria-pressed="true">♪ 配乐</button>
+    <button id="sfx" type="button" aria-pressed="true">✦ 音效</button>
+    <button id="speed" type="button" aria-label="播放速度">1×</button>
+  </div>
+
+  <div class="caption">
+    <canvas id="avatar" width="64" height="64" aria-hidden="true"></canvas>
+    <div class="say">
+      <div class="who">CLAUDE · 导游</div>
+      <p id="line"></p>
+      <p id="ref"></p>
+    </div>
+  </div>
+
+  <ol class="acts" id="acts"></ol>
+
+  <p class="note">配乐和音效由浏览器 Web Audio 实时合成，点开演后才会出声。画面里的题目 z = b(x)·b(x) + 5·b(x)、节点分布和 b(3) 的 33 步都是示意；“全网的账”一关的数字取自白皮书实验 E2，只适用于该实验的输入与参考计量。完整定义、前提和 14 条主要结论见《ACLt 要素问题与记忆化计算网络基础白皮书》。快捷键：空格 播放/暂停，← → 切换关卡。</p>
+</div>
+<script>
+(() => {
+"use strict";
+/* ================= world & canvases ================= */
+const W = 1280, H = 720, LW = 320, LH = 180, K = 4, GY = 148, ZW = 420, A = 1.6, TR = 1.6;
+const Z = i => i * ZW;
+const cv = document.getElementById("stage"), ctx = cv.getContext("2d");
+const av = document.getElementById("avatar"), actx = av.getContext("2d");
+const lo = document.createElement("canvas"); lo.width = LW; lo.height = LH;
+const L = lo.getContext("2d");
+const C = {
+  ink: "#0B0F1A", paper: "#F2EDE4", mute: "#8D97AB", frost: "#9FD0EE", ice: "#BFE6FF", amber: "#F2A65A",
+  gold: "#FFD166", sage: "#74C7A5", coral: "#EC6F5F", violet: "#B3A8E6", wood: "#8A5A3C", wood2: "#5E3C28",
+  stone: "#5B6478", blue: "#6FA8DC",
+};
+const FONTS = { fun: '"ZCOOL KuaiLe","Noto Sans SC","PingFang SC",sans-serif', px: '"ACLt Pixel",ui-monospace,monospace', sans: '"Noto Sans SC","PingFang SC",sans-serif' };
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let WT = 0;
+
+/* ================= math ================= */
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const P = (t, a, b) => clamp((t - a) / (b - a));
+const E = {
+  out: t => 1 - Math.pow(1 - t, 3), in: t => t * t * t,
+  inOut: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
+  back: t => { const c = 1.70158, d = c + 1; return 1 + d * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); },
+};
+const win = (t, a, b, f = .3) => E.out(P(t, a, a + f)) * (1 - E.in(P(t, b - f, b)));
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const hash = n => (Math.imul(n | 0, 2654435761) >>> 0) % 997;
+const qpt = (a, c, b, t) => { const u = 1 - t; return { x: u * u * a.x + 2 * u * t * c.x + t * t * b.x, y: u * u * a.y + 2 * u * t * c.y + t * t * b.y }; };
+const arc = (a, b, h, t) => qpt(a, { x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - h }, b, t);
+const SHADE = new Map();
+function shade(hex, f) {
+  const key = hex + f; if (SHADE.has(key)) return SHADE.get(key);
+  const n = parseInt(hex.slice(1), 16), tgt = f > 0 ? 255 : 0, a = Math.abs(f);
+  const ch = v => Math.round(v + (tgt - v) * a);
+  const out = `rgb(${ch(n >> 16)},${ch(n >> 8 & 255)},${ch(n & 255)})`; SHADE.set(key, out); return out;
+}
+
+/* ================= pixel primitives (on L, world coords) ================= */
+function R(x, y, w, h, c) { if (w <= 0 || h <= 0) return; L.fillStyle = c; L.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); }
+function bevel(x, y, w, h, c, hi, lo2) { R(x, y, w, h, c); R(x, y, w, 1, hi || shade(c, .3)); R(x, y, 1, h, hi || shade(c, .3)); R(x, y + h - 1, w, 1, lo2 || shade(c, -.35)); R(x + w - 1, y, 1, h, lo2 || shade(c, -.35)); }
+function disc(cx, cy, r, c) { cx = Math.round(cx); cy = Math.round(cy); r = Math.round(r); L.fillStyle = c; for (let dy = -r; dy <= r; dy++) { const w = Math.round(Math.sqrt(r * r - dy * dy)); L.fillRect(cx - w, cy + dy, 2 * w + 1, 1); } }
+function ring(cx, cy, r, c) { cx = Math.round(cx); cy = Math.round(cy); r = Math.round(r); L.fillStyle = c; let x = r, y = 0, e = 1 - r; while (x >= y) { for (const [a, b] of [[x, y], [y, x], [-y, x], [-x, y], [-x, -y], [-y, -x], [y, -x], [x, -y]]) L.fillRect(cx + a, cy + b, 1, 1); y++; if (e < 0) e += 2 * y + 1; else { x--; e += 2 * (y - x) + 1; } } }
+function oval(cx, cy, rx, ry, c) { L.fillStyle = c; for (let k = 0; k < 96; k++) { const a = k / 96 * Math.PI * 2; L.fillRect(Math.round(cx + Math.cos(a) * rx), Math.round(cy + Math.sin(a) * ry), 1, 1); } }
+function ln(x0, y0, x1, y1, c) { x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1); L.fillStyle = c; const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy, n = 0; while (n++ < 900) { L.fillRect(x0, y0, 1, 1); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } } }
+function alpha(a, fn) { if (a <= 0) return; const o = L.globalAlpha; L.globalAlpha = o * Math.min(1, a); fn(); L.globalAlpha = o; }
+function pop(cx, cy, s, fn) { if (s <= .02) return; L.save(); L.translate(cx, cy); L.scale(s, s); L.translate(-cx, -cy); fn(); L.restore(); }
+const GL = {
+  "?": ["111", "001", "011", "000", "010"], "!": ["1", "1", "1", "0", "1"], v: ["00001", "00010", "10100", "01000"],
+  x: ["101", "010", "101"], heart: ["01010", "11111", "01110", "00100"], dots: ["10101"],
+};
+function glyph(g, x, y, c, s = 1) { GL[g].forEach((row, j) => [...row].forEach((ch, i) => { if (ch === "1") R(x + i * s, y + j * s, s, s, c); })); }
+function sparkle(x, y, c = C.paper, big = false) { const k = big ? 2 : 1; R(x - k, y, 2 * k + 1, 1, c); R(x, y - k, 1, 2 * k + 1, c); }
+function pbub(x, y, g, a = 1, col = C.ink) { alpha(a, () => { x = Math.round(x); y = Math.round(y); R(x - 4, y - 5, 9, 8, C.paper); R(x - 5, y - 4, 11, 6, C.paper); R(x - 1, y + 3, 2, 1, C.paper); R(x - 1, y + 4, 1, 1, C.paper); const w = GL[g][0].length, h = GL[g].length; glyph(g, x - Math.floor(w / 2), y - 1 - Math.floor(h / 2), col); }); }
+
+/* ================= hi-res queues ================= */
+const TQ = [], GQ = [], used = new Set();
+function TX(s, x, y, o = {}) { s = String(s); for (const ch of s) used.add(ch); TQ.push({ s, x, y, o }); }
+function GLOW(x, y, r, rgb, a) { GQ.push({ x, y, r, rgb, a }); }
+
+/* ================= sprites ================= */
+const blink = seed => ((WT + seed * .37) % 3.9) < .12;
+function crit(x, y, o = {}) {
+  x = Math.round(x); y = Math.round(y - (o.hop || 0));
+  const c = o.c || C.sage, d = shade(c, -.4), hi = shade(c, .35);
+  const st = o.walk ? Math.sin(WT * 14 + x) > 0 : null;
+  alpha(o.a ?? 1, () => {
+    R(x - 3, y - 3, 1, st === true ? 2 : 3, d); R(x + 2, y - 3, 1, st === false ? 2 : 3, d);
+    R(x - 3, y - 5, 6, 2, shade(c, -.18));
+    const top = y - 12;
+    R(x - 5, top + 1, 10, 6, c); R(x - 4, top, 8, 1, hi); R(x - 4, top + 7, 8, 1, d);
+    R(x - 4, top + 1, 8, 5, "#16243a");
+    const ex = o.look ? Math.sign(o.look) : 0, e = o.eyes || "n", ec = o.ec || C.ice;
+    if (e === "sleep") { R(x - 3, top + 4, 2, 1, ec); R(x + 1, top + 4, 2, 1, ec); }
+    else if (e === "happy") { for (const b of [x - 3, x + 1]) { R(b, top + 3, 1, 1, ec); R(b + 1, top + 2, 1, 1, ec); R(b + 2, top + 3, 1, 1, ec); } }
+    else if (e === "wow") { R(x - 3 + ex, top + 2, 2, 3, ec); R(x + 1 + ex, top + 2, 2, 3, ec); }
+    else if (e === "x") { glyph("x", x - 4, top + 2, C.coral); glyph("x", x + 1, top + 2, C.coral); }
+    else { const b = blink(x); R(x - 2 + ex, top + 2 + (b ? 2 : 0), 1, b ? 1 : 2, ec); R(x + 1 + ex, top + 2 + (b ? 2 : 0), 1, b ? 1 : 2, ec); }
+    if (o.shades) R(x - 4, top + 2, 8, 2, "#05070d");
+    if (o.mask) R(x - 4, top + 4, 8, 2, "#d8d2e8");
+    if (o.ant) { R(x, top - 3, 1, 3, d); R(x - 1, top - 4, 3, 1, C.amber); }
+  });
+}
+function reqr(x, y, o = {}) {
+  x = Math.round(x); y = Math.round(y - (o.hop || 0));
+  const c = C.blue, d = "#41709e", hi = "#a8cdf0", st = o.walk ? Math.sin(WT * 14) > 0 : null;
+  R(x - 4, y - 2, 2, st === true ? 1 : 2, d); R(x + 2, y - 2, 2, st === false ? 1 : 2, d);
+  const top = y - 15;
+  R(x - 5, top, 10, 13, c); R(x - 6, top + 1, 12, 11, c); R(x - 5, top, 10, 1, hi); R(x - 6, top + 1, 1, 4, hi); R(x - 5, top + 12, 10, 1, d);
+  const b = blink(3), lk = o.look ? Math.sign(o.look) : 0;
+  R(x - 3 + lk, top + 4 + (b ? 2 : 0), 2, b ? 1 : 3, C.ink); R(x + 1 + lk, top + 4 + (b ? 2 : 0), 2, b ? 1 : 3, C.ink);
+  R(x - 5, top + 8, 2, 1, "#e98a9a"); R(x + 3, top + 8, 2, 1, "#e98a9a");
+  R(x - 3, top - 5, 6, 5, "#2b3550"); R(x - 5, top - 1, 10, 1, "#2b3550"); R(x - 3, top - 2, 6, 1, C.amber);
+}
+function orb(x, y, c = C.amber) { const b = Math.sin(WT * 3) * 1.2; disc(x, y + b, 3, c); R(x - 1, y - 2 + b, 1, 1, "#fff6d8"); GLOW(x, y + b, 14, "255,190,110", .5); }
+function lockSpr(cx, cy, c = C.gold) { cx = Math.round(cx); cy = Math.round(cy); R(cx - 3, cy - 9, 1, 4, "#c9c9d6"); R(cx + 3, cy - 9, 1, 4, "#c9c9d6"); R(cx - 2, cy - 10, 5, 1, "#c9c9d6"); bevel(cx - 4, cy - 5, 9, 7, c, "#ffeab0", "#b8862e"); R(cx, cy - 3, 1, 3, "#5a3e10"); }
+function iceBox(x, y, w, h, p, seed = 1) {
+  if (p <= 0) return; const fw = w * p;
+  alpha(.42, () => R(x, y, fw, h, C.ice));
+  const r = rng(seed); for (let k = 0; k < 9; k++) { const sx = x + r() * w, sy = y + r() * h, l = 3 + r() * 8; if (sx + l > x + fw) continue; alpha(.8, () => ln(sx, sy, sx + l, sy - l, "#ffffff")); }
+  if (p < 1) R(x + fw - 1, y, 1, h, "#ffffff");
+  else { R(x, y, w, 1, "#e6f6ff"); R(x, y, 1, h, "#e6f6ff"); R(x, y + h - 1, w, 1, "#6fa3c8"); R(x + w - 1, y, 1, h, "#6fa3c8"); }
+  GLOW(x + fw / 2, y + h / 2, Math.max(w, h) * .7, "160,215,250", .2 * p);
+}
+function hourglass(x, y, a, sand = "#f2d27a", frame = C.gold) {
+  x = Math.round(x); y = Math.round(y); const g = "#9fd0ee";
+  R(x, y, 5, 1, frame); R(x, y + 7, 5, 1, frame);
+  R(x, y + 1, 1, 2, g); R(x + 4, y + 1, 1, 2, g); R(x + 1, y + 3, 1, 2, g); R(x + 3, y + 3, 1, 2, g); R(x, y + 5, 1, 2, g); R(x + 4, y + 5, 1, 2, g);
+  const top = Math.round(clamp(a) * 2), bot = Math.round((1 - clamp(a)) * 2);
+  if (top > 0) R(x + 1, y + 3 - top, 3, top, sand); if (bot > 0) R(x + 1, y + 7 - bot, 3, bot, sand);
+  if (a > 0 && a < 1) R(x + 2, y + 4, 1, 1, sand);
+}
+function firework(cx, cy, t0, t, seed, cols) {
+  const u = t - t0; if (u < 0 || u > 2.1) return;
+  if (u < .4) { const y = lerp(GY, cy, E.out(u / .4)); R(cx, y, 1, 3, C.paper); R(cx, y + 3, 1, 2, C.amber); return; }
+  const v = u - .4, r = rng(seed);
+  for (let k = 0; k < 28; k++) { const ang = k / 28 * Math.PI * 2 + r() * .2, sp = 16 + r() * 18, al = 1 - v / 1.7; if (al <= 0) continue; const px = cx + Math.cos(ang) * sp * v, py = cy + Math.sin(ang) * sp * v + 14 * v * v; if (Math.sin(WT * 30 + k) > -.4) alpha(al, () => R(px, py, v < .3 ? 2 : 1, v < .3 ? 2 : 1, cols[k % cols.length])); }
+  if (v < .3) GLOW(cx, cy, 34, "255,220,150", .55 * (1 - v / .3));
+}
+function smoke(x, y, on, col = "#8a8fb0", seed = 0) { if (!on) return; for (let k = 0; k < 3; k++) { const u = (WT * .55 + k / 3 + seed * .13) % 1; alpha(1 - u, () => disc(x + Math.sin(u * 6 + k + seed) * 2, y - u * 16, 1 + u * 2.4, col)); } }
+function gearPx(x, y, rot, c) { const f = Math.floor(rot * 4) % 2; R(x - 1, y - 3, 3, 7, c); R(x - 3, y - 1, 7, 3, c); if (f) { R(x - 3, y - 3, 2, 2, c); R(x + 2, y - 3, 2, 2, c); R(x - 3, y + 2, 2, 2, c); R(x + 2, y + 2, 2, 2, c); } R(x, y, 1, 1, "#16243a"); }
+function coinPx(x, y, ph = 0) { const w = Math.max(1, Math.round(Math.abs(Math.cos(WT * 5 + ph)) * 3)); R(x - w, y - 3, 2 * w + 1, 7, C.gold); R(x - w, y - 3, 1, 7, "#fff1b8"); GLOW(x, y, 10, "255,210,100", .4); }
+
+/* ================= Clawd (the host) ================= */
+function clawd(o) {
+  const body = "#E8774A", hi = "#F59B6E", lo2 = "#C25B31", eye = "#2a140a";
+  const sq = o.squash || 0, bw = 24 + Math.round(sq * 4), bh = 16 - Math.round(sq * 3), legH = o.air ? 4 : 6;
+  const talkB = o.talk > .1 && Math.sin(WT * 20) > 0 ? 1 : 0;
+  const x = Math.round(o.x), bx = x - Math.round(bw / 2), by = Math.round(o.y) - legH - bh - talkB;
+  GLOW(x, by + bh / 2, 36, "255,130,72", .3);
+  if (o.jet) for (let k = 0; k < 10; k++) { const u = (WT * 2.6 + k / 10) % 1, dx = (o.dir < 0 ? 1 : -1); alpha(1 - u, () => R(x + dx * (8 + u * 30), by + bh + 2 + Math.sin(k * 7 + WT * 9) * 3, 2, 2, k % 2 ? C.gold : C.amber)); }
+  [2, 4, 7, 9].forEach((u, k) => { let h = legH; if (o.walk && ((k % 2 === 0) === (Math.sin(WT * 16) > 0))) h -= 2; if (o.air) h -= k % 2; R(bx + Math.round(u * bw / 12), by + bh, 2, h, body); });
+  R(bx, by, bw, bh, body); R(bx + 2, by, bw - 4, 1, hi); R(bx, by + bh - 1, bw, 1, lo2);
+  const put = (side, ux, uy, uw, uh) => R(side > 0 ? bx + bw + ux * 2 : bx - (ux + uw) * 2, by + uy * 2, uw * 2, uh * 2, body);
+  const ptSide = o.point && o.point.p > 0 ? (o.point.x >= x ? 1 : -1) : 0;
+  for (const side of [-1, 1]) {
+    let mode = "rest";
+    if (o.both) mode = "up"; else if (o.shrug) mode = "shrug";
+    else if (side === ptSide) mode = "point";
+    else if (o.out && side === (o.dir || 1)) mode = "out";
+    else if (o.wave && side === 1) mode = "wave";
+    else if (o.air) mode = "up";
+    const base = side > 0 ? 3 : 4, fl = o.talk > .1 && Math.sin(WT * 18 + side) > 0 ? 1 : 0;
+    if (mode === "up") { put(side, 0, 2, 1, 2); put(side, 1, 0, 1, 2); }
+    else if (mode === "wave") { if (Math.sin(WT * 12) > 0) { put(side, 0, 2, 1, 2); put(side, 1, 0, 1, 2); } else put(side, 0, 1, 2, 2); }
+    else if (mode === "shrug") { put(side, 0, 3, 1, 1); put(side, 1, 2, 1, 1); }
+    else if (mode === "point") { const len = Math.round(2 + 4 * o.point.p); if (o.point.y < by - 8) { put(side, 0, 2, 2, 2); put(side, 2, 0, Math.max(1, len - 2), 2); } else put(side, 0, base, len, 2); }
+    else if (mode === "out") { put(side, 0, base, 3, 2); R(side > 0 ? bx + bw + 6 : bx - 12, by + base * 2 - 1, 6, 5, "#9aa3b5"); R(side > 0 ? bx + bw + 11 : bx - 12, by + base * 2, 1, 3, C.gold); }
+    else put(side, 0, base - fl, 2, 2);
+  }
+  const lk = Math.max(-1, Math.min(1, Math.round(o.look ?? o.dir ?? 0)));
+  const ey = by + 4, b = blink(1.3);
+  for (const ex of [bx + 6 + lk, bx + bw - 8 + lk]) {
+    if (o.eyes === "happy") { R(ex - 1, ey + 3, 1, 1, eye); R(ex, ey + 2, 2, 1, eye); R(ex + 2, ey + 3, 1, 1, eye); }
+    else if (o.eyes === "wow") R(ex, ey - 1, 2, 6, eye);
+    else if (o.eyes === "shut") R(ex - 1, ey + 3, 4, 1, eye);
+    else if (b) R(ex, ey + 3, 2, 1, eye);
+    else R(ex, ey, 2, 4, eye);
+  }
+  if (o.point && o.point.p > .3) sparkle(o.point.x, o.point.y, C.amber, Math.sin(WT * 8) > 0);
+  return { top: by - 2 };
+}
+function mv(t, x0, y0, segs) {
+  let x = x0, y = y0, dir = 1, land = -9;
+  for (const [a, b, nx, ny, h = 0] of segs) {
+    if (t < a) break;
+    if (Math.abs(nx - x) > .5) dir = nx > x ? 1 : -1;
+    if (t < b) { const p = clamp((t - a) / (b - a)), e = h ? p : E.inOut(p); return { x: lerp(x, nx, e), y: lerp(y, ny, e) - (h ? 4 * h * p * (1 - p) : 0), dir, walk: !h && Math.abs(nx - x) > .5, air: !!h || (ny > y && !h && y < GY - 2), since: 9 }; }
+    if (h || y < GY - 2) land = b; x = nx; y = ny;
+  }
+  return { x, y, dir, walk: false, air: false, since: t - land };
+}
+const pt = (t, a, b, x, y) => (t > a && t < b) ? { x, y, p: E.out(P(t, a, a + .4)) * (1 - E.in(P(t, b - .35, b))) } : null;
+
+/* ================= background ================= */
+const STARS = (() => { const r = rng(9); return Array.from({ length: 70 }, () => ({ x: r() * 400, y: r() * 95, b: r() })); })();
+let HOLES = [];
+function bg(cam) {
+  const bands = ["#0a0f22", "#0d1328", "#10172f", "#141a36", "#181c3d", "#1d1e44", "#23204b", "#2b2350"];
+  bands.forEach((c, k) => { L.fillStyle = c; L.fillRect(0, k * 20, LW, 20); if (k) for (let x = k % 2; x < LW; x += 2) L.fillRect(x, k * 20 - 1, 1, 1); });
+  for (const s of STARS) { const sx = ((s.x - cam * .04) % 400 + 400) % 400 - 40; if (sx < 0 || sx > LW) continue; const tw = Math.sin(WT * 2 + s.b * 40); R(sx, s.y, 1, 1, tw > .7 ? "#ffffff" : tw > -.2 ? "#9fb4dd" : "#4a5a86"); if (tw > .93) sparkle(sx, s.y, "#cfe3ff"); }
+  disc(266, 26, 9, "#f2ead0"); disc(270, 23, 7, "#e3d9b8"); R(262, 24, 2, 2, "#d2c7a2"); R(268, 30, 3, 2, "#d2c7a2");
+  for (let sx = 0; sx < LW; sx += 2) { const wx = sx + cam * .15; const h = Math.round((26 + 10 * Math.sin(wx * .023) + 7 * Math.sin(wx * .061 + 1.3) + 3 * Math.sin(wx * .17)) / 2) * 2; L.fillStyle = "#1a2142"; L.fillRect(sx, 130 - h, 2, h + 20); }
+  for (let sx = 0; sx < LW; sx += 2) { const wx = sx + cam * .4; const h = Math.round((12 + 7 * Math.sin(wx * .031 + 2) + 4 * Math.sin(wx * .083)) / 2) * 2; L.fillStyle = "#212b4d"; L.fillRect(sx, 146 - h, 2, h + 4); if (hash(Math.floor(wx / 2)) % 37 === 0) { L.fillStyle = Math.sin(WT * 3 + wx) > 0 ? "#f2d27a" : "#c9a75a"; L.fillRect(sx, 146 - h - 3, 1, 1); } }
+}
+function ground(cam) {
+  for (let wx = Math.floor(cam) - 2; wx < cam + LW + 2; wx++) {
+    if (HOLES.some(([a, b]) => wx >= a && wx < b)) continue;
+    L.fillStyle = "#24365a"; L.fillRect(wx, GY, 1, LH - GY);
+    L.fillStyle = ((wx >> 2) & 1) ? "#5a86b4" : "#4d78a6"; L.fillRect(wx, GY, 1, 2);
+    if ((wx & 15) === 0) { L.fillStyle = "#1b2a47"; L.fillRect(wx, GY + 2, 1, LH); }
+    const hh = hash(wx); if (hh % 29 === 0) { L.fillStyle = "#3d5f8c"; L.fillRect(wx, GY + 7 + hh % 14, 2, 2); }
+    if (hh % 53 === 0) { L.fillStyle = "#3f8a72"; L.fillRect(wx, GY - 2, 1, 2); L.fillRect(wx + 1, GY - 1, 1, 1); }
+  }
+}
+
+/* =================================================================
+   WHITE-PAPER PROPS
+   ================================================================= */
+const S = [];
+const NC = ["#74C7A5", "#B3A8E6", "#7fd6d0"];
+const GLY5 = {
+  A: [" ### ", "#   #", "#   #", "#####", "#   #", "#   #", "#   #"],
+  C: [" ####", "#    ", "#    ", "#    ", "#    ", "#    ", " ####"],
+  L: ["#    ", "#    ", "#    ", "#    ", "#    ", "#    ", "#####"],
+  t: ["  #  ", "  #  ", "#####", "  #  ", "  #  ", "  #  ", "   ##"],
+};
+const LETCOL = ["#7fb8e8", "#74C7A5", "#B3A8E6", "#F2A65A"];
+const TITLE = (() => { const out = [], r = rng(4); "ACLt".split("").forEach((ch, li) => GLY5[ch].forEach((row, ry) => [...row].forEach((c, rx) => { if (c === "#") out.push({ x: 90 + li * 37 + rx * 6, y: 24 + ry * 6, col: LETCOL[li], ts: .1 + (6 - ry) * .16 + li * .05 + r() * .06 }); }))); return out; })();
+function titleBlocks(t) { for (const b of TITLE) { const p = P(t, b.ts, b.ts + .42); if (p <= 0) continue; let y = lerp(b.y - 160, b.y, E.in(p)); if (t > b.ts + .42 && t < b.ts + .52) y -= 1; bevel(b.x, y, 6, 6, b.col, shade(b.col, .4), shade(b.col, -.4)); } }
+
+function bar(x, y, w, p, c) { R(x, y, w, 3, "#0b0f1a"); R(x, y, w, 1, "#2a3656"); if (p > 0) R(x, y, Math.max(1, w * clamp(p)), 3, c); }
+function dash(x0, y0, x1, y1, c, ph = 0) {
+  const n = Math.max(1, Math.round(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
+  for (let k = 0; k <= n; k++) if (((k + Math.floor(ph)) & 3) < 2) R(lerp(x0, x1, k / n), lerp(y0, y1, k / n), 1, 1, c);
+}
+function dashBox(x0, y0, x1, y1, c, ph = 0) { dash(x0, y0, x1, y0, c, ph); dash(x0, y1, x1, y1, c, ph); dash(x0, y0, x0, y1, c, ph); dash(x1, y0, x1, y1, c, ph); }
+function head(x1, y1, ang, c) { for (const s of [-1, 1]) ln(x1, y1, x1 - Math.cos(ang + s * .55) * 4, y1 - Math.sin(ang + s * .55) * 4, c); }
+function arrow(x0, y0, x1, y1, c, p = 1) {
+  if (p <= 0) return;
+  const q = clamp(p); ln(x0, y0, lerp(x0, x1, q), lerp(y0, y1, q), c);
+  if (p >= 1) head(x1, y1, Math.atan2(y1 - y0, x1 - x0), c);
+}
+function curve(a, b, h, c, p = 1, tip = true) {
+  if (p <= 0) return;
+  const n = 28, m = Math.max(1, Math.round(n * clamp(p))); let prev = a;
+  for (let k = 1; k <= m; k++) { const q = arc(a, b, h, k / n); ln(prev.x, prev.y, q.x, q.y, c); prev = q; }
+  if (p >= 1 && tip) { const q = arc(a, b, h, .88); head(b.x, b.y, Math.atan2(b.y - q.y, b.x - q.x), c); }
+}
+function packet(a, b, u, h = 12, c = C.amber, rgb = "255,190,110") {
+  if (u <= 0 || u >= 1) return;
+  const q = arc(a, b, h, E.inOut(u)); disc(q.x, q.y, 2, c); R(q.x - 1, q.y - 1, 1, 1, "#fff6d8"); GLOW(q.x, q.y, 10, rgb, .55);
+}
+function label(s, x, y, o = {}) { TX(s, x, y, { color: "#b8c0cf", font: "sans", shadow: false, ...o, size: Math.round((o.size || 13) * 1.35) }); }
+function tile(x, y, s, o = {}) {
+  const w = o.w || 18, h = o.h || 10, c = o.c || "#2f3b5c", a = o.a ?? 1;
+  if (a <= 0) return;
+  const x0 = Math.round(x - w / 2), y0 = Math.round(y - h / 2);
+  alpha(a, () => {
+    bevel(x0, y0, w, h, c, shade(c, .35), shade(c, -.45));
+    if (o.hi) { const f = Math.sin(WT * 8) > 0 ? C.gold : C.amber; R(x0 - 2, y0 - 2, w + 4, 1, f); R(x0 - 2, y0 + h + 1, w + 4, 1, f); R(x0 - 2, y0 - 2, 1, h + 4, f); R(x0 + w + 1, y0 - 2, 1, h + 4, f); GLOW(x, y, 16, "255,200,110", .35); }
+  });
+  TX(s, x, y + .4, { size: Math.round((o.size || 15) * 1.12), color: o.tc || C.paper, a, font: o.font || "sans", shadow: false });
+}
+function node(x, k, o = {}) {
+  const y = o.y ?? GY, c = o.c || NC[k];
+  crit(x, y, { c, ...o });
+  if (o.lab !== false) TX(o.lab || "n" + (k + 1), x, y - 19 - (o.hop || 0), { font: "px", size: 12, color: c, shadow: false, a: o.a ?? 1 });
+}
+function cell(x, y, val, o = {}) {
+  const a = o.a ?? 1; if (a <= 0) return;
+  alpha(a, () => {
+    bevel(x - 6, y - 6, 12, 12, o.c || "#1d2747", "#3a4a78", "#0e1428");
+    if (o.glow) GLOW(x, y, 16, "255,210,110", .55 * o.glow);
+    if (val === "?") glyph("?", x - 1, y - 2, C.mute);
+    if (val === "x") glyph("x", x - 1, y - 1, C.coral);
+  });
+  if (val !== "?" && val !== "x" && val !== "") TX(val, x, y + .4, { size: 23, color: o.tc || C.gold, a, font: "fun", shadow: false });
+}
+function slot(x, y, a = 1, lit = false) { if (a <= 0) return; alpha(a, () => { R(x - 4, y - 4, 8, 8, "#0e1428"); dashBox(x - 4, y - 4, x + 4, y + 4, lit ? C.gold : "#5b6b9a", WT * 6); }); }
+function tape(x, y, t, c) {
+  for (let k = 0; k < 7; k++) { bevel(x - 14 + k * 4, y, 4, 4, "#1b2440", "#2f3c63", "#0e1428"); if (hash(k * 7 + Math.floor(t * 2) * 3) % 3 === 0) R(x - 13 + k * 4, y + 1, 2, 2, c); }
+  const hp = Math.floor(t * 2) % 7; R(x - 13 + hp * 4, y - 3, 2, 2, C.amber); R(x - 12 + hp * 4, y - 1, 1, 1, C.amber);
+}
+function pc(x, lit) {
+  const y = GY;
+  bevel(x + 8, y - 22, 9, 22, "#3a4560", "#55617f", "#262e44");
+  R(x + 10, y - 19, 5, 1, lit ? C.sage : "#2a3550"); R(x + 10, y - 16, 5, 1, "#262e44"); R(x + 10, y - 13, 5, 1, "#262e44");
+  bevel(x - 13, y - 31, 20, 15, "#4b5672", "#6b7799", "#30384f");
+  R(x - 11, y - 29, 16, 11, lit ? "#0f2236" : "#121827");
+  if (lit) { for (let k = 0; k < 3; k++) R(x - 9, y - 27 + k * 3, 3 + ((k * 5 + Math.floor(WT * 3)) % 9), 1, C.frost); GLOW(x - 3, y - 23, 14, "120,190,240", .3); }
+  R(x - 4, y - 16, 2, 5, "#30384f"); R(x - 8, y - 11, 10, 2, "#4b5672");
+  R(x - 13, y - 5, 20, 3, "#3a4560"); R(x - 12, y - 5, 18, 1, "#55617f");
+}
+function panel(x0, y0, x1, y1, a = 1) { if (a <= 0) return; alpha(a, () => { R(x0, y0, x1 - x0, y1 - y0, "#0b0f1a"); R(x0, y0, x1 - x0, 1, "#2a3656"); R(x0, y1 - 1, x1 - x0, 1, "#2a3656"); R(x0, y0, 1, y1 - y0, "#2a3656"); R(x1 - 1, y0, 1, y1 - y0, "#2a3656"); }); }
+function check(x, y, a = 1) { if (a > 0) alpha(a, () => glyph("v", x - 2, y - 2, C.sage)); }
+
+/* the example problem: z = b(x)·b(x) + 5·b(x), x = 3 */
+const TREE = [
+  { x: 140, y: 40, s: "+", w: 14 },
+  { x: 100, y: 62, s: "×", w: 14, p: 0 }, { x: 180, y: 62, s: "×", w: 14, p: 0 },
+  { x: 78, y: 86, s: "b(x)", w: 24, p: 1, b: 1 }, { x: 122, y: 86, s: "b(x)", w: 24, p: 1, b: 2 },
+  { x: 160, y: 86, s: "5", w: 12, p: 2 }, { x: 200, y: 86, s: "b(x)", w: 24, p: 2, b: 3 },
+];
+const TAGS = ["#6", "#4", "#5", "#2", "#2", "#3", "#2"];
+function drawTree(z, at, o = {}) {
+  TREE.forEach((n, k) => {
+    const a = at(k); if (a <= 0) return;
+    if (n.p !== undefined) { const pn = TREE[n.p]; alpha(a, () => ln(z + pn.x, pn.y + 5, z + n.x, n.y - 5, "#5b6b9a")); }
+    tile(z + n.x, n.y, n.s, { w: n.w, a, c: n.b ? "#3b3a6e" : "#2f3b5c", hi: o.hi && n.b && o.hi(n.b), size: n.b ? 14 : 16 });
+  });
+}
+
+/* ---- 0 · title ---- */
+S.push({
+  name: "白皮书小剧场", sub: "开场", ref: "要素问题与记忆化计算网络基础白皮书 1.0.1", dur: 12.6, mood: "intro",
+  fx: [...[0, 1, 2, 3, 4, 5, 6].map(k => [.55 + k * .16, "thunk"]), [2.3, "fall"], [2.75, "land"], [6.6, "jump"], [7.1, "land"], [9.6, "pop"]],
+  cues: [
+    { at: 3.4, b: "嗨！又见面啦～", say: "嗨！我是 Claude。这次带你看白皮书里的求解网络：一道题怎样交给一群电脑，又怎样让能共享的部分只算一次。" },
+    { at: 7.6, b: "从电脑说起！", say: "我们从一台电脑说起，一路走到伪 DAG、交付位置和全网的账本。走，开演！" },
+  ],
+  who(t) { const m = mv(t, 262, -40, [[2.3, 2.75, 262, GY], [6.6, 7.1, 262, GY, 10], [11.2, 12.4, 290, GY]]); return { ...m, wave: t > 3.3 && t < 5.6, eyes: (t > 3.3 && t < 5.6) || (t > 6.6 && t < 8) ? "happy" : "n", point: pt(t, 8.2, 10.6, 304, 130) }; },
+  draw(t) {
+    titleBlocks(t);
+    if (t > 1.9) { const r = rng(50); for (let k = 0; k < 12; k++) { const x = 84 + r() * 154, y = 16 + r() * 56, ph = r() * 9; if (Math.sin(WT * 3 + ph) > .75) sparkle(x, y, k % 3 ? C.paper : C.gold, Math.sin(WT * 3 + ph) > .93); } }
+    TX("要素问题与记忆化计算网络", 160, 84, { size: 30, a: P(t, 2, 2.8) });
+    TX("WHITE PAPER THEATER", 160, 97, { font: "px", size: 11, color: C.mute, a: P(t, 2.4, 3.2), shadow: false });
+    const sp = E.back(P(t, 9.6, 10.1));
+    if (sp > 0) { R(302, GY - 20 * sp, 2, 20 * sp, C.wood2); if (sp > .6) { bevel(292, GY - 24, 24, 9, C.wood, "#b07a54", C.wood2); TX("开演", 304, GY - 19.5, { size: 13, color: C.paper }); } }
+    for (const [x, c] of [[40, "#e6a0c4"], [58, C.gold], [212, "#e6a0c4"], [246, C.gold]]) { R(x, GY - 3, 1, 3, "#3f8a72"); R(x - 1, GY - 5, 3, 2, c); }
+  },
+});
+
+/* ---- 1 · computers and logical nodes ---- */
+S.push({
+  name: "电脑与逻辑节点", sub: "一台设备，几个节点", ref: "白皮书 §1.1、§3", dur: A + 15.6, mood: "main",
+  fx: [[A + 1, "powerup"], [A + 2, "pops"], [A + 6.8, "spin"], [A + 10.6, "ding"], [A + 12.6, "catch"]],
+  cues: [
+    { at: A + .3, b: "先看两台电脑", say: "先看两台电脑。白皮书里，真正承担求解的单位叫逻辑节点。" },
+    { at: A + 2.6, b: "一台能装好几个！", say: "一台物理设备可以承载多个逻辑节点：设备 A 上有 n1 和 n2，设备 B 上有 n3。" },
+    { at: A + 6.8, b: "确定，一步接一步", say: "每个逻辑节点都是一台确定性的图灵机，按共同语义执行指令，一步接一步。" },
+    { at: A + 10.6, b: "排队，不重叠", say: "同一个节点上安排的几次求解，执行区间互不重叠。逻辑节点数和底层真实的并行资源分开记。" },
+  ],
+  who(t) {
+    const z = Z(1), m = mv(t, z + 290, GY, [[A + .2, A + 1.6, z + 152, GY]]);
+    return { ...m, point: pt(t, A + .4, A + 2.4, z + 72, GY - 30) || pt(t, A + 2.8, A + 5.8, z + 214, GY - 30) || pt(t, A + 7, A + 9.8, z + 104, GY - 34) || pt(t, A + 10.8, A + 14, z + 112, GY - 46), eyes: t > A + 2.1 && t < A + 3.2 ? "wow" : t > A + 14 ? "happy" : "n", dir: m.walk ? m.dir : -1 };
+  },
+  draw(t) {
+    const z = Z(1);
+    alpha(P(t, A, A + .6), () => { dashBox(z + 24, GY - 40, z + 122, GY + 1, "#3a4a78", WT * 4); dashBox(z + 184, GY - 40, z + 254, GY + 1, "#3a4a78", WT * 4); });
+    pc(z + 72, t > A + 1); pc(z + 214, t > A + 1.2);
+    label("设备 A", z + 73, GY + 11); label("设备 B", z + 219, GY + 11);
+    const NX = [z + 40, z + 104, z + 242];
+    NX.forEach((x, k) => {
+      const t0 = A + 2 + k * .25; if (t < t0) return;
+      const u = P(t, t0, t0 + .45), src = k < 2 ? z + 72 : z + 214;
+      const q = arc({ x: src, y: GY - 22 }, { x, y: GY }, 16, E.out(u));
+      node(q.x, k, { y: q.y, eyes: t < t0 + .7 ? "wow" : "n", look: k === 2 ? -1 : 0 });
+      if (u < 1) sparkle(q.x, q.y - 14, C.gold, true);
+    });
+    if (t > A + 6.8) NX.forEach((x, k) => alpha(P(t, A + 6.8 + k * .15, A + 7.3 + k * .15), () => tape(x, GY - 34, t * (1 + k * .3) + k, NC[k])));
+    if (t > A + 7.2) label("确定性图灵机", z + 150, 24, { size: 17, color: C.frost, font: "fun", a: P(t, A + 7.2, A + 7.8) });
+    if (t > A + 10.4) {
+      const x = z + 104, y = GY - 50, a = P(t, A + 10.4, A + 10.8), sw = P(t, A + 12.6, A + 13.1);
+      alpha(a, () => {
+        if (sw < 1) pop(x - 6, y, 1 - sw, () => bevel(x - 9, y - 3, 7, 7, C.amber, "#ffd9a6", "#b8743a"));
+        const jx = lerp(x + 6, x - 6, E.inOut(sw)); bevel(jx - 3, y - 3, 7, 7, C.violet, "#d9d2ff", "#7a6fb0");
+        bar(x - 14, y + 7, 18, sw < 1 ? P(t, A + 10.8, A + 12.6) : P(t, A + 13.1, A + 15.4), C.sage);
+        gearPx(x + 12, y + 1, WT * 3, C.sage);
+      });
+      label("一次只做一件", x + 2, y - 11, { a, size: 13 });
+    }
+  },
+});
+
+/* ---- 2 · the solving network ---- */
+S.push({
+  name: "连成求解网络", sub: "本地读 · 逐跳送", ref: "白皮书 §5、§6.1", dur: A + 16, mood: "main",
+  fx: [[A + .6, "build"], [A + 4.2, "pop"], [A + 6.8, "catch"], [A + 7.6, "coin"], [A + 10.8, "whoosh"], [A + 11.6, "coin"], [A + 12.4, "coin"]],
+  cues: [
+    { at: A + .3, b: "连起来！", say: "节点之间连成一张局部伪全连通图：路径可用、沿途按约定转发，就能直接或经中继交换信息。" },
+    { at: A + 4, b: "中继只管转发", say: "中继节点可以只负责转发，不承担这道题的求解。" },
+    { at: A + 7, b: "同机：本地读", say: "同一台设备上的依赖可以直接传值。参考计价里，本地读写 1 个词算 1 + 1 = 2 步。" },
+    { at: A + 11, b: "过网：按跳数算", say: "要过网就按跳数算：1 个词的消息每跳 4 + 1×(1 + 1) = 6 步，两跳就是 12 步。这些都记进全网的账。" },
+  ],
+  who(t) { const z = Z(2), m = mv(t, z + 302, GY, []); return { ...m, dir: -1, point: pt(t, A + .5, A + 3.6, z + 160, GY - 44) || pt(t, A + 7.2, A + 9.8, z + 62, GY - 30) || pt(t, A + 11.2, A + 14.6, z + 252, GY - 24), eyes: t > A + 12.5 ? "happy" : "n" }; },
+  draw(t) {
+    const z = Z(2), H = [{ x: z + 40, y: GY - 8 }, { x: z + 84, y: GY - 8 }, { x: z + 160, y: GY - 44 }, { x: z + 252, y: GY - 8 }];
+    dashBox(z + 22, GY - 34, z + 104, GY + 1, "#3a4a78", WT * 4); dashBox(z + 230, GY - 34, z + 276, GY + 1, "#3a4a78", WT * 4);
+    label("设备 A", z + 63, GY + 11); label("设备 B", z + 253, GY + 11);
+    bevel(z + 146, GY - 36, 28, 4, C.stone); R(z + 149, GY - 32, 2, 32, "#3d4659"); R(z + 169, GY - 32, 2, 32, "#3d4659");
+    [[0, 1, C.sage], [1, 2, C.frost], [2, 3, C.frost], [0, 2, C.frost]].forEach(([i, j, c], k) => {
+      const p = P(t, A + .5 + k * .45, A + 1.1 + k * .45); if (p <= 0) return;
+      if (i === 0 && j === 1) ln(H[i].x, H[i].y, lerp(H[i].x, H[j].x, p), lerp(H[i].y, H[j].y, p), c);
+      else { const ex = lerp(H[i].x, H[j].x, p), ey = lerp(H[i].y, H[j].y, p); dash(H[i].x, H[i].y, ex, ey, c, WT * 6); }
+    });
+    node(z + 40, 0); node(z + 84, 1); node(z + 160, 0, { y: GY - 36, c: "#9aa3b5", lab: "RELAY" }); node(z + 252, 2, { lab: "n3", look: -1 });
+    if (t > A + 4) label("中继", z + 160, GY - 66, { size: 14, color: "#c3c9d6", a: P(t, A + 4, A + 4.4) });
+    packet(H[0], H[1], P(t, A + 6.8, A + 7.6), 8);
+    if (t > A + 7.4) label("本地读写 1 词：1 + 1 = 2 步", z + 62, GY - 46, { size: 13, color: C.sage, a: P(t, A + 7.4, A + 7.8) });
+    packet(H[0], H[2], P(t, A + 10.8, A + 11.6), 10); packet(H[2], H[3], P(t, A + 11.6, A + 12.4), 10);
+    if (t > A + 11.4) label("每跳 4 + 1×(1 + 1) = 6 步", z + 196, GY - 76, { size: 13, color: C.amber, a: P(t, A + 11.4, A + 11.8) });
+    if (t > A + 12.5) label("两跳合计 12 步", z + 252, GY - 30, { size: 13, color: C.amber, a: P(t, A + 12.5, A + 12.9) });
+    const steps = t < A + 7.6 ? 0 : t < A + 11.6 ? 2 : t < A + 12.4 ? 8 : 14;
+    panel(z + 128, 8, z + 192, 28, P(t, A + 6.4, A + 6.8));
+    if (t > A + 6.4) { label("全网步数", z + 160, 13, { size: 11, a: P(t, A + 6.4, A + 6.8) }); TX(String(steps), z + 160, 22, { font: "px", size: 15, color: C.gold, shadow: false, a: P(t, A + 6.4, A + 6.8) }); }
+  },
+});
+
+/* ---- 3 · a problem and its construction tree ---- */
+S.push({
+  name: "一道题，一棵树", sub: "构造树与出现位置", ref: "白皮书 §2", dur: A + 15.4, mood: "main",
+  fx: [[A + .4, "pop"], [A + 3.6, "build"], [A + 8, "chime"], [A + 11.4, "stamp"]],
+  cues: [
+    { at: A + .3, b: "来道题！", say: "来一道题：求 z = b(x)·b(x) + 5·b(x)，这次 x = 3。b 代表一段要花些步数的计算。" },
+    { at: A + 3.6, b: "先画构造树", say: "按形成规则把题目拆成构造树：每个节点连到它的直接子式，一层层拆到底。" },
+    { at: A + 8, b: "同一子式，三个位置", say: "b(x) 写了三处，树上就有三个出现位置。每个位置都记着结果交给谁、用在哪个槽。" },
+    { at: A + 11.4, b: "要素 = (ψ, I, O)", say: "选作独立求解单位的表达式叫要素，记作 b = (ψ, I, O)：ψ 是子式，I 是输入，O 是要交付的输出。" },
+  ],
+  who(t) { const z = Z(3), m = mv(t, z + 292, GY, []); return { ...m, dir: -1, point: pt(t, A + 3.8, A + 6.6, z + 200, 62) || pt(t, A + 8.2, A + 10.8, z + 212, 86), eyes: t > A + 11.6 ? "happy" : "n" }; },
+  draw(t) {
+    const z = Z(3);
+    panel(z + 44, 6, z + 236, 24, P(t, A + .2, A + .6));
+    TX("z = b(x)·b(x) + 5·b(x)    x = 3", z + 140, 15, { size: 20, font: "sans", color: C.paper, a: P(t, A + .3, A + .9), shadow: false });
+    drawTree(z, k => P(t, A + 3.6 + (k === 0 ? 0 : k < 3 ? .5 : 1 + (k - 3) * .2), A + 4.1 + (k === 0 ? 0 : k < 3 ? .5 : 1 + (k - 3) * .2)), { hi: () => t > A + 8 && t < A + 11.2 });
+    if (t > A + 8) ["①", "②", "③"].forEach((s, k) => { const n = TREE[[3, 4, 6][k]]; label(s, z + n.x, n.y + 12, { size: 14, color: C.gold, a: P(t, A + 8 + k * .2, A + 8.4 + k * .2) }); });
+    if (t > A + 4) label("z", z + 158, 40, { size: 15, color: C.frost, a: P(t, A + 4, A + 4.4) });
+    const ca = P(t, A + 11.4, A + 11.9);
+    if (ca > 0) {
+      panel(z + 34, 108, z + 246, 142, ca);
+      TX("要素 b = (ψ, I, O)", z + 140, 117, { size: 18, font: "fun", color: C.gold, a: ca, shadow: false });
+      label("ψ：子式    I：输入 {x}    O：交付的输出 {y}", z + 140, 132, { size: 13, color: C.paper, a: ca });
+    }
+  },
+});
+
+/* ---- 4 · offline discovery ---- */
+S.push({
+  name: "离线发现要素", sub: "自底向上编号", ref: "白皮书 §4.3（C1–C3）", dur: A + 15.6, mood: "main",
+  fx: [[A + .4, "pop"], [A + 3.6, "reveal"], [A + 8, "powerup"], [A + 11.6, "chest"]],
+  cues: [
+    { at: A + .3, b: "动手前先发现", say: "动手之前，先离线发现要素集合 B。求解时直接用定好的 B，不在热路径上临时探查。" },
+    { at: A + 3.6, b: "自底向上编号", say: "做法之一是自底向上的结构值编号：结构相同、输入来自同一绑定的子式，拿到同一个编号。" },
+    { at: A + 8, b: "三处都是 #2！", say: "三处 b(x) 都拿到 #2，全部出现位置都保留下来。散列只用来找候选，归类前要精确确认。" },
+    { at: A + 11.6, b: "B 定下来了", say: "于是 b 进入 B。共享以后，b 的读取次数按消费它的槽位计：这里一共三个槽。" },
+  ],
+  who(t) { const z = Z(4), m = mv(t, z + 292, GY, []); return { ...m, dir: -1, point: pt(t, A + 8.2, A + 10.8, z + 200, 80) || pt(t, A + 11.8, A + 14.2, z + 140, 124), eyes: t > A + 8 && t < A + 9 ? "wow" : t > A + 12 ? "happy" : "n" }; },
+  draw(t) {
+    const z = Z(4);
+    R(z + 28, GY - 22, 2, 22, C.wood2); bevel(z + 10, GY - 34, 40, 12, C.wood, "#b07a54", C.wood2); TX("离线发现", z + 30, GY - 28, { size: 13, color: C.paper, shadow: false });
+    drawTree(z, () => 1, { hi: b => t > A + 8 && t < A + 11.4 });
+    const sy = lerp(100, 30, P(t, A + 3.6, A + 7.4));
+    if (t > A + 3.6 && t < A + 7.6) { alpha(.6, () => { R(z + 60, sy, 160, 1, C.frost); }); GLOW(z + 140, sy, 30, "160,215,250", .25); }
+    TREE.forEach((n, k) => { if (t > A + 3.6 && sy < n.y + 2) { const isB = !!n.b, a = P(t, A + 3.6 + (100 - n.y) / 70 * 3.8, A + 4 + (100 - n.y) / 70 * 3.8); TX(TAGS[k], z + n.x + n.w / 2 + 8, n.y - 7, { font: "px", size: 12, color: isB && t > A + 8 ? C.gold : C.frost, shadow: false, a }); } });
+    if (t > A + 4.2) label("x → #1（输入按绑定来源构键）", z + 140, 104, { size: 13, color: C.frost, a: P(t, A + 4.2, A + 4.6) });
+    if (t > A + 11.6) {
+      const a = P(t, A + 11.6, A + 12);
+      [3, 4, 6].forEach((k, j) => { const n = TREE[k]; alpha(a * .8, () => dash(z + n.x, n.y + 6, z + 140, 120, C.gold, WT * 6)); });
+      alpha(a, () => { bevel(z + 126, 118, 28, 16, "#3b3a6e", "#6b69b0", "#25244a"); });
+      TX("B", z + 140, 126, { font: "px", size: 16, color: C.gold, a, shadow: false });
+      label("B = { b }，三个消费槽", z + 140, 141, { size: 13, color: C.gold, a });
+    }
+  },
+});
+
+/* ---- 5 · pseudo-DAG ---- */
+const DG = { s: { x: 48, y: 72 }, u: { x: 140, y: 50 }, v: { x: 140, y: 98 }, k: { x: 92, y: 122 }, z: { x: 232, y: 74 } };
+S.push({
+  name: "伪 DAG", sub: "从输出往回展开", ref: "白皮书 §3.1", dur: A + 15.4, mood: "main",
+  fx: [[A + 1.6, "pop"], [A + 3.8, "split"], [A + 6, "split"], [A + 11.4, "chime"]],
+  cues: [
+    { at: A + .3, b: "从要的答案出发", say: "排程从所需的输出 z 出发，逆着数据依赖去找前置结果。" },
+    { at: A + 3.8, b: "要 u 和 v", say: "z 要 u 和 v，u 和 v 又都要 b(3)。只展开眼下需要的依赖，所以总步数还不知道也能往前推。" },
+    { at: A + 8, b: "箭头顺着数据走", say: "图里的箭头一律顺着数据供给方向：从提供答案的上游，指向使用答案的下游。" },
+    { at: A + 11.4, b: "这就是伪 DAG", say: "这种按需展开的组织叫伪 DAG：分支由当次输入选择，循环还能再次激活同一个构造位置。" },
+  ],
+  who(t) { const z = Z(5), m = mv(t, z + 292, GY, []); return { ...m, dir: -1, point: pt(t, A + .5, A + 3.4, z + 232, 74) || pt(t, A + 6.2, A + 7.8, z + 48, 72), eyes: t > A + 11.6 ? "happy" : "n" }; },
+  draw(t) {
+    const z = Z(5), p = k => ({ x: z + DG[k].x, y: DG[k].y });
+    const e1 = P(t, A + 3.8, A + 4.6), e2 = P(t, A + 6, A + 7);
+    const ec = C.frost;
+    curve({ x: p("u").x + 12, y: p("u").y }, { x: p("z").x - 12, y: p("z").y - 2 }, 6, ec, e1);
+    curve({ x: p("v").x + 12, y: p("v").y }, { x: p("z").x - 12, y: p("z").y + 2 }, -6, ec, e1);
+    curve({ x: p("s").x + 14, y: p("s").y - 3 }, { x: p("u").x - 12, y: p("u").y - 2 }, 10, ec, e2);
+    curve({ x: p("s").x + 14, y: p("s").y }, { x: p("u").x - 12, y: p("u").y + 2 }, 2, ec, e2);
+    curve({ x: p("s").x + 14, y: p("s").y + 3 }, { x: p("v").x - 12, y: p("v").y - 2 }, -6, ec, e2);
+    curve({ x: p("k").x + 7, y: p("k").y - 3 }, { x: p("v").x - 12, y: p("v").y + 3 }, 4, ec, e2);
+    tile(p("z").x, p("z").y, "z：+", { w: 24, a: P(t, A + 1.6, A + 2), hi: t > A + 1.6 && t < A + 3.6 });
+    if (t > A + 1.6 && t < A + 4.4) alpha(1 - P(t, A + 3.8, A + 4.4), () => pbub(p("z").x + 16, p("z").y - 12, "?", 1));
+    tile(p("u").x, p("u").y, "u：×", { w: 24, a: P(t, A + 3.8, A + 4.2) });
+    tile(p("v").x, p("v").y, "v：×", { w: 24, a: P(t, A + 3.8, A + 4.2) });
+    tile(p("s").x, p("s").y, "b(3)", { w: 26, c: "#3b3a6e", a: P(t, A + 6, A + 6.4), hi: t > A + 6 && t < A + 7.8 });
+    tile(p("k").x, p("k").y, "5", { w: 12, a: P(t, A + 6, A + 6.4) });
+    if (t > A + 6.4) label("要素状态 (b, x = 3)", p("s").x, p("s").y + 14, { size: 12, color: C.violet, a: P(t, A + 6.4, A + 6.8) });
+    if (t > A + 8) label("箭头 = 数据供给方向（上游 → 下游）", z + 150, 140, { size: 14, color: C.frost, a: P(t, A + 8, A + 8.4) });
+    if (t > A + 11.4) TX("伪 DAG：按需展开", z + 140, 20, { size: 20, font: "fun", color: C.gold, a: P(t, A + 11.4, A + 11.9), shadow: false });
+  },
+});
+
+/* ---- shared layout for 6–7 ---- */
+const L6 = { n1: 44, n2: 118, n3: 222, l: { x: 44, y: 92 }, s1: { x: 110, y: 100 }, s2: { x: 126, y: 100 }, s3: { x: 222, y: 100 } };
+function devices(z) {
+  dashBox(z + 20, GY - 34, z + 150, GY + 1, "#3a4a78", WT * 4); dashBox(z + 192, GY - 34, z + 254, GY + 1, "#3a4a78", WT * 4);
+  label("设备 A", z + 85, GY + 11); label("设备 B", z + 223, GY + 11);
+}
+
+/* ---- 6 · state compression ---- */
+S.push({
+  name: "先定交付位置", sub: "状态压缩", ref: "白皮书 §3.2、§5", dur: A + 14.4, mood: "main",
+  fx: [[A + .4, "lock"], [A + 4, "zoom"], [A + 4.8, "check"], [A + 8.6, "chime"]],
+  cues: [
+    { at: A + .3, b: "先定放在哪", say: "规划时，先决定 b(3) 的答案将在哪里可用：放进 n1 上的一个交付位置 L。" },
+    { at: A + 4, b: "值还不知道！", say: "这时 b(3) 的值还没算出来，可三个槽位已经都指向 L。白皮书把这种做法叫状态压缩。" },
+    { at: A + 8.6, b: "定向送，不广播", say: "从上游看，计划指定把结果交到哪；从下游看，计划指定从哪取输入。这样就省掉了为找答案而做的广播。" },
+  ],
+  who(t) { const z = Z(6), m = mv(t, z + 296, GY, []); return { ...m, dir: -1, point: pt(t, A + .5, A + 3.4, z + 44, 92) || pt(t, A + 4.2, A + 7.6, z + 222, 100), eyes: t > A + 9 ? "happy" : "n" }; },
+  draw(t) {
+    const z = Z(6);
+    devices(z); node(z + L6.n1, 0); node(z + L6.n2, 1); node(z + L6.n3, 2, { look: -1 });
+    const la = P(t, A + .3, A + .8);
+    cell(z + L6.l.x, L6.l.y, "?", { a: la, glow: la * (.5 + .5 * Math.sin(WT * 4)) });
+    if (la > 0) { label("交付位置 L", z + L6.l.x, 76, { size: 14, color: C.gold, a: la }); label("(b, 3)", z + L6.l.x, 106, { size: 12, color: C.violet, a: la }); }
+    const sa = P(t, A + 3.6, A + 4);
+    [L6.s1, L6.s2, L6.s3].forEach((s, k) => {
+      slot(z + s.x, s.y, sa, t > A + 4.8);
+      const pa = P(t, A + 4 + k * .25, A + 4.6 + k * .25);
+      if (pa > 0) curve({ x: z + s.x, y: s.y - 5 }, { x: z + L6.l.x + 7, y: L6.l.y - 2 }, 12 + k * 6, C.amber, pa);
+    });
+    if (sa > 0) { label("u 的两个槽", z + 118, 112, { size: 12, a: sa }); label("v 的槽", z + 222, 112, { size: 12, a: sa }); }
+    if (t > A + 8.6) { const a = P(t, A + 8.6, A + 9); label("上游：送到 L", z + 70, 40, { size: 14, color: C.sage, a }); label("下游：从 L 取", z + 186, 40, { size: 14, color: C.frost, a }); }
+  },
+});
+
+/* ---- 7 · solve once, deliver ---- */
+S.push({
+  name: "只算一次", sub: "按位置交付", ref: "白皮书 §3.2、§6", dur: A + 16, mood: "main",
+  fx: [[A + .4, "spin"], [A + 4, "ding"], [A + 5, "catch"], [A + 5.6, "catch"], [A + 6.6, "pop"], [A + 8.6, "whoosh"], [A + 9.8, "pop"], [A + 10.2, "whoosh"], [A + 11.6, "fanfare"], [A + 12.4, "coin"]],
+  cues: [
+    { at: A + .3, b: "n1 开算！", say: "执行开始。n1 只算一次 b(3)，算完把 4 写进交付位置 L。" },
+    { at: A + 5, b: "同机直接读", say: "n2 和 n1 在同一台设备上，两个槽位直接本地读取，算出 u = 16。" },
+    { at: A + 8.6, b: "过网送一跳", say: "n3 在设备 B 上，答案经一跳送过去，算出 v = 20；v 再送回 n2，得到 z = 36。" },
+    { at: A + 12.4, b: "b 只算了一次！", say: "原路径要把 b(3) 算三次，现在只算一次。共享的求解只计一次，读取和传送按实际发生计步。" },
+  ],
+  who(t) { const z = Z(7), m = mv(t, z + 296, GY, []); return { ...m, dir: -1, point: pt(t, A + .5, A + 3.8, z + 44, 66) || pt(t, A + 8.8, A + 10.8, z + 222, 78), eyes: t > A + 11.6 ? "happy" : "n" }; },
+  draw(t) {
+    const z = Z(7), LOC = { x: z + L6.l.x, y: L6.l.y };
+    devices(z);
+    const busy = t > A + .3 && t < A + 4;
+    node(z + L6.n1, 0, { eyes: busy ? "n" : t > A + 4 ? "happy" : "n" }); node(z + L6.n2, 1); node(z + L6.n3, 2, { look: -1 });
+    if (busy) { gearPx(z + L6.n1 + 12, GY - 22, WT * 4, C.sage); bar(z + L6.n1 - 10, 110, 20, P(t, A + .3, A + 4), C.sage); }
+    const steps = Math.round(33 * P(t, A + .3, A + 4));
+    if (t > A + .3) label(`b(3)：${steps} 步`, z + L6.n1, 64, { size: 14, color: t > A + 4 ? C.gold : C.paper });
+    cell(LOC.x, LOC.y, t > A + 4 ? "4" : "?", { glow: t > A + 4 ? 1 - P(t, A + 4.6, A + 6) * .6 : 0 });
+    [L6.s1, L6.s2].forEach((s, k) => { slot(z + s.x, s.y, 1, t > A + 5.6 + k * .6); packet(LOC, { x: z + s.x, y: s.y }, P(t, A + 5 + k * .6, A + 5.6 + k * .6), 10); });
+    slot(z + L6.s3.x, L6.s3.y, 1, t > A + 9.6);
+    if (t > A + 5.2) label("本地读", z + 80, 84, { size: 12, color: C.sage, a: P(t, A + 5.2, A + 5.6) * (1 - P(t, A + 8, A + 8.4)) });
+    packet(LOC, { x: z + L6.s3.x, y: L6.s3.y }, P(t, A + 8.6, A + 9.6), 34);
+    if (t > A + 8.8) label("1 跳", z + 150, 56, { size: 12, color: C.amber, a: P(t, A + 8.8, A + 9.2) * (1 - P(t, A + 10, A + 10.4)) });
+    tile(z + L6.n2, 80, "u = 16", { w: 34, a: P(t, A + 6.6, A + 7) });
+    tile(z + L6.n3, 80, "v = 20", { w: 34, a: P(t, A + 9.8, A + 10.2) });
+    packet({ x: z + L6.n3, y: 74 }, { x: z + L6.n2 + 18, y: 60 }, P(t, A + 10.2, A + 11.2), 20, C.frost, "160,215,250");
+    tile(z + L6.n2, 58, "z = 36", { w: 34, c: "#5a4a2a", tc: C.gold, a: P(t, A + 11.6, A + 12), hi: t > A + 11.6 && t < A + 12.8 });
+    if (t > A + 11.6 && t < A + 13) for (let k = 0; k < 4; k++) sparkle(z + L6.n2 - 20 + k * 13, 48 + Math.sin(WT * 6 + k) * 3, C.gold, true);
+    if (t > A + 12.4) { panel(z + 40, 8, z + 240, 30, P(t, A + 12.4, A + 12.8)); label("b(3) 的求解：原路径 3 次 → 共享后 1 次", z + 140, 19, { size: 15, color: C.gold, a: P(t, A + 12.4, A + 12.8) }); }
+  },
+});
+
+/* ---- 8 · register or fetch ---- */
+S.push({
+  name: "登记或取答案", sub: "在办项直接接入", ref: "白皮书 §3.2（C6、C7）", dur: A + 16.2, mood: "main",
+  fx: [[A + .4, "spin"], [A + 1.2, "jump"], [A + 3.8, "whoosh"], [A + 5, "stamp"], [A + 9, "ding"], [A + 9.4, "catch"], [A + 10.4, "check"], [A + 11.6, "chime"]],
+  cues: [
+    { at: A + .3, b: "又来一个需求", say: "任务里又冒出一处需求 Q，也要 b(3)。这时 n1 还在算。" },
+    { at: A + 3.8, b: "登记或取答案", say: "Q 向记录持有者 n1 发一次“登记或取答案”。持有者把它和完成发布按本地顺序串行处理。" },
+    { at: A + 7.4, b: "在办？先登记", say: "请求先到，就在同一次处理里确认在办、登记 Q 的槽；算完时，向所有已登记的槽交付。" },
+    { at: A + 11.6, b: "接入，不用判环", say: "前提是求值纯、确定、原路径能终止，求值与交付不靠 Q 推进，等候也不占住节点。满足这些，Q 直接接入，省去逐次判环。" },
+  ],
+  who(t) { const z = Z(8), m = mv(t, z + 300, GY, []); return { ...m, dir: -1, point: pt(t, A + 4, A + 7, z + 120, 60) || pt(t, A + 7.6, A + 10.6, z + 72, 80), eyes: t > A + 10.4 ? "happy" : "n" }; },
+  draw(t) {
+    const z = Z(8), done = t > A + 9;
+    node(z + 60, 0, { eyes: done ? "happy" : "n" });
+    if (!done && t > A + .3) { gearPx(z + 74, GY - 22, WT * 4, C.sage); bar(z + 48, GY - 30, 24, P(t, A + .3, A + 9), C.sage); }
+    panel(z + 14, 36, z + 124, 96);
+    label("状态键", z + 42, 44, { size: 12 }); label("记录", z + 96, 44, { size: 12 }); R(z + 16, 50, 106, 1, "#2a3656");
+    label("(b, 3)", z + 42, 60, { size: 14, color: C.violet });
+    if (done) TX("4", z + 96, 60, { size: 17, font: "fun", color: C.gold, shadow: false });
+    else { label("在办", z + 92, 60, { size: 14, color: C.amber }); gearPx(z + 110, 60, WT * 4, C.amber); }
+    label("已登记", z + 42, 78, { size: 12 });
+    label("u1 u2 v", z + 88, 78, { size: 13, color: C.paper });
+    if (t > A + 5) { const a = P(t, A + 5, A + 5.4); label("Q", z + 113, 78, { size: 14, color: "#e6a0c4", a }); if (t < A + 6) sparkle(z + 113, 70, C.gold, true); }
+    const qx = lerp(z + 270, z + 206, E.inOut(P(t, A + .6, A + 1.8)));
+    node(qx, 0, { c: "#e6a0c4", lab: "Q", look: -1, walk: t > A + .6 && t < A + 1.8, eyes: t > A + 10.4 ? "happy" : "n" });
+    packet({ x: z + 200, y: GY - 14 }, { x: z + 120, y: 70 }, P(t, A + 3.8, A + 4.8), 24);
+    if (t > A + 3.6 && t < A + 6) label("登记或取答案", z + 186, GY - 38, { size: 13, color: C.amber, a: P(t, A + 3.6, A + 4) * (1 - P(t, A + 5.6, A + 6)) });
+    packet({ x: z + 70, y: GY - 14 }, { x: z + 200, y: GY - 14 }, P(t, A + 9.4, A + 10.4), 26, C.gold, "255,210,110");
+    if (t > A + 11.6) {
+      const a = P(t, A + 11.6, A + 12); panel(z + 150, 20, z + 304, 70, a);
+      ["求值纯、确定，原路径能终止", "求值与交付不靠 Q 推进", "等候不占住节点"].forEach((s, k) => { const ak = P(t, A + 11.8 + k * .4, A + 12.2 + k * .4); check(z + 160, 31 + k * 13, ak); label(s, z + 168, 31 + k * 13, { size: 12, color: C.paper, align: "left", a: ak }); });
+    }
+  },
+});
+
+/* ---- 9 · loops carry references ---- */
+const UPD = [1, 1, 0, 0, 1, 0, 1, 1];
+const RT = k => A + 3.4 + k * 1;
+const SX = k => 40 + k * 26;
+function refAt(t) { let ref = -1; for (let k = 0; k < 8; k++) if (t >= RT(k) + .3 && UPD[k]) ref = k; return ref; }
+S.push({
+  name: "循环里的引用", sub: "像 SSA 的 φ", ref: "白皮书 §3.2（C5）", dur: A + 17, mood: "main",
+  fx: [...UPD.map((u, k) => [RT(k), u ? "pop" : "bonk"]), [RT(6) + .2, "chime"], [A + 12.4, "coin"]],
+  cues: [
+    { at: A + .3, b: "循环来了", say: "再看循环里的条件累加：每一轮可能加一次，也可能跳过。" },
+    { at: A + 3, b: "引用跟着走", say: "规划期只定一条规则：真加了，引用就改指这一轮的产出；跳过了，就沿用原来的引用。" },
+    { at: RT(6) - .2, b: "第 7 轮读第 5 轮", say: "第 5 轮更新、第 6 轮跳过，所以第 7 轮累加读到的是第 5 轮的产出。这和 SSA 的 φ 指令是一个道理。" },
+    { at: A + 12.4, b: "退出交当前值", say: "退出时交付引用当前指向的值；一次都没加，它就还指着初值。只要固定几个引用就够，两次更新隔多少轮都行。" },
+  ],
+  who(t) { const z = Z(9), m = mv(t, z + 298, GY, []); return { ...m, dir: -1, point: pt(t, RT(6) - .1, RT(6) + 2, z + SX(5), GY - 20), eyes: t > A + 12.6 ? "happy" : "n" }; },
+  draw(t) {
+    const z = Z(9);
+    tile(z + 16, GY - 8, "0", { w: 12, h: 12, c: "#2f3b5c", size: 16 }); label("初值", z + 16, GY + 8, { size: 12 });
+    let acc = 0; const val = [];
+    for (let k = 0; k < 8; k++) { if (UPD[k]) acc += 3; val.push(acc); }
+    for (let k = 0; k < 8; k++) {
+      const x = z + SX(k); bevel(x - 8, GY - 3, 16, 3, C.stone); TX(String(k + 1), x, GY + 8, { font: "px", size: 12, color: "#b8c0cf", shadow: false });
+      if (t < RT(k)) continue;
+      if (UPD[k]) { const s = E.back(P(t, RT(k), RT(k) + .35)); tile(x, GY - 9, String(val[k]), { w: 14, h: 11, c: "#2f5a4c", a: clamp(s), size: 15 }); }
+      else label("跳过", x, GY - 10, { size: 12, color: "#6b7590", a: P(t, RT(k), RT(k) + .3) });
+    }
+    if (t > RT(6) - .1 && t < RT(6) + 2.4) {
+      const a = P(t, RT(6) - .1, RT(6) + .3) * (1 - P(t, RT(6) + 2, RT(6) + 2.4));
+      alpha(a, () => curve({ x: z + SX(4), y: GY - 16 }, { x: z + SX(6), y: GY - 16 }, 16, C.gold, 1));
+      label("读第 5 轮", z + SX(5), GY - 42, { size: 13, color: C.gold, a });
+    }
+    const r = refAt(t), prev = refAt(t - .35);
+    const xOf = k => k < 0 ? z + 16 : z + SX(k);
+    let px = xOf(r);
+    if (r !== prev) px = lerp(xOf(prev), xOf(r), E.inOut(P(t, RT(r) + .3, RT(r) + .65)));
+    const exit = P(t, A + 12, A + 12.8);
+    if (exit > 0) px = lerp(xOf(r), z + 262, E.inOut(exit));
+    const py = GY - 26 + Math.sin(WT * 4) * 1.5;
+    if (t > A + 2.8) { R(px - 1, py - 6, 3, 6, C.amber); head(px, py + 2, Math.PI / 2, C.amber); label("引用", px, py - 11, { size: 12, color: C.amber }); }
+    bevel(z + 252, GY - 26, 20, 26, "#5e3c28", "#8a5a3c", "#3a2418"); R(z + 256, GY - 22, 12, 18, exit >= 1 ? "#2a1a10" : "#4a2e1e");
+    label("出口", z + 262, GY + 8, { size: 12 });
+    if (exit >= 1) { TX(String(val[7]), z + 262, GY - 34, { size: 17, font: "fun", color: C.gold, shadow: false }); label("交付", z + 262, GY - 46, { size: 12, color: C.gold }); }
+  },
+});
+
+/* ---- 10 · redirect and release ---- */
+function release(z, t, t0, fail) {
+  const n1 = { x: z + 44, y: GY - 14 }, n3 = { x: z + 136, y: GY - 14 }, c1 = { x: z + 236, y: GY - 14 };
+  const copyU = P(t, t0 + .6, t0 + 1.4), flip = t > t0 + 1.6;
+  const arrive = t0 + (fail ? 5.6 : 2.6), del = fail ? t0 + 4.2 : t0 + 4.8;
+  const gone = t > del;
+  cell(z + 44, 96, gone ? (fail ? "x" : "") : "4", { a: fail ? 1 : (gone ? 1 - P(t, del, del + .6) : 1), glow: 0 });
+  if (!fail && gone && t < del + .8) for (let k = 0; k < 4; k++) sparkle(z + 38 + k * 4, 92 - P(t, del, del + .8) * 10, C.gold);
+  cell(z + 136, 96, copyU >= 1 ? "4" : "?", {});
+  packet({ x: z + 48, y: 90 }, { x: z + 132, y: 90 }, copyU, 14, C.gold, "255,210,110");
+  R(z + 89, GY - 22, 2, 22, C.wood2); bevel(z + 76, GY - 30, 28, 10, C.wood, "#b07a54", C.wood2);
+  TX(flip ? "L → n3" : "L → n1", z + 90, GY - 25, { size: 12, color: C.paper, shadow: false, font: "sans" });
+  const req = P(t, t0, arrive); packet(c1, n1, req, 44, C.frost, "160,215,250");
+  if (t > t0 && t < arrive) label("旧地址请求", lerp(c1.x, n1.x, E.inOut(req)), 60, { size: 12, color: C.frost });
+  if (fail && t > arrive) { pbub(z + 44, GY - 36, "?", 1, C.coral); label("扑空！", z + 44, 64, { size: 16, color: C.coral, font: "fun" }); }
+  if (!fail) {
+    packet(n1, c1, P(t, arrive, arrive + 1), 30, C.gold, "255,210,110");
+    if (t > arrive + 1.2) { label("最终输出已交付", z + 236, 64, { size: 13, color: C.gold, a: P(t, arrive + 1.2, arrive + 1.6) }); sparkle(z + 236, GY - 34, C.gold, Math.sin(WT * 8) > 0); }
+    if (t > del) label("释放旧副本", z + 44, 64, { size: 14, color: C.sage, a: P(t, del, del + .4) });
+  }
+  return { flip, gone };
+}
+S.push({
+  name: "改指与释放", sub: "旧请求先交付", ref: "白皮书 §5.2（C13）、E4", dur: A + 17.2, mood: t => t > A + 3.6 && t < A + 8.6 ? "tense" : "main",
+  fx: [[A + 2.2, "catch"], [A + 3.2, "swap"], [A + 5.8, "crumble"], [A + 7.2, "denied"], [A + 8.6, "zoom"], [A + 10.2, "catch"], [A + 11.2, "swap"], [A + 12.2, "catch"], [A + 13.4, "fanfare"], [A + 14.4, "chime"]],
+  flashes: [[A + 8.6, .5]],
+  cues: [
+    { at: A + .3, b: "答案搬个家", say: "答案算好后，交付位置可以改指另一个持有同一答案的节点，比如复制到 n3，再把 L 改指过去。" },
+    { at: A + 3.8, b: "旧请求还在路上！", say: "可 C1 早就按旧地址向 n1 发出了请求。要是 n1 一收到改指通知就删掉副本……" },
+    { at: A + 7.2, b: "扑空了！", say: "请求晚于删除到达，就扑空了。E4 的有限交错实验里确实出现了这种失败顺序。" },
+    { at: A + 9.6, b: "等最终输出再放", say: "换个做法：旧地址上的请求都先交付完，最终输出才能产生。所以看到最终输出交付，就可以放心释放旧副本。" },
+  ],
+  who(t) { const z = Z(10), m = mv(t, z + 300, GY, []); return { ...m, dir: -1, eyes: t > A + 7 && t < A + 8.4 ? "wow" : t > A + 14.4 ? "happy" : "n", shrug: t > A + 7.4 && t < A + 8.4 }; },
+  draw(t) {
+    const z = Z(10), fail = t < A + 8.6;
+    node(z + 44, 0, { eyes: fail && t > A + 7.2 ? "x" : "n" }); node(z + 136, 2, { lab: "n3" }); node(z + 236, 1, { c: C.frost, lab: "C1", look: -1 });
+    release(z, t, fail ? A + 1.6 : A + 9.6, fail);
+    if (t > A + 8.6 && t < A + 9.6) TX("倒带，换个做法", z + 140, 30, { size: 20, font: "fun", color: C.frost, a: win(t, A + 8.6, A + 9.6, .2), shadow: false });
+  },
+});
+
+/* ---- 11 · the network-wide ledger ---- */
+const KX = k => 166 + k / 50 * 114, VY = v => 30 + (900 - v) / 1600 * 90;
+S.push({
+  name: "全网的账", sub: "省下的才算数", ref: "白皮书 §6.2、§6.5（E2）", dur: A + 17.4, mood: "main",
+  fx: [[A + .4, "pop"], ...[0, 1, 2, 3].map(k => [A + 3.6 + k * .6, "coin"]), [A + 6.2, "stamp"], [A + 8, "check"], [A + 8.6, "whoosh"], [A + 12.2, "fanfare"]],
+  cues: [
+    { at: A + .3, b: "最后算总账", say: "要不要这样拆，看全网的总账：步数为主，峰值空间为辅，γ 表达对空间的偏好。" },
+    { at: A + 3.6, b: "先花的步数", say: "E2 里，发现时搜索 818 步、改写 7 步、规划 2 步，循环前算一次再花 35 步，合计先花 862 步。" },
+    { at: A + 8, b: "每次省 31 步", say: "之后每进一次分支，读槽 2 步，省掉原来的 33 步计算，净省 31 步。全账差额是 862 − 31k。" },
+    { at: A + 12.2, b: "28 次才回本", say: "k = 27 还多花 25 步，k = 28 净省 6 步，所以这份安排的适用条件是 k ≥ 28。省不下来的拆法，就不采用。" },
+  ],
+  who(t) { const z = Z(11), m = mv(t, z + 302, GY, []); return { ...m, dir: -1, point: pt(t, A + 12.4, A + 15, z + KX(28), VY(-6)), eyes: t > A + 12.6 ? "happy" : "n" }; },
+  draw(t) {
+    const z = Z(11);
+    panel(z + 10, 22, z + 152, 128, P(t, A + .2, A + .6));
+    label("E2 · 一次任务内", z + 81, 30, { size: 12, color: C.frost, a: P(t, A + .3, A + .7) });
+    [["发现：搜索", "818 步"], ["改写", "7 步"], ["规划", "2 步"], ["循环前算一次", "35 步"]].forEach(([a, b], k) => {
+      const al = P(t, A + 3.6 + k * .6, A + 4 + k * .6);
+      label(a, z + 18, 44 + k * 12, { size: 13, color: C.paper, align: "left", a: al }); label(b, z + 144, 44 + k * 12, { size: 13, color: C.paper, align: "right", a: al });
+    });
+    if (t > A + 6.2) { const a = P(t, A + 6.2, A + 6.6); R(z + 16, 92, 130, 1, "#2a3656"); label("先花合计", z + 18, 99, { size: 14, color: C.amber, align: "left", a }); label("862 步", z + 144, 99, { size: 14, color: C.amber, align: "right", a }); }
+    if (t > A + 8) { const a = P(t, A + 8, A + 8.4); label("每进一次分支", z + 18, 113, { size: 13, color: C.paper, align: "left", a }); label("33 − 2 = 31", z + 144, 113, { size: 13, color: C.sage, align: "right", a }); }
+    const ca = P(t, A + 8.4, A + 8.8);
+    if (ca > 0) {
+      alpha(ca, () => { R(z + KX(0), 26, 1, 98, "#2a3656"); R(z + KX(0), VY(0), 116, 1, "#5b6b9a"); for (const k of [0, 10, 20, 30, 40, 50]) R(z + KX(k), VY(0) + 1, 1, 2, "#5b6b9a"); });
+      label("0", z + KX(0) - 5, VY(0), { size: 11, a: ca }); label("k", z + KX(50) + 6, VY(0) + 6, { size: 12, a: ca });
+      [[0, "0"], [28, "28"], [50, "50"]].forEach(([k, s]) => label(s, z + KX(k), 132, { size: 11, a: ca }));
+      const p = P(t, A + 8.6, A + 11.6), kk = 50 * p;
+      if (p > 0) ln(z + KX(0), VY(862), z + KX(kk), VY(862 - 31 * kk), C.amber);
+      label("差额 = 862 − 31k", z + KX(9), 104, { size: 13, color: C.amber, a: P(t, A + 9, A + 9.4) });
+    }
+    if (t > A + 12.2) {
+      const a = P(t, A + 12.2, A + 12.6);
+      alpha(a, () => { dash(z + KX(28), 28, z + KX(28), 124, C.gold, WT * 6); disc(z + KX(28), VY(-6), 2, C.gold); });
+      label("k = 27：+25", z + KX(28) - 2, 34, { size: 12, color: C.coral, align: "right", a });
+      label("k = 28：−6", z + KX(28) + 3, 112, { size: 12, color: C.sage, align: "left", a });
+      label("k = 50：−688", z + KX(50), VY(-688) - 8, { size: 11, color: C.sage, align: "right", a: P(t, A + 13, A + 13.4) });
+    }
+  },
+});
+
+/* ---- 12 · recap and curtain call ---- */
+const ICONS = ["逻辑节点", "求解网络", "构造树", "发现 B", "伪 DAG", "交付位置", "登记", "循环引用", "全账"];
+function icon(k, x, y) {
+  if (k === 0) { bevel(x - 6, y - 6, 12, 9, "#4b5672", "#6b7799", "#30384f"); R(x - 4, y - 4, 8, 5, "#0f2236"); R(x - 1, y + 3, 2, 2, "#30384f"); }
+  else if (k === 1) { ln(x - 6, y + 4, x, y - 5, C.frost); ln(x, y - 5, x + 6, y + 4, C.frost); ln(x - 6, y + 4, x + 6, y + 4, C.sage); disc(x - 6, y + 4, 2, C.sage); disc(x, y - 5, 2, C.violet); disc(x + 6, y + 4, 2, "#7fd6d0"); }
+  else if (k === 2) { ln(x, y - 5, x - 5, y + 4, "#5b6b9a"); ln(x, y - 5, x + 5, y + 4, "#5b6b9a"); R(x - 2, y - 7, 4, 3, C.paper); R(x - 7, y + 3, 4, 3, "#3b3a6e"); R(x + 3, y + 3, 4, 3, "#3b3a6e"); }
+  else if (k === 3) TX("#2", x, y, { font: "px", size: 14, color: C.gold, shadow: false });
+  else if (k === 4) { arrow(x - 7, y - 3, x + 6, y - 3, C.frost); arrow(x - 7, y + 4, x + 6, y + 4, C.frost); }
+  else if (k === 5) { bevel(x - 5, y - 5, 10, 10, "#1d2747", "#3a4a78", "#0e1428"); TX("4", x, y + .5, { size: 13, font: "fun", color: C.gold, shadow: false }); }
+  else if (k === 6) { R(x - 7, y - 5, 14, 10, "#0b0f1a"); R(x - 7, y - 2, 14, 1, "#2a3656"); R(x - 1, y - 5, 1, 10, "#2a3656"); gearPx(x + 4, y + 2, WT * 3, C.amber); }
+  else if (k === 7) { ring(x, y, 6, C.amber); head(x + 6, y, Math.PI / 2, C.amber); }
+  else { for (let j = 0; j < 4; j++) R(x - 6 + j * 4, y + 5 - (4 - j) * 2.5, 3, (4 - j) * 2.5, j < 2 ? C.amber : C.sage); }
+}
+S.push({
+  name: "回顾与谢幕", sub: "前提要记住", ref: "白皮书 §1.2、§1.3", dur: A + 16.4, mood: t => t < A + 10.2 ? "main" : "finale",
+  fx: [...ICONS.map((_, k) => [A + .6 + k * .45, "pop"]), [A + 5.4, "stamp"], [A + 10.4, "finale"], [A + 11, "firework"], [A + 11.7, "firework"], [A + 12.4, "firework"]],
+  cues: [
+    { at: A + .3, b: "回顾一下！", say: "回顾：电脑承载逻辑节点，节点连成网络；题目画成构造树，离线发现要素，按伪 DAG 先定交付位置，再按需求解。" },
+    { at: A + 5.4, b: "前提要记住", say: "这些结论都在白皮书声明的前提下成立：参与者诚实、执行语义确定，以及文中各处写明的终止条件。对抗、安全和结算属于协议的其他研究。" },
+    { at: A + 10.6, b: "谢谢观看！", say: "完整的定义、14 条主要结论和六组实验，都在要素记忆化基础白皮书里。谢谢观看！" },
+  ],
+  who(t) { const z = Z(12), m = mv(t, z + 298, GY, [[A + 10.4, A + 10.9, z + 298, GY, 12]]); return { ...m, dir: -1, wave: t > A + 10.8, eyes: t > A + 10.4 ? "happy" : "n" }; },
+  draw(t) {
+    const z = Z(12);
+    ICONS.forEach((s, k) => {
+      const x = z + 22 + k * 30, s0 = E.back(P(t, A + .6 + k * .45, A + 1 + k * .45));
+      if (s0 <= 0) return;
+      pop(x, 62, s0, () => { bevel(x - 12, 50, 24, 24, "#161e36", "#2a3656", "#0b0f1a"); icon(k, x, 62); });
+      label(s, x, 82, { size: 11, color: C.paper, a: clamp(s0) });
+      if (k < ICONS.length - 1 && t > A + 1 + k * .45) R(x + 13, 62, 4, 1, "#3a4a78");
+    });
+    const pa = P(t, A + 5.4, A + 5.8);
+    if (pa > 0) { panel(z + 24, 98, z + 262, 120, pa); label("前提：参与者诚实 · 执行语义确定 · 文中的终止条件", z + 143, 109, { size: 14, color: C.frost, a: pa }); }
+    if (t > A + 10.4) {
+      TX("谢谢观看！", z + 143, 30, { size: 28, font: "fun", color: C.gold, a: P(t, A + 10.4, A + 11), shadow: true });
+      [[z + 50, 26, 0], [z + 150, 16, .7], [z + 240, 24, 1.4]].forEach(([x, y, d], k) => firework(x, y, A + 10.8 + d, t, 40 + k, [[C.gold, C.coral, C.paper], [C.sage, C.frost, C.paper], [C.violet, "#e6a0c4", C.paper]][k]));
+    }
+    for (const [x, c] of [[z + 30, "#e6a0c4"], [z + 70, C.gold], [z + 200, "#e6a0c4"], [z + 250, C.gold]]) { R(x, GY - 3, 1, 3, "#3f8a72"); R(x - 1, GY - 5, 3, 2, c); }
+  },
+});
+
+/* =================================================================
+   AUDIO — chiptune music + effects, synthesized live (Web Audio)
+   ================================================================= */
+const SND = (() => {
+  let ac = null, master, mus, sfx, noise, P25, running = false, nextT = 0, step = 0, mood = "intro";
+  const on = { music: true, sfx: true }, LV = { music: .5, sfx: .62 };
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  function init() {
+    if (ac) { if (ac.state === "suspended") ac.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ac = new AC();
+    master = ac.createGain(); master.gain.value = .8; master.connect(ac.destination);
+    const dl = ac.createDelay(); dl.delayTime.value = .19; const fb = ac.createGain(); fb.gain.value = .22; const wet = ac.createGain(); wet.gain.value = .16;
+    dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(master);
+    mus = ac.createGain(); mus.gain.value = on.music ? LV.music : 0; mus.connect(master); mus.connect(dl);
+    sfx = ac.createGain(); sfx.gain.value = on.sfx ? LV.sfx : 0; sfx.connect(master); sfx.connect(dl);
+    noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const nd = noise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    const n = 32, re = new Float32Array(n), im = new Float32Array(n); for (let k = 1; k < n; k++) re[k] = 2 / (k * Math.PI) * Math.sin(k * Math.PI * .25);
+    P25 = ac.createPeriodicWave(re, im);
+    setInterval(sched, 25);
+  }
+  function tone(dest, wave, f, t, dur, vol, slide) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    if (wave === "p25") o.setPeriodicWave(P25); else o.type = wave;
+    o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .005); g.gain.setValueAtTime(vol, t + dur * .55); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + .02);
+  }
+  function nz(dest, t, dur, type, f, vol, f2) {
+    const s = ac.createBufferSource(); s.buffer = noise; const bq = ac.createBiquadFilter(); bq.type = type;
+    bq.frequency.setValueAtTime(f, t); if (f2) bq.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    const g = ac.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(bq); bq.connect(g); g.connect(dest); s.start(t); s.stop(t + dur + .02);
+  }
+  /* music: 120 BPM, C – Am – F – G, 8-bar pulse-wave melody */
+  const SIX = 60 / 120 / 4;
+  const MEL = [72, 0, 76, 79, 84, -1, 79, 76, 81, -1, 79, 76, 72, -1, 74, 76, 77, -1, 76, 74, 72, 74, 76, 77, 79, -1, -1, 74, 71, -1, 74, -1,
+    72, 0, 76, 79, 84, -1, 86, 84, 81, -1, 79, 81, 84, -1, 81, 79, 77, 79, 81, 77, 76, 74, 72, 74, 76, -1, 74, -1, 72, -1, -1, 0];
+  const ROOTS = [48, 45, 41, 43], CH = { 48: [60, 64, 67], 45: [57, 60, 64], 41: [53, 57, 60], 43: [55, 59, 62] };
+  const TROOTS = [45, 41, 38, 40], TCH = { 45: [57, 60, 64], 41: [53, 57, 60], 38: [50, 53, 57], 40: [52, 56, 59] };
+  const kick = t => tone(mus, "sine", 150, t, .16, .55, 40);
+  const snare = t => { nz(mus, t, .12, "bandpass", 1800, .3); tone(mus, "triangle", 220, t, .06, .12, 120); };
+  const hat = (t, v) => nz(mus, t, .035, "highpass", 7000, v);
+  function sched() {
+    if (!ac || !running) return;
+    if (nextT < ac.currentTime) nextT = ac.currentTime + .05;
+    while (nextT < ac.currentTime + .15) { try { note(step, nextT); } catch (e) { } nextT += SIX; step++; }
+  }
+  function note(s, t) {
+    const i = s % 16, bar = Math.floor(s / 16), e8 = i % 2 === 0 ? i / 2 : -1;
+    if (mood === "tense") {
+      const root = TROOTS[bar % 4], ch = TCH[root];
+      if (i % 2 === 0) tone(mus, "triangle", mtof(root - 12 + (i % 4 ? 12 : 0)), t, .2, .24);
+      tone(mus, "p25", mtof(ch[i % 3] + 12), t, .09, .03);
+      if (i % 8 === 0) kick(t); if (i % 4 === 2) hat(t, .05);
+      return;
+    }
+    const root = ROOTS[bar % 4], ch = CH[root];
+    if (e8 >= 0) tone(mus, "triangle", mtof(root - 12 + [0, 12, 0, 12, 0, 12, 7, 12][e8]), t, .2, .26);
+    if (e8 >= 0) {
+      const idx = (bar % 8) * 8 + e8, m = MEL[idx];
+      if (m > 0) { let len = .22, k = 1; while (MEL[(idx + k) % 64] === -1 && k < 4) { len += .25; k++; } tone(mus, "p25", mtof(m), t, len, mood === "intro" ? .06 : .075); if (mood === "finale") tone(mus, "square", mtof(m + 12), t, len * .8, .022); }
+    }
+    if (mood !== "intro") { tone(mus, "square", mtof(ch[i % 3] + 24), t, .05, .016); if (i === 0 || i === 8 || i === 10) kick(t); if (i === 4 || i === 12) snare(t); if (i % 2 === 1) hat(t, .03); }
+    else if (i % 4 === 2) hat(t, .02);
+  }
+  const p = "p25";
+  const FX = {
+    thunk: t => { tone(sfx, "square", 150 + Math.random() * 60, t, .08, .1, 70); nz(sfx, t, .05, "lowpass", 1200, .18); },
+    fall: t => tone(sfx, p, 900, t, .4, .07, 260),
+    land: t => { nz(sfx, t, .1, "lowpass", 800, .3); tone(sfx, "square", 110, t, .07, .09, 70); },
+    jump: t => tone(sfx, p, 280, t, .16, .12, 780),
+    pop: t => tone(sfx, "square", 600, t, .06, .1, 1200),
+    pops: t => { for (let k = 0; k < 6; k++) tone(sfx, "square", 500 + k * 110, t + k * .08, .05, .08, 1100 + k * 120); },
+    chat: t => { for (let k = 0; k < 3; k++) tone(sfx, p, 620 + Math.random() * 520, t + k * .075, .055, .065); },
+    hmm: t => { tone(sfx, "triangle", 392, t, .22, .14, 370); tone(sfx, "triangle", 330, t + .25, .35, .14, 300); },
+    powerup: t => [60, 64, 67, 72, 76, 79, 84].forEach((m, k) => tone(sfx, p, mtof(m), t + k * .045, .07, .08)),
+    toll: t => { tone(sfx, "square", 660, t, .05, .06); tone(sfx, "square", 523, t + .06, .1, .06); },
+    slash: t => { nz(sfx, t, .3, "bandpass", 6000, .4, 800); tone(sfx, "square", 1400, t, .25, .06, 200); },
+    crumble: t => { nz(sfx, t, .9, "lowpass", 500, .45); for (let k = 0; k < 5; k++) tone(sfx, "square", 90 + Math.random() * 60, t + k * .12, .08, .07); },
+    build: t => [0, 4, 7, 12, 7, 12, 16, 19, 24].forEach((d, k) => tone(sfx, p, mtof(60 + d), t + k * .08, .07, .07)),
+    chime: t => [72, 76, 79, 84].forEach((m, k) => tone(sfx, "triangle", mtof(m), t + k * .07, .4, .14)),
+    whoosh: t => nz(sfx, t, .45, "bandpass", 400, .3, 3000),
+    freeze: t => { [84, 88, 91, 96, 100].forEach((m, k) => tone(sfx, "triangle", mtof(m), t + k * .06, .35, .12)); nz(sfx, t, .8, "highpass", 6000, .08); },
+    lock: t => { tone(sfx, "square", 1800, t, .03, .08); tone(sfx, "square", 1200, t + .05, .05, .08); },
+    clang: t => { tone(sfx, "square", 2200, t, .14, .08, 1700); tone(sfx, "square", 2950, t, .1, .05); nz(sfx, t, .1, "highpass", 3000, .25); },
+    dizzy: t => { for (let k = 0; k < 6; k++) tone(sfx, "triangle", 900 + (k % 2) * 220, t + k * .08, .07, .07); },
+    crack: t => { nz(sfx, t, .15, "highpass", 2000, .35); tone(sfx, "square", 300, t, .08, .08, 120); },
+    split: t => { nz(sfx, t, .25, "bandpass", 1500, .35); [72, 76, 79, 84].forEach((m, k) => tone(sfx, p, mtof(m), t + .1 + k * .05, .06, .08)); },
+    catch: t => tone(sfx, p, 880, t, .07, .08, 1320),
+    teleport: t => { tone(sfx, p, 300, t, .35, .08, 1800); tone(sfx, p, 310, t + .05, .35, .05, 1820); },
+    zzz: t => { tone(sfx, "triangle", 180, t, .5, .14, 140); tone(sfx, "triangle", 160, t + .6, .5, .12, 120); },
+    alarm: t => [0, .15, .3].forEach(d => tone(sfx, "square", 1040, t + d, .08, .06)),
+    boing: t => { tone(sfx, p, 200, t, .1, .1, 600); tone(sfx, p, 600, t + .1, .25, .1, 150); },
+    bonk: t => { tone(sfx, "square", 330, t, .06, .1, 160); nz(sfx, t, .06, "lowpass", 900, .25); },
+    ding: t => tone(sfx, "triangle", 1568, t, .35, .13),
+    spin: t => { for (let k = 0; k < 9; k++) tone(sfx, "square", 1200, t + k * .045 * (1 + k * .1), .015, .04); },
+    check: t => { tone(sfx, p, 1047, t, .06, .08); tone(sfx, p, 1568, t + .07, .12, .08); },
+    cross: t => tone(sfx, "square", 170, t, .18, .08, 110),
+    fanfare: t => { [[72, 0], [76, .1], [79, .2], [84, .32]].forEach(([m, d]) => tone(sfx, p, mtof(m), t + d, d > .3 ? .6 : .09, .11)); tone(sfx, "triangle", mtof(48), t + .32, .6, .2); },
+    shrug: t => { tone(sfx, "triangle", 523, t, .22, .13, 494); tone(sfx, "triangle", 440, t + .26, .45, .13, 392); },
+    reveal: t => { for (let k = 0; k < 12; k++) tone(sfx, "triangle", 300 + Math.sin(k) * 90, t + k * .06, .07, .06); nz(sfx, t, .8, "bandpass", 2000, .12, 600); },
+    denied: t => { tone(sfx, "square", 220, t, .12, .09); tone(sfx, "square", 165, t + .15, .25, .09); },
+    swap: t => { nz(sfx, t, .35, "bandpass", 500, .25, 2500); tone(sfx, "square", 120, t + .35, .06, .1); },
+    chest: t => [67, 72, 76, 79, 84, 88].forEach((m, k) => tone(sfx, p, mtof(m), t + k * .06, .1, .08)),
+    coin: t => { tone(sfx, "square", 988, t, .07, .08); tone(sfx, "square", 1319, t + .07, .25, .08); },
+    stamp: t => { tone(sfx, "square", 90, t, .12, .15, 50); nz(sfx, t, .12, "lowpass", 700, .4); },
+    firework: t => { tone(sfx, "triangle", 400, t, .35, .06, 1400); nz(sfx, t + .38, .5, "highpass", 1500, .3); for (let k = 0; k < 6; k++) nz(sfx, t + .45 + k * .06, .03, "highpass", 5000, .12); },
+    zoom: t => nz(sfx, t, 1.2, "bandpass", 300, .2, 1800),
+    finale: t => { [72, 76, 79, 84, 79, 84, 88].forEach((m, k) => tone(sfx, p, mtof(m), t + k * .11, k === 6 ? .8 : .1, .1)); [48, 55, 60].forEach(m => tone(sfx, "triangle", mtof(m), t + .66, .9, .14)); },
+  };
+  return {
+    init() { try { init(); } catch (e) { ac = null; } },
+    run(v) { running = v && !!ac; },
+    setMood(m) { mood = m; },
+    play(name) { try { if (!ac || !on.sfx || ac.state !== "running" || !FX[name]) return; FX[name](ac.currentTime + .01); } catch (e) { } },
+    toggle(kind) { on[kind] = !on[kind]; if (ac) (kind === "music" ? mus : sfx).gain.setTargetAtTime(on[kind] ? LV[kind] : 0, ac.currentTime, .05); return on[kind]; },
+  };
+})();
+
+/* =================================================================
+   ENGINE
+   ================================================================= */
+const starts = []; let TOTAL = 0; S.forEach(s => { starts.push(TOTAL); TOTAL += s.dur; });
+const EVENTS = []; S.forEach((s, i) => { (s.fx || []).forEach(([t, n]) => EVENTS.push([starts[i] + t, n])); s.cues.forEach(c => EVENTS.push([starts[i] + c.at, "chat"])); });
+const POSTER = 5.6;
+let GT = POSTER, playing = false, started = false, speed = 1, last = performance.now(), scale = 1, jumped = false;
+const locate = g => { let i = S.length - 1; for (let k = 0; k < S.length; k++) if (g < starts[k] + S[k].dur) { i = k; break; } return { i, t: clamp(g - starts[i], 0, S[i].dur) }; };
+const cueAt = (sc, t) => { let c = null, nx = sc.dur; sc.cues.forEach((q, k) => { if (q.at <= t) { c = q; nx = k + 1 < sc.cues.length ? sc.cues[k + 1].at : sc.dur; } }); return c ? { ...c, end: nx } : null; };
+const camOf = j => S[j].cam || (() => Z(j));
+function camAt(i, t) { if (i > 0 && t < TR) return lerp(camOf(i - 1)(S[i - 1].dur), camOf(i)(TR), E.inOut(t / TR)); return camOf(i)(t); }
+function poseAt(i, t) {
+  let p;
+  if (i > 0 && t < TR) { const a = S[i - 1].who(S[i - 1].dur), b = S[i].who(TR), m = t / TR, e = E.inOut(m); p = { x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e) - Math.abs(Math.sin(m * Math.PI * 3)) * 7, dir: b.x >= a.x ? 1 : -1, walk: true, since: 9, eyes: "happy" }; }
+  else p = { ...S[i].who(t) };
+  p.squash = p.air ? -.6 : (p.since !== undefined && p.since < .2 ? 1 - p.since / .2 : 0);
+  return p;
+}
+function shakeAt(sc, t) { let a = 0; (sc.shakes || []).forEach(([t0, d, amp]) => { if (t > t0 && t < t0 + d) a = Math.max(a, amp * (1 - (t - t0) / d)); }); return { x: Math.round(Math.sin(WT * 71) * a), y: Math.round(Math.cos(WT * 53) * a) }; }
+function flashAt(sc, t) { let a = 0; (sc.flashes || []).forEach(([t0, d]) => { if (t > t0 && t < t0 + d) a = Math.max(a, 1 - (t - t0) / d); }); return a; }
+
+function resize() {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr)); scale = cv.width / W;
+}
+new ResizeObserver(resize).observe(cv); resize();
+const scan = (() => { const c = document.createElement("canvas"); c.width = 1; c.height = 4; const g = c.getContext("2d"); g.fillStyle = "rgba(0,0,0,.5)"; g.fillRect(0, 3, 1, 1); return ctx.createPattern(c, "repeat"); })();
+
+function drawText(q, cam, sh) {
+  const o = q.o, a = o.a ?? 1; if (a <= 0) return;
+  const X = o.ss ? q.x * K : (q.x - cam + sh.x) * K, Y = (q.y + sh.y) * K;
+  ctx.save(); ctx.globalAlpha = Math.min(1, a);
+  ctx.font = `${o.size || 16}px ${FONTS[o.font || "fun"]}`; ctx.textAlign = o.align || "center"; ctx.textBaseline = "middle";
+  if (o.sc || o.rot) { ctx.translate(X, Y); if (o.rot) ctx.rotate(o.rot); if (o.sc) ctx.scale(o.sc, o.sc); ctx.translate(-X, -Y); }
+  if (o.shadow !== false) { ctx.fillStyle = "rgba(6,8,18,.9)"; ctx.fillText(q.s, X + 3, Y + 3); }
+  ctx.fillStyle = o.color || C.paper; ctx.fillText(q.s, X, Y); ctx.restore();
+}
+function drawBubble(X, Y, text, n, a) {
+  if (a <= 0 || !text) return;
+  ctx.save(); ctx.font = `23px ${FONTS.fun}`; ctx.textBaseline = "middle";
+  const tw = ctx.measureText(text).width, bw = Math.min(tw, 360) + 32, bh = 52, bx = clamp(X - bw / 2, 20, W - 20 - bw), by = Y - bh - 26;
+  const s = lerp(.6, 1, E.back(clamp(a))), tx = clamp(X, bx + 24, bx + bw - 24);
+  ctx.translate(tx, by + bh + 20); ctx.scale(s, s); ctx.translate(-tx, -(by + bh + 20)); ctx.globalAlpha = clamp(a * 1.6);
+  ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(bx + 4, by + 8, bw, bh);
+  ctx.fillStyle = C.ink; ctx.fillRect(bx - 4, by, bw + 8, bh); ctx.fillRect(bx, by - 4, bw, bh + 8);
+  ctx.fillStyle = C.paper; ctx.fillRect(bx, by, bw, bh);
+  ctx.fillStyle = C.ink; ctx.fillRect(tx - 8, by + bh, 16, 4); ctx.fillRect(tx - 4, by + bh + 4, 12, 8); ctx.fillRect(tx, by + bh + 12, 8, 8);
+  ctx.fillStyle = C.paper; ctx.fillRect(tx - 4, by + bh, 8, 4); ctx.fillRect(tx, by + bh + 4, 4, 8);
+  ctx.fillStyle = C.ink; ctx.fillText([...text].slice(0, Math.max(0, Math.floor(n))).join(""), bx + 16, by + bh / 2 + 1);
+  ctx.restore();
+}
+
+const $ = id => document.getElementById(id);
+const lineEl = $("line"), refEl = $("ref"), timeEl = $("time"), scrub = $("scrub"), playBtn = $("play");
+let startBtn = $("start");
+scrub.max = TOTAL.toFixed(2);
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+let lastLine = null, lastAct = -1;
+const acts = $("acts");
+S.forEach((s, i) => { const li = document.createElement("li"), b = document.createElement("button"); b.type = "button"; b.innerHTML = `<span class="n">${i === 0 ? "GO" : "0" + i}</span><span class="t"></span><span class="r"></span>`; b.querySelector(".t").textContent = s.name; b.querySelector(".r").textContent = s.sub; b.addEventListener("click", () => { seek(starts[i] + .001); setPlaying(true); }); li.appendChild(b); acts.appendChild(li); });
+const actBtns = [...acts.querySelectorAll("button")];
+function seek(g) { GT = clamp(g, 0, TOTAL - .001); jumped = true; started = true; dropStart(); }
+function dropStart() { if (startBtn) { startBtn.hidden = true; startBtn.remove(); startBtn = null; } }
+
+function render() {
+  const { i, t } = locate(GT), sc = S[i];
+  const cam = Math.round(camAt(i, t)), sh = shakeAt(sc, t);
+  TQ.length = 0; GQ.length = 0;
+  L.setTransform(1, 0, 0, 1, 0, 0); L.globalAlpha = 1; bg(cam);
+  L.setTransform(1, 0, 0, 1, -cam + sh.x, sh.y); ground(cam);
+  for (let j = 0; j <= i; j++) { const vis = Z(j) + ZW > cam - 20 && Z(j) < cam + LW + 20; if (vis || j === i) { try { S[j].draw(j === i ? t : S[j].dur); } catch (e) { console.error(e); } L.globalAlpha = 1; } }
+  const pose = poseAt(i, t), cue = started ? cueAt(sc, t) : null;
+  const talkLen = cue ? Math.min(cue.say.length / 9, 4.5) : 0;
+  pose.talk = cue && playing ? clamp(1 - P(t, cue.at + talkLen, cue.at + talkLen + .3)) * P(t, cue.at, cue.at + .1) : 0;
+  const head = clawd(pose);
+  L.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(lo, 0, 0, W, H);
+  ctx.globalCompositeOperation = "lighter";
+  for (const g of GQ) { const X = (g.x - cam + sh.x) * K, Y = (g.y + sh.y) * K, r = g.r * K; const gr = ctx.createRadialGradient(X, Y, 0, X, Y, r); gr.addColorStop(0, `rgba(${g.rgb},${g.a})`); gr.addColorStop(1, `rgba(${g.rgb},0)`); ctx.fillStyle = gr; ctx.fillRect(X - r, Y - r, 2 * r, 2 * r); }
+  ctx.globalCompositeOperation = "source-over";
+  for (const q of TQ) drawText(q, cam, sh);
+  // stage card
+  if (i > 0 && started) { const a = win(t, TR - .2, TR + 3, .35), dx = (1 - E.out(P(t, TR - .2, TR + .2))) * -300; if (a > 0) { ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = C.ink; ctx.fillRect(28 + dx, 28, 330, 76); ctx.fillStyle = C.clawd || "#E8774A"; ctx.fillRect(28 + dx, 28, 8, 76); ctx.font = `12px ${FONTS.px}`; ctx.fillStyle = C.amber; ctx.textBaseline = "middle"; ctx.fillText(`STAGE ${i}`, 52 + dx, 50); ctx.font = `28px ${FONTS.fun}`; ctx.fillStyle = C.paper; ctx.fillText(sc.name, 52 + dx, 80); ctx.restore(); } }
+  if (cue) { const a = P(t, cue.at, cue.at + .25) * (1 - P(t, cue.end - .25, cue.end)); drawBubble((pose.x - cam + sh.x) * K, (head.top + sh.y) * K, cue.b, (t - cue.at) * 16, a); }
+  const fl = flashAt(sc, t); if (fl > 0) { ctx.fillStyle = `rgba(255,255,255,${fl * .8})`; ctx.fillRect(0, 0, W, H); }
+  ctx.globalAlpha = .22; ctx.fillStyle = scan; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+  const vg = ctx.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, H); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.45)"); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  // avatar
+  const ad = Math.round(av.clientWidth * Math.min(window.devicePixelRatio || 1, 2)) || 64; if (av.width !== ad) { av.width = ad; av.height = ad; }
+  L.setTransform(1, 0, 0, 1, 0, 0); L.clearRect(0, 0, 40, 40); GQ.length = 0;
+  L.save(); L.beginPath(); L.rect(0, 0, 40, 40); L.clip(); L.fillStyle = "#161e36"; L.fillRect(0, 0, 40, 40); clawd({ x: 20, y: 32, talk: pose.talk, eyes: pose.eyes, wave: pose.wave, since: 9 }); L.restore();
+  actx.imageSmoothingEnabled = false; actx.clearRect(0, 0, av.width, av.height); actx.drawImage(lo, 0, 0, 40, 40, 0, 0, av.width, av.height);
+  // captions
+  const text = !started ? "点“开演”，我们就开始！" : cue ? (playing ? [...cue.say].slice(0, Math.floor((t - cue.at) * 24) + 1).join("") : cue.say) : "";
+  if (text !== lastLine) { lineEl.textContent = text; lastLine = text; }
+  if (i !== lastAct) { refEl.textContent = `${i === 0 ? "开场" : "STAGE " + i} · ${sc.name} · 出处：${sc.ref}`; actBtns.forEach((b, k) => b.setAttribute("aria-current", k === i ? "true" : "false")); lastAct = i; }
+  timeEl.textContent = `${fmt(started ? GT : 0)} / ${fmt(TOTAL)}`;
+  if (document.activeElement !== scrub) scrub.value = (started ? GT : 0).toFixed(2);
+  const md = typeof sc.mood === "function" ? sc.mood(t) : sc.mood; SND.setMood(md || "main");
+}
+function setPlaying(v) {
+  if (v) { if (!started) { started = true; GT = 0; jumped = true; } if (GT >= TOTAL - .01) { GT = 0; jumped = true; } dropStart(); SND.init(); }
+  playing = v; SND.run(v);
+  playBtn.textContent = v ? "❚❚" : (GT >= TOTAL - .01 ? "↺" : "▶"); playBtn.setAttribute("aria-label", v ? "暂停" : "播放");
+}
+function frame(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  WT += reduce ? dt * .4 : dt;
+  if (playing) {
+    const prev = GT; GT += dt * speed;
+    if (!jumped) for (const [at, n] of EVENTS) if (at > prev && at <= GT) SND.play(n);
+    jumped = false;
+    if (GT >= TOTAL) { GT = TOTAL - .0001; setPlaying(false); playBtn.textContent = "↺"; }
+  }
+  try { render(); } catch (e) { console.error(e); }
+  requestAnimationFrame(frame);
+}
+playBtn.addEventListener("click", () => setPlaying(!playing));
+startBtn.addEventListener("click", () => setPlaying(true));
+cv.addEventListener("click", () => setPlaying(!playing));
+$("prev").addEventListener("click", () => { const { i, t } = locate(GT); seek(starts[t > 2 || i === 0 ? i : i - 1] + .001); });
+$("next").addEventListener("click", () => { const { i } = locate(GT); if (i < S.length - 1) seek(starts[i + 1] + .001); });
+$("speed").addEventListener("click", e => { speed = speed === 1 ? 1.5 : speed === 1.5 ? .75 : 1; e.currentTarget.textContent = speed + "×"; });
+["music", "sfx"].forEach(k => $(k).addEventListener("click", e => { SND.init(); e.currentTarget.setAttribute("aria-pressed", String(SND.toggle(k))); }));
+scrub.addEventListener("input", () => seek(parseFloat(scrub.value)));
+addEventListener("keydown", e => {
+  if (e.target instanceof HTMLInputElement && e.key !== " ") return;
+  if (e.key === " ") { e.preventDefault(); setPlaying(!playing); }
+  else if (e.key === "ArrowRight") $("next").click();
+  else if (e.key === "ArrowLeft") $("prev").click();
+});
+
+/* fonts: request exactly the glyphs the canvas uses */
+let fontChars = "";
+function loadFonts() {
+  const all = [...used].join(""); if (all === fontChars || !document.fonts) return; fontChars = all;
+  Promise.all([`20px "ZCOOL KuaiLe"`, `12px "ACLt Pixel"`, `20px "Noto Sans SC"`].map(f => document.fonts.load(f, all).catch(() => null)));
+}
+setInterval(loadFonts, 1200);
+(() => { S.forEach(s => { for (let t = 0; t <= s.dur; t += .5) { try { s.draw(t); } catch (e) { console.error(e); } } s.cues.forEach(c => { for (const ch of c.b + c.say) used.add(ch); }); }); for (const ch of "STAGE0123456789点开演我们就开始出处：") used.add(ch); TQ.length = 0; GQ.length = 0; loadFonts(); })();
+
+setPlaying(false);
+requestAnimationFrame(t => { last = t; frame(t); });
+
+})();
+</script>
+</body>
+</html>

@@ -21,6 +21,12 @@
 
 三种格式内容相同。Word 与 PDF 由同一 Markdown 排版生成。版权条文见题名页，许可范围见 [study/README.md](../README.md)。
 
+## 像素动画导览
+
+[白皮书小剧场](../../docs/00-overview/whitepaper-theater.html)用 13 关、约 3 分 44 秒的像素动画走一遍求解过程：逻辑节点、求解网络、构造树、要素发现、伪 DAG、交付位置、登记或取答案、循环里的引用、改指与释放，以及全网的账。网站上的版本在 <https://zeromatrix.tenneidp.com/demos/whitepaper-theater.html>。
+
+动画里的题目、节点分布和步数是示意；“全网的账”一关的数字取自 E2。定义与前提以白皮书正文为准。
+
 ## 实验材料
 
 正文以 [E1]–[E6] 引用实验。附录 A 中的路径相对于本目录的 `experiments/`，与下表一致。各实验都是有限范围内的原型核对，数值依赖脚本采用的参考计量与设定。

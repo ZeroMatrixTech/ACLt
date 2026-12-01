@@ -68,7 +68,7 @@
 - [多分支并行开发流程](08-governance/parallel-workflow.md)：PARALLEL-1 会话分工、计划卡、PR 审计与合并前同步。
 
 - [当前实验索引](../experiments/README.md)、[state3 使用说明](../experiments/aclt-minimal-verifier-state3/README.md)与[多节点 admission 原型](../experiments/aclt-multinode-admission/README.md)。
-- [架构阅读指南](00-overview/architecture-guide.md)与[交互演示](00-overview/aclt-theater.html)：帮助理解架构，不替代规范或验证证据。
+- [架构阅读指南](00-overview/architecture-guide.md)、[交互演示](00-overview/aclt-theater.html)与[白皮书小剧场](00-overview/whitepaper-theater.html)：帮助理解架构和要素记忆化白皮书，不替代规范、白皮书正文或验证证据。
 - [单机集成修复报告](testing/INTEGRATION-FIX.md)与[逐条规则覆盖账本](testing/SINGLEHOST-COVERAGE.json)。
 - [自动进度流程](workflow/README.md)：当前可复用测试状态由运行记录生成。
 - [2026-10-07 Markdown 维护报告](08-governance/audits/audit-20261007-01-markdown-maintenance.md)：该轮范围、检查与保留项。
