@@ -16,19 +16,19 @@ Copyright © 2026 北京凌矩阵科技有限责任公司。版权所有，保�
 
 ## 摘要
 
-本文研究一个已具有可执行表示的经典计算任务，如何在由逻辑节点组成的求解网络上组织执行，使可复用的计算只做一次，同时按原语义交付答案。叶子问题与要素问题共同定义在任务的一阶公式构造树上：要素 b = (ψ, I, O) 由子公式及其输入输出接口标识，绑定完整输入后得到要素状态，状态相同即可复用答案。完整求解图记录各次求解激活及产出到消费槽位的依赖；一道题本次按需展开的子图称为任务伪 DAG；规划期以逻辑交付位置表示尚未产生的上游结果，即状态压缩，交付位置与承载节点分别确定。要素集合 B 由离线发现给出，第一版以有限候选范围内的存在性完备为目标；对给定的有限表达式树，结构值编号可找全同源结构重复。全网核算以总步数为主、峰值空间为辅，拆解的净步数贡献按声明范围 Ω 内的完整执行安排与原路径比较。文中给出在办项的接入与交付、迟到请求下的副本释放与槽位复用、循环中的引用传递、跨输入计划的条件依赖等条件，并以六组有限实验核对相应账目。在 E1 的零探针归约搜索和参考计量下，同一计划执行 41 次持平，第 42 次首次累计净省步数；有界循环外提在分支实际进入不少于 28 次时净省步数。全部结论限于参与者诚实、执行确定及文中所述的终止条件。
+本文研究一个已具有可执行表示的经典计算任务，如何在由逻辑节点组成的求解网络上组织执行，使可复用的计算只做一次，同时按原语义交付答案。叶子问题与要素问题共同定义在任务的一阶公式构造树上：要素 b = (ψ, I, O) 由子公式及其输入输出接口标识，绑定完整输入后得到要素状态，纯、确定的求值可在完整状态相同时复用答案。完整求解图记录各次求解激活及产出到消费槽位的依赖；一道题本次按需展开的子图称为任务伪 DAG；规划期以逻辑交付位置表示尚未产生的上游结果，即状态压缩，交付位置与承载节点分别确定。要素集合 B 由离线发现给出，第一版以有限候选范围内的存在性完备为目标；对给定的有限表达式树，结构值编号可找全同源结构重复。全网核算以总步数为主、峰值空间为辅，拆解的净步数贡献按声明范围 Ω 内的完整执行安排与原路径比较。文中给出在办项的接入与交付、迟到请求下的副本释放与槽位复用、循环中的引用传递、跨输入计划的条件依赖等条件，并以六组有限实验核对相应账目。在 E1 的零探针归约搜索和参考计量下，同一计划执行 41 次持平，第 42 次首次累计净省步数；有界循环外提在分支实际进入不少于 28 次时净省步数。全部结论限于参与者诚实、执行确定及文中所述的终止条件。
 
 **关键词**：记忆化计算；要素问题；一阶公式构造树；状态压缩；求解网络；全网步数核算；存在性完备
 
 ## Abstract
 
-This paper studies how a classical computational task that already has an executable representation can be executed on a network of logical nodes so that reusable computation is performed once while answers are delivered with the original semantics. Leaf problems and element problems are defined on the construction tree of the task's first-order formula: an element b = (ψ, I, O) is identified by a subformula together with its input and output interface, binding a complete input yields an element state, and identical states may share an answer. The full solving graph records solve activations and their production-to-consumer dependencies. The subgraph unfolded on demand for one task instance is its pseudo-DAG. At planning time, a not-yet-produced upstream result is represented by a logical delivery location (state compression), which is decided separately from the node that hosts it. The element set B is produced by offline discovery whose first target is existential completeness over a finite, declared candidate scope; for a given finite expression tree, structural value numbering finds every repetition with identical sources. Network-wide accounting uses total steps as the primary measure and peak space as a secondary one, and the net step contribution of a decomposition compares a complete execution arrangement with the original path over a declared scope Ω. The paper states conditions for joining in-progress records, releasing copies and reusing slots under late requests, passing references through loops, and conditional dependencies of plans reused across inputs, and checks the corresponding ledgers with six finite experiments. With E1’s zero-probe reduction search and reference cost model, the repeated-subterm rewrite breaks even after 41 executions of the same plan and first saves steps on the 42nd, and hoisting out of a bounded loop saves steps once the branch is entered at least 28 times. All results assume honest participants, deterministic execution and the termination conditions stated in the text.
+This paper studies how a classical computational task that already has an executable representation can be executed on a network of logical nodes so that reusable computation is performed once while answers are delivered with the original semantics. Leaf problems and element problems are defined on the construction tree of the task's first-order formula: an element b = (ψ, I, O) is identified by a subformula together with its input and output interface, binding a complete input yields an element state, and independent demands for the same pure computation and binding may reuse its answer. The full solving graph records solve activations and their production-to-consumer dependencies. The subgraph unfolded on demand for one task instance is its pseudo-DAG. At planning time, a not-yet-produced upstream result is represented by a logical delivery location (state compression), which is decided separately from the node that hosts it. The element set B is produced by offline discovery whose first target is existential completeness over a finite, declared candidate scope; for a given finite expression tree, structural value numbering finds every repetition with identical sources. Network-wide accounting uses total steps as the primary measure and peak space as a secondary one, and the net step contribution of a decomposition compares a complete execution arrangement with the original path over a declared scope Ω. The paper states conditions for joining in-progress records, releasing copies and reusing slots under late requests, passing references through loops, and conditional dependencies of plans reused across inputs, and checks the corresponding ledgers with six finite experiments. With E1’s zero-probe reduction search and reference cost model, the repeated-subterm rewrite breaks even after 41 executions of the same plan and first saves steps on the 42nd, and hoisting out of a bounded loop saves steps once the branch is entered at least 28 times. All results assume honest participants, deterministic execution and the termination conditions stated in the text.
 
 **Keywords**: memoized computation; element problems; first-order construction tree; state compression; solving network; network-wide step accounting; existential completeness
 
 ## 1 引言
 
-本文研究一个已经给出计算表示的问题如何在求解网络上执行。第 8 节集中定义全文的数学记号。叶子问题和要素问题共同定义在表示该问题的一阶公式构造树上。逻辑分解给出子公式的出现位置及其组合关系。要素问题集合 B 标出其中值得独立求解和记忆的计算。一个要素问题绑定具体输入，就得到一个要素状态。后续需求若引用同一状态，可以取得已有答案。
+本文研究一个已经给出计算表示的问题如何在求解网络上执行。第 8 节集中定义全文的数学记号。叶子问题和要素问题共同定义在表示该问题的一阶公式构造树上。逻辑分解给出子公式的出现位置及其组合关系。要素问题集合 B 标出其中值得独立求解和记忆的计算。一个要素问题绑定具体输入，就得到一个要素状态。对纯、确定的求值，后续需求若引用同一状态，可以取得已有答案。
 
 ### 1.1 研究边界
 
@@ -93,7 +93,7 @@ P 表示所研究的经典可计算任务集合，元素记作 q。L 是有限�
 
 ### 2.2 转移与组装
 
-要素规则规定怎样由输入得到输出，构造关系规定哪个输出供给哪个后续输入。两者共同确定转移关系。绑定输入明确本次要求的解，实际执行或已有记忆提供它的值。结构可以重复使用，即使每次输入都不同。共享答案还需要相同的计算语义和完整的输入绑定。
+要素规则规定怎样由输入得到输出，构造关系规定哪个输出供给哪个后续输入。两者共同确定转移关系。绑定输入明确本次要求的解，实际执行或已有记忆提供它的值。结构可以重复使用，即使每次输入都不同。多个槽位可以消费同一次产出。用已有答案省去另一次独立求值，要求该计算纯且确定，执行语义与完整输入绑定相同。例如，若每次调用都须追加一条日志，即使待写的值已经可取，本次写入仍须执行。
 
 ### 2.3 要素的输入输出接口
 
@@ -172,9 +172,9 @@ flowchart LR
 
 一次产出可以交付给多个消费者，其中只有一部分会因这次交付而就绪。设 A 产出 t，计划已把它关联到 B 和 C 上各一次激活的输入槽。B 上的激活只缺 t；C 上的激活还缺 v。交付 t 后，B 上的最后一个所需槽位已填满，该激活进入 B 的就绪队列。C 上的槽位保留 t 的值或有效引用，等 v 到达后，该激活才就绪。在此期间，C 可以先求解其他已就绪的要素。
 
-条件决定哪些槽位生效，生效槽位的到齐决定求解何时就绪。例如 w = (t > 0 ? a : b)。当 t 尚未到达时，计划保留两个备选来源，w 待决。条件求值后，若 t > 0，w 只需 a；否则只需 b。选中的值若已可用，立即沿已知引用填槽；若仍在求解，则等待该来源的交付。若需接入在办记录，沿用下段的“登记或取答案”。未选分支没有交付义务。若分支封装在一个要素内部，其外部输入接口照常决定启动条件，分支由要素自身执行。
+条件决定哪些槽位生效，生效槽位的到齐决定求解何时就绪。例如 w = (t > 0 ? a : b)。当 t 尚未到达时，计划保留两个备选来源，w 待决。条件求值后，若 t > 0，w 只需 a；否则只需 b。选中的值若已可用，立即沿已知引用填槽；若仍在求解，则等待该来源的交付。若需接入在办记录，沿用下段的“登记或取答案”。若选中来源尚未启动，则沿计划依赖发起该项需求，消费者保持待决，直到交付。未选分支没有交付义务。若分支封装在一个要素内部，其外部输入接口照常决定启动条件，分支由要素自身执行。
 
-所需槽位确定后，实现可以从其中尚未填满的槽位数开始计数。若起始计数已为零，当场入队；否则，某个所需槽位首次取得指定产出时，更新一次计数；最后一个槽位填满时，将该激活入队一次。即使同一产出填入加法的左右两个槽位，也按两个槽位分别更新。这种实现将一次交付的检查限于受影响的消费者。待决需求只须保留槽位及继续执行所需的记录，无须为每次等待占用一个宿主线程。
+所需槽位确定后，实现可以从其中尚未填满的槽位数开始计数。若起始计数已为零，当场入队；否则，某个所需槽位首次取得指定产出时，更新一次计数；最后一个槽位填满时，将该激活入队一次。即使同一产出填入加法的左右两个槽位，也按两个槽位分别更新。消费端对同一激活的计数初始化、首次填槽及待决转入队按序处理，使并发交付也只触发一次入队。这种实现将一次交付的检查限于受影响的消费者。待决需求只须保留槽位及继续执行所需的记录，无须为每次等待占用一个宿主线程。
 
 若答案来自在办项，沿用 C7 的“登记或取答案”：消费者先到，持有者登记其槽位，完成后向它交付；生产者先完成，后来者可以直接取得答案。Linux 的 completion 允许完成通知先于等待发生，为保留完成状态提供了实现参照 [15]。求解网络还须把正确的产出或有效引用交给指定槽位。节点对同一记录的登记和完成作有序处理；记忆服务是否与正在执行的求值争用处理资源，由实现说明。
 
@@ -182,7 +182,7 @@ flowchart LR
 
 ## 4 要素问题集合的发现
 
-B 的发现任务以目标问题的一阶公式构造树、允许的逻辑分解及约定的适用条件为输入，输出供求解器使用的要素集合、相应的表达式边界及适用范围。发现阶段离线核对目标计算的覆盖情况、改写后的求解语义及拆解在约定范围内的步数收益。任务符合已知方案的适用条件时，求解器可直接使用它。其余任务沿已有路径执行。求解器按已确定的 B 安排依赖、执行与复用，无须在每次激活要素时重新证明划分的经济性。
+B 的发现任务以目标问题的一阶公式构造树、允许的逻辑分解及约定的适用条件为输入，输出供求解器使用的要素集合、相应的表达式边界及适用范围。发现阶段离线核对目标计算的覆盖情况、改写后的求解语义及完整执行安排 A 在声明范围 Ω 内的步数收益。若改变节点放置或交付方式，要为新安排声称收益，就须在同一 Ω 下相对原路径核入变化的成本。任务符合已知方案的适用条件时，求解器可直接使用它。其余任务沿已有路径执行。求解器按已确定的 B 安排依赖、执行与复用，无须在每次激活要素时重新证明划分的经济性。
 
 ### 4.1 从执行记录提出候选
 
@@ -413,11 +413,11 @@ Leaf(Tφ) = {v ∈ Vφ ∣ 不存在 w ∈ Vφ 使 (v, w) ∈ Eφ}。每个这�
 
 ### 8.3 依赖、位置与节点
 
-在同一观察范围的完整求解图中，U 表示产出集，C 表示消费输入槽位集。用部分映射 src : C ⇀ U 记录已知来源，src(c) = u 表示 u 的答案供给槽位 c。记 Act 为同一观察范围内完整求解图的激活集。映射 gen : U → Act 将产出 u 对应到生成它的激活，own : C → Act 将输入槽位 c 对应到使用它的激活。对每个来源已知的槽位 c，激活间的数据依赖边为 gen(src(c)) → own(c)。§4 在这些边构成的展开图上同时收缩选定的激活组。一次激活有自己的产出；循环中多次激活可以对应同一个构造位置。
+在同一观察范围的完整求解图中，U 表示产出集，C 表示消费输入槽位集。用部分映射 src : C ⇀ U 记录范围内生成的已知来源，src(c) = u 表示 u 的答案供给槽位 c。记 Act 为同一观察范围内完整求解图的激活集。映射 gen : U → Act 将产出 u 对应到生成它的激活，own : C → Act 将输入槽位 c 对应到使用它的激活。对 src 定义域中的每个槽位 c，激活间的数据依赖边为 gen(src(c)) → own(c)。§4 在这些边构成的展开图上同时收缩选定的激活组。一次激活有自己的产出；循环中多次激活可以对应同一个构造位置。
 
-在上述激活与边中，对任务 q 的一次执行 ρ 取其实际需求涉及的顶点与边，即得子图 G_ρ ⊆ G，其中 G 为完整求解图。边保留消费槽位 c 的身份：同一产出同时填入加法的左右槽位，对应两条使用关系。初始输入或初始记忆的来源在观察范围外时，作为边界输入记录。计划中尚未触发的条件边可供排程使用，实际子图只取生效的依赖。
+在上述激活与边中，对任务 q 的一次执行 ρ 取其实际需求涉及的顶点与边，即得子图 G_ρ ⊆ G，其中 G 为完整求解图。边保留消费槽位 c 的身份：同一产出同时填入加法的左右槽位，对应两条使用关系。初始输入或初始记忆的来源在观察范围外时，作为边界输入记录，由边界向槽位提供值或有效引用。这类槽位没有内部 src 表项，也无须在 Act 中补设生成激活。计划中尚未触发的条件边可供排程使用，实际子图只取生效的依赖。
 
-Λ 表示逻辑交付位置集。对已规划的产出，loc : U ⇀ Λ 指定交付位置。规划时对槽位 c 记录 p = loc(src(c))，即可在输入值尚未产生时表示这条依赖。这就是状态压缩。若 src(c₁) = src(c₂)，两个槽位共用该产出的交付位置，分别保留其组装用途。
+Λ 表示逻辑交付位置集。对已规划的产出，loc : U ⇀ Λ 指定交付位置。规划时对槽位 c 记录 p = loc(src(c))，即可在输入值尚未产生时表示这条依赖。这就是状态压缩。若两个槽位均有已规划交付位置的内部来源，且 src(c₁) = src(c₂)，两个槽位共用该产出的交付位置，分别保留其组装用途。
 
 N 表示逻辑节点集。对执行时刻 t，用 Hₜ ⊆ Λ × N 记录承载关系，(p, n) ∈ Hₜ 表示当时节点 n 承载位置 p。对同一 n，各次求解占用的执行区间两两不重叠。通信图中的有向路径描述节点间的实际转发；src、loc 与 Hₜ 分别表达数据来源、计划位置与实际承载。
 
