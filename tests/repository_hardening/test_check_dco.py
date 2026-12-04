@@ -899,11 +899,21 @@ class DcoWorkflowTrustTests(unittest.TestCase):
             commands.append(value)
         return commands
 
-    def test_trusted_checkout_uses_the_target_commit(self):
+    def test_checker_uses_pr_base_or_pushed_commit(self):
         step = self.step("Checkout the trusted checker")
         self.assertIn("CHECKER_REF: ${{ github.event_name == 'push' && github.sha || github.event.pull_request.base.sha }}", step)
         self.assertIn('checkout --detach "$CHECKER_REF"', step)
         self.assertIn('/scripts/check-dco.py /.github/dco-maintainers.txt', step)
+        self.assertNotIn("if:", step)
+        self.assertIn('fetch --no-tags --filter=blob:none origin "$CHECKER_REF"', step)
+        self.assertEqual(self.workflow.count("permissions:"), 1)
+        self.assertNotIn("uses:", self.workflow)
+        self.assertNotIn("pull_request_target:", self.workflow)
+        commands = self.run_blocks()
+        self.assertEqual(len(commands), 5)
+        self.assertEqual([line for cmd in commands for line in cmd.splitlines()
+                          if ' checkout ' in line], ['git -C trusted checkout --detach "$CHECKER_REF"'])
+        self.assertNotIn('working-directory:', self.workflow)
         self.assertIn('permissions: {}', self.workflow)
         self.assertNotIn('secrets.', self.workflow)
 
@@ -931,9 +941,9 @@ class DcoWorkflowTrustTests(unittest.TestCase):
     def test_an_edited_body_reruns_the_check(self):
         self.assertIn("  pull_request:\n    types: [opened, synchronize, reopened, edited]", self.workflow)
         self.assertIn("  push:\n    branches: [main]", self.workflow)
-        self.assertIn("group: dco-${{ github.event.pull_request.number || github.ref }}",
+        self.assertIn("group: dco-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}",
                       self.workflow)
-        self.assertIn("cancel-in-progress: true", self.workflow)
+        self.assertIn("cancel-in-progress: ${{ github.event_name == 'pull_request' }}", self.workflow)
 
     def test_organization_policy_precedes_checkout(self):
         policy = self.step('Apply organization contribution policy')

@@ -9,8 +9,8 @@ on:
     branches: [main]
 permissions: {}
 concurrency:
-  group: dco-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: dco-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   dco:
     runs-on: ubuntu-latest
