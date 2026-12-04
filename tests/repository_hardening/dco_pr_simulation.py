@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Simulate pull_request_target event fields against scripts/check-dco.py locally.
+"""Simulate pull_request event fields against scripts/check-dco.py locally.
 
-The pull_request_target workflow always runs the workflow and the checker from
-the target branch, so a pull request that changes them cannot observe the new
-behaviour before it merges.  This script reproduces the workflow step instead:
-it builds a throwaway Git repository and hands the event fields to the checker
-as environment variables (BASE, HEAD, FORK, PR_BODY), exactly the way the
-workflow does, and reports one line per scenario.
+The PR workflow reads the checker and signer list from the target commit.
+This simulation exercises its checker invocation with a throwaway Git
+repository and synthetic PR fields. It does not dispatch GitHub events.
 
 Run it with:
 

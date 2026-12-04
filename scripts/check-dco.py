@@ -37,8 +37,8 @@ paragraph again.
 
 The sign-off identities live in `.github/dco-maintainers.txt` next to the
 checkout that holds this script.  The workflow runs the script from the trusted
-checkout of the target branch, so a pull request cannot change the list that
-judges it.  Nothing from the pull request is executed.
+checkout of the target branch. The checker reads PR commits as data.
+Changes to the calling pull_request workflow itself require human review.
 """
 import argparse
 import os
