@@ -1,24 +1,23 @@
 # SPDX-License-Identifier: Apache-2.0
 name: DCO sign-off
-# PR policy and sign-off checks run from the trusted target branch.
-# PR content is passed as data; the token has read-only permissions.
+# GitHub reads this workflow from the PR merge ref. Review workflow changes.
+# Fetch public Git objects anonymously; only the base supplies the PR checker.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
-permissions:
-  contents: read
+permissions: {}
 concurrency:
-  group: dco-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: dco-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   dco:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Apply organization contribution policy
-        if: github.event_name == 'pull_request_target'
+        if: github.event_name == 'pull_request'
         env:
           AUTHOR_ASSOCIATION: ${{ github.event.pull_request.author_association }}
           HEAD_OWNER: ${{ github.event.pull_request.head.repo.owner.login }}
@@ -33,28 +32,27 @@ jobs:
           print('PASS: organization contribution policy')
           PYTHON
       - name: Checkout the trusted checker
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          ref: ${{ github.sha }}
-          path: trusted
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Checkout pull request commits as data
-        if: github.event_name == 'pull_request_target'
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          ref: refs/pull/${{ github.event.pull_request.number }}/head
-          path: pr
-          fetch-depth: 0
-          persist-credentials: false
+        env:
+          CHECKER_REF: ${{ github.event_name == 'push' && github.sha || github.event.pull_request.base.sha }}
+        run: |
+          git init -q trusted
+          git -C trusted remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git -C trusted sparse-checkout set --no-cone /scripts/check-dco.py /.github/dco-maintainers.txt
+          git -C trusted fetch --no-tags --filter=blob:none origin "$CHECKER_REF"
+          git -C trusted checkout --detach "$CHECKER_REF"
+      - name: Fetch pull request commits as data
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: git -C trusted fetch --no-tags --filter=blob:none origin "$HEAD"
       - name: Check pull request sign-offs
-        if: github.event_name == 'pull_request_target'
+        if: github.event_name == 'pull_request'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
           FORK: ${{ github.event.pull_request.head.repo.fork }}
           PR_BODY: ${{ github.event.pull_request.body }}
-        run: python3 -B trusted/scripts/check-dco.py --repo pr pr --base "$BASE" --head "$HEAD" --fork "$FORK" --body-env PR_BODY
+        run: python3 -B trusted/scripts/check-dco.py --repo trusted pr --base "$BASE" --head "$HEAD" --fork "$FORK" --body-env PR_BODY
       - name: Check main sign-offs
         if: github.event_name == 'push'
         env:
