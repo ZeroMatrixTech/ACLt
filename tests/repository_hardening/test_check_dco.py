@@ -899,30 +899,33 @@ class DcoWorkflowTrustTests(unittest.TestCase):
             commands.append(value)
         return commands
 
-    def test_trusted_checkout_uses_the_target_commit(self):
+    def test_checker_uses_pr_base_or_pushed_commit(self):
         step = self.step("Checkout the trusted checker")
-        refs = [line.strip() for line in step.splitlines() if line.strip().startswith("ref:")]
-        self.assertEqual(refs, ["ref: ${{ github.sha }}"])
-        self.assertIn("path: trusted", step)
-        self.assertIn("persist-credentials: false", step)
+        self.assertIn("CHECKER_REF: ${{ github.event_name == 'push' && github.sha || github.event.pull_request.base.sha }}", step)
+        self.assertIn('checkout --detach "$CHECKER_REF"', step)
+        self.assertIn('/scripts/check-dco.py /.github/dco-maintainers.txt', step)
         self.assertNotIn("if:", step)
-        self.assertNotRegex(step, r"\$\{\{\s*github\.event")
-
-    def test_pull_request_is_checked_out_as_data_only(self):
-        self.assertEqual(self.workflow.count("uses: actions/checkout@"), 2)
-        step = self.step("Checkout pull request commits as data")
-        self.assertIn("if: github.event_name == 'pull_request_target'", step)
-        self.assertIn("ref: refs/pull/${{ github.event.pull_request.number }}/head", step)
-        self.assertIn("path: pr", step)
-        self.assertIn("persist-credentials: false", step)
-        self.assertNotIn("path: trusted", step)
-
+        self.assertIn('fetch --no-tags --filter=blob:none origin "$CHECKER_REF"', step)
+        self.assertEqual(self.workflow.count("permissions:"), 1)
+        self.assertNotIn("uses:", self.workflow)
+        self.assertNotIn("pull_request_target:", self.workflow)
         commands = self.run_blocks()
-        self.assertEqual(len(commands), 3)
-        for command in commands[1:]:
-            self.assertRegex(command, r"^python3 -B trusted/scripts/check-dco\.py(?:\s|$)")
-        self.assertNotIn("pr/", "\n".join(commands))
-        self.assertNotIn("working-directory: pr", self.workflow)
+        self.assertEqual(len(commands), 5)
+        self.assertEqual([line for cmd in commands for line in cmd.splitlines()
+                          if ' checkout ' in line], ['git -C trusted checkout --detach "$CHECKER_REF"'])
+        self.assertNotIn('working-directory:', self.workflow)
+        self.assertIn('permissions: {}', self.workflow)
+        self.assertNotIn('secrets.', self.workflow)
+
+    def test_pull_request_is_fetched_as_data_only(self):
+        step = self.step("Fetch pull request commits as data")
+        self.assertIn("if: github.event_name == 'pull_request'", step)
+        self.assertIn("HEAD: ${{ github.event.pull_request.head.sha }}", step)
+        self.assertEqual(step.split('run: ')[1].strip(),
+                         'git -C trusted fetch --no-tags --filter=blob:none origin "$HEAD"')
+        for name, mode in [('Check pull request sign-offs', 'pr'), ('Check main sign-offs', 'push')]:
+            self.assertIn('run: python3 -B trusted/scripts/check-dco.py --repo trusted ' + mode,
+                          self.step(name))
 
     def test_body_arrives_through_an_environment_variable_only(self):
         step = self.step("Check pull request sign-offs")
@@ -936,17 +939,17 @@ class DcoWorkflowTrustTests(unittest.TestCase):
             self.assertNotIn("PR_BODY", command.replace("--body-env PR_BODY", ""), command)
 
     def test_an_edited_body_reruns_the_check(self):
-        self.assertRegex(self.workflow,
-                         r"pull_request_target:\n    types: \[[^\]]*\bedited\b[^\]]*\]")
-        self.assertIn("group: dco-${{ github.event.pull_request.number || github.ref }}",
+        self.assertIn("  pull_request:\n    types: [opened, synchronize, reopened, edited]", self.workflow)
+        self.assertIn("  push:\n    branches: [main]", self.workflow)
+        self.assertIn("group: dco-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}",
                       self.workflow)
-        self.assertIn("cancel-in-progress: true", self.workflow)
+        self.assertIn("cancel-in-progress: ${{ github.event_name == 'pull_request' }}", self.workflow)
 
     def test_organization_policy_precedes_checkout(self):
         policy = self.step('Apply organization contribution policy')
         self.assertLess(self.workflow.index('Apply organization contribution policy'),
                         self.workflow.index('Checkout the trusted checker'))
-        self.assertIn("if: github.event_name == 'pull_request_target'", policy)
+        self.assertIn("if: github.event_name == 'pull_request'", policy)
         self.assertIn("('OWNER', 'MEMBER')", policy)
         self.assertIn("HEAD_OWNER", policy)
         self.assertIn("BASE_OWNER", policy)
