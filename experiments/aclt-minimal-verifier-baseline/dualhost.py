@@ -34,6 +34,7 @@ from tree import prepare_tree
 HERE = Path(__file__).resolve().parent
 SOURCE_PATHS = (
     str(HERE.relative_to(ROOT)), str(PROBE.relative_to(ROOT)), "tools/verification_profile",
+    "tools/check_policy.py",
     "tools/formal_migration/__init__.py", "tools/formal_migration/s2_transport.py",
 )
 COMPILE = ["rustc", "--edition=2021", "-D", "warnings", "-C", "overflow-checks=yes", "-O",

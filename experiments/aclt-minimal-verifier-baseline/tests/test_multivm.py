@@ -12,6 +12,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import dualhost
 import multivm
 from tools.verification_profile import codec
 
@@ -52,6 +53,20 @@ class GuestReportTests(unittest.TestCase):
 
 
 class SnapshotTests(unittest.TestCase):
+    def test_guest_imports_from_deployed_sources_only(self):
+        # A normal test process can import dependencies from the host checkout.
+        with TemporaryDirectory() as directory:
+            for name in dualhost.SOURCE_PATHS:
+                src, dst = dualhost.ROOT / name, Path(directory) / name
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                if src.is_dir():
+                    shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__"))
+                else:
+                    shutil.copyfile(src, dst)
+            subprocess.run([sys.executable, "-I", "-B", "-c",
+                            "import sys; sys.path[:0] = ['.', 'experiments/aclt-minimal-verifier-baseline']; "
+                            "import guest_multivm"], cwd=directory, check=True, timeout=30)
+
     def archive(self, content, digest):
         stream = io.BytesIO()
         with tarfile.open(fileobj=stream, mode="w") as bundle:
