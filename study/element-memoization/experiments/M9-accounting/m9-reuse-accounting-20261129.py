@@ -126,6 +126,7 @@ class PhaseMeter:
 
         # Job.question calls by caller context
         self.job_question_total = 0
+        self.reuse_frame_calls = 0
         self.job_question_by_context: dict[str, int] = {
             "run_lookup_or_reuse_prep": 0,
             "journal_frame_live": 0,
@@ -205,6 +206,7 @@ class PhaseMeter:
         orig_apply_reuse = Journal.apply_reuse
         orig_frame = Journal.frame
         orig_question = Job.question
+        orig_reuse_frame = Job.reuse_frame
         orig_ask = general_job.ask
         orig_solve = general_job.solve
         orig_verify = general_job.verify
@@ -278,6 +280,10 @@ class PhaseMeter:
                 meter.job_question_by_context["other"] += 1
             return orig_question(self_job, slot, accepted)
 
+        def wrapped_reuse_frame(self_job, slot, accepted):
+            meter.reuse_frame_calls += 1
+            return orig_reuse_frame(self_job, slot, accepted)
+
         def wrapped_ask(*args, **kwargs):
             meter.baseline_ask_calls += 1
             return orig_ask(*args, **kwargs)
@@ -328,6 +334,7 @@ class PhaseMeter:
         Journal.apply_reuse = wrapped_apply_reuse
         Journal.frame = wrapped_frame
         Job.question = wrapped_question
+        Job.reuse_frame = wrapped_reuse_frame
         general_job.ask = wrapped_ask
         general_job.solve = wrapped_solve
         general_job.verify = wrapped_verify
@@ -346,6 +353,7 @@ class PhaseMeter:
             Journal.apply_reuse = orig_apply_reuse
             Journal.frame = orig_frame
             Job.question = orig_question
+            Job.reuse_frame = orig_reuse_frame
             general_job.ask = orig_ask
             general_job.solve = orig_solve
             general_job.verify = orig_verify
@@ -369,6 +377,7 @@ def summarize_single_pass_replay(job: Job, journal: Journal, source: Journal | N
         "apply_reuse_source_scan_steps": meter.apply_reuse_scan_steps_total,
         "apply_reuse_request_cbor_bytes_decoded": meter.apply_reuse_request_cbor_bytes_decoded,
         "job_question_calls": meter.job_question_total,
+        "reuse_frame_calls": meter.reuse_frame_calls,
         "baseline_ask_calls": meter.baseline_ask_calls,
     }
 
@@ -552,6 +561,7 @@ def run_target_path(
             "apply_reuse_source_scan_steps_live_replay": meter.apply_reuse_scan_steps_total,
             "apply_reuse_request_cbor_bytes_decoded_live": meter.apply_reuse_request_cbor_bytes_decoded,
             "job_question_calls_live_total": meter.job_question_total,
+            "reuse_frame_calls_live_total": meter.reuse_frame_calls,
             "job_question_by_context_live": meter.job_question_by_context,
             "baseline_ask_calls_live_total": meter.baseline_ask_calls,
             "single_pass_verification_replay": single_pass,
@@ -880,7 +890,7 @@ def run_experiment(*, executor_path: Path | None = None) -> dict:
                     "batch_id": "B3_changed_cap0_partial",
                     "description": (
                         "Cap change on slot 0 only (8232 -> 8233); tasks unchanged; "
-                        "auto_reuse misses slot 0 (limits mismatch) and reuses slots 1, 2, 3 (slot 2 bound input stays 2)"
+                        "manual table omits slot 0; auto_reuse looks up all four slots (see per-slot admissions)"
                     ),
                     "declaration_id": batch3_target.declaration_id.hex(),
                     "declaration_matches_source": batch3_target.declaration_id == source_job.declaration_id,
@@ -1017,14 +1027,15 @@ def format_report(data: dict, *, include_timing: bool = False) -> str:
                 f"(source.events_scan={aj['apply_reuse_source_scan_steps_live_replay']} steps, "
                 f"req_decoded={aj['apply_reuse_request_cbor_bytes_decoded_live']} B), "
                 f"Job.question={aj['job_question_calls_live_total']} calls "
-                f"(ctx={aj['job_question_by_context_live']}), baseline.ask={aj['baseline_ask_calls_live_total']} calls"
+                f"(ctx={aj['job_question_by_context_live']}), baseline.ask={aj['baseline_ask_calls_live_total']} calls, "
+                f"Job.reuse_frame={aj['reuse_frame_calls_live_total']} calls"
             )
             lines.append(
                 f"       Single-pass check : apply_event={sp['apply_event_calls']} calls, "
                 f"apply_reuse={sp['apply_reuse_calls']} calls "
                 f"(source.events_scan={sp['apply_reuse_source_scan_steps']} steps, "
                 f"req_decoded={sp['apply_reuse_request_cbor_bytes_decoded']} B), "
-                f"Job.question={sp['job_question_calls']} calls"
+                f"Job.question={sp['job_question_calls']} calls, Job.reuse_frame={sp['reuse_frame_calls']} calls"
             )
             lines.append(
                 f"    4) Candidate lookup  : index_builds={cd['index_build_calls']} "

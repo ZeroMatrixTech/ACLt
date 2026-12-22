@@ -10,16 +10,16 @@ TESTS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS_DIR))
 sys.path.insert(0, str(TESTS_DIR.parent))
 
-from baseline import PROBE
+from baseline import PROBE, QuestionRejected
 from general_job import Job, Journal, c, digest, handle
-from general_vm import DEFAULT_BUDGET, fixture, run, source_journal
+from general_vm import DEFAULT_BUDGET, fixture, reuse_key, run, source_journal
 from test_baseline import build_executor
 
 ROLES = ("A", "B", "C")
 BASE_TASKS = [{"literal": 2}, {"literal": 2}, {"double": 0}, {"literal": 11}]
 
 
-def build_job(job, *, nonce, tasks=None, caps=None):
+def build_job(job, *, nonce, tasks=None, caps=None, budget=None):
     declaration, plan = c.decode(job.declaration), c.decode(job.plan)
     if tasks is not None:
         declaration["tasks"] = tasks
@@ -36,7 +36,7 @@ def build_job(job, *, nonce, tasks=None, caps=None):
             declaration_id=digest("Declaration", declaration),
             plan_id=digest("Plan", plan),
             nonce=nonce,
-            budget=job.budget,
+            budget=job.budget if budget is None else budget,
         )
     )
     return Job(declaration, plan, execution, job.artifacts)
@@ -264,30 +264,87 @@ class AutoReuseTests(unittest.TestCase):
         )
         self.assert_replays(equivalent_job, equivalent_target, source=self.source)
 
-    def test_auto_reuse_falls_back_to_dispatch_when_cap_changes(self):
-        capped = build_job(
-            self.target,
-            nonce=b"f" * 32,
-            caps=[self.target.caps[0] + 1, *self.target.caps[1:]],
-        )
-        exchange, dispatched = self.recording_exchange()
+    def test_reuse_with_zero_solve_budget_and_different_caps(self):
+        manual = {0: 1, 1: 0, 2: 2, 3: 3}
+        for cap in (0, 1, 100, 8231, 8232, 8233):
+            job = build_job(self.target, nonce=b"f" * 32, budget=0, caps=[cap, 8232, cap, 8232])
+            for mode in (dict(auto_reuse=True), dict(reuse=manual)):
+                with self.subTest(cap=cap, mode=mode):
+                    target, status = run(
+                        job, ROLES, self.root / "reused.cbor",
+                        lambda *_: self.fail("unexpected dispatch"),
+                        order=(2, 0, 1, 3), source=self.source, **mode,
+                    )
+                    self.assertEqual(status, "PUBLISHED")
+                    self.assertEqual(event_slots(target, "REUSE"), set(manual))
+                    self.assertFalse(target.attempts)
+                    replay = Journal(job, target.path, c.decode(target.path.read_bytes()), source=self.source)
+                    self.assertEqual(replay.final["output"], [2, 2, 4, 11])
+                    self.assertEqual((replay.final["charged_gas"], replay.reserved), (0, 0))
+        self.assertEqual(self.source.charged, 32938)
 
-        target, status = run(
-            capped,
-            ROLES,
-            self.root / "cap-change.cbor",
-            exchange,
-            order=(2, 0, 1, 3),
-            source=self.source,
-            auto_reuse=True,
-        )
-        self.assertEqual(status, "PUBLISHED")
-        self.assertEqual(target.final["output"], [2, 2, 4, 11])
+    def test_cap_below_source_usage_still_traps_without_reuse(self):
+        job = build_job(self.target, nonce=b"t" * 32, caps=[8231, *self.target.caps[1:]])
+        path = self.root / "fresh.cbor"
+        exchange, dispatched = self.recording_exchange()
+        with self.assertRaisesRegex(ValueError, "task did not return a composable value"):
+            run(job, ROLES, path, exchange, order=(0, 1, 2, 3))
         self.assert_dispatched_slots(dispatched, {0})
-        self.assertEqual(event_slots(target, "ACCEPT"), {0})
-        self.assert_valid_reuses(target, self.source, {1: {0, 1}, 2: {2}, 3: {3}})
-        self.assertEqual(target.charged, target.attempts[(0, 1)]["outcome"]["gas_used"])
-        self.assert_replays(capped, target, source=self.source)
+        replay = Journal(job, path, c.decode(path.read_bytes()))
+        self.assertEqual(replay.attempts[0, 1]["outcome"]["outcome"], "TRAP_GAS_EXHAUSTED")
+        self.assertFalse(replay.accepted)
+        self.assertIsNone(replay.final)
+
+    def test_gas_exemption_does_not_change_other_limits_or_enable_solving(self):
+        job = build_job(self.target, nonce=b"l" * 32, caps=[100, *self.target.caps[1:]])
+        frame = job.reuse_frame(0, {})
+        question = c.decode(frame["question"])
+        self.assertEqual(question["limits"]["gas_limit"], 100)
+        with self.assertRaisesRegex(QuestionRejected, "RIR_REJECT_LIMITS"):
+            job.question(0, {})
+        key = reuse_key("literal", frame)
+        for field in ("output_limit", "call_depth_limit", "memory_pages_limit"):
+            changed = c.decode(frame["question"])
+            changed["limits"][field] += 1
+            self.assertNotEqual(key, reuse_key("literal", dict(frame, question=c.encode(changed))))
+        with self.assertRaisesRegex(ValueError, "output violates task family"):
+            run(job, ROLES, self.root / "wrong.cbor", lambda *_: self.fail("unexpected dispatch"),
+                order=(0, 1, 2, 3), source=self.source, reuse={0: 3})
+
+    def test_partial_reuse_funds_only_the_missing_solve(self):
+        tasks = [*BASE_TASKS[:3], {"literal": 12}]
+        for budget, expected in ((8231, "BUDGET_BLOCKED"), (8232, "PUBLISHED")):
+            job = build_job(self.target, nonce=b"p" * 32, tasks=tasks, budget=budget)
+            for mode in (dict(auto_reuse=True), dict(reuse={0: 0, 1: 1, 2: 2})):
+                with self.subTest(budget=budget, mode=mode):
+                    exchange, dispatched = self.recording_exchange()
+                    journal, status = run(job, ROLES, self.root / "partial.cbor", exchange,
+                                          order=(0, 1, 2, 3), source=self.source, **mode)
+                    self.assertEqual(status, expected)
+                    self.assertEqual(event_slots(journal, "REUSE"), {0, 1, 2})
+                    self.assertEqual(journal.reserved, 0)
+                    if status == "PUBLISHED":
+                        self.assert_dispatched_slots(dispatched, {3})
+                        self.assertEqual(journal.final["output"], [2, 2, 4, 12])
+                        self.assertEqual(journal.charged, 8232)
+                    else:
+                        self.assertFalse(dispatched)
+                        self.assertFalse(journal.attempts)
+                        self.assertIsNone(journal.final)
+                        self.assertEqual(journal.charged, 0)
+                    self.assert_replays(job, journal, source=self.source)
+
+    def test_unfunded_miss_never_opens_a_worker(self):
+        for cap, budget in ((100, DEFAULT_BUDGET), (8232, 0)):
+            job = build_job(self.target, nonce=b"u" * 32, tasks=[{"literal": 3}, *BASE_TASKS[1:]],
+                            caps=[cap, *self.target.caps[1:]], budget=budget)
+            for mode in ({}, dict(auto_reuse=True, source=self.source)):
+                with self.subTest(cap=cap, budget=budget, auto=bool(mode)):
+                    journal, status = run(job, ROLES, self.root / "miss.cbor", dispatch=object(),
+                                          order=(0, 1, 2, 3), **mode)
+                    self.assertEqual(status, "BUDGET_BLOCKED")
+                    self.assertEqual([e["kind"] for e in journal.events], ["START"])
+                    self.assertIsNone(journal.final)
 
     def test_auto_reuse_ignores_reused_only_source_slots_and_same_execution(self):
         changed_tasks = [{"literal": 3}, {"literal": 2}, {"double": 0}, {"literal": 11}]

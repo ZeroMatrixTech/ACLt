@@ -36,7 +36,8 @@ def classified(error):
     if any(x in message for x in ('underflow','operand type','leftover','index','branch depth','alignment','immutable global')):return INV
     return UNS
 
-def validate(raw,limits):
+def validate_static(raw,limits):
+    """Validate the module and non-gas limits without admitting a solve."""
     try:v=c.decode(raw);c.need(c.encode(v)==raw)
     except c.CodecError as e:raise CoreReject(ENC) from e
     try:
@@ -51,8 +52,13 @@ def validate(raw,limits):
     except Reject as e:raise CoreReject(classified(e)) from e
     if v['input_arity']>2**32-1:raise CoreReject(LIM)
     if v['input_arity']!=1:raise CoreReject(INV)
-    g,o,d,p=limits['gas_limit'],limits['output_limit'],limits['call_depth_limit'],limits['memory_pages_limit']
-    if not (8192<=g<=50000000 and 0<=o<=4800000 and 1<=d<=64 and p==2):raise CoreReject(LIM)
+    o,d,p=limits['output_limit'],limits['call_depth_limit'],limits['memory_pages_limit']
+    if not (0<=o<=4800000 and 1<=d<=64 and p==2):raise CoreReject(LIM)
+    return module
+
+def validate(raw,limits):
+    module=validate_static(raw,limits)
+    if not 8192<=limits['gas_limit']<=50000000:raise CoreReject(LIM)
     return module
 
 def execute(raw,data,limits,expected=None,hook=''):
