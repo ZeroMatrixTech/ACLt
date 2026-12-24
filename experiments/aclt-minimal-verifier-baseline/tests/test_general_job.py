@@ -8,7 +8,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from baseline import PROBE
-from general_job import Job, Journal, c, digest, handle
+from general_job import BudgetError, Job, Journal, c, digest, handle
 from general_vm import CAPS, DEFAULT_BUDGET, fixture, run, standalone_probe
 from test_baseline import build_executor
 
@@ -108,6 +108,17 @@ class DistributedJobTests(unittest.TestCase):
         self.assertIsNone(journal.final)
         self.assertEqual(set(journal.attempts), {(1, 1)})
         self.assertEqual(journal.charged, CAPS[1])
+
+    def test_underfunded_first_attempt_rejected_even_on_direct_replay(self):
+        for invalid in (-1, True):
+            with self.assertRaises(c.CodecError):
+                fixture(bytes(32), invalid)
+        self.job = fixture(bytes(32), CAPS[0] - 1)
+        journal = self.journal()
+        reserve = dict(kind="RESERVE", slot=0, attempt=1, worker="A",
+                       request=journal.frame(0, 1, "SOLVE"))
+        with self.assertRaises(BudgetError):
+            Journal(self.job, journal.path, [*journal.events, reserve])
 
     def test_late_reply_and_handoff_with_inflight_attempt_rejected(self):
         journal = self.journal()

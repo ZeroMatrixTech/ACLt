@@ -16,7 +16,7 @@ import socket
 import sys
 from pathlib import Path
 
-from baseline import ARTIFACT_TAG, PROBE, QUESTION_TAG, ask, solve, validate
+from baseline import ARTIFACT_TAG, PROBE, QUESTION_TAG, SUPPORT, ask, solve, validate
 from general_job import BudgetError, FAMILY, INT, Job, Journal, digest, handle
 from multivm_job import assignments, guest_ip
 from tools.formal_migration.s2_transport import receive, send
@@ -355,8 +355,11 @@ def activate(dispatch, worker, verifier, roles, epoch, *, slot, attempt, action,
 
 def reuse_key(operation, frame):
     question = c.decode(frame["question"])
+    # integer-vector/1 requires a value. Gas caps apply only to new solves.
+    limits = question["limits"]
+    del limits["gas_limit"]
     return (operation, frame["artifact"], frame["data"], question["rule"],
-            c.encode(question["limits"]))
+            c.encode(limits))
 
 
 def original_reuse_index(source):
@@ -404,20 +407,27 @@ def run(job, roles, path, exchange=None, *, order, checkpoint=0, previous=None,
         source_slot = no_match
         if index is not None:
             operation = next(iter(target_tasks[slot]))
-            bound = job.question(slot, journal.accepted)
+            bound = job.reuse_frame(slot, journal.accepted)
             source_slot = index.get(reuse_key(operation, bound), no_match)
         elif reuse is not None and slot in reuse:
+            c.need(isinstance(job, Job), "unsupported evidence reuse family")
             source_slot = reuse[slot]
+            bound = job.reuse_frame(slot, journal.accepted)
         if source_slot is not no_match:
             receipt = source.accepted.get(source_slot)
             c.need(receipt is not None, "missing source acceptance")
-            question = job.question(slot, journal.accepted)["question"]
             journal.add("REUSE", slot=slot, source_execution=source.job.execution_id,
                         source_slot=source_slot, source_evidence=receipt["evidence"],
-                        question_id=c.domain_hash(QUESTION_TAG, question))
+                        question_id=c.domain_hash(QUESTION_TAG, bound["question"]))
             if len(journal.accepted) == checkpoint:
                 return journal, "CHECKPOINT"
             continue
+        # Avoid opening a worker session for an unfundable first attempt.
+        # RESERVE still checks the live ledger atomically, including retry headroom.
+        if isinstance(job, Job):
+            cap = job.caps[slot]
+            if cap < SUPPORT["gas_min"] or not journal.can_reserve(cap):
+                return journal, "BUDGET_BLOCKED"
         worker, verifier = placement[slot]
         attempt = 1
         while True:

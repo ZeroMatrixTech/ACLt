@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PROBE = ROOT / "experiments/aclt-rir-stats-probe"
 sys.path[:0] = [str(ROOT), str(PROBE)]
 
-from independent import CoreReject, execute, validate
+from independent import CoreReject, execute, validate, validate_static
 from tools.verification_profile import codec
 
 RULE = "aclt.exp.rir-stats-exact@1"
@@ -59,6 +59,15 @@ def _check_limits(limits: dict) -> None:
 
 def ask(artifact: bytes, data: bytes, limits: dict, *, rule: str = RULE) -> bytes:
     """Return the immutable, canonical CBOR question or raise QuestionRejected."""
+    return _question(artifact, data, limits, rule, validate)
+
+
+def describe_reuse(artifact: bytes, data: bytes, limits: dict) -> bytes:
+    """Record the target's actual limits for M9 without requesting execution."""
+    return _question(artifact, data, limits, RULE, validate_static)
+
+
+def _question(artifact, data, limits, rule, validator):
     if rule != RULE:
         raise QuestionRejected("UNSUPPORTED_RULE")
     if (type(artifact) is not bytes or len(artifact) > SUPPORT["artifact_bytes_max"]
@@ -68,7 +77,7 @@ def ask(artifact: bytes, data: bytes, limits: dict, *, rule: str = RULE) -> byte
         codec.need(type(limits) is dict, "expected limits map")
         limits = limits.copy()
         _check_limits(limits)
-        validate(artifact, limits)
+        validator(artifact, limits)
     except CoreReject as exc:
         raise QuestionRejected(exc.code) from exc
     except codec.CodecError as exc:

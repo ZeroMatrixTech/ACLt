@@ -75,11 +75,12 @@ class ReuseTests(unittest.TestCase):
         self.assertNotEqual(target.accepted[0]["evidence"], self.source.accepted[1]["evidence"])
         self.assertEqual(Journal(self.target, target.path, target.events, source=self.source).final, target.final)
 
-    def test_changed_cap_and_dependency_input_reject(self):
+    def test_changed_cap_allowed_but_wrong_dependency_value_rejected(self):
         capped = change(self.target, nonce=b"c" * 32, caps=[8233, *self.target.caps[1:]])
         journal = Journal(capped, self.root / "cap.cbor", source=self.source)
         journal.add("START", execution=capped.execution)
-        self.reuse(journal, 0, 0)  # question digest consistency DISABLED
+        self.reuse(journal, 0, 0)
+        self.assertIn(0, journal.accepted)
 
         changed = change(self.target, nonce=b"d" * 32, tasks=[{"literal": 3}, *self.tasks[1:]])
         journal, _ = run(changed, ROLES, self.root / "dep.cbor",

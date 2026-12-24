@@ -81,6 +81,10 @@ E4 的回放脚本会加载 E2 的脚本，E5 的对照脚本会加载 E5 的实
 - 7 个原有日志的脚本，标准输出与对应日志逐字节相同。
 - E4 的回放脚本原来没有日志，这次的输出存为 `plan-reuse-delivery-rerun-20261128.log`。日志记录搜索 818 步、改写 7 步、规划 2 步；x = 3 时输出 114225，x = 4 时输出 47675，与正文 6.4 节一致。
 
+## M9 接合计量
+
+[#231](https://github.com/ZeroMatrixTech/ACLt/issues/231#issuecomment-7966550128) 后，[计量脚本](experiments/M9-accounting/m9-reuse-accounting-20261129.py)将 `Job.reuse_frame` 与现场 `Job.question` 的调用分开统计。B3 保留原输入、批次名和只指定后三槽的手填表，说明文字不再预设自动选源会漏掉首槽。当前实现允许四槽自动命中。[原报告](experiments/M9-accounting/m9-reuse-accounting-20261129.md)和[原日志](experiments/M9-accounting/m9-reuse-accounting-20261129.log)保留当时结果。
+
 ## 相对工作区原件的改动
 
 - `experiments/E4/plan-reuse-delivery-20261127.py` 第 5–6 行：原来按作者工作区的绝对路径加载 E2 脚本，现改为相对本脚本的 `../E2/` 路径。
