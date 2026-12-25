@@ -202,6 +202,21 @@ def response_for(raw, response, field):
     return value[field]
 
 
+def persist(path, raw):
+    """Replace one file so that a crash leaves either the old bytes or all the new ones."""
+    pending = path.with_suffix(".pending")
+    with pending.open("wb") as stream:
+        stream.write(raw)
+        stream.flush()
+        os.fsync(stream.fileno())
+    pending.replace(path)
+    directory = os.open(path.parent, os.O_DIRECTORY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
+
 class Journal:
     """One trusted writer, with a durable transition before dispatch."""
 
@@ -379,17 +394,7 @@ class Journal:
                 return None
             # Validate on a replay before updating the live state or allowing any dispatch.
             updated = Journal(self.job, self.path, [*self.events, event], source=self.source)
-            pending = self.path.with_suffix(".pending")
-            with pending.open("wb") as stream:
-                stream.write(c.encode(updated.events))
-                stream.flush()
-                os.fsync(stream.fileno())
-            pending.replace(self.path)
-            directory = os.open(self.path.parent, os.O_DIRECTORY)
-            try:
-                os.fsync(directory)
-            finally:
-                os.close(directory)
+            persist(self.path, c.encode(updated.events))
             for name in ("events", "epoch", "attempts", "accepted", "charged", "reserved", "final",
                          "merge_ns"):
                 setattr(self, name, getattr(updated, name))
