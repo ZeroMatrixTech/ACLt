@@ -54,7 +54,56 @@ def index(body, costs):
     return ids, groups
 
 
-def _build_index(body, costs, *, grouped, position_check="legacy"):
+def _register(e, children, keys, groups, ids, costs, *, construction=False):
+    """Intern one node using child summaries, in either traversal or creation order."""
+    grouped = ids is None
+    if e.op in ("add", "mul") and len(e.args) == 2:
+        left, left_inputs, left_ops = children[0]
+        right, right_inputs, right_ops = children[1]
+        key = (e.op, left, right)
+        inputs = left_inputs | right_inputs
+        sigma = 1 + left_ops + right_ops
+        costs["metadata"] += 1 + len(inputs) + 2  # union and two additions
+    elif e.op == "var" and e.val in ("x", "i") and not e.args:
+        key, inputs, sigma = (e.op, e.val), frozenset([e.val]), 0
+        costs["metadata"] += 1
+    elif e.op == "const" and type(e.val) is int and not e.args:
+        key, inputs, sigma = (e.op, e.val), frozenset(), 0
+        costs["metadata"] += 1
+    else:
+        raise ValueError("only integer leaves, x, i, add and mul are supported")
+    costs["key"] += U.local_op(len(key))
+    sid = keys.get(key)
+    if construction:
+        costs["key_test"] += 1
+    if sid is None:
+        if construction:
+            costs["class_number"] += WORD
+        sid = len(keys)
+        keys[key] = sid
+        costs["insert"] += U.local_op(len(key) + 1)
+    if ids is not None:
+        ids[e.occ] = sid
+        costs["positions"] += U.local_op(2)  # occurrence -> sid
+    if sigma:
+        group = groups.get(sid)
+        if construction:
+            costs["group_lookup"] += WORD + 1
+        if group is None:
+            group = groups[sid] = Group(e, {} if grouped else [], sigma, inputs)
+            costs["groups"] += U.local_op(3)  # representative, sigma, input set handle
+        positions = group.positions
+        if grouped:
+            # A non-member returns None in E2's .get(), including leaves.
+            positions[e.occ] = sid
+            costs["groups"] += U.local_op(2)
+        else:
+            positions.append(e.occ)
+            costs["groups"] += WORD
+    return sid, inputs, sigma
+
+
+def _build_index(body, costs, *, grouped, position_check="legacy", construction=False):
     """Intern original positions in postorder. No parent/dominance pruning."""
     keys, groups = {}, {}
     ids = None if grouped else {}
@@ -83,42 +132,14 @@ def _build_index(body, costs, *, grouped, position_check="legacy"):
             ids[e.occ] = None  # reserve before visiting children
             if metered:
                 costs["position_reserve"] += U.local_op(2)
+        children = ()
         if e.op in ("add", "mul") and len(e.args) == 2:
-            left, left_inputs, left_ops = visit(e.args[0])
-            right, right_inputs, right_ops = visit(e.args[1])
-            key = (e.op, left, right)
-            inputs = left_inputs | right_inputs
-            sigma = 1 + left_ops + right_ops
-            costs["metadata"] += 1 + len(inputs) + 2  # union and two additions
-        elif e.op == "var" and e.val in ("x", "i") and not e.args:
-            key, inputs, sigma = (e.op, e.val), frozenset([e.val]), 0
-            costs["metadata"] += 1
-        elif e.op == "const" and type(e.val) is int and not e.args:
-            key, inputs, sigma = (e.op, e.val), frozenset(), 0
-            costs["metadata"] += 1
-        else:
-            raise ValueError("only integer leaves, x, i, add and mul are supported")
-        costs["key"] += U.local_op(len(key))
-        if key not in keys:
-            keys[key] = len(keys)
-            costs["insert"] += U.local_op(len(key) + 1)
-        sid = keys[key]
-        if ids is not None:
-            ids[e.occ] = sid
-            costs["positions"] += U.local_op(2)  # occurrence -> sid
-        if sigma:
-            if sid not in groups:
-                groups[sid] = Group(e, {} if grouped else [], sigma, inputs)
-                costs["groups"] += U.local_op(3)  # representative, sigma, input set handle
-            positions = groups[sid].positions
-            if grouped:
-                # A non-member returns None in E2's .get(), including leaves.
-                positions[e.occ] = sid
-                costs["groups"] += U.local_op(2)
-            else:
-                positions.append(e.occ)
-                costs["groups"] += WORD
-        return sid, inputs, sigma
+            children = (visit(e.args[0]), visit(e.args[1]))
+        info = _register(e, children, keys, groups, ids, costs, construction=construction)
+        if construction:
+            costs["return_write"] += U.local_op(3)
+            costs["return_read"] += U.local_op(3)
+        return info
 
     _, _, ops = visit(body)
     if grouped or deferred:
@@ -150,6 +171,12 @@ def discover(body, rounds, hits, *, stop_on_first=False, grouped=False, reverse=
     costs = Counter()
     ids, groups, node_count = _build_index(body, costs, grouped=grouped,
                                            position_check=position_check)
+    return _score(ids, groups, node_count, rounds, hits, costs, position_check,
+                  stop_on_first=stop_on_first, reverse=reverse)
+
+
+def _score(ids, groups, node_count, rounds, hits, costs, position_check, *, stop_on_first, reverse):
+    """Score an already built index without traversing or rebuilding the tree."""
     plans, chosen = [], None
     items = groups.items()
     for sid, group in (reversed(items) if reverse else items):

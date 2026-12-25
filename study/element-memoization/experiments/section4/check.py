@@ -111,8 +111,8 @@ def check(body, x, trace, counts, verbose=False):
     return result
 
 
-def mixed_body():
-    b = E2["ASTBuilder"]()
+def mixed_body(builder=None):
+    b = E2["ASTBuilder"]() if builder is None else builder
     g = E2["build_g_15op_all_variant"]
     left, right = g(b), g(b)
     body = b.add(b.add(left, right), E2["build_g_1op"](b))
@@ -172,10 +172,10 @@ def mixed():
     print("N 100 alternating", sparse.chosen, "full", sparse.search + sparse.chosen.adopt)
 
 
-def sample(number):
+def sample(number, builder=None):
     # Independent RNG per index, so a failure can be replayed directly.
     rng = random.Random(SEED + number)
-    b = E2["ASTBuilder"]()
+    b = E2["ASTBuilder"]() if builder is None else builder
 
     def tree(depth):
         if not depth or rng.randrange(4) == 0:
