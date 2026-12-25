@@ -264,6 +264,8 @@ class CrashBoundaryTests(unittest.TestCase):
         results = sorted(base.glob("*/*/result.json"))
         guest = {path.parent.name for path in results if path.parent.parent.name == "guest"}
         self.assertEqual(guest, set(crash_boundary.BOUNDARIES))
+        physical = {path.parent.name for path in results if path.parent.parent.name == "dualhost"}
+        self.assertEqual(physical, {"solved", "accept"})
         for path in results:
             with self.subTest(run=str(path.parent.relative_to(base))):
                 record = json.loads(path.read_text())

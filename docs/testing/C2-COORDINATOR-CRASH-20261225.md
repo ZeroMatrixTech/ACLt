@@ -4,7 +4,7 @@
 
 ## 结论
 
-在同一物理宿主的四台 QEMU 来宾上（A 只协调，B、C、D 轮换求解与复核），协调进程在 5 个边界被 `SIGKILL` 杀死。重启的协调进程只读磁盘，每次都说出正确的边界后停止：没有再派发请求，没有改动持久账，没有交付输出。
+5 个边界在同一物理宿主的四台 QEMU 来宾上全部通过，其中 `solved`、`accept` 另在物理双机上通过。下表为来宾级结果（A 只协调，B、C、D 轮换求解与复核）。协调进程在各边界被 `SIGKILL` 杀死。重启的协调进程只读磁盘，每次都说出正确的边界后停止：没有再派发请求，没有改动持久账，没有交付输出。
 
 | 故障点 | 重启后说明的边界 | 持久账状态 | 已计费 | 仍预留 | 已接纳的片 | 执行次数（求解 / 复核） |
 |---|---|---|---:|---:|---|---:|
@@ -95,7 +95,7 @@ python3 -B experiments/aclt-minimal-verifier-baseline/multivm.py run \
 | TCG | `solved` | 1 | 未到达崩溃点 | — | — | — |
 | TCG | `accept` | 1 | 未到达崩溃点 | — | — | — |
 
-两次 KVM 运行的各类帧数与字节数与上表来宾级对应列相同，两侧没有在途差，也没有交付输出。
+两次 KVM 运行的各类帧数与字节数与来宾级对应列相同，两侧没有在途差，也没有交付输出。
 
 先进行的 TCG 运行失败，不支持任何关于崩溃边界的结论：协调者在 60 秒期限内始终连不上物理 B 上的来宾 D，在崩溃点之前就退出。运行期间物理 B 的 CPU 处于降频状态（约 400 MHz），来宾启动明显变慢，这很可能是原因，但没有直接测到来宾开始监听的时刻。早先的提交 `4adcec6` 上以 TCG 运行也同样失败。随后只把加速方式换成 KVM，两个边界各运行一次即通过；没有修改代码、期限或检查规则。
 
@@ -103,7 +103,7 @@ python3 -B experiments/aclt-minimal-verifier-baseline/multivm.py run \
 
 ## 证据
 
-[C2-COORDINATOR-CRASH-public-evidence.tar.gz](public-evidence/C2-COORDINATOR-CRASH-public-evidence.tar.gz) 保存每次运行的各来宾证据根、串口日志、拓扑与 `result.json`。每个 A 目录中：`crash_journal.cbor` 是崩溃瞬间的持久账，`journal.cbor` 是重启后的持久账，`crash.jsonl` 是故障点，`stop.json` 是重启结果，`*-request.cbor` 与 `*-response.cbor` 是真实请求与响应。来宾镜像与执行器二进制不随包发布；本地路径、内核路径与日志中的邮箱已替换为占位符。
+[C2-COORDINATOR-CRASH-public-evidence.tar.gz](public-evidence/C2-COORDINATOR-CRASH-public-evidence.tar.gz) 分为 `guest/`（来宾级 5 个边界）、`dualhost/`（物理双机 KVM 2 个边界）和 `dualhost-failed-tcg/`（双机首轮失败的串口日志、拓扑与部分协调者记录）。前两组保存每次运行的各来宾证据根、串口日志、拓扑与 `result.json`，回归测试会重放这 7 次运行。实跑提交另有标签 `evidence/20261225-c2-coordinator-crash`。每个 A 目录中：`crash_journal.cbor` 是崩溃瞬间的持久账，`journal.cbor` 是重启后的持久账，`crash.jsonl` 是故障点，`stop.json` 是重启结果，`*-request.cbor` 与 `*-response.cbor` 是真实请求与响应。来宾镜像与执行器二进制不随包发布；本地路径、内核路径与日志中的邮箱已替换为占位符。
 
 ## 边界
 
