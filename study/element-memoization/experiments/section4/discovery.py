@@ -10,6 +10,7 @@ E2 = runpy.run_path(str(Path(__file__).parent.parent / "E2/e2-loop-branch-discov
 Expr = E2["Expr"]
 U = E2["UnitModel"]()
 WORD = U.local_op(1)
+POSITION_TEST = WORD + 1  # one position lookup and one decision
 
 
 @dataclass
@@ -40,6 +41,7 @@ class Search:
     plans: list[Plan]
     chosen: Plan | None
     costs: Counter
+    position_check: str = "legacy"
 
     @property
     def search(self):
@@ -52,20 +54,35 @@ def index(body, costs):
     return ids, groups
 
 
-def _build_index(body, costs, *, grouped):
+def _build_index(body, costs, *, grouped, position_check="legacy"):
     """Intern original positions in postorder. No parent/dominance pruning."""
     keys, groups = {}, {}
     ids = None if grouped else {}
-    seen = set() if grouped else ids  # input validation only
+    if position_check not in ("legacy", "probe", "cardinality"):
+        raise ValueError("unknown position check")
+    metered = position_check != "legacy"
+    deferred = position_check == "cardinality"
+    seen = set() if grouped else ids
 
     def visit(e):
         costs["visit"] += 1
-        if type(e.occ) is not int or e.occ in seen:
+        if metered:
+            costs["position_type"] += 1
+        if type(e.occ) is not int:
             raise ValueError("expected distinct integer occurrence IDs")
+        if not deferred:
+            if metered:
+                costs["position_probe"] += POSITION_TEST
+            if e.occ in seen:
+                raise ValueError("expected distinct integer occurrence IDs")
         if grouped:
             seen.add(e.occ)
-        else:
+            if metered:
+                costs["position_set"] += WORD
+        elif not deferred:
             ids[e.occ] = None  # reserve before visiting children
+            if metered:
+                costs["position_reserve"] += U.local_op(2)
         if e.op in ("add", "mul") and len(e.args) == 2:
             left, left_inputs, left_ops = visit(e.args[0])
             right, right_inputs, right_ops = visit(e.args[1])
@@ -104,23 +121,35 @@ def _build_index(body, costs, *, grouped):
         return sid, inputs, sigma
 
     _, _, ops = visit(body)
-    if grouped:
-        # Count original nodes without consulting validation data or test counters.
+    if grouped or deferred:
         costs["size"] += 2
-        return ids, groups, 2 * ops + 1
+        node_count = 2 * ops + 1
+        if deferred:
+            # Writes for repeated IDs coalesce, but ops counts every occurrence.
+            # Do not expose a partial index or start scoring before this check.
+            costs["position_count"] += WORD + 1
+            if len(seen) != node_count:
+                raise ValueError("expected distinct integer occurrence IDs")
+        return ids, groups, node_count
+    if metered:
+        costs["position_count"] += WORD
     return ids, groups, len(ids)
 
 
-def discover(body, rounds, hits, *, stop_on_first=False, grouped=False, reverse=False):
+def discover(body, rounds, hits, *, stop_on_first=False, grouped=False, reverse=False,
+             position_check="legacy"):
     """Score in fixed order, optionally returning on the first negative adoption cost.
 
     Search charges the full index, visited regions and the arithmetic/comparisons
     below. Only the chosen plan incurs the actual rewrite and planning once.
+    Legacy keeps historical billing. Probe and cardinality also charge position
+    validation and E2's position lookups during the rewrite.
     """
     if type(rounds) is not int or type(hits) is not int or not 0 <= hits <= rounds:
         raise ValueError("invalid loop record")
     costs = Counter()
-    ids, groups, node_count = _build_index(body, costs, grouped=grouped)
+    ids, groups, node_count = _build_index(body, costs, grouped=grouped,
+                                           position_check=position_check)
     plans, chosen = [], None
     items = groups.items()
     for sid, group in (reversed(items) if reverse else items):
@@ -129,6 +158,9 @@ def discover(body, rounds, hits, *, stop_on_first=False, grouped=False, reverse=
         # descendants (two outgoing edges per op). Predict without rewriting.
         visits = node_count - copies * (2 * sigma)
         rewrite = WORD + visits + copies * WORD
+        if position_check != "legacy":
+            costs["position_estimate"] += WORD + 2  # read group length, multiply, add
+            rewrite += visits * POSITION_TEST
         reads = hits * copies
         saved = reads * (sigma - WORD)
         costs["estimate"] += 6 + 1 + 2
@@ -161,9 +193,21 @@ def discover(body, rounds, hits, *, stop_on_first=False, grouped=False, reverse=
                 costs["select"] += 3  # sum twice and compare with incumbent or baseline
                 if adopt < (chosen.adopt if chosen else 0):
                     if stop_on_first:
-                        return Search(ids, groups, plans, plan, costs)
+                        return Search(ids, groups, plans, plan, costs, position_check)
                     chosen = plan
-    return Search(ids, groups, plans, chosen, costs)
+    return Search(ids, groups, plans, chosen, costs, position_check)
+
+
+class PositionLookup:
+    """Observe actual E2 lookups without copying the position table."""
+
+    def __init__(self, ids):
+        self.ids = ids
+        self.probes = 0
+
+    def get(self, occ):
+        self.probes += 1
+        return self.ids.get(occ)
 
 
 class Slot(dict):
@@ -180,10 +224,14 @@ def replay(body, x, trace, result, plan):
     group = result.groups[plan.sid]
     expr = group.expr
     ids = result.ids if result.ids is not None else group.positions
-    rewritten, rewrite = E2["rewrite_replace_sid"](body, plan.sid, ids, "t", U)
+    lookup = PositionLookup(ids) if result.position_check != "legacy" else ids
+    rewritten, rewrite = E2["rewrite_replace_sid"](body, plan.sid, lookup, "t", U)
     slot = Slot()
     first = plan.timing == "first"
     actions = Counter()
+    if result.position_check != "legacy":
+        actions["position_probes"] = lookup.probes
+        rewrite += lookup.probes * POSITION_TEST
     outputs = []
     steps = 0
 
