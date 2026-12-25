@@ -15,7 +15,7 @@ import struct
 import time
 from threading import RLock
 
-from baseline import ARTIFACT_TAG, QUESTION_TAG, ask, solve, verify
+from baseline import ARTIFACT_TAG, QUESTION_TAG, ask, describe_reuse, solve, verify
 from lan import decode_answer, encode_answer
 from tools.verification_profile import codec as c
 
@@ -65,7 +65,7 @@ class Job:
         c.need(leaves(plan["tree"]) == list(range(len(tasks))), "tree must cover slots in declaration order")
         c.need(type(plan["caps"]) is list and len(plan["caps"]) == len(tasks), "caps must cover slots")
         for cap in plan["caps"]:
-            c.need(c.uint(cap) > 0, "empty attempt cap")
+            c.uint(cap)
         c.fields(plan["artifacts"], ("copy", "double"))
         c.need(digest_consistency(plan["artifacts"] == {op: c.domain_hash(ARTIFACT_TAG, raw)
                                     for op, raw in self.artifacts.items()}), "plan artifact mismatch")
@@ -93,7 +93,8 @@ class Job:
         c.need(digest_consistency(execution["declaration_id"] == self.declaration_id)
                and digest_consistency(execution["plan_id"] == self.plan_id), "execution binding mismatch")
         c.digest_bytes(execution["nonce"])
-        c.need(c.uint(execution["budget"]) >= sum(plan["caps"]), "first attempts exceed budget")
+        # A slot can be satisfied by REUSE without reserving any new solve gas.
+        c.uint(execution["budget"])
 
     @property
     def declaration_id(self):
@@ -124,6 +125,12 @@ class Job:
         return c.decode(self.execution)["budget"]
 
     def question(self, slot, accepted):
+        return self._bind(slot, accepted, ask)
+
+    def reuse_frame(self, slot, accepted):
+        return self._bind(slot, accepted, describe_reuse)
+
+    def _bind(self, slot, accepted, describe):
         task = self.tasks[slot]
         dependency = b""
         if "literal" in task:
@@ -133,7 +140,7 @@ class Job:
             dependency = prior["evidence"]
             artifact, data = self.artifacts["double"], prior["output"]
         limits = dict(gas_limit=self.caps[slot], output_limit=8, memory_pages_limit=2, call_depth_limit=8)
-        return dict(question=ask(artifact, data, limits), artifact=artifact, data=data, dependency=dependency)
+        return dict(question=describe(artifact, data, limits), artifact=artifact, data=data, dependency=dependency)
 
     charge_field = "charged_gas"
 
@@ -235,6 +242,9 @@ class Journal:
         return {slot for slot in range(len(self.job.tasks)) if slot not in self.accepted
                 and (slot not in dependencies or dependencies[slot] in self.accepted)}
 
+    def can_reserve(self, required):
+        return self.charged + self.reserved + required <= self.job.budget
+
     def frame(self, slot, attempt, action, answer=None, boot=None):
         fields = self.job.question(slot, self.accepted)
         fields.update(action=action, execution_id=self.job.execution_id, slot=slot,
@@ -305,7 +315,7 @@ class Journal:
             c.need(number == 1 or all(n == 1 for _, n in self.attempts), "execution already used its one retry")
             future = sum(cap for i, cap in enumerate(self.job.caps) if (i, 1) not in self.attempts and i not in self.accepted)
             required = cap if number == 1 else cap + future
-            if self.charged + self.reserved + required > self.job.budget:
+            if not self.can_reserve(required):
                 raise BudgetError("insufficient solve budget")
             c.need(event["request"] == self.frame(slot, number, "SOLVE", boot=event.get("boot")),
                    "wrong frozen solve request")
@@ -366,7 +376,7 @@ class Journal:
                          entry["kind"] == "ACCEPT" and entry["slot"] == source_slot), None)
         c.need(original is not None, "source must be an original verified acceptance")
         request = c.decode(original["request"])
-        question = self.job.question(slot, self.accepted)["question"]
+        question = self.job.reuse_frame(slot, self.accepted)["question"]
         identifier = c.domain_hash(QUESTION_TAG, question)
         c.need(digest_consistency(c.domain_hash(QUESTION_TAG, request["question"]) == identifier)
                and digest_consistency(event["question_id"] == identifier), "frozen question mismatch")

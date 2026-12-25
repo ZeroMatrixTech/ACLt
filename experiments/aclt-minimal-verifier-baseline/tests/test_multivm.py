@@ -53,20 +53,19 @@ class GuestReportTests(unittest.TestCase):
 
 
 class SnapshotTests(unittest.TestCase):
-    def test_guest_entry_imports_from_the_snapshot_paths_alone(self):
-        names = subprocess.check_output(["git", "ls-files", "-z", "--", *dualhost.SOURCE_PATHS],
-                                        cwd=multivm.ROOT).decode().split("\0")
+    def test_guest_imports_from_deployed_sources_only(self):
+        # A normal test process can import dependencies from the host checkout.
         with TemporaryDirectory() as directory:
-            root = Path(directory)
-            for name in filter(None, names):
-                (root / name).parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(multivm.ROOT / name, root / name)
-            here = root / multivm.HERE.relative_to(multivm.ROOT)
-            result = subprocess.run(
-                [sys.executable, "-I", "-B", "-c",
-                 "import sys; sys.path[:0] = sys.argv[1:]; import guest_multivm", str(root), str(here)],
-                cwd=root, capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0, result.stderr)
+            for name in dualhost.SOURCE_PATHS:
+                src, dst = dualhost.ROOT / name, Path(directory) / name
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                if src.is_dir():
+                    shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__"))
+                else:
+                    shutil.copyfile(src, dst)
+            subprocess.run([sys.executable, "-I", "-B", "-c",
+                            "import sys; sys.path[:0] = ['.', 'experiments/aclt-minimal-verifier-baseline']; "
+                            "import guest_multivm"], cwd=directory, check=True, timeout=30)
 
     def archive(self, content, digest):
         stream = io.BytesIO()

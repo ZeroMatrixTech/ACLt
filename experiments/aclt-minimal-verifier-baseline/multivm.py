@@ -668,7 +668,11 @@ def run_general(job, args, boot, executor, image, output, record, successor_imag
     source = None
     mode = None
     if scenario == "reuse":
-        source_job = general_vm.fixture(os.urandom(32), job.budget)
+        # This demonstration produces the historical results in a separate run.
+        # --solve-budget belongs to the target, which may have no solve gas.
+        source_budget = general_vm.DEFAULT_BUDGET_SIX if args.general_six else general_vm.DEFAULT_BUDGET
+        source_job = general_vm.fixture(os.urandom(32), source_budget, six=args.general_six)
+        record["source_solve_budget"] = source_job.budget
         source_guard = coordination.Coordinator(source_job, output / "source-journal.cbor",
                                                 output / "source-coordination.trace")
         source_roots, _, source = phase(output / "source", image, phase_job=source_job,
@@ -709,8 +713,15 @@ def run_general(job, args, boot, executor, image, output, record, successor_imag
     elif result not in expected or (result == "PUBLISHED") != (journal.final is not None):
         raise RunError(f"unexpected terminal state: {result}")
     if result == "BUDGET_BLOCKED":
-        if not (args.general_drop or args.general_inject) or journal.charged + sum(
-                cap for slot, cap in enumerate(job.caps) if slot not in journal.accepted) <= job.budget:
+        ready = journal.ready()
+        if not ready or journal.reserved:
+            raise RunError("budget block requires a pending slot and no in-flight solve")
+        if any(a["state"] == "NO_REPLY" for a in journal.attempts.values()):
+            required = sum(cap for slot, cap in enumerate(job.caps) if slot not in journal.accepted)
+        else:
+            slot = next(i for i in map(int, args.general_order) if i in ready)
+            required = job.caps[slot]
+        if journal.can_reserve(required):
             raise RunError("guest reported a budget block with enough remaining gas")
     if is_sort:
         sort_contract.verify_retained(
@@ -930,6 +941,7 @@ def run(args: argparse.Namespace) -> dict:
         started = time.monotonic()
         observe(record, f"{handoff or 'run'}_started", "A")
         general_options = ()
+        phase_budget = phase_job.budget if isinstance(phase_job, general_vm.Job) else args.solve_budget
         if general:
             general_options = (
                 f'aclt_execution_nonce={codec.decode(phase_job.execution)["nonce"].hex()}',
@@ -960,7 +972,7 @@ def run(args: argparse.Namespace) -> dict:
                     role, Path("kernel") if on_b else kernel, Path("guest.cpio.gz") if on_b else image,
                     Path(f"{role}.img") if on_b else disks[role],
                     Path(f"{role}-serial.log") if on_b else logs[role], accel, args.memory, phase_links[roles[1]],
-                    commit, args.solve_budget, recursive, leaves, phase_links if len(active) > 1 and many else None,
+                    commit, phase_budget, recursive, leaves, phase_links if len(active) > 1 and many else None,
                     args.interrupt if role == target else None, args.retry_solve, root_caps, handoff,
                     general_options, listener.getsockname()[1] if listener and role == "A" else None, lan_links)
                 if on_b:

@@ -54,3 +54,13 @@ python3 -B experiments/aclt-minimal-verifier-baseline/multivm.py run \
 默认求解预算是 `41170`。槽位 1 的首算在执行后丢弃答复时全额计入 `8232`，补算仍要独立预留。`--solve-budget 41169` 配合丢答复场景会在补算派发前停止并返回退出码 1。证据目录保存声明、计划、执行实例、逐端 CBOR 帧、可重放日志、来宾报告，以及通过重放校验的发布记录。详见[三来宾联合验收](../../docs/testing/MULTIVM-GENERAL-JOB-20261113.md)。
 
 `--general-c2 <reserve|solved|answer|accept|publish>` 在一个持久化边界杀死协调进程，再启动新进程重放日志。新进程说明停在哪个边界后停止，结果为 `SAFE_STOP`，不续跑也不发布。需要 `--general-workers BCD` 与不以片 0 开头的派发顺序，详见 [C2 报告](../../docs/testing/C2-COORDINATOR-CRASH-20261225.md)。
+
+### M9 复用已有结果
+
+用 `source_journal` 加载并重验已发布的来源，再向 `general_vm.run` 传入 `source` 和 `auto_reuse=True`，或用 `reuse={目标槽: 源槽}` 指定来源。求解额度、接纳与回退按[整数向量的复用规则](../../docs/07-roadmap/distributed-job-contract.md#m9-整数向量的结果复用)执行。
+
+`--m9 reuse --solve-budget 0` 演示先用独立的默认预算生成来源，再用零求解预算按表复用全部槽位。结果文件中的 `source_solve_budget`、`source_charged_gas` 记录来源预算和计费，`solve_budget`、`charged_gas` 记录目标预算和计费。只跑本地对照可用：
+
+```sh
+python3 -B -m unittest discover -s experiments/aclt-minimal-verifier-baseline/tests -p 'test_m9*.py' -v
+```
