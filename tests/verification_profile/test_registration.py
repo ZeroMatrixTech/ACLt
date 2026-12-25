@@ -16,10 +16,10 @@ from tools.verification_profile.validator import validate_registration_cbor
 
 ROOT=Path(__file__).resolve().parents[2]
 DRIVER=runpy.run_path(str(ROOT/'scripts/check-profile-registration.py'))
-VECTORS=ROOT/'tests/verification_profile/codec/profile-registration-vectors.json'
+VECTORS=DRIVER['VECTOR']
+HISTORICAL=DRIVER['HISTORICAL']
+DISABLED_SHA_CASES=DRIVER['DISABLED_SHA_CASES']
 
-
-DISABLED_SHA_CASES = frozenset(['registry-reference', 'registry-hash', 'frontier-hash', 'lock-body', 'wrong-lock-pin'])
 
 class RegistrationTests(unittest.TestCase):
     def setUp(self):
@@ -41,6 +41,20 @@ class RegistrationTests(unittest.TestCase):
                 if row['valid']:self.assertEqual(r.inspect(raw,pin),row['expected'])
                 else:
                     with self.assertRaises(c.CodecError):r.inspect(raw,pin)
+
+    def test_retired_map_time_range_is_rejected_and_every_accepted_case_has_an_array_twin(self):
+        current={row['id']:row for row in json.loads(VECTORS.read_text())['vectors']}
+        old=json.loads(HISTORICAL.read_text())['vectors']
+        accepted=[row for row in old if row['valid']]
+        self.assertEqual((len(old),len(accepted)),(74,20))
+        self.assertFalse(current.keys()&{row['id'] for row in old})
+        for row in accepted:
+            with self.subTest(id=row['id']):
+                raw=bytes.fromhex(row['cbor_hex'])
+                with self.assertRaisesRegex(c.CodecError,'wire TimeRange'):r.inspect(raw,bytes.fromhex(row['lock_pin']))
+                twin=current[row['id']+DRIVER['SUFFIX']]
+                self.assertEqual(DRIVER['array_form'](raw).hex(),twin['cbor_hex'])
+                self.assertNotEqual(row['expected']['profile_digest_hex'],twin['expected']['profile_digest_hex'])
 
     def test_schema_pin_cannot_be_supplied_by_untrusted_input(self):
         self.value['schema_lock']['version']=2

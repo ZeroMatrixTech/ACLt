@@ -4,7 +4,7 @@
 Passing these rules does not validate unexamined method parameters/claims,
 register a Profile or establish the truth of an assumption.
 """
-from tools.verification_profile import codec as c, profile as p, registration as r, references
+from tools.verification_profile import codec as c, object_codec, profile as p, registration as r, references
 
 SCOPE_FIELDS=frozenset(('task_class','rir_profile_range','rpr_version_range','environment_class','fault_domains','geography'))
 REVOCATION_FIELDS=frozenset(('before_verification','during_verification','after_terminal'))
@@ -79,6 +79,7 @@ def check_rules(profile,snapshot,imports):
         r.typed(profile['supersedes'],'ProfileRef',None)
         r.check_supersedes(profile,snapshot)
     if 'degradation' in profile:check_degradation(profile['degradation'])
+    object_codec.check_profile(profile)
     return dict(verification_method=method,assumptions=len(assumptions),
                 assumption_set_digest_hex=assumption_set_digest(assumptions).hex(),
                 full_schema_valid=False,source_authentication=False)

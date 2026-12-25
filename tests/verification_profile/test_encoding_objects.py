@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Recorded B1 encoding cases and the canonical decoder of every CBOR entry."""
+import json
+from pathlib import Path
+import runpy
+import unittest
+
+from tools.verification_profile import codec as c, object_codec as o
+from tools.verification_profile.validator import validate_profile_cbor
+
+ROOT = Path(__file__).resolve().parents[2]
+DRIVER = runpy.run_path(str(ROOT / 'scripts/check-encoding-objects.py'))
+
+
+class EncodingObjectTests(unittest.TestCase):
+    def test_recorded_vectors_match_their_definition_and_outcome(self):
+        rows = json.loads(DRIVER['VECTORS'].read_text())['vectors']
+        self.assertEqual(rows, json.loads(json.dumps(list(DRIVER['fixed_cases']()))))
+        self.assertEqual(len({row['id'] for row in rows}), len(rows))
+        for row in rows:
+            with self.subTest(id=row['id']):
+                DRIVER['check_fixed'](row)
+
+    def test_every_declared_node_rejects_its_changes(self):
+        for row in DRIVER['all_cases']():
+            with self.subTest(id=row['id']):
+                DRIVER['check_fixed'](row)
+
+    def test_every_entry_stops_at_the_shared_decoder(self):
+        for name, label, mode, source in DRIVER['injections']():
+            with self.subTest(entry=name, change=label):
+                DRIVER['check_python_entry'](name, label, mode, source)
+
+    def test_every_profile_entry_applies_the_container_checks(self):
+        reached = set()
+        for label, mode, source in DRIVER['profile_entry_cases']():
+            reached.add(mode.split(':')[0])
+            with self.subTest(id=label):
+                DRIVER['check_fixed'](dict(id=label, mode=mode, input=source, valid=False))
+        self.assertEqual(reached, {
+            'phase-r', 'phase-r3', 'phase-r4', 'phase-r5', 'registration-rules', 'method-matrix',
+            'registration-assets', 'commitments', 'phase-i6', 'phase-f6', 'runtime-bindings', 'decision-replay'})
+
+    def test_validator_entry_applies_the_same_container_checks(self):
+        value = DRIVER['profile_fixtures']()['DIRECT_VERIFIED']
+        self.assertEqual(validate_profile_cbor(c.encode(value)), [])
+        changed = [row for row in DRIVER['mutations'](value, 'ProfileL2', {
+            key: rows for key, rows in DRIVER['CHANGES'].items() if key != 'record'})]
+        self.assertGreater(len(changed), 20)
+        for name, _, path, item in changed:
+            with self.subTest(change=name, path=path):
+                self.assertTrue(validate_profile_cbor(c.encode(item)))
+
+    def test_unfrozen_wire_forms_fail_closed_in_both_directions(self):
+        for kind in ('EventFrontierSnapshot', 'ClaimTemplate'):
+            with self.assertRaisesRegex(c.CodecError, 'no frozen Schema View'):
+                o.inspect(kind, c.encode({}))
+            with self.assertRaisesRegex(c.CodecError, 'no frozen Schema View'):
+                o.from_view(kind, {})
+        with self.assertRaisesRegex(c.CodecError, 'not frozen'):
+            o.project(b'x', 'native')
+
+
+if __name__ == '__main__':
+    unittest.main()

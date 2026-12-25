@@ -57,8 +57,6 @@ def fixture():
     lock['entries'].sort(key=lambda row:c.encode(row['alias']))
     ref=next(row['ref'] for row in lock['entries'] if row['alias']=='PayloadBytes')
     profile=value['envelope']['object']
-    for row in profile['assumption_references']:
-        row['validity_window']=[row['validity_window']['start'],row['validity_window']['end']]
     frontier=value['envelope']['bundle']['event_frontier_snapshot']
     frontier['event_records'][0]['subject_ref']['schema_ref']=copy.deepcopy(ref)
     frontier['log_binding']=dict(backend_ref=dict(id='acl.backend.test',version=[1,0,0],digest=b'b'*32),
@@ -243,7 +241,7 @@ def main():
         outputs=run(binary,rows)
     names=['scripts/check-profile-references.py','scripts/check-profile-registration.py','scripts/check-profile-digest.py',
       'tools/verification_profile/references.py','tools/verification_profile/registration.py','tools/verification_profile/profile.py',
-      'tools/verification_profile/codec.py','tools/verification_profile/validator.py','tools/verification_profile/rust/audit_types.json','tools/verification_profile/rust/method_types.json','tools/verification_profile/rust/creation_types.json','tools/verification_profile/rust/selection_types.json','tools/verification_profile/rust/binding_types.json','tools/verification_profile/rust/runtime_types.json',
+      'tools/verification_profile/codec.py','tools/verification_profile/validator.py','tools/verification_profile/rust/audit_types.json','tools/verification_profile/rust/method_types.json','tools/verification_profile/rust/creation_types.json','tools/verification_profile/rust/selection_types.json','tools/verification_profile/rust/binding_types.json','tools/verification_profile/rust/runtime_types.json','tools/verification_profile/rust/object_types.json',
       'tests/verification_profile/codec/profile-references-vectors.json','tests/verification_profile/codec/profile-registration-vectors.json',
       'tests/verification_profile/codec/profile-digest-vectors.json','tests/verification_profile/test_references.py',
       'schemas/verification-profile/coverage.json','schemas/verification-profile/inventory.json',

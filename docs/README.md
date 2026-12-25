@@ -328,3 +328,4 @@ v0.5 是当前 ProtocolVersion 语义基线，V1 是建立在其上的首个 Con
 - [R14：非主网注册与 Phase B/D 信封重放](testing/PROFILE-PHASE-D-R14-20261111.md)。
 - [R15：创建时冻结非主网部署绑定](testing/PROFILE-PHASE-D-R15-20261111.md)。
 - [R16：非主网测试部署的签名撤销](testing/PROFILE-PHASE-D-R16-20261111.md)。
+- [B1：已冻结对象的规范编码与 Schema View](testing/PROFILE-ENCODING-B1-20261225.md)。

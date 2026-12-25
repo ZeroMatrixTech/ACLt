@@ -11,7 +11,7 @@ fn types()->R<V>{
  for (k,v) in rows(&extra)?{need(get_key(&base,k).is_err(),"duplicate selection type")?;result.push((k.clone(),v.clone()));}Ok(V::M(result))
 }
 fn pref(p:&V)->R<V>{Ok(map(vec![("id",get(p,"profile_id")?.clone()),("version",get(p,"profile_version")?.clone()),("digest",get(p,"profile_digest")?.clone())]))}
-fn verify(p:&V)->R<()>{super::profile::run("profile-digest",&hex(&encode(p)?))?;Ok(())}
+fn verify(p:&V)->R<()>{super::object_codec::verify_profile(p)}
 fn snapshot(v:&V,t:&V,i:&Imports)->R<()>{typed(v,&s("Registry"),t,i)?;super::registration::check_registry(v)}
 fn present(row:&V,reference:&V)->R<bool>{Ok(txt(get(row,"object_kind")?)?=="VERIFICATION_PROFILE"&&["id","version"].iter().all(|k|get(row,k).ok()==get(reference,k).ok()))}
 fn resolve<'a>(reference:&V,profiles:&'a V,snapshot:&V,t:&V,i:&Imports)->R<&'a V>{

@@ -28,7 +28,7 @@ fn ulid(value: &str) -> bool {
     value.len() == 26 && value.bytes().all(|c| b"0123456789ABCDEFGHJKMNPQRSTVWXYZ".contains(&c))
 }
 
-fn identifier(value: &V, kind: &str) -> R<()> {
+pub(super) fn identifier(value: &V, kind: &str) -> R<()> {
     let value = txt(value)?;
     if kind == "ASSUMPTION" {
         let tail = value.strip_prefix("ACL-ASM-").ok_or("assumption ID")?;
@@ -247,12 +247,6 @@ pub(super) fn typed(value: &V, schema: &V, types: &V, imports: &Imports) -> R<()
                 typed(&a[0], &s("int"), types, imports)?;
                 typed(&a[1], &s("int"), types, imports)?;
                 need(integer(&a[0])? < integer(&a[1])?, "validity range")
-            },
-            "time-range" => {
-                fields(value, &["start", "end"])?;
-                typed(get(value, "start")?, &s("int"), types, imports)?;
-                typed(get(value, "end")?, &s("int"), types, imports)?;
-                need(integer(get(value, "start")?)? < integer(get(value, "end")?)?, "validity range")
             },
             _ => Err("unknown type".into()),
         };
@@ -666,6 +660,7 @@ pub(super) fn common_rules(profile: &V, registry: &V, types: &V, imports: &Impor
         need(found, "SV-84: unresolved supersedes")?;
     }
     if let Ok(declaration) = get(profile, "degradation") { rule_degradation(declaration, types, imports)?; }
+    object_codec::check_profile(profile)?;
     Ok(map(vec![
         ("verification_method", s(method)), ("assumptions", V::N(arr(assumptions)?.len() as i128)),
         ("assumption_set_digest_hex", s(&hex(&assumption_set_digest(assumptions)?))),

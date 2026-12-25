@@ -219,7 +219,7 @@ pub(super) fn run(input: &str, lock: &str, contract_pin: &str) -> R<V> {
     fields(envelope, &["phase", "bundle", "profile", "evaluation_input"])?;
     need(txt(get(envelope, "phase")?)? == "D", "Phase D required")?;
     let profile = get(envelope, "profile")?;
-    super::profile::run("profile-digest", &hex(&encode(profile)?))?;
+    super::object_codec::verify_profile(profile)?;
     super::profile::audit_fields(profile)?;
     let equivalence = get(profile, "result_equivalence")?;
     need(txt(get(equivalence, "equivalence_id")?)? == "acl.eq.exact@1" &&

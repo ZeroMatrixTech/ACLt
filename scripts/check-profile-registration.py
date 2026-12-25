@@ -18,7 +18,10 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from tools.verification_profile import codec as c, profile as p, registration as r
 PROFILE=runpy.run_path(str(ROOT/'scripts/check-profile-digest.py'))
-VECTOR=ROOT/'tests/verification_profile/codec/profile-registration-vectors.json'
+VECTOR=ROOT/'tests/verification_profile/codec/profile-registration-array-vectors.json'
+# Published R2 bytes with the retired map TimeRange. Kept unchanged; no longer accepted.
+HISTORICAL=ROOT/'tests/verification_profile/codec/profile-registration-vectors.json'
+SUFFIX='--array-time-range'
 ULID='0'*26
 
 
@@ -36,7 +39,7 @@ def seal(value):
     return value
 
 
-DISABLED_SHA_CASES = frozenset(['registry-reference', 'registry-hash', 'frontier-hash', 'lock-body', 'wrong-lock-pin'])
+DISABLED_SHA_CASES = frozenset(name+SUFFIX for name in ['registry-reference', 'registry-hash', 'frontier-hash', 'lock-body', 'wrong-lock-pin'])
 
 def fixture():
     aliases=set()
@@ -68,7 +71,7 @@ def fixture():
         acceptance_basis='CONFORMANCE_TEST',evidence_issuer_ref=b'i',scope=dict(
             task_class='acl.tt.stats',rir_profile_range={0:[0,1,0]},rpr_version_range={0:[1,0,0]},
             environment_class=b'host',fault_domains=[b'domain'],geography=[b'region']),
-        validity_window=dict(start=1,end=2),revocation_channel=b'channel',
+        validity_window=[1,2],revocation_channel=b'channel',
         revocation_mapping=dict(before_verification='PROCEED',during_verification='PROCEED',after_terminal='NO_EFFECT'))
     profile['assumption_references']=[assumption]
     rows=[]
@@ -97,7 +100,7 @@ def vectors():
     def add(name,value,valid=True,*,expected_pin=pin,reseal=True):
         if reseal:value=seal(value)
         raw=c.encode(value)
-        row=dict(id=name,cbor_hex=raw.hex(),lock_pin=expected_pin.hex(),valid=valid)
+        row=dict(id=name+SUFFIX,cbor_hex=raw.hex(),lock_pin=expected_pin.hex(),valid=valid)
         if valid:row['expected']=r.inspect(raw,expected_pin)
         rows.append(row)
     add('audit-registration',copy.deepcopy(base))
@@ -135,7 +138,8 @@ def vectors():
       ('missing-retention',lambda v:v['envelope']['object']['method_parameters'].pop('evidence_retention')),
       ('noncanonical-rational',lambda v:v['envelope']['object']['cost_parameters'].update(c_storage_estimate=[2,4])),
       ('bad-scope',lambda v:v['envelope']['object']['assumption_references'][0]['scope'].pop('geography')),
-      ('bad-time-range',lambda v:v['envelope']['object']['assumption_references'][0]['validity_window'].update(end=1)),
+      ('bad-time-range',lambda v:v['envelope']['object']['assumption_references'][0]['validity_window'].__setitem__(1,1)),
+      ('map-time-range',lambda v:v['envelope']['object']['assumption_references'][0].update(validity_window=dict(start=1,end=2))),
       ('duplicate-assumption',lambda v:v['envelope']['object']['assumption_references'].append(v['envelope']['object']['assumption_references'][0])),
       ('bad-id',lambda v:v['envelope']['object'].update(profile_id='acl.vp.INVALID')),
       ('unsafe-revocation',lambda v:v['envelope']['object']['assumption_references'][0].update(role='SAFETY_CRITICAL')),
@@ -229,6 +233,36 @@ def vectors():
     return rows
 
 
+def array_form(raw):
+    """Rewrite only the retired map TimeRange of a historical input and reseal its records."""
+    value=c.decode(raw)
+    for row in value['envelope']['object']['assumption_references']:
+        window=row['validity_window'];row['validity_window']=[window['start'],window['end']]
+    return c.encode(seal(value))
+
+
+def historical(binary,rows):
+    """Both implementations reject the retired form; each accepted case has an array twin."""
+    current={row['id']:row for row in rows}
+    old=json.loads(HISTORICAL.read_text())['vectors']
+    request=''.join('phase-r:'+row['lock_pin']+'\t'+row['cbor_hex']+'\n' for row in old)
+    result=subprocess.run([str(binary)],input=request,text=True,capture_output=True,check=True,timeout=120)
+    pairs=[]
+    for row,line in zip(old,result.stdout.splitlines(),strict=True):
+        if 'error' not in json.loads(line):raise ValueError('retired TimeRange accepted by Rust: '+row['id'])
+        try:r.inspect(bytes.fromhex(row['cbor_hex']),bytes.fromhex(row['lock_pin']))
+        except c.CodecError:pass
+        else:raise ValueError('retired TimeRange accepted by Python: '+row['id'])
+        if row['valid']:
+            twin=current[row['id']+SUFFIX]
+            if array_form(bytes.fromhex(row['cbor_hex'])).hex()!=twin['cbor_hex']:
+                raise ValueError('array twin differs beyond TimeRange: '+row['id'])
+            pairs.append(dict(historical=row['id'],current=twin['id'],
+                historical_profile_digest=row['expected']['profile_digest_hex'],
+                current_profile_digest=twin['expected']['profile_digest_hex']))
+    return pairs
+
+
 def run(binary,rows):
     requests=''.join('phase-r:'+row['lock_pin']+'\t'+row['cbor_hex']+'\n' for row in rows)
     result=subprocess.run([str(binary)],input=requests,text=True,capture_output=True,check=True,timeout=120)
@@ -253,18 +287,22 @@ def main():
     args=parser.parse_args()
     if args.freeze_vectors:
         with VECTOR.open('x') as out:
-            json.dump(dict(scope='static audit/Phase R checks under explicit opaque test imports',vectors=vectors()),out,indent=2);out.write('\n')
+            json.dump(dict(scope='static audit/Phase R checks under explicit opaque test imports',
+                supersedes=dict(file=HISTORICAL.name,retired_form='TimeRange as {start,end} map',
+                    note='historical bytes and digests stay unchanged; each case here has a new ID'),vectors=vectors()),out,indent=2);out.write('\n')
     rows=json.loads(VECTOR.read_text())['vectors']
     with tempfile.TemporaryDirectory(prefix='aclt-profile-registry-') as name:
         binary=Path(name)/'codec'
         subprocess.run([os.environ.get('RUSTC','rustc'),'--edition=2021','-D','warnings',
                         str(ROOT/'tools/verification_profile/rust/main.rs'),'-o',str(binary)],check=True,timeout=90)
         outputs=run(binary,rows)
+        pairs=historical(binary,rows)
     names=['scripts/check-profile-registration.py','scripts/check-profile-digest.py',
         'tools/verification_profile/registration.py','tools/verification_profile/profile.py',
         'tools/verification_profile/codec.py','tools/verification_profile/validator.py',
-        'tools/verification_profile/rust/audit_types.json','tools/verification_profile/rust/method_types.json','tools/verification_profile/rust/creation_types.json','tools/verification_profile/rust/selection_types.json','tools/verification_profile/rust/binding_types.json','tools/verification_profile/rust/runtime_types.json',
+        'tools/verification_profile/rust/audit_types.json','tools/verification_profile/rust/method_types.json','tools/verification_profile/rust/creation_types.json','tools/verification_profile/rust/selection_types.json','tools/verification_profile/rust/binding_types.json','tools/verification_profile/rust/runtime_types.json','tools/verification_profile/rust/object_types.json',
         'tests/verification_profile/codec/profile-registration-vectors.json',
+        'tests/verification_profile/codec/profile-registration-array-vectors.json',
         'tests/verification_profile/codec/profile-digest-vectors.json',
         'tests/verification_profile/test_registration.py',
         'schemas/verification-profile/coverage.json','schemas/verification-profile/inventory.json',
@@ -272,7 +310,7 @@ def main():
         'docs/testing/PROFILE-DIGEST-R1-20261107.summary.json',
         'docs/testing/public-evidence/PROFILE-DIGEST-R1-source.tar.gz']
     names += [file.relative_to(ROOT).as_posix() for file in (ROOT/'tools/verification_profile/rust').glob('*.rs')]
-    report=dict(status='PASS',sha_consistency_policy=c.SHA_CONSISTENCY_STATUS,disabled_sha_cases=sorted(DISABLED_SHA_CASES),cases=len(rows),positive=sum(row['valid'] for row in rows),
+    report=dict(status='PASS',sha_consistency_policy=c.SHA_CONSISTENCY_STATUS,disabled_sha_cases=sorted(DISABLED_SHA_CASES),cases=len(rows),positive=sum(row['valid'] for row in rows),historical_rejected=len(json.loads(HISTORICAL.read_text())['vectors']),historical_pairs=pairs,
         results_sha256=hashlib.sha256(json.dumps(outputs,sort_keys=True,separators=(',',':')).encode()).hexdigest(),
         hostname=socket.gethostname(),python=sys.version.split()[0],kernel=platform.release(),
         rustc=subprocess.check_output([os.environ.get('RUSTC','rustc'),'--version'],text=True).strip(),

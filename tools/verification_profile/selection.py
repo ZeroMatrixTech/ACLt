@@ -7,7 +7,7 @@ consume declared test-adapter values; they never infer fields of opaque imports.
 """
 import json,re
 from pathlib import Path
-from tools.verification_profile import codec as c,profile as p,registration as r,references,registration_rules as common,method_rules
+from tools.verification_profile import codec as c,object_codec,profile as p,registration as r,references,registration_rules as common,method_rules
 EXTRA=json.loads((Path(__file__).parent/'rust/selection_types.json').read_text())
 if r.TYPES.keys()&EXTRA.keys():raise c.CodecError('duplicate selection type')
 TYPES=r.TYPES|EXTRA
@@ -38,7 +38,7 @@ def check_profile_assets(profiles,snapshot):
     check_snapshot(snapshot);c.need(type(profiles) is list,'Profile asset array')
     identities=[]
     for profile in profiles:
-        common.check_method(profile);p.verify_digest(profile)
+        common.check_method(profile);p.verify_digest(profile);object_codec.check_profile(profile)
         reference=profile_ref(profile);r.typed(reference,'ProfileRef',None);identities.append(c.encode(reference))
         resolve_profile(reference,profiles,snapshot)
     c.need(len(set(identities))==len(identities),'duplicate Profile asset')
@@ -65,7 +65,7 @@ def profile_admissible(profile,snapshot):
 
 def check_selected(slot,profile,snapshot):
     """SV-45: full slot/actual-object/snapshot identity, never a digest-only lookup."""
-    check_snapshot(snapshot);p.verify_digest(profile);reference=profile_ref(profile)
+    check_snapshot(snapshot);p.verify_digest(profile);object_codec.check_profile(profile);reference=profile_ref(profile)
     r.typed(slot['profile_ref'],'ProfileRef',None)
     c.need(c.reference_identity(slot['profile_ref'])==c.reference_identity(reference) and any(row['object_kind']=='VERIFICATION_PROFILE' and
         all(row[k]==reference[k] for k in reference if k!='digest') for row in snapshot['entries']),
@@ -180,7 +180,7 @@ def applicability(payload,imports):
     """Components with explicit TEST adapter facts; never infer fields of ReceiptIntent."""
     c.fields(payload,('profile','declared_scope','evaluation_instant','n_max','intent_effects','slot','degradation_authorized','source_failure_reasons'))
     profile=payload['profile'];method=common.check_method(profile);p.verify_digest(profile)
-    common.check_assumptions(profile['assumption_references'],imports);method_rules.check_matrix(profile,imports);check_parameter_refs(profile)
+    common.check_assumptions(profile['assumption_references'],imports);method_rules.check_matrix(profile,imports);check_parameter_refs(profile);object_codec.check_profile(profile)
     c.uint(payload['n_max']);r.typed(payload['evaluation_instant'],'int',imports)
     typed(payload['declared_scope'],'DeclaredScopeR7',imports)
     c.need(payload['declared_scope']['fault_domains'] and payload['declared_scope']['geography'],'SV-58: empty declared dimension')

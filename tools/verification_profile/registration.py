@@ -135,11 +135,6 @@ def typed(value, schema, imports, catalog=None):
             typed(value[0],'int',imports,catalog)
             typed(value[1],'int',imports,catalog)
             c.need(value[0]<value[1],'empty validity range')
-        elif schema == 'time-range':
-            c.fields(value,('start','end'))
-            typed(value['start'],'int',imports,catalog)
-            typed(value['end'],'int',imports,catalog)
-            c.need(value['start']<value['end'],'empty validity range')
         else:
             raise c.CodecError('unknown type')
     elif 'fields' in schema:

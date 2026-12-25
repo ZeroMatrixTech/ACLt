@@ -1484,9 +1484,10 @@
     }
   ],
   "global_coverage_unchanged": {
-    "implemented": 81,
-    "partial": 35,
-    "not_implemented": 3
+    "implemented": 65,
+    "partial": 32,
+    "not_implemented": 2,
+    "disabled_by_maintainer": 20
   },
   "type_a_count": 119,
   "global_gate_changes": false,
