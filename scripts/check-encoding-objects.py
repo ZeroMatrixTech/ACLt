@@ -11,6 +11,7 @@ if not __debug__:
 
 import argparse
 import copy
+from functools import lru_cache
 import json
 from pathlib import Path
 import runpy
@@ -407,17 +408,13 @@ def spell(value, target, style, counter=None):
     return c.encode(value)
 
 
-def entries():
-    """The smallest accepted published input of every CBOR entry mode."""
-    found = {}
-
-    def offer(mode, raw):
-        name = mode.split(':')[0]
-        if name not in found or len(raw) < len(found[name][1]):
-            found[name] = (mode, raw)
+@lru_cache(maxsize=1)
+def published():
+    """Accepted published inputs of every CBOR entry mode as (mode, hex)."""
+    rows = []
     for row in rows_of('profile-digest'):
         if row['valid']:
-            offer(row['kind'], row['cbor_hex'])
+            rows.append((row['kind'], row['cbor_hex']))
     for name in ('profile-registration-array', 'profile-references', 'registration-rules', 'method-matrix',
                  'selection-assets', 'commitment-bindings', 'creation-bindings'):
         for row in rows_of(name):
@@ -425,20 +422,30 @@ def entries():
                 mode = row.get('mode', 'phase-r')
                 pins = [] if mode in ('excluded-selection', 'frozen-projection') else [
                     row[key] for key in ('lock_pin', 'contract_pin') if key in row]
-                offer(':'.join([mode, *pins]), row['cbor_hex'])
+                rows.append((':'.join([mode, *pins]), row['cbor_hex']))
     replay = runpy.run_path(str(ROOT / 'scripts/check-decision-replay.py'))
     for row in replay['current_frozen_vectors']():
-        offer(f"decision-replay:{row['schema_pin']}:{row['contract_pin']}", row['cbor_hex'])
+        rows.append((f"decision-replay:{row['schema_pin']}:{row['contract_pin']}", row['cbor_hex']))
     runtime = runpy.run_path(str(ROOT / 'scripts/check-runtime-bindings.py'))
     for row in runtime['pinned_vectors']()[0]:
         if not row['error']:
-            offer(f"runtime-bindings:{row['lock_pin']}:{row['contract_pin']}", row['cbor_hex'])
-    offer('profile-l2', found['profile-digest'][1])
+            rows.append((f"runtime-bindings:{row['lock_pin']}:{row['contract_pin']}", row['cbor_hex']))
     for kind, value in object_fixtures().items():
-        offer('object-' + kind, c.encode(value).hex())
+        rows.append(('object-' + kind, c.encode(value).hex()))
     for row in rows_of_plain():
         if row['valid'] and row['kind'] in ('template', 'claim', 'chain'):
-            offer(row['kind'], row['cbor_hex'])
+            rows.append((row['kind'], row['cbor_hex']))
+    smallest = min((raw for mode, raw in rows if mode == 'profile-digest'), key=len)
+    return rows + [('profile-l2', smallest)]
+
+
+def entries(wanted=lambda value: True):
+    """The smallest published input of every entry mode that satisfies wanted."""
+    found = {}
+    for mode, raw in published():
+        name = mode.split(':')[0]
+        if (name not in found or len(raw) < len(found[name][1])) and wanted(c.decode(bytes.fromhex(raw))):
+            found[name] = (mode, raw)
     return found
 
 
@@ -456,6 +463,30 @@ def injections():
                 yield name, f'{style}-{index}', mode, spell(value, index, style).hex()
         yield name, 'trailing', mode, raw + '00'
         yield name, 'truncated', mode, raw[:-2]
+
+
+def profile_paths(value, path=()):
+    """Every Profile v2 carried by an entry input."""
+    if type(value) is dict and 'verification_method' in value and value.get('schema_version') == 2:
+        yield path
+    children = value.items() if type(value) is dict else enumerate(value) if type(value) is list else ()
+    for key, child in children:
+        yield from profile_paths(child, path + (key,))
+
+
+def profile_entry_cases():
+    """Non-canonical containers and integers of the Profile that each entry consumes."""
+    # The identity modes keep their published lenient verdicts; profile-l2 has its own cases.
+    skipped = {'profile-digest', 'profile-decision', 'audit-profile', 'profile-l2'}
+    classes = {key: rows for key, rows in CHANGES.items() if key != 'record'}
+    for name, (mode, raw) in entries(lambda value: next(profile_paths(value), None) is not None).items():
+        if name in skipped or name.startswith('object-'):
+            continue
+        value = c.decode(bytes.fromhex(raw))
+        for path in profile_paths(value):
+            for change, _, node, changed in mutations(replace_target(value, path), 'ProfileL2', classes):
+                yield (f'{name}-{".".join(map(str, path))}-{change}-{node}', mode,
+                       c.encode(replace(value, path, lambda _: changed)).hex())
 
 
 def check_python_entry(name, label, mode, source):
@@ -505,6 +536,9 @@ def check(binary):
     for name, label, mode, source in injections():
         check_python_entry(name, label, mode, source)
         add('b1_entry_injection', f'{name}-{label}', mode, source, label == 'accepted' or None)
+    for label, mode, source in profile_entry_cases():
+        check_fixed(dict(id=label, mode=mode, input=source, valid=False))
+        add('b1_profile_entries', label, mode, source, None)
     for value in profile_fixtures().values():
         raw = c.encode(value)
         assert not any(issue.sv_id == 'PROFILE_INPUT' for issue in validate_profile_cbor(raw))

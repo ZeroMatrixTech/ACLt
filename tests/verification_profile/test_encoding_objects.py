@@ -31,6 +31,16 @@ class EncodingObjectTests(unittest.TestCase):
             with self.subTest(entry=name, change=label):
                 DRIVER['check_python_entry'](name, label, mode, source)
 
+    def test_every_profile_entry_applies_the_container_checks(self):
+        reached = set()
+        for label, mode, source in DRIVER['profile_entry_cases']():
+            reached.add(mode.split(':')[0])
+            with self.subTest(id=label):
+                DRIVER['check_fixed'](dict(id=label, mode=mode, input=source, valid=False))
+        self.assertEqual(reached, {
+            'phase-r', 'phase-r3', 'phase-r4', 'phase-r5', 'registration-rules', 'method-matrix',
+            'registration-assets', 'commitments', 'phase-i6', 'phase-f6', 'runtime-bindings', 'decision-replay'})
+
     def test_validator_entry_applies_the_same_container_checks(self):
         value = DRIVER['profile_fixtures']()['DIRECT_VERIFIED']
         self.assertEqual(validate_profile_cbor(c.encode(value)), [])

@@ -25,10 +25,10 @@
 | `phase-r` | `registration.py` | 原有 | 类型表检查；`TimeRange` **改为只收数组** | 有 |
 | `phase-r3`、`excluded-selection` | `references.py` | 原有 | 类型表检查 | 有 |
 | `registration-rules`、`phase-r4` | `registration_rules.py` | 原有 | **新增** | 有 |
-| `method-matrix`、`phase-r5`、`frozen-projection` | `method_rules.py` | 原有 | 前两者随共同规则**新增**；第三者不含 Profile | 有 |
+| `method-matrix`、`phase-r5`、`frozen-projection` | `method_rules.py` | 原有 | `method-matrix` 与 `phase-r5` 随共同规则**新增**；`frozen-projection` 不含 Profile | 有 |
 | `registration-assets` | `selection.py` | 原有 | **新增** | 有 |
 | `commitments` | `commitments.py` | 原有 | **新增** | 有 |
-| `phase-i6`、`phase-f6` | `creation.py` | 原有 | 随共同规则 | 有 |
+| `phase-i6`、`phase-f6` | `creation.py` | 原有 | 类型表检查 | 有 |
 | `runtime-bindings` | `runtime_bindings.py` | 原有 | **新增** | 有 |
 | `decision-replay` | `decision_replay.py` | 原有 | **新增** | 有 |
 | `phase-d-candidate` | `phase_d_contract.py` | 原有 | 消费已核对的重放记录 | 未加，由 Phase D 自身的对拍覆盖 |
@@ -83,13 +83,14 @@
 
 ## 对拍结果
 
-`make test-claim-codec` 共 32,141 个跨语言用例，其中原有 29,766 个，新增 2,375 个：
+`make test-claim-codec` 共 32,693 个跨语言用例，其中原有 29,766 个，新增 2,927 个：
 
 | 组 | 用例 | 内容 |
 |---|---:|---|
 | `b1_vectors` | 345 | 固定向量 `encoding-b1-vectors.json`，60 正、285 负 |
 | `b1_declared_nodes` | 813 | 11 类对象与四种方法 Profile 的声明节点，每个节点逐一改坏 |
 | `b1_entry_injection` | 1,217 | 上表各入口的编码注入，Python 端并核对拒绝发生在解码器 |
+| `b1_profile_entries` | 552 | 12 个消费 Profile 的入口，把其中的 Profile v2 改成不规范的容器或越界整数，两种语言都拒绝 |
 
 原始类型与容器向量的字节由人工写出，不经过编码器。对象向量取自已发布的合法对象，期望的 Schema View 是冻结时由 Python 生成的，由 Rust 独立复核。
 
