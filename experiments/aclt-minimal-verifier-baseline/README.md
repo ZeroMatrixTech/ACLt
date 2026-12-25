@@ -52,3 +52,5 @@ python3 -B experiments/aclt-minimal-verifier-baseline/multivm.py run \
 ```
 
 默认求解预算是 `41170`。槽位 1 的首算在执行后丢弃答复时全额计入 `8232`，补算仍要独立预留。`--solve-budget 41169` 配合丢答复场景会在补算派发前停止并返回退出码 1。证据目录保存声明、计划、执行实例、逐端 CBOR 帧、可重放日志、来宾报告，以及通过重放校验的发布记录。详见[三来宾联合验收](../../docs/testing/MULTIVM-GENERAL-JOB-20261113.md)。
+
+`--general-c2 <reserve|solved|answer|accept|publish>` 在一个持久化边界杀死协调进程，再启动新进程重放日志。新进程说明停在哪个边界后停止，结果为 `SAFE_STOP`，不续跑也不发布。需要 `--general-workers BCD` 与不以片 0 开头的派发顺序，详见 [C2 报告](../../docs/testing/C2-COORDINATOR-CRASH-20261225.md)。

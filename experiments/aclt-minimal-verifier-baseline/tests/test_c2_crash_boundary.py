@@ -12,13 +12,14 @@ import shutil
 import socket
 import subprocess
 import sys
+import tarfile
 from tempfile import TemporaryDirectory
 import time
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from baseline import PROBE
+from baseline import PROBE, ROOT
 import crash_boundary
 import general_vm
 from general_job import Journal, c
@@ -29,6 +30,7 @@ ROLES = ("A", "B", "C", "D")
 WORKERS = ROLES[1:]
 ORDER = (1, 0, 2, 3)
 CAPS = general_vm.CAPS
+ARCHIVE = ROOT / "docs/testing/public-evidence/C2-COORDINATOR-CRASH-public-evidence.tar.gz"
 
 
 def free_ports(count):
@@ -254,6 +256,24 @@ class CrashBoundaryTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 1, result.stderr)
                 self.assertIn(message, result.stdout)
         self.assertFalse((self.work / "never").exists())
+
+    def test_published_evidence_replays(self):
+        with tarfile.open(ARCHIVE) as archive:
+            archive.extractall(self.work / "published", filter="data")
+        base = self.work / "published/C2-COORDINATOR-CRASH"
+        results = sorted(base.glob("*/*/result.json"))
+        guest = {path.parent.name for path in results if path.parent.parent.name == "guest"}
+        self.assertEqual(guest, set(crash_boundary.BOUNDARIES))
+        for path in results:
+            with self.subTest(run=str(path.parent.relative_to(base))):
+                record = json.loads(path.read_text())
+                roots = {role: path.parent / role / role for role in ROLES}
+                execution = c.decode((roots["A"] / "execution.cbor").read_bytes())
+                job = general_vm.fixture(execution["nonce"], execution["budget"])
+                self.assertEqual(job.execution, (roots["A"] / "execution.cbor").read_bytes())
+                self.assertEqual((record["status"], record["output"]), ("SAFE_STOP", None))
+                self.assertEqual(record["c2_evidence"], crash_boundary.check(
+                    job, roots, self.executor, record["c2"]))
 
 
 if __name__ == "__main__":
