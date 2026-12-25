@@ -35,6 +35,7 @@ import time
 
 from baseline import ROOT, ask, solve
 import coordination
+import crash_boundary
 import dualhost_multivm
 import general_vm
 import sort_contract
@@ -617,6 +618,7 @@ def run_general(job, args, boot, executor, image, output, record, successor_imag
         record["single_guest_control"] = result
 
     scenario = getattr(args, "m9", None)
+    crash = getattr(args, "general_c2", None)
     # no_reply and the drop both leave a generated reply at the serving side.
     suppressed_reply = bool(getattr(args, "general_drop", False)) or (
         bool(getattr(args, "general_inject", None))
@@ -643,11 +645,11 @@ def run_general(job, args, boot, executor, image, output, record, successor_imag
                 raise RunError(f"guest changed frozen {name}")
         journal = general_vm.replay(phase_job, roots, executor, history, source=source,
                                     check_response=check_sort_response if is_sort else None,
-                                    suppressed_reply=suppressed_reply)
+                                    suppressed_reply=suppressed_reply, in_flight=crash is not None)
         if guard and guard.journal.events != journal.events:
             raise RunError("guest evidence differs from authoritative host journal")
         publication = roots["A"] / "publication.cbor"
-        if journal.final is None:
+        if journal.final is None or crash is not None:
             if publication.exists():
                 raise RunError("incomplete run published an output")
         elif publication.read_bytes() != codec.encode(journal.final):
@@ -656,6 +658,8 @@ def run_general(job, args, boot, executor, image, output, record, successor_imag
         if c1 and (bool(history) if c1 == "stale" else not history):
             record["c1_evidence"] = general_vm.check_restart_resend(
                 roots, journal, executor, scenario=c1)
+        if crash is not None:
+            record["c2_evidence"] = crash_boundary.check(phase_job, roots, executor, crash)
         return roots, guests, journal
 
     history = ()
@@ -698,7 +702,11 @@ def run_general(job, args, boot, executor, image, output, record, successor_imag
     expected = ("COORDINATION_PAUSED",) if scenario == "overlap" else ("PUBLISHED", "BUDGET_BLOCKED")
     if args.general_inject:
         expected += ("NO_REPLY",)
-    if result not in expected or (result == "PUBLISHED") != (journal.final is not None):
+    if crash is not None:
+        # A committed publication that was never delivered is still a stop, not a success.
+        if result != crash_boundary.SAFE_STOP:
+            raise RunError(f"crashed coordinator ended as {result}")
+    elif result not in expected or (result == "PUBLISHED") != (journal.final is not None):
         raise RunError(f"unexpected terminal state: {result}")
     if result == "BUDGET_BLOCKED":
         if not (args.general_drop or args.general_inject) or journal.charged + sum(
@@ -718,13 +726,14 @@ def run_general(job, args, boot, executor, image, output, record, successor_imag
             raise RunError("reused publication differs from its source or incurred solve costs")
         record["source_execution_id"] = source.job.execution_id.hex()
         record["source_charged_gas"] = source.charged
-    return dict(status="PASS" if journal.final or overlap else "FAIL", general_status=result,
-                c1=getattr(args, "general_c1", None),
+    status = "PASS" if journal.final or overlap else "FAIL"
+    return dict(status=status if crash is None else crash_boundary.SAFE_STOP, general_status=result,
+                c1=getattr(args, "general_c1", None), c2=crash,
                 merge_ns=guests["A"].get("merge_ns"),
                 declaration_id=job.declaration_id.hex(), plan_id=job.plan_id.hex(),
                 execution_id=job.execution_id.hex(), **{job.charge_field: journal.charged},
                 output=json.loads(json.dumps(journal.final["output"], default=bytes.hex))
-                if journal.final else None,
+                if journal.final and crash is None else None,
                 solve_order=[event["slot"] for event in journal.events if event["kind"] == "RESERVE"],
                 acceptance_order=list(journal.accepted),
                 handoff=bool(history), before_guests=before_guests, guests=guests,
@@ -763,6 +772,14 @@ def run(args: argparse.Namespace) -> dict:
                     raise RunError("restart and duplicate scenarios need the drop and no checkpoint")
             elif args.general_drop or args.general_checkpoint != 1:
                 raise RunError("the stale scenario needs checkpoint 1 and no drop")
+        if getattr(args, "general_c2", None) is not None:
+            if not getattr(args, "general_workers", None) or is_sort:
+                raise RunError("C2 boundaries require the integer-vector job and a coordinator-only layout")
+            if (c1 is not None or getattr(args, "m9", None) or args.general_inject or args.general_drop
+                    or args.general_checkpoint or getattr(args, "coordinated", False)):
+                raise RunError("C2 boundaries cannot be combined with another scenario")
+            if args.general_order.startswith("0"):
+                raise RunError("C2 boundaries crash on slot 0 after another slot was accepted")
         if is_sort:
             if len(roles) != 3 or args.solve_budget is not None:
                 raise RunError("capacity sort requires three guests and a frozen record budget")
@@ -926,6 +943,7 @@ def run(args: argparse.Namespace) -> dict:
                 f'aclt_coordinated={int(guard is not None)}',
                 f'aclt_general_checkpoint={args.general_checkpoint if handoff == "before" else 0}',
                 f'aclt_c1={getattr(args, "general_c1", None) or ""}',
+                f'aclt_c2={getattr(args, "general_c2", None) or ""}',
             )
         listener = pool = None
         try:
@@ -1236,6 +1254,8 @@ def main() -> None:
                         help="abort a remote SOLVE reply: no_reply, worker_exit or tcp_disconnect")
     runner.add_argument("--general-c1", choices=("restart", "duplicate", "stale"),
                         help="run one C1 restart/resend scenario with its experiment probes")
+    runner.add_argument("--general-c2", choices=tuple(crash_boundary.BOUNDARIES),
+                        help="kill the coordinator at one persistence boundary and restart it into a stop")
     runner.add_argument("--coordinated", action="store_true",
                         help="route every general-job journal write through the host arbitration entry")
     runner.add_argument("--general-workers", metavar="ROLES",
@@ -1274,6 +1294,7 @@ def main() -> None:
         runner.error("two-slot order requires --capacity-sort")
     if not args.general and (args.general_drop or args.general_flat or args.general_checkpoint
                              or args.general_six or args.general_inject is not None
+                             or args.general_c2 is not None
                              or args.general_order != "0123"):
         runner.error("general scenario options require --general")
     if args.general_six:
@@ -1315,7 +1336,8 @@ def main() -> None:
     if args.general:
         print(json.dumps({key: record[key] for key in ("status", "execution_id", "charged_records" if args.capacity_sort else "charged_gas",
                                                        "output", "seconds")}, indent=2))
-        raise SystemExit(0 if record["status"] == "PASS" else 1)
+        # SAFE_STOP is only returned when a C2 boundary was requested and checked.
+        raise SystemExit(0 if record["status"] in ("PASS", crash_boundary.SAFE_STOP) else 1)
     if record["status"] == "FAIL":
         print(json.dumps({key: record[key] for key in ("status", "reason", "operation", "guest",
                                                        "leaf_index", "output_published")}, indent=2))

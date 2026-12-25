@@ -24,9 +24,11 @@ sys.path[:0] = ["/repo", "/repo/experiments/aclt-minimal-verifier-baseline"]
 
 import capacity_sort
 import coordination
+import crash_boundary
 from dualhost import fixture
 import sort_contract
 import general_vm
+from general_job import persist
 from lan import TIMEOUT, handle_request, run_job, serve
 from multivm_job import IncompleteExchange, assignments, guest_ip, guest_roles, label, peer_operations, run_many
 from tools.formal_migration.s2_transport import receive, send
@@ -225,7 +227,7 @@ class DispatchSession:
     def request(self, raw):
         name = general_vm.wire_name(raw)
         request_sha = hashlib.sha256(raw).hexdigest()
-        (self.dispatch.output / f"{name}-request.cbor").write_bytes(raw)
+        persist(self.dispatch.output / f"{name}-request.cbor", raw)
         try:
             if self.dispatch.relay is None:
                 send(self.connection, raw)
@@ -238,7 +240,7 @@ class DispatchSession:
             if self.dispatch.driver is not None:
                 self.dispatch.driver.after_failure(self, raw)
             raise
-        (self.dispatch.output / f"{name}-response.cbor").write_bytes(response)
+        persist(self.dispatch.output / f"{name}-response.cbor", response)
         self.dispatch.record_outcome(self, request_sha, len(raw), "answered",
                                      response=response)
         return response
@@ -270,7 +272,7 @@ class LocalSession:
         request = c.decode(raw)
         name = general_vm.wire_name(raw)
         request_sha = hashlib.sha256(raw).hexdigest()
-        (self.dispatch.output / f"{name}-request.cbor").write_bytes(raw)
+        persist(self.dispatch.output / f"{name}-request.cbor", raw)
         reason = self.dispatch.local.admit(request, self.activation)
         if reason is not None:
             self.dispatch.local.reject(reason, raw=raw, request=request,
@@ -282,7 +284,7 @@ class LocalSession:
             self.dispatch.record_outcome(self, request_sha, len(raw), "no_reply", error="injected")
             raise ConnectionError("injected local serving fault")
         response = self.dispatch.local.execute(raw, EXECUTOR)
-        (self.dispatch.output / f"{name}-response.cbor").write_bytes(response)
+        persist(self.dispatch.output / f"{name}-response.cbor", response)
         self.dispatch.record_outcome(self, request_sha, len(raw), "answered", response=response)
         return response
 
@@ -552,8 +554,9 @@ def run_general(role, port, budget, report, pairs):
     nonce = bytes.fromhex(pairs["aclt_execution_nonce"])
     sort_job = sort_contract.SortJob(nonce) if pairs.get("aclt_capacity_sort") == "1" else None
     scenario = pairs.get("aclt_c1") or None
-    if sort_job is not None and scenario is not None:
-        raise RuntimeError("the C1 restart scenarios do not apply to the sort family")
+    crash = pairs.get("aclt_c2") or None
+    if sort_job is not None and (scenario is not None or crash is not None):
+        raise RuntimeError("the C1 and C2 scenarios do not apply to the sort family")
     if sort_job is not None:
         if pairs.get("aclt_handoff") == "control":
             capacity_sort.single(output)
@@ -648,8 +651,7 @@ def run_general(role, port, budget, report, pairs):
             dispatch.driver = C1Driver(scenario, connect_peer=connect_peer, output=output,
                                        previous=previous)
 
-        # Finish the operation stream even on a blocked budget or checkpoint.
-        try:
+        def coordinate():
             checkpoint = int(pairs.get("aclt_general_checkpoint", "0"))
             with ExitStack() as resources:
                 placement = retry_worker = None
@@ -673,6 +675,9 @@ def run_general(role, port, budget, report, pairs):
                     port_path = f"/dev/{device}"
                     device = resources.enter_context(open(port_path, "r+b", buffering=0))
                     journal_factory = partial(coordination.GuestJournal, reader=device, writer=device)
+                if crash is not None:
+                    journal_factory = partial(crash_boundary.CrashJournal,
+                                              crash=crash_boundary.CrashPoint(crash, output))
                 try:
                     journal, status = general_vm.run(
                         job, roles, output / "journal.cbor", order=order, previous=previous,
@@ -689,16 +694,28 @@ def run_general(role, port, budget, report, pairs):
                     status = "COORDINATION_PAUSED"
                 if dispatch.driver is not None and status != "COORDINATION_PAUSED":
                     dispatch.driver.after_run(journal)
+                return journal, status
+
+        # Finish the operation stream even on a blocked budget or checkpoint.
+        try:
+            if crash is None:
+                journal, status = coordinate()
+                publication, merge_ns = journal.final, getattr(journal, "merge_ns", None)
+            else:
+                report["c2_crash"] = crash_boundary.supervise(job, output, coordinate)
+                status, publication = crash_boundary.SAFE_STOP, None
+                merge_ns = report["c2_crash"]["merge_ns"]
+                print(f"GUEST_SAFE_STOP boundary={crash}", flush=True)
         finally:
             for peer in roles[1:]:
                 dispatch.stop(peer)
         (output / "declaration.cbor").write_bytes(job.declaration)
         (output / "plan.cbor").write_bytes(job.plan)
         (output / "execution.cbor").write_bytes(job.execution)
-        if journal.final is not None:
-            (output / "publication.cbor").write_bytes(codec.encode(journal.final))
+        if publication is not None:
+            persist(output / "publication.cbor", codec.encode(publication))
         report["general_status"] = status
-        report["merge_ns"] = getattr(journal, "merge_ns", None)
+        report["merge_ns"] = merge_ns
         if scenario is not None:
             report["c1_scenario"] = scenario
         if inject is not None:

@@ -598,8 +598,13 @@ def serve(role, port, executor, output, *, drop_first_b, sort_job=None, inject=N
 
 
 def replay(job, roots, executor, previous=(), *, check_response=None, source=None,
-           journal_path=None, suppressed_reply=False):
-    """Check all requests and recompute the retained peer responses before replaying."""
+           journal_path=None, suppressed_reply=False, in_flight=False):
+    """Check all requests and recompute the retained peer responses before replaying.
+
+    With ``in_flight`` the last event may be a reservation without a disposition, as a
+    crashed coordinator leaves it.  Its frames are then either absent on both sides or
+    retained, and recomputed, on both sides.
+    """
     journal_path = Path(journal_path) if journal_path is not None else roots["A"] / "journal.cbor"
     events = c.decode(journal_path.read_bytes())
     c.need(events[:len(previous)] == list(previous), "successor changed retained history")
@@ -614,11 +619,16 @@ def replay(job, roots, executor, previous=(), *, check_response=None, source=Non
         name = wire_name(raw)
         request_file = f"{name}-request.cbor"
         response_file = f"{name}-response.cbor"
+        unfinished = in_flight and kind == "RESERVE" and event is events[-1]
+        if unfinished and not (roots["A"] / request_file).exists():
+            continue
         expected["A"].add(request_file)
         for endpoint in {role, "A"}:
             c.need((roots[endpoint] / request_file).read_bytes() == raw, "peer request differs")
         received = event["response"] if kind == "ACCEPT" else None
-        if kind == "RESERVE":
+        if unfinished:
+            received = (roots["A"] / response_file).read_bytes()
+        elif kind == "RESERVE":
             outcome = [e for e in events if e["kind"] in ("ANSWER", "NO_REPLY")
                        and (e["slot"], e["attempt"]) == (event["slot"], event["attempt"])]
             c.need(len(outcome) == 1, "attempt has no unique disposition")
@@ -700,6 +710,184 @@ def _payload_bytes(path):
         if type(item) is bytes:
             total += len(item)
     return total
+
+
+def split_observations(roots, journal):
+    """Reconcile both sides' frame records and return the C-06 columns of one phase.
+
+    Every column keeps its own unit and source; nothing is summed across them.
+    """
+    roles = tuple(roots)
+    dispatches = read_lines(Path(roots["A"]) / "dispatch.jsonl")
+    probes = read_lines(Path(roots["A"]) / "resends.jsonl")
+    boots = {role: read_lines(Path(roots[role]) / "boots.jsonl") for role in roles}
+    workers = [role for role in roles if role != "A"]
+    rejections = [row for role in workers
+                  for row in read_lines(Path(roots[role]) / "rejections.jsonl")]
+    begins = [row for role in workers
+              for row in read_lines(Path(roots[role]) / "executions.jsonl")
+              if row["event"] == "execute-begin"]
+
+    # Frames actually sent and received, taken from each side's own records.  Retained
+    # frame files are reported apart: a retained reply may never have been sent, and a
+    # repeated probe send leaves no extra file.
+    def add(store, cls, count, size):
+        if not count:
+            return
+        entry = store.setdefault(cls, dict(count=0, bytes=0))
+        entry["count"] += count
+        entry["bytes"] += size
+
+    coordinator_sent, coordinator_received = {}, {}
+    worker_sent, worker_received = {}, {}
+    for row in dispatches:
+        if row.get("event") == "activation":
+            add(coordinator_sent, "BOOT", 1, row["request_bytes"])
+            if row.get("response_bytes") is not None:
+                add(coordinator_received, "BOOT", 1, row["response_bytes"])
+        elif row.get("event") == "outcome":
+            add(coordinator_sent, row["action"], 1, row["request_bytes"])
+            if row.get("response_bytes") is not None:
+                add(coordinator_received, row["action"], 1, row["response_bytes"])
+        elif row.get("event") == "stop" and row.get("sent_bytes"):
+            add(coordinator_sent, "STOP", 1, row["sent_bytes"])
+    for row in probes:
+        event = row.get("event")
+        if event == "probe":
+            if row.get("boot_bytes"):
+                add(coordinator_sent, "BOOT", 1, row["boot_bytes"])
+            if row.get("boot_reply_bytes"):
+                add(coordinator_received, "BOOT", 1, row["boot_reply_bytes"])
+            if row.get("raw_sent_bytes"):
+                add(coordinator_sent, row["request_action"], 1, row["raw_sent_bytes"])
+            if row.get("reply_bytes"):
+                add(coordinator_received, row["request_action"], 1, row["reply_bytes"])
+        elif event == "wait_boot":
+            if row.get("sent_bytes"):
+                add(coordinator_sent, "BOOT", row.get("attempts") or 0, row["sent_bytes"])
+            if row.get("received_bytes"):
+                add(coordinator_received, "BOOT", row.get("replies") or 0,
+                    row["received_bytes"])
+        elif event == "restart_sent" and row.get("sent_bytes"):
+            add(coordinator_sent, "RESTART", 1, row["sent_bytes"])
+    worker_withheld, withheld_keys = {}, set()
+    for role in roles:
+        if role == "A":
+            continue
+        for row in read_lines(Path(roots[role]) / "withheld.jsonl"):
+            add(worker_withheld, row["action"], 1, row["response_bytes"])
+            withheld_keys.add((row["boot"], row["execution_id"], row["slot"],
+                               row["attempt"], row["action"]))
+    for role in roles:
+        if role == "A":
+            continue
+        for row in read_lines(Path(roots[role]) / "activations.jsonl"):
+            add(worker_received, "BOOT", 1, row["request_bytes"])
+            if row.get("accepted"):
+                add(worker_sent, "BOOT", 1, row["response_bytes"])
+        for row in read_lines(Path(roots[role]) / "executions.jsonl"):
+            if row["event"] == "execute-begin":
+                add(worker_received, row["action"], 1, row["request_bytes"])
+                continue
+            key = (row["boot"], row["execution_id"], row["slot"], row["attempt"], row["action"])
+            if key in withheld_keys:
+                continue
+            add(worker_sent, row["action"], 1, row["response_bytes"])
+        for row in read_lines(Path(roots[role]) / "rejections.jsonl"):
+            if row.get("request_bytes"):
+                add(worker_received, row.get("kind") or "UNKNOWN", 1, row["request_bytes"])
+        for row in read_lines(Path(roots[role]) / "controls.jsonl"):
+            add(worker_received, row["event"].upper(), 1, row["request_bytes"])
+    # The only record-locatable loss is a wait-boot exchange with a process that was
+    # restarting: no serving activation for that dispatch means the frame was not
+    # received, and an accepted dispatch without a reply means the reply was not
+    # received.  Every other difference between the two sides must be zero.
+    activation_lookup = {}
+    for role in roles:
+        if role == "A":
+            continue
+        for row in read_lines(Path(roots[role]) / "activations.jsonl"):
+            activation_lookup[(role, row["dispatch"])] = row
+    allowance = {"coordinator to worker": {}, "worker to coordinator": {}}
+    for row in probes:
+        if row.get("event") != "wait_boot":
+            continue
+        for frame in row.get("frames") or ():
+            activation = activation_lookup.get((row["role"], frame["dispatch"]))
+            if activation is None:
+                add(allowance["coordinator to worker"], "BOOT", 1, frame["sent_bytes"])
+            elif activation.get("accepted") and not frame.get("reply_bytes"):
+                add(allowance["worker to coordinator"], "BOOT", 1, activation["response_bytes"])
+
+    zero = dict(count=0, bytes=0)
+    in_flight = {}
+    for sent, received, label in ((coordinator_sent, worker_received, "coordinator to worker"),
+                                  (worker_sent, coordinator_received, "worker to coordinator")):
+        difference = {}
+        for cls in sorted(set(sent) | set(received) | set(allowance[label])):
+            sent_row, received_row = sent.get(cls, zero), received.get(cls, zero)
+            c.need(received_row["count"] <= sent_row["count"]
+                   and received_row["bytes"] <= sent_row["bytes"],
+                   f"{label} {cls} frames were received but not recorded as sent")
+            observed = dict(count=sent_row["count"] - received_row["count"],
+                            bytes=sent_row["bytes"] - received_row["bytes"])
+            expected = allowance[label].get(cls, zero)
+            c.need(observed == expected,
+                   f"{label} {cls} frames differ without a recorded restart exchange: "
+                   f"{observed} vs an allowance of {expected}")
+            if observed != zero:
+                difference[cls] = observed
+        in_flight[label] = difference
+
+    def totals_by_action(rows):
+        result = {}
+        for row in rows:
+            entry = result.setdefault(row["action"], dict(count=0, bytes=0))
+            entry["count"] += 1
+            entry["bytes"] += row["bytes"]
+        return dict(sorted(result.items()))
+
+    worker_request_files, worker_response_files = [], []
+    for role in roles:
+        if role == "A":
+            continue
+        for row in _frame_records(roots[role]):
+            (worker_request_files if row["direction"] == "request"
+             else worker_response_files).append(row)
+    retained = {
+        "coordinator_requests": totals_by_action(
+            [row for row in _frame_records(roots["A"]) if row["direction"] == "request"]),
+        "coordinator_responses": totals_by_action(
+            [row for row in _frame_records(roots["A"]) if row["direction"] == "response"]),
+        "worker_requests": totals_by_action(worker_request_files),
+        "worker_responses": totals_by_action(worker_response_files),
+    }
+    payload = {}
+    for path in Path(roots["A"]).glob("*-request.cbor"):
+        name = path.name[: -len("-request.cbor")]
+        action = name.rsplit("-", 1)[-1]
+        entry = payload.setdefault(action, dict(count=0, bytes=0))
+        entry["count"] += 1
+        entry["bytes"] += _payload_bytes(path)
+    reasons = {}
+    for row in rejections:
+        reasons[row["reason"]] = reasons.get(row["reason"], 0) + 1
+    executions_by_action = {}
+    for row in begins:
+        executions_by_action[row["action"]] = executions_by_action.get(row["action"], 0) + 1
+    return dict(
+        boots={role: len(boots[role]) for role in roles},
+        executions=executions_by_action,
+        execution_keys=len(begins),
+        rejections=reasons,
+        frames=dict(coordinator_sent=coordinator_sent, coordinator_received=coordinator_received,
+                    worker_sent=worker_sent, worker_received=worker_received,
+                    worker_withheld=worker_withheld, in_flight=in_flight, retained=retained),
+        payload=dict(sorted(payload.items())),
+        charged=journal.charged,
+        reserved=journal.reserved,
+        accepted=sorted(journal.accepted),
+    )
 
 
 def check_restart_resend(roots, journal, executor, *, scenario, target=(1, 1)):
@@ -938,166 +1126,9 @@ def check_restart_resend(roots, journal, executor, *, scenario, target=(1, 1)):
             c.need(not [row for _, row in begins if row["request_sha256"] == sha],
                    "a stale frame executed after the handoff")
 
-    # Frames actually sent and received, taken from each side's own records.  Retained
-    # frame files are reported apart: a retained reply may never have been sent, and a
-    # repeated probe send leaves no extra file.
-    def add(store, cls, count, size):
-        if not count:
-            return
-        entry = store.setdefault(cls, dict(count=0, bytes=0))
-        entry["count"] += count
-        entry["bytes"] += size
-
-    coordinator_sent, coordinator_received = {}, {}
-    worker_sent, worker_received = {}, {}
-    for row in dispatches:
-        if row.get("event") == "activation":
-            add(coordinator_sent, "BOOT", 1, row["request_bytes"])
-            if row.get("response_bytes") is not None:
-                add(coordinator_received, "BOOT", 1, row["response_bytes"])
-        elif row.get("event") == "outcome":
-            add(coordinator_sent, row["action"], 1, row["request_bytes"])
-            if row.get("response_bytes") is not None:
-                add(coordinator_received, row["action"], 1, row["response_bytes"])
-        elif row.get("event") == "stop" and row.get("sent_bytes"):
-            add(coordinator_sent, "STOP", 1, row["sent_bytes"])
-    for row in probes:
-        event = row.get("event")
-        if event == "probe":
-            if row.get("boot_bytes"):
-                add(coordinator_sent, "BOOT", 1, row["boot_bytes"])
-            if row.get("boot_reply_bytes"):
-                add(coordinator_received, "BOOT", 1, row["boot_reply_bytes"])
-            if row.get("raw_sent_bytes"):
-                add(coordinator_sent, row["request_action"], 1, row["raw_sent_bytes"])
-            if row.get("reply_bytes"):
-                add(coordinator_received, row["request_action"], 1, row["reply_bytes"])
-        elif event == "wait_boot":
-            if row.get("sent_bytes"):
-                add(coordinator_sent, "BOOT", row.get("attempts") or 0, row["sent_bytes"])
-            if row.get("received_bytes"):
-                add(coordinator_received, "BOOT", row.get("replies") or 0,
-                    row["received_bytes"])
-        elif event == "restart_sent" and row.get("sent_bytes"):
-            add(coordinator_sent, "RESTART", 1, row["sent_bytes"])
-    worker_withheld, withheld_keys = {}, set()
-    for role in roles:
-        if role == "A":
-            continue
-        for row in read_lines(Path(roots[role]) / "withheld.jsonl"):
-            add(worker_withheld, row["action"], 1, row["response_bytes"])
-            withheld_keys.add((row["boot"], row["execution_id"], row["slot"],
-                               row["attempt"], row["action"]))
-    for role in roles:
-        if role == "A":
-            continue
-        for row in read_lines(Path(roots[role]) / "activations.jsonl"):
-            add(worker_received, "BOOT", 1, row["request_bytes"])
-            if row.get("accepted"):
-                add(worker_sent, "BOOT", 1, row["response_bytes"])
-        for row in read_lines(Path(roots[role]) / "executions.jsonl"):
-            if row["event"] == "execute-begin":
-                add(worker_received, row["action"], 1, row["request_bytes"])
-                continue
-            key = (row["boot"], row["execution_id"], row["slot"], row["attempt"], row["action"])
-            if key in withheld_keys:
-                continue
-            add(worker_sent, row["action"], 1, row["response_bytes"])
-        for row in read_lines(Path(roots[role]) / "rejections.jsonl"):
-            if row.get("request_bytes"):
-                add(worker_received, row.get("kind") or "UNKNOWN", 1, row["request_bytes"])
-        for row in read_lines(Path(roots[role]) / "controls.jsonl"):
-            add(worker_received, row["event"].upper(), 1, row["request_bytes"])
-    # The only record-locatable loss is a wait-boot exchange with a process that was
-    # restarting: no serving activation for that dispatch means the frame was not
-    # received, and an accepted dispatch without a reply means the reply was not
-    # received.  Every other difference between the two sides must be zero.
-    activation_lookup = {}
-    for role in roles:
-        if role == "A":
-            continue
-        for row in read_lines(Path(roots[role]) / "activations.jsonl"):
-            activation_lookup[(role, row["dispatch"])] = row
-    allowance = {"coordinator to worker": {}, "worker to coordinator": {}}
-    for row in probes:
-        if row.get("event") != "wait_boot":
-            continue
-        for frame in row.get("frames") or ():
-            activation = activation_lookup.get((row["role"], frame["dispatch"]))
-            if activation is None:
-                add(allowance["coordinator to worker"], "BOOT", 1, frame["sent_bytes"])
-            elif activation.get("accepted") and not frame.get("reply_bytes"):
-                add(allowance["worker to coordinator"], "BOOT", 1, activation["response_bytes"])
-
-    zero = dict(count=0, bytes=0)
-    in_flight = {}
-    for sent, received, label in ((coordinator_sent, worker_received, "coordinator to worker"),
-                                  (worker_sent, coordinator_received, "worker to coordinator")):
-        difference = {}
-        for cls in sorted(set(sent) | set(received) | set(allowance[label])):
-            sent_row, received_row = sent.get(cls, zero), received.get(cls, zero)
-            c.need(received_row["count"] <= sent_row["count"]
-                   and received_row["bytes"] <= sent_row["bytes"],
-                   f"{label} {cls} frames were received but not recorded as sent")
-            observed = dict(count=sent_row["count"] - received_row["count"],
-                            bytes=sent_row["bytes"] - received_row["bytes"])
-            expected = allowance[label].get(cls, zero)
-            c.need(observed == expected,
-                   f"{label} {cls} frames differ without a recorded restart exchange: "
-                   f"{observed} vs an allowance of {expected}")
-            if observed != zero:
-                difference[cls] = observed
-        in_flight[label] = difference
-
-    def totals_by_action(rows):
-        result = {}
-        for row in rows:
-            entry = result.setdefault(row["action"], dict(count=0, bytes=0))
-            entry["count"] += 1
-            entry["bytes"] += row["bytes"]
-        return dict(sorted(result.items()))
-
-    worker_request_files, worker_response_files = [], []
-    for role in roles:
-        if role == "A":
-            continue
-        for row in _frame_records(roots[role]):
-            (worker_request_files if row["direction"] == "request"
-             else worker_response_files).append(row)
-    retained = {
-        "coordinator_requests": totals_by_action(
-            [row for row in _frame_records(roots["A"]) if row["direction"] == "request"]),
-        "coordinator_responses": totals_by_action(
-            [row for row in _frame_records(roots["A"]) if row["direction"] == "response"]),
-        "worker_requests": totals_by_action(worker_request_files),
-        "worker_responses": totals_by_action(worker_response_files),
-    }
-    payload = {}
-    for path in Path(roots["A"]).glob("*-request.cbor"):
-        name = path.name[: -len("-request.cbor")]
-        action = name.rsplit("-", 1)[-1]
-        entry = payload.setdefault(action, dict(count=0, bytes=0))
-        entry["count"] += 1
-        entry["bytes"] += _payload_bytes(path)
-    reasons = {}
-    for _, row in rejections:
-        reasons[row["reason"]] = reasons.get(row["reason"], 0) + 1
-    executions_by_action = {}
-    for _, row in begins:
-        executions_by_action[row["action"]] = executions_by_action.get(row["action"], 0) + 1
     return dict(
         scenario=scenario,
-        boots={role: len(boots[role]) for role in roles},
-        executions=executions_by_action,
-        execution_keys=len(begins),
-        rejections=reasons,
-        frames=dict(coordinator_sent=coordinator_sent, coordinator_received=coordinator_received,
-                    worker_sent=worker_sent, worker_received=worker_received,
-                    worker_withheld=worker_withheld, in_flight=in_flight, retained=retained),
-        payload=dict(sorted(payload.items())),
+        **split_observations(roots, journal),
         probes=len(probes),
-        charged=journal.charged,
-        reserved=journal.reserved,
-        accepted=sorted(journal.accepted),
         merge_ns=json.loads((Path(roots["A"]) / "guest.json").read_text()).get("merge_ns"),
     )
