@@ -15,7 +15,7 @@ WORD = U.local_op(1)
 @dataclass
 class Group:
     expr: Expr
-    positions: list[int]
+    positions: list[int] | dict[int, int]
     sigma: int
     inputs: frozenset[str]
 
@@ -35,7 +35,7 @@ class Plan:
 
 @dataclass
 class Search:
-    ids: dict[int, int]
+    ids: dict[int, int] | None
     groups: dict[int, Group]
     plans: list[Plan]
     chosen: Plan | None
@@ -47,14 +47,25 @@ class Search:
 
 
 def index(body, costs):
+    """Keep the original two-value global index entry point."""
+    ids, groups, _ = _build_index(body, costs, grouped=False)
+    return ids, groups
+
+
+def _build_index(body, costs, *, grouped):
     """Intern original positions in postorder. No parent/dominance pruning."""
-    keys, ids, groups = {}, {}, {}
+    keys, groups = {}, {}
+    ids = None if grouped else {}
+    seen = set() if grouped else ids  # input validation only
 
     def visit(e):
         costs["visit"] += 1
-        if type(e.occ) is not int or e.occ in ids:
+        if type(e.occ) is not int or e.occ in seen:
             raise ValueError("expected distinct integer occurrence IDs")
-        ids[e.occ] = None  # reserve before visiting children
+        if grouped:
+            seen.add(e.occ)
+        else:
+            ids[e.occ] = None  # reserve before visiting children
         if e.op in ("add", "mul") and len(e.args) == 2:
             left, left_inputs, left_ops = visit(e.args[0])
             right, right_inputs, right_ops = visit(e.args[1])
@@ -75,21 +86,32 @@ def index(body, costs):
             keys[key] = len(keys)
             costs["insert"] += U.local_op(len(key) + 1)
         sid = keys[key]
-        ids[e.occ] = sid
-        costs["positions"] += U.local_op(2)  # occurrence -> sid
+        if ids is not None:
+            ids[e.occ] = sid
+            costs["positions"] += U.local_op(2)  # occurrence -> sid
         if sigma:
             if sid not in groups:
-                groups[sid] = Group(e, [], sigma, inputs)
+                groups[sid] = Group(e, {} if grouped else [], sigma, inputs)
                 costs["groups"] += U.local_op(3)  # representative, sigma, input set handle
-            groups[sid].positions.append(e.occ)
-            costs["groups"] += WORD
+            positions = groups[sid].positions
+            if grouped:
+                # A non-member returns None in E2's .get(), including leaves.
+                positions[e.occ] = sid
+                costs["groups"] += U.local_op(2)
+            else:
+                positions.append(e.occ)
+                costs["groups"] += WORD
         return sid, inputs, sigma
 
-    visit(body)
-    return ids, groups
+    _, _, ops = visit(body)
+    if grouped:
+        # Count original nodes without consulting validation data or test counters.
+        costs["size"] += 2
+        return ids, groups, 2 * ops + 1
+    return ids, groups, len(ids)
 
 
-def discover(body, rounds, hits, *, stop_on_first=False):
+def discover(body, rounds, hits, *, stop_on_first=False, grouped=False, reverse=False):
     """Score in fixed order, optionally returning on the first negative adoption cost.
 
     Search charges the full index, visited regions and the arithmetic/comparisons
@@ -98,13 +120,14 @@ def discover(body, rounds, hits, *, stop_on_first=False):
     if type(rounds) is not int or type(hits) is not int or not 0 <= hits <= rounds:
         raise ValueError("invalid loop record")
     costs = Counter()
-    ids, groups = index(body, costs)
+    ids, groups, node_count = _build_index(body, costs, grouped=grouped)
     plans, chosen = [], None
-    for sid, group in groups.items():
+    items = groups.items()
+    for sid, group in (reversed(items) if reverse else items):
         copies, sigma = len(group.positions), group.sigma
         # Every op is binary. E2 stops at the replaced roots and skips their
         # descendants (two outgoing edges per op). Predict without rewriting.
-        visits = len(ids) - copies * (2 * sigma)
+        visits = node_count - copies * (2 * sigma)
         rewrite = WORD + visits + copies * WORD
         reads = hits * copies
         saved = reads * (sigma - WORD)
@@ -154,8 +177,10 @@ class Slot(dict):
 
 def replay(body, x, trace, result, plan):
     """Execute one rewrite. Loop entry precedes the branch, even on a miss."""
-    expr = result.groups[plan.sid].expr
-    rewritten, rewrite = E2["rewrite_replace_sid"](body, plan.sid, result.ids, "t", U)
+    group = result.groups[plan.sid]
+    expr = group.expr
+    ids = result.ids if result.ids is not None else group.positions
+    rewritten, rewrite = E2["rewrite_replace_sid"](body, plan.sid, ids, "t", U)
     slot = Slot()
     first = plan.timing == "first"
     actions = Counter()

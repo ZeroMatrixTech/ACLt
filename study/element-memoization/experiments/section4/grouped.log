@@ -1,0 +1,62 @@
+mixed N hits acc index mode checked sid search adopt full
+96 96 2670464 global full 32 23 1476 -849 627
+96 96 2670464 global early 13 11 1149 -49 1100
+96 96 2670464 global reverse 3 23 1016 -849 167
+96 96 2670464 group full 32 23 1310 -849 461
+96 96 2670464 group early 13 11 983 -49 934
+96 96 2670464 group reverse 3 23 850 -849 1
+97 97 2751308 global full 32 23 1476 -858 618
+97 97 2751308 global early 13 11 1149 -50 1099
+97 97 2751308 global reverse 3 23 1016 -858 158
+97 97 2751308 group full 32 23 1310 -858 452
+97 97 2751308 group early 13 11 983 -50 933
+97 97 2751308 group reverse 3 23 850 -858 -8
+100 100 3003600 global full 32 23 1476 -885 591
+100 100 3003600 global early 13 11 1149 -53 1096
+100 100 3003600 global reverse 3 23 1016 -885 131
+100 100 3003600 group full 32 23 1310 -885 425
+100 100 3003600 group early 13 11 983 -53 930
+100 100 3003600 group reverse 3 23 850 -885 -35
+group reverse {'visit': 67, 'metadata': 167, 'key': 234, 'insert': 130, 'groups': 171, 'size': 2, 'estimate': 36, 'region': 17, 'score': 17, 'select': 9}
+100 50 1482750 global full 32 23 1476 -33 1443
+100 50 1482750 global early 30 23 1417 -33 1384
+100 50 1482750 global reverse 4 23 1028 -33 995
+100 50 1482750 group full 32 23 1310 -33 1277
+100 50 1482750 group early 30 23 1251 -33 1218
+100 50 1482750 group reverse 4 23 862 -33 829
+four copies of the left half
+100 100 4418400 global full 30 11 1759 -1049 710
+100 100 4418400 global early 13 11 1452 -1049 403
+100 100 4418400 global reverse 1 23 1299 -857 442
+100 100 4418400 group full 30 11 1523 -1049 474
+100 100 4418400 group early 13 11 1216 -1049 167
+100 100 4418400 group reverse 1 23 1063 -857 206
+paired #244 seed 20261226 samples 20000
+cheaper_than_global_early 20000
+cheaper_than_global_full 20000
+cheaper_than_global_reverse 20000
+cheaper_than_group_early 2172
+cheaper_than_group_full 2172
+costlier_than_global_early 0
+costlier_than_global_full 0
+costlier_than_global_reverse 0
+costlier_than_group_early 0
+costlier_than_group_full 0
+global_early_full_delta 7959112
+global_early_paid 0
+global_early_search 7982145
+global_full_full_delta 8064554
+global_full_paid 0
+global_full_search 8105535
+global_reverse_full_delta 7482675
+global_reverse_paid 0
+global_reverse_search 7523656
+group_early_full_delta 7176727
+group_early_paid 0
+group_early_search 7199760
+group_full_full_delta 7282169
+group_full_paid 0
+group_full_search 7323150
+group_reverse_full_delta 6700290
+group_reverse_paid 0
+group_reverse_search 6741271
