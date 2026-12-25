@@ -1,0 +1,17 @@
+A  E3 N=10    x=0: original 0, first 0, entry ZeroDivisionError   x=5: all 245
+A  positive, negative, coarse enclosure, reachable zero: covered covered unknown invalid
+A  same marginal ranges: off-diagonal defined, diagonal division by zero
+B  i=0    before definition: missing z    after: original 4, shared 4
+C  N=1 j=0 sigma=1  original steps=4 answer=1  entry, first deltas=(3, 2)
+C  N=1 j=0 sigma=2  original steps=4 answer=1  entry, first deltas=(4, 2)
+C  for j=0 even the entire E2 baseline return dictionaries agree
+C  N=1 j=1 sigma=1  original steps=5 answer=4  entry, first deltas=(4, 10)
+C  N=1 j=1 sigma=2  original steps=6 answer=4  entry, first deltas=(4, 10)
+D  S1  x=3 N=50  branch=i<b  b=(2,0)  new slot per activation
+D  hoist_unconditional  run=(-27, 35)  search,rw,plan=(818, 7, 2)  adopt[2]=-18  adopt[2,0]=+17  full[2,0]=+835
+D  lazy_on_demand  run=(-19, 2)  search,rw,plan=(818, 7, 4)  adopt[2]=-8  adopt[2,0]=-6  full[2,0]=+812
+E  S1 adoption bounds [-1506,-18], [13,44], [-18,13]: qualified excluded unknown
+E  unresolved after enumeration: unknown    independent witness: found
+F  trial + write = 17    with read = 19    with fresh evaluation = 32
+F  subtotals only: evaluation, one-word write and optional read
+PASS  A-F  (finite E2/E3 examples only)
