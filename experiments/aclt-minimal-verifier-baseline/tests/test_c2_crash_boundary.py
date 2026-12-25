@@ -238,6 +238,23 @@ class CrashBoundaryTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "did not die at its crash point"):
             crash_boundary.supervise(job, output, lambda: None)
 
+    def test_runner_refuses_combined_scenarios(self):
+        base = ["--general", "--guests", "4", "--general-c2", "reserve", "--kernel", "/nonexistent",
+                "--output", str(self.work / "never")]
+        layout = ["--general-workers", "BCD", "--general-order", "1023"]
+        for extra, message in (
+                (layout + ["--general-drop"], "another scenario"),
+                (layout + ["--coordinated"], "another scenario"),
+                (["--general-order", "1023"], "coordinator-only layout"),
+                (["--general-workers", "BCD"], "after another slot was accepted")):
+            with self.subTest(extra=extra):
+                result = subprocess.run(
+                    [sys.executable, "-B", str(Path(general_vm.__file__).with_name("multivm.py")),
+                     "run", *base, *extra], capture_output=True, text=True)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn(message, result.stdout)
+        self.assertFalse((self.work / "never").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

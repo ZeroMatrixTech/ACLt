@@ -12,6 +12,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import dualhost
 import multivm
 from tools.verification_profile import codec
 
@@ -52,6 +53,21 @@ class GuestReportTests(unittest.TestCase):
 
 
 class SnapshotTests(unittest.TestCase):
+    def test_guest_entry_imports_from_the_snapshot_paths_alone(self):
+        names = subprocess.check_output(["git", "ls-files", "-z", "--", *dualhost.SOURCE_PATHS],
+                                        cwd=multivm.ROOT).decode().split("\0")
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in filter(None, names):
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(multivm.ROOT / name, root / name)
+            here = root / multivm.HERE.relative_to(multivm.ROOT)
+            result = subprocess.run(
+                [sys.executable, "-I", "-B", "-c",
+                 "import sys; sys.path[:0] = sys.argv[1:]; import guest_multivm", str(root), str(here)],
+                cwd=root, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def archive(self, content, digest):
         stream = io.BytesIO()
         with tarfile.open(fileobj=stream, mode="w") as bundle:
