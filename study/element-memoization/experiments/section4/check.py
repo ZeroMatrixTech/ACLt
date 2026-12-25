@@ -111,11 +111,16 @@ def check(body, x, trace, counts, verbose=False):
     return result
 
 
-def mixed():
+def mixed_body():
     b = E2["ASTBuilder"]()
     g = E2["build_g_15op_all_variant"]
     left, right = g(b), g(b)
     body = b.add(b.add(left, right), E2["build_g_1op"](b))
+    return body, left, right
+
+
+def mixed():
+    body, left, right = mixed_body()
     old = E2["static_discover_unfolded"](body, "i", U)
     assert old["selected_expr"].pretty() == "(x + 1)" and old["nondom_classes"] == 2
     assert old["W_search"] == 764
@@ -192,6 +197,87 @@ def sample(number):
     return build(t), rng.randint(-3, 3), [bool(rng.getrandbits(1)) for _ in range(rng.randrange(13))]
 
 
+def compare(body, x, trace):
+    """Run both searches from scratch. Use the complete list only as a test oracle."""
+    n, hits = len(trace), sum(trace)
+    early = discover(body, n, hits, stop_on_first=True)
+    full = discover(body, n, hits)
+    first = next((p for p in full.plans if p.adopt < 0), None)
+    assert early.chosen == first
+    stop = full.plans.index(first) + 1 if first else len(full.plans)
+    assert early.plans == full.plans[:stop]
+    assert early.costs <= full.costs
+    if first is None:
+        assert full.chosen is None and early.costs == full.costs
+    else:
+        base = E2["run_loop_task"](body, x, n, trace.__getitem__, "baseline", U,
+                                  dict(selected_sid=None, selected_expr=None, occ_sid={}))
+        for result in (early, full):
+            p = result.chosen
+            values, steps, rw, planning, _ = replay(body, x, trace, result, p)
+            assert sum(values) == base["acc"]
+            assert steps - base["W_run"] + rw + planning == p.adopt
+    return early, full
+
+
+def balance(result):
+    return result.search + (result.chosen.adopt if result.chosen else 0)
+
+
+def compare_searches():
+    body, _, _ = mixed_body()
+    print("mixed x=3 N hits mode checked sid sigma timing search adopt full saved_search")
+    rounds = (0, 1, 2, 47, 48, 100, 165, 166, 1000, 1196, 1197)
+    for trace in [[True] * n for n in rounds] + [[True, False] * 50]:
+        early, full = compare(body, 3, trace)
+        for label, result in (("early", early), ("complete", full)):
+            p = result.chosen
+            choice = (p.sid, result.groups[p.sid].sigma, p.timing) if p else ("-", "-", "-")
+            print(len(trace), sum(trace), label, len(result.plans), *choice, result.search,
+                  p.adopt if p else "exhausted", balance(result), full.search - result.search)
+        if not all(trace):
+            assert early.chosen == full.chosen and early.chosen.timing == "first"
+            assert full.search - early.search == 59
+            continue
+        n = len(trace)
+        if n == 47:
+            assert full.plans[12].adopt == 0 and len(early.plans) == 29
+        if n == 100:
+            print("early", dict(early.costs))
+            print("complete", dict(full.costs))
+            assert (len(early.plans), early.chosen.adopt, early.search) == (13, -53, 1149)
+            assert (len(full.plans), full.chosen.adopt, full.search) == (32, -885, 1476)
+        if n == 1196:
+            assert balance(early) == 0
+        if n == 1197:
+            assert balance(early) == -1
+
+    totals = Counter()
+    for number in range(SAMPLES):
+        try:
+            early, full = compare(*sample(number))
+        except Exception as error:
+            error.add_note(f"sample {number}, seed {SEED + number}")
+            raise
+        totals["early_search"] += early.search
+        totals["complete_search"] += full.search
+        totals["saved_search"] += full.search - early.search
+        totals["qualified"] += int(early.chosen is not None)
+        totals["saved_any"] += int(early.search < full.search)
+        if early.chosen == full.chosen:
+            totals["same_choice_saved_search"] += full.search - early.search
+        else:
+            totals["different_choice"] += 1
+        totals["net_saved"] += balance(full) - balance(early)
+        totals["early_cheaper"] += int(balance(early) < balance(full))
+        totals["early_costlier"] += int(balance(early) > balance(full))
+        totals["early_paid_back"] += int(balance(early) < 0)
+        totals["complete_paid_back"] += int(balance(full) < 0)
+    print("paired #244 seed", SEED, "samples", SAMPLES)
+    for name in sorted(totals):
+        print(name, totals[name])
+
+
 def random_checks(case):
     counts = Counter()
     indices = range(SAMPLES) if case is None else [case]
@@ -220,9 +306,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--mixed", action="store_true", help="replay #243 only")
+    mode.add_argument("--compare", action="store_true", help="compare early and complete search")
     mode.add_argument("--case", type=int, help="replay one #244 index with its ledger")
     args = parser.parse_args()
     if args.mixed:
         mixed()
+    elif args.compare:
+        compare_searches()
     else:
         random_checks(args.case)

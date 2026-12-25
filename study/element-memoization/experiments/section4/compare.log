@@ -1,0 +1,40 @@
+mixed x=3 N hits mode checked sid sigma timing search adopt full saved_search
+0 0 early 32 - - - 1476 exhausted 1476 0
+0 0 complete 32 - - - 1476 exhausted 1476 0
+1 1 early 32 - - - 1476 exhausted 1476 0
+1 1 complete 32 - - - 1476 exhausted 1476 0
+2 2 early 29 23 15 entry 1405 -3 1402 71
+2 2 complete 32 23 15 entry 1476 -3 1473 0
+47 47 early 29 23 15 entry 1405 -408 997 71
+47 47 complete 32 23 15 entry 1476 -408 1068 0
+48 48 early 13 11 7 entry 1149 -1 1148 327
+48 48 complete 32 23 15 entry 1476 -417 1059 0
+100 100 early 13 11 7 entry 1149 -53 1096 327
+100 100 complete 32 23 15 entry 1476 -885 591 0
+early {'visit': 67, 'metadata': 167, 'key': 234, 'insert': 130, 'positions': 201, 'groups': 138, 'estimate': 63, 'region': 28, 'score': 82, 'select': 39}
+complete {'visit': 67, 'metadata': 167, 'key': 234, 'insert': 130, 'positions': 201, 'groups': 138, 'estimate': 162, 'region': 73, 'score': 208, 'select': 96}
+165 165 early 13 11 7 entry 1149 -118 1031 327
+165 165 complete 32 23 15 entry 1476 -1470 6 0
+166 166 early 13 11 7 entry 1149 -119 1030 327
+166 166 complete 32 23 15 entry 1476 -1479 -3 0
+1000 1000 early 13 11 7 entry 1149 -953 196 327
+1000 1000 complete 32 23 15 entry 1476 -8985 -7509 0
+1196 1196 early 13 11 7 entry 1149 -1149 0 327
+1196 1196 complete 32 23 15 entry 1476 -10749 -9273 0
+1197 1197 early 13 11 7 entry 1149 -1150 -1 327
+1197 1197 complete 32 23 15 entry 1476 -10758 -9282 0
+100 50 early 30 23 15 first 1417 -33 1384 59
+100 50 complete 32 23 15 first 1476 -33 1443 0
+paired #244 seed 20261226 samples 20000
+complete_paid_back 0
+complete_search 8105535
+different_choice 1067
+early_cheaper 2172
+early_costlier 0
+early_paid_back 0
+early_search 7982145
+net_saved 105442
+qualified 2172
+same_choice_saved_search 21414
+saved_any 2172
+saved_search 123390

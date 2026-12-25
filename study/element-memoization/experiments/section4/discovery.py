@@ -89,10 +89,10 @@ def index(body, costs):
     return ids, groups
 
 
-def discover(body, rounds, hits):
-    """Given a terminated trace summary, score every admissible placement.
+def discover(body, rounds, hits, *, stop_on_first=False):
+    """Score in fixed order, optionally returning on the first negative adoption cost.
 
-    Search charges the index, both region tests and the arithmetic/comparisons
+    Search charges the full index, visited regions and the arithmetic/comparisons
     below. Only the chosen plan incurs the actual rewrite and planning once.
     """
     if type(rounds) is not int or type(hits) is not int or not 0 <= hits <= rounds:
@@ -137,6 +137,8 @@ def discover(body, rounds, hits):
                 plans.append(plan)
                 costs["select"] += 3  # sum twice and compare with incumbent or baseline
                 if adopt < (chosen.adopt if chosen else 0):
+                    if stop_on_first:
+                        return Search(ids, groups, plans, plan, costs)
                     chosen = plan
     return Search(ids, groups, plans, chosen, costs)
 
