@@ -246,7 +246,7 @@ TEMPLATE = {'header': HEADER, 'normative_text': 'text', 'slot_decls': [{'slot': 
 EXTERNAL = {'schema_ref': REF, 'canonical_bytes': 'bytes', 'object_digest': 'digest'}
 CLAIM = ('tuple', REF, [{'slot_id': 'text', 'value': EXTERNAL}])
 CHAIN = {'template': TEMPLATE, 'claim_input': CLAIM, 'rendered_claim_digest': 'digest'}
-SCHEMAS = {'uint': 'uint', 'int': 'int', 'bool': 'bool', 'text': 'text', 'bytes': 'bytes', 'digest': 'digest', 'semver': 'semver', 'rational': 'rational', 'version-range': 'version-range', 'text-set': ['text'], 'template': TEMPLATE, 'claim': CLAIM, 'chain': CHAIN}
+SCHEMAS = {'uint': 'uint', 'int': 'int', 'bool': 'bool', 'text': 'text', 'bytes': 'bytes', 'digest': 'digest', 'semver': 'semver', 'rational': 'rational', 'version-range': 'version-range', 'instant': 'int', 'time-range': 'time-range', 'text-set': ['text'], 'template': TEMPLATE, 'claim': CLAIM, 'chain': CHAIN}
 
 def project(v, s, reverse=False):
     if isinstance(s, dict):
@@ -283,6 +283,11 @@ def project(v, s, reverse=False):
         native = result if reverse else v
         if s == 'rational':
             need(native[1] > 0 and math.gcd(abs(native[0]), native[1]) == 1, 'reduced Rational')
+        return result
+    if s == 'time-range':
+        result = project(v, ('tuple', 'int', 'int'), reverse)
+        native = result if reverse else v
+        need(native[0] < native[1], 'empty TimeRange')
         return result
     if s == 'version-range':
         names = {'min_inclusive': 0, 'max_exclusive': 1}
@@ -326,7 +331,7 @@ def inspect(kind, raw):
         result['digest_hex'] = v['rendered_claim_digest'].hex()
     return result
 
-def from_view_json(kind, source):
+def parse_view_json(source):
     """Parse a Schema View without silently discarding duplicate JSON keys."""
     need(type(source) is str, 'JSON string required')
     try:
@@ -344,7 +349,9 @@ def from_view_json(kind, source):
     def forbidden(value):
         raise CodecError('non-JSON constant')
     try:
-        value = json.loads(source, object_pairs_hook=unique, parse_constant=forbidden)
+        return json.loads(source, object_pairs_hook=unique, parse_constant=forbidden)
     except (ValueError, RecursionError) as exc:
         raise CodecError('invalid Schema View JSON') from exc
-    return from_view(kind, value)
+
+def from_view_json(kind, source):
+    return from_view(kind, parse_view_json(source))

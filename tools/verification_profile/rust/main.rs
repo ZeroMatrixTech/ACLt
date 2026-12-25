@@ -6,6 +6,7 @@ mod fm;
 mod fm_policy;
 mod profile;
 mod registration;
+mod object_codec;
 mod method_rules;
 mod creation;
 mod selection;
@@ -119,9 +120,11 @@ fn project(kind:&str,v:&V,reverse:bool)->R<V>{
  "text"=>Ok(s(txt(v)?)),
  "bool"=>{need(matches!(v,V::B(_)),"bool")?;Ok(v.clone())},
  "uint"|"int"=>{let n=if reverse {let st=txt(v)?;need(st.len()<=21,"decimal length")?;let n=st.parse::<i128>().map_err(|_|"decimal")?;need(n.to_string()==st,"decimal canonical")?;n}else{integer(v)?};need(if kind=="uint"{n>=0&&n<=u64::MAX as i128}else{n>=i64::MIN as i128&&n<=i64::MAX as i128},"integer range")?;Ok(if reverse{V::N(n)}else{s(&n.to_string())})},
+ "instant"=>project("int",v,reverse),
  "bytes"|"digest"=>{let b=if reverse {unhex(txt(v)?)?}else{bytes(v)?.to_vec()};if kind=="digest"{need(b.len()==32,"digest length")?;}Ok(if reverse{V::X(b)}else{s(&hex(&b))})},
  "slots"|"translations"|"bindings"|"text-set"=>{let child=match kind{"slots"=>"slot","translations"=>"translation","bindings"=>"binding",_=>"text"};Ok(V::A(arr(v)?.iter().map(|x|project(child,x,reverse)).collect::<R<_>>()?))},
- "semver"|"rational"|"claim"=>{let types=match kind{"semver"=>vec!["uint","uint","uint"],"rational"=>vec!["int","uint"],_=>vec!["reference","bindings"]};let a=arr(v)?;need(a.len()==types.len(),"tuple length")?;let out=V::A(a.iter().zip(types).map(|(x,t)|project(t,x,reverse)).collect::<R<_>>()?);
+ "semver"|"rational"|"time-range"|"claim"=>{let types=match kind{"semver"=>vec!["uint","uint","uint"],"time-range"=>vec!["int","int"],"rational"=>vec!["int","uint"],_=>vec!["reference","bindings"]};let a=arr(v)?;need(a.len()==types.len(),"tuple length")?;let out=V::A(a.iter().zip(types).map(|(x,t)|project(t,x,reverse)).collect::<R<_>>()?);
+ if kind=="time-range"{let n=arr(if reverse{&out}else{v})?;need(integer(&n[0])?<integer(&n[1])?,"empty TimeRange")?;}
  if kind=="rational"{let n=arr(if reverse{&out}else{v})?;let a=integer(&n[0])?;let b=integer(&n[1])?;need(b>0&&gcd(a.unsigned_abs(),b as u128)==1,"reduced Rational")?;}Ok(out)},
  "version-range"=>{let m=if let V::M(m)=v {m}else{return Err("map".into())};need(m.len()==1||m.len()==2,"range fields")?;let mut out=Vec::new();for (i,key) in [(0,"min_inclusive"),(1,"max_exclusive")] {let source=if reverse{s(key)}else{V::N(i)};match get_key(v,&source){Ok(x)=>out.push((if reverse{V::N(i)}else{s(key)},project("semver",x,reverse)?)),Err(_)=>need(i==1,"min bound")?,}}
  need(out.len()==m.len(),"unknown range key")?;let result=V::M(out);let native=if reverse{&result}else{v};if let Ok(max)=get_key(native,&V::N(1)){let numbers=|x:&V|->R<Vec<i128>>{arr(x)?.iter().map(integer).collect()};need(numbers(get_key(native,&V::N(0))?)?<numbers(max)?,"range order")?;}Ok(result)},
@@ -165,11 +168,14 @@ fn run(line:&str)->R<V>{
  if let Some(pin)=mode.strip_prefix("phase-r3:"){return registration::run_references(input,pin);}
  if let Some(pin)=mode.strip_prefix("phase-r:"){return registration::run(input,pin);}
  if ["profile-digest","profile-decision","audit-profile"].contains(&mode){return profile::run(mode,input);}
+ if mode=="profile-l2"{return object_codec::run_profile(input);}
+ if let Some(kind)=mode.strip_prefix("view-object-"){return object_codec::run_object(kind,input,true);}
+ if let Some(kind)=mode.strip_prefix("object-"){return object_codec::run_object(kind,input,false);}
  if mode=="sha256"{return Ok(s(&hex(&sha256::hash(&unhex(input)?))));}
  if mode.strip_prefix("view-").unwrap_or(mode).starts_with("fm2-"){return fm_policy::run(mode,input);}
  if mode.strip_prefix("view-").unwrap_or(mode).starts_with("fm-"){return fm::run(mode,input);}
  let public_kind=mode.strip_prefix("view-").unwrap_or(mode);
- need(["uint","int","bool","text","bytes","digest","semver","rational","version-range","text-set","template","claim","chain"].contains(&public_kind),"unknown kind")?;
+ need(["uint","int","bool","text","bytes","digest","semver","rational","version-range","instant","time-range","text-set","template","claim","chain"].contains(&public_kind),"unknown kind")?;
  let (kind,raw)=if let Some(kind)=mode.strip_prefix("view-"){let view=parse_json(input)?;let v=project(kind,&view,true)?;validate(kind,&v)?;(kind,encode(&v)?)}else{(mode,unhex(input)?)};
  let v=decode(&raw)?;validate(kind,&v)?;
  let mut out=vec![("cbor_hex",s(&hex(&encode(&v)?))),("schema_view",project(kind,&v,false)?),("sha_consistency_policy",s(SHA_CONSISTENCY_STATUS))];

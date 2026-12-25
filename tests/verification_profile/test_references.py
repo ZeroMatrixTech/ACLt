@@ -145,14 +145,15 @@ class ReferencesTests(unittest.TestCase):
         output=self.check()
         self.assertFalse(output['full_schema_valid']);self.assertFalse(output['source_authentication'])
 
-    def test_old_limited_route_and_historical_source_pins_preserved(self):
+    def test_limited_route_uses_the_same_time_range_wire_and_rejects_the_retired_map(self):
         from tools.verification_profile import registration
         old,old_pin=DRIVER['PREVIOUS']['fixture']()
         self.assertEqual(registration.inspect(c.encode(old),old_pin)['schema_lock_sha256'],old_pin.hex())
-        self.assertEqual(old['envelope']['object']['assumption_references'][0]['validity_window'],dict(start=1,end=2))
+        self.assertEqual(old['envelope']['object']['assumption_references'][0]['validity_window'],[1,2])
         legacy=json.loads((ROOT/'tests/verification_profile/codec/profile-registration-vectors.json').read_text())['vectors']
         first=next(row for row in legacy if row['valid'])
-        self.assertEqual(registration.inspect(bytes.fromhex(first['cbor_hex']),bytes.fromhex(first['lock_pin'])),first['expected'])
+        with self.assertRaisesRegex(c.CodecError,'wire TimeRange'):
+            registration.inspect(bytes.fromhex(first['cbor_hex']),bytes.fromhex(first['lock_pin']))
 
     def test_assets_explicit_and_no_mutation(self):
         before=copy.deepcopy(self.value);self.check();self.assertEqual(self.value,before)

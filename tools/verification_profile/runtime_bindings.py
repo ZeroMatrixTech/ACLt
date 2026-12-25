@@ -6,7 +6,7 @@ checks do not authenticate imported populations, events or deployment sources.
 """
 import hashlib,json
 from pathlib import Path
-from tools.verification_profile import codec as c,registration as reg,profile as p,commitments as b,selection,phase_b
+from tools.verification_profile import codec as c,object_codec,registration as reg,profile as p,commitments as b,selection,phase_b
 from tools.verification_profile.event_frontier import ancestors
 EXTRA=json.loads((Path(__file__).parent/'rust/runtime_types.json').read_text())
 c.need(not EXTRA.keys()&b.TYPES.keys(),'duplicate runtime type')
@@ -118,7 +118,7 @@ def inspect(raw,lock_pin,contract_pin):
         c.need(c.digest_consistency(hashlib.sha256(c.encode(contract)).digest()==contract_pin),'runtime contract pin')
         c.need(bool(contract['scheme_id']) and bool(contract['allowed_randomness_parameters']),'empty runtime contract')
         e=v['envelope'];snapshot=shape(e,i);profile=e['profile'];p.verify_digest(profile)
-        b.common.check_method(profile);b.common.check_assumptions(profile['assumption_references'],i);b.method_rules.check_matrix(profile,i);selection.check_parameter_refs(profile)
+        b.common.check_method(profile);b.common.check_assumptions(profile['assumption_references'],i);b.method_rules.check_matrix(profile,i);selection.check_parameter_refs(profile);object_codec.check_profile(profile)
         reg.check_bundle(e['bundle'],i,'ReferencesBundle');b.check_digest(e['assurance_profile'],'MainnetAssuranceProfile',i)
         before=e['payload']['transition']['prior_round_state']['round_stage'];failure=None
         try:guard(e,snapshot,contract,i)

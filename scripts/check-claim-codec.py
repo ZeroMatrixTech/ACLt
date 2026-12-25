@@ -15,6 +15,7 @@ import json
 import os
 from pathlib import Path
 import random
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -151,7 +152,8 @@ def run():
                 assert isinstance(actual, dict) and 'error' in actual, (label, actual)
             else:
                 assert actual == want, (label, actual, want)
-    report = {'status': 'PASS', 'slice': 'claim-codec-candidate-1', 'seed': 20261023, 'unicode_version': unicodedata.unidata_version, 'cross_language_cases': len(requests), 'groups': counts, 'openssl_digest_generation_cases': openssl_checks, 'sha_consistency_policy': c.SHA_CONSISTENCY_STATUS, 'disabled_sha_cases': sorted(DISABLED_SHA_CASES), 'production_admission': False, 'rust_version': subprocess.check_output(['rustc', '--version'], text=True).strip(), 'python_version': sys.version.split()[0]}
+        encoding = runpy.run_path(str(ROOT / 'scripts/check-encoding-objects.py'))['check'](binary)
+    report = {'status': 'PASS', 'slice': 'claim-codec-candidate-1', 'seed': 20261023, 'unicode_version': unicodedata.unidata_version, 'cross_language_cases': len(requests) + sum(encoding.values()), 'groups': counts | encoding, 'openssl_digest_generation_cases': openssl_checks, 'sha_consistency_policy': c.SHA_CONSISTENCY_STATUS, 'disabled_sha_cases': sorted(DISABLED_SHA_CASES), 'production_admission': False, 'rust_version': subprocess.check_output(['rustc', '--version'], text=True).strip(), 'python_version': sys.version.split()[0]}
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps(report, indent=2) + '\n')

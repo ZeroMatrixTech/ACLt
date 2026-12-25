@@ -1,0 +1,132 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Type-directed L2 container checks and Schema View for objects with a frozen shape.
+
+The wire keys follow the identity rule of section 17.5B. Field types come from the
+declared catalogs, so the inverse projection never guesses a type from a JSON
+string. A type whose wire form is not frozen fails closed. This covers a declared
+support domain; it is not a proof of the general round trip (TG-8, #213).
+"""
+import json
+from pathlib import Path
+
+from tools.verification_profile import codec as c, profile as p, registration as r
+
+RUST = Path(__file__).parent/'rust'
+TABLE = json.loads((RUST/'object_types.json').read_text())
+OBJECTS = TABLE['objects']
+PAIR_ARRAYS = TABLE['pair_arrays']
+TYPES = {}
+for _source in [*(json.loads((RUST/(_name+'_types.json')).read_text()) for _name in
+                  ('audit', 'creation', 'selection', 'method', 'binding', 'runtime')), TABLE['types']]:
+    if TYPES.keys() & _source.keys():
+        raise c.CodecError('duplicate object type name')
+    TYPES |= _source
+STRUCTURED_IMPORT = 'ExternalVersionedObjectRef'
+VIEW_KINDS = {'wire-time-range': 'time-range'}
+EXTERNAL_OBJECT = {'fields': {'schema_ref': {'import_': STRUCTURED_IMPORT},
+                              'canonical_bytes': 'bytes', 'object_digest': 'digest'}, 'optional': {}}
+
+
+def strictly_ascending(codes, message):
+    c.need(all(a < b for a, b in zip(codes, codes[1:])), message)
+
+
+def check_pairs(owner, field, rows):
+    """Order and uniqueness of the pair arrays whose key rule the specification states."""
+    names = PAIR_ARRAYS.get(f'{owner}.{field}')
+    if names is None:
+        return
+    c.need(type(rows) is list and all(type(row) is dict and set(names) <= set(row) for row in rows),
+           'SV-42: pair-array rows')
+    strictly_ascending([c.encode([row[name] for name in names]) for row in rows],
+                       'SV-42: pair-array order or duplicate')
+
+
+def canonical(value, schema, owner=''):
+    """Check declared containers and scalar ranges of the fields that are present.
+
+    Required, unknown and enum/identifier membership belong to L1a. Imported
+    payloads need their schema lock and stay with the entry that has one.
+    """
+    if isinstance(schema, str):
+        if schema in TYPES:
+            canonical(value, TYPES[schema], schema)
+        elif schema not in ('native', 'external-object'):
+            c.project(value, c.SCHEMAS[VIEW_KINDS.get(schema, schema)])
+    elif 'fields' in schema:
+        c.need(type(value) is dict, 'SV-42: declared map')
+        for key, child in (schema['fields'] | schema['optional']).items():
+            if key in value:
+                canonical(value[key], child)
+                check_pairs(owner, key, value[key])
+    elif 'enum' in schema or 'identifier' in schema:
+        c.text(value)
+    elif 'import_' not in schema:
+        c.need(type(value) is list, 'SV-42: declared array')
+        for item in value:
+            canonical(item, schema.get('array', schema.get('set')))
+        if 'set' in schema:
+            strictly_ascending([c.encode(item) for item in value], 'SV-42: set order or duplicate')
+
+
+def check_profile(profile):
+    """L2 container and integer checks of a Profile v2; v1 stays a read-only legacy form."""
+    if profile['schema_version'] == 2:
+        canonical(profile, 'ProfileL2')
+
+
+def inspect_profile(raw):
+    """Raw Profile entry: identity projection plus the L2 container checks."""
+    result = p.inspect('profile-digest', raw)
+    check_profile(c.decode(raw))
+    return result
+
+
+def project(value, schema, reverse=False, owner=''):
+    if isinstance(schema, str):
+        if schema in TYPES:
+            return project(value, TYPES[schema], reverse, schema)
+        if schema == 'external-object':
+            return project(value, EXTERNAL_OBJECT, reverse)
+        c.need(schema != 'native', 'wire form not frozen')
+        return c.project(value, c.SCHEMAS[VIEW_KINDS.get(schema, schema)], reverse)
+    if 'fields' in schema:
+        c.fields(value, schema['fields'], schema['optional'])
+        children = schema['fields'] | schema['optional']
+        result = {key: project(item, children[key], reverse) for key, item in value.items()}
+        for key, item in (result if reverse else value).items():
+            check_pairs(owner, key, item)
+        return result
+    if 'enum' in schema:
+        c.need(c.text(value) in schema['enum'], 'unknown enum')
+        return value
+    if 'identifier' in schema:
+        return r.identifier(value, schema['identifier'])
+    if 'import_' in schema:
+        # Same representations as references.Imports: one structured alias, all others opaque.
+        return c.project(value, c.REF if schema['import_'] == STRUCTURED_IMPORT else 'bytes', reverse)
+    c.need(type(value) is list, 'array')
+    result = [project(item, schema.get('array', schema.get('set')), reverse) for item in value]
+    if 'set' in schema:
+        strictly_ascending([c.encode(item) for item in (result if reverse else value)], 'set order or duplicate')
+    return result
+
+
+def object_type(kind):
+    c.need(kind in OBJECTS, 'object has no frozen Schema View')
+    return OBJECTS[kind]
+
+
+def inspect(kind, raw):
+    name = object_type(kind)
+    value = c.decode(raw)
+    return dict(cbor_hex=c.encode(value).hex(), schema_view=project(value, name),
+                sha_consistency_policy=c.SHA_CONSISTENCY_STATUS)
+
+
+def from_view(kind, view):
+    return c.encode(project(view, object_type(kind), True))
+
+
+def from_view_json(kind, source):
+    return from_view(kind, c.parse_view_json(source))

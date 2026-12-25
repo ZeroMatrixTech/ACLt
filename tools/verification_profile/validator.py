@@ -258,7 +258,7 @@ def validate(profile: dict[str, Any]) -> list[ValidationIssue]:
 
 def validate_profile_cbor(raw: bytes) -> list[ValidationIssue]:
     """Formal v2 digest plus selected registration rules, without full SchemaValid."""
-    from tools.verification_profile import codec, profile as profile_codec
+    from tools.verification_profile import codec, object_codec, profile as profile_codec
     try:
         value = codec.decode(raw)
         profile_codec.content_map(value)
@@ -266,6 +266,7 @@ def validate_profile_cbor(raw: bytes) -> list[ValidationIssue]:
         profile_codec.decision_fields(value)
         if value['verification_method'] == 'REEXEC_AUDIT_ONLY':
             profile_codec.audit_fields(value)
+        object_codec.check_profile(value)
     except (codec.CodecError, KeyError, TypeError, RecursionError) as exc:
         message = str(exc)
         rule = message.split(':', 1)[0] if message.startswith('SV-') else 'PROFILE_INPUT'

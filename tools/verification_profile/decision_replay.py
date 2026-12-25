@@ -3,7 +3,7 @@
 import hashlib
 
 from tools.verification_profile import admission, codec as c, commitments as binding
-from tools.verification_profile import profile as profiles, registration as registration
+from tools.verification_profile import object_codec, profile as profiles, registration as registration
 from tools.verification_profile import selection
 from tools.verification_profile.event_frontier import ancestors
 
@@ -127,6 +127,7 @@ def replay(value, schema_pin, contract_pin):
     profile = envelope['profile']
     profiles.verify_digest(profile)
     profiles.audit_fields(profile)
+    object_codec.check_profile(profile)
     equivalence = profile['result_equivalence']
     c.need(equivalence['equivalence_id'] == 'acl.eq.exact@1' and
            equivalence['canonical_encoding_id'] == c.ENCODING and

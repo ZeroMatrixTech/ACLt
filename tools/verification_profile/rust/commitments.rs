@@ -12,7 +12,7 @@ pub(super) fn types()->R<V>{
   let next=parse_json(data)?;for (k,v) in rows(&next)?{need(!result.iter().any(|(x,_)|x==k),"duplicate binding type")?;result.push((k.clone(),v.clone()));}
  }Ok(V::M(result))
 }
-fn verify(p:&V)->R<()>{profile::run("profile-digest",&hex(&encode(p)?))?;Ok(())}
+fn verify(p:&V)->R<()>{object_codec::verify_profile(p)}
 pub(super) fn pref(p:&V)->R<V>{Ok(map(vec![("id",get(p,"profile_id")?.clone()),("version",get(p,"profile_version")?.clone()),("digest",get(p,"profile_digest")?.clone())]))}
 pub(super) fn identity(v:&V)->R<V>{let h=get(v,"header")?;Ok(map(["id","version","digest"].iter().map(|k|Ok((*k,get(h,k)?.clone()))).collect::<R<_>>()?))}
 fn runtime_identity(v:&V)->R<V>{let h=get(v,"header")?;Ok(map(vec![("id",get(h,"id")?.clone()),("digest",get(h,"digest")?.clone())]))}

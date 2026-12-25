@@ -1,0 +1,219 @@
+{
+  "objects": {
+    "VerificationProfile": "ReferencesProfile",
+    "ProfileSelectionPolicy": "PolicyR7",
+    "ConformanceManifest": "ManifestR7",
+    "RegistrySnapshot": "Registry",
+    "WeakeningEdge": "EdgeR7",
+    "ExcludedClaimsRegistry": "ExclusionRegistry",
+    "MainnetAssuranceProfile": "AssuranceR8",
+    "CreationValidationContext": "CreationContext",
+    "AssumptionStateSnapshot": "StateSnapshotR8",
+    "PhaseIValidationRecord": "PhaseIRecord",
+    "ReceiptIntent": "ReceiptIntent"
+  },
+  "pair_arrays": {
+    "FailureMapping.entries": [
+      "key"
+    ],
+    "FailureMappingL2.entries": [
+      "key"
+    ],
+    "MethodParametersL2.mixture_weights": [
+      "m"
+    ],
+    "ClaimSpecR8.binding_schema": [
+      "slot"
+    ],
+    "ClaimSpecR8.static_bindings": [
+      "slot"
+    ],
+    "Registry.entries": [
+      "object_kind",
+      "id",
+      "version"
+    ],
+    "StateSnapshotR8.assumption_states": [
+      "assumption_id"
+    ],
+    "StateRowR8.cause_set": [
+      "cause_code"
+    ]
+  },
+  "types": {
+    "ProfileL2": {
+      "fields": {},
+      "optional": {
+        "schema_version": "uint",
+        "encoding_profile_id": "text",
+        "profile_id": "text",
+        "profile_version": "semver",
+        "profile_digest": "digest",
+        "supersedes": "ProfileRef",
+        "task_type": "text",
+        "contract_tuple_constraints": "Constraints",
+        "admission_predicate": "text",
+        "verified_claim_spec": "ClaimSpecR8",
+        "excluded_claims": "ExcludedClaims",
+        "verification_method": "text",
+        "method_parameters": "MethodParametersL2",
+        "result_equivalence": "Equivalence",
+        "safety_parameters": "SafetyR5",
+        "liveness_parameters": "LivenessR5",
+        "assumption_references": {
+          "array": "ReferencesAssumption"
+        },
+        "failure_mapping": "FailureMappingL2",
+        "decision_mapping": "Decision",
+        "degradation": "Degradation",
+        "cost_parameters": "Costs",
+        "documentation": {
+          "import_": "DocBlock"
+        }
+      }
+    },
+    "MethodParametersL2": {
+      "fields": {},
+      "optional": {
+        "predicate_ref": {
+          "identifier": "PREDICATE"
+        },
+        "validator_ref": {
+          "identifier": "VALIDATOR"
+        },
+        "predicate_signature": {
+          "import_": "PredicateSignature"
+        },
+        "soundness_class": {
+          "enum": [
+            "SOUND",
+            "SOUND_AND_COMPLETE"
+          ]
+        },
+        "certificate_required": "bool",
+        "certificate_producer": {
+          "enum": [
+            "PROVIDER",
+            "VERIFIER",
+            "NONE"
+          ]
+        },
+        "determinism": {
+          "enum": [
+            "DETERMINISTIC"
+          ]
+        },
+        "effects": {
+          "array": {
+            "import_": "EffectID"
+          }
+        },
+        "resource_bound": {
+          "import_": "ResourceBounds"
+        },
+        "verifier_replication_min": "uint",
+        "reject_attribution": {
+          "enum": [
+            "PROVIDER_FAULT",
+            "NO_ATTRIBUTION"
+          ]
+        },
+        "proof_system_ref": {
+          "import_": "SystemRef"
+        },
+        "public_params_ref": {
+          "import_": "ParamsRef"
+        },
+        "statement_binding_rule": {
+          "import_": "BindingRuleRef"
+        },
+        "verifier_ref": {
+          "import_": "VerifierRef"
+        },
+        "soundness_assumptions": {
+          "array": {
+            "identifier": "ASSUMPTION"
+          }
+        },
+        "setup_kind": {
+          "enum": [
+            "TRANSPARENT",
+            "TRUSTED_SETUP"
+          ]
+        },
+        "verification_cost_bound": {
+          "import_": "ResourceBounds"
+        },
+        "sampling_unit": {
+          "enum": [
+            "CORRELATION_CLUSTER"
+          ]
+        },
+        "population_definition": {
+          "import_": "PopulationDefRef"
+        },
+        "snapshot_schema_ref": {
+          "import_": "SchemaRef"
+        },
+        "randomness_commitment": {
+          "import_": "CommitmentSchemeRef"
+        },
+        "algorithm_id": {
+          "enum": [
+            "finite-population-boundary-lr-v1"
+          ]
+        },
+        "arithmetic": {
+          "enum": [
+            "exact-rational"
+          ]
+        },
+        "mixture_weights": {
+          "array": {
+            "fields": {
+              "m": "uint",
+              "weight": "rational"
+            },
+            "optional": {}
+          }
+        },
+        "threshold_comparison": {
+          "enum": [
+            ">="
+          ]
+        },
+        "min_reexecutions": "uint",
+        "evidence_retention": {
+          "import_": "RetentionPolicyRef"
+        },
+        "reachable_terminals": {
+          "set": "text"
+        },
+        "audit_coverage_target": "rational"
+      }
+    },
+    "FailureMappingL2": {
+      "fields": {},
+      "optional": {
+        "entries": {
+          "array": "FailureRowL2"
+        },
+        "max_invalid_samples": "uint"
+      }
+    },
+    "FailureRowL2": {
+      "fields": {},
+      "optional": {
+        "key": "text",
+        "value": {
+          "fields": {},
+          "optional": {
+            "outcome": "text",
+            "evidence_class": "text",
+            "attribution": "text"
+          }
+        }
+      }
+    }
+  }
+}

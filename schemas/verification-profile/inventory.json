@@ -403,15 +403,17 @@
       "phase": "R",
       "layer": "L2",
       "kind": "A",
-      "status": "PARTIAL",
+      "status": "IMPLEMENTED",
       "requirement": "`encoding_profile_id = acl.enc.p0-1@1`；原始 CBOR 无 float/null/undefined/其他 simple value、无 indefinite-length；不检查整数范围或集合排序",
       "implementation": [
         "tools/verification_profile/codec.py#decode"
       ],
       "tests": [
-        "tests/verification_profile/test_codec.py#test_frozen_vectors"
+        "tests/verification_profile/test_codec.py#test_frozen_vectors",
+        "tests/verification_profile/test_encoding_objects.py#test_recorded_vectors_match_their_definition_and_outcome",
+        "tests/verification_profile/test_encoding_objects.py#test_every_entry_stops_at_the_shared_decoder"
       ],
-      "gap": "已检查切片 primitive/禁令；未接入五相位全部对象及 encoding profile contract。"
+      "gap": "所有 CBOR 入口经统一 `codec.decode`，各入口以同值不同编码的注入负例核对；对象头与 Profile 的 `encoding_profile_id` 只接受本版本。限定于已冻结形状的对象；opaque import 载荷以 bstr 承载，其内部编码归各自 import。"
     },
     {
       "id": "SV-26",
@@ -683,15 +685,20 @@
       "phase": "R",
       "layer": "L2",
       "kind": "A",
-      "status": "PARTIAL",
+      "status": "IMPLEMENTED",
       "requirement": "容器 canonicality：map key 顺序、集合/规范 pair-array 排序去重、`Rational` 既约；不检查 primitive 禁令、整数域或摘要",
       "implementation": [
-        "tools/verification_profile/codec.py#validate_kind"
+        "tools/verification_profile/codec.py#validate_kind",
+        "tools/verification_profile/object_codec.py#canonical"
       ],
       "tests": [
-        "tests/verification_profile/test_codec.py#test_unicode_nfc_and_key_byte_order"
+        "tests/verification_profile/test_codec.py#test_unicode_nfc_and_key_byte_order",
+        "tests/verification_profile/test_encoding_objects.py#test_recorded_vectors_match_their_definition_and_outcome",
+        "tests/verification_profile/test_encoding_objects.py#test_every_declared_node_rejects_its_changes",
+        "tests/verification_profile/test_encoding_objects.py#test_validator_entry_applies_the_same_container_checks",
+        "tests/verification_profile/test_registration.py#test_retired_map_time_range_is_rejected_and_every_accepted_case_has_an_array_twin"
       ],
-      "gap": "支持切片 map、pair-array、text-set、Rational；全协议容器类型未覆盖。"
+      "gap": "§17.3 的容器、集合与规范已写明 key 的 pair-array 均已检查，逐声明节点有负例。规范未写明顺序规则的 `[T]` 字段保持原序；未冻结的 union/`native` 字段见 SV-118。"
     },
     {
       "id": "SV-43",
@@ -833,15 +840,19 @@
       "phase": "R",
       "layer": "L2",
       "kind": "A",
-      "status": "PARTIAL",
+      "status": "IMPLEMENTED",
       "requirement": "整数唯一 owner：无 CBOR bignum（tag 2/3）、最短整数；`int` ∈ [−2⁶³, 2⁶³−1]，`uint` ∈ [0, 2⁶⁴−1]（§17.5A）",
       "implementation": [
-        "tools/verification_profile/codec.py#decode"
+        "tools/verification_profile/codec.py#decode",
+        "tools/verification_profile/object_codec.py#canonical"
       ],
       "tests": [
-        "tests/verification_profile/test_codec.py#test_frozen_vectors"
+        "tests/verification_profile/test_codec.py#test_frozen_vectors",
+        "tests/verification_profile/test_encoding_objects.py#test_recorded_vectors_match_their_definition_and_outcome",
+        "tests/verification_profile/test_encoding_objects.py#test_every_declared_node_rejects_its_changes",
+        "tests/verification_profile/test_encoding_objects.py#test_every_entry_stops_at_the_shared_decoder"
       ],
-      "gap": "最短编码、int64/uint64 和 bignum 拒绝已对拍；完整类型表与所有对象尚未接入。"
+      "gap": "解码器唯一负责最短整数与 bignum 拒绝，类型表负责 `int`/`uint` 区间；边界 ±1 与各入口注入负例已对拍。限定于已冻结形状的对象。"
     },
     {
       "id": "SV-53a",
@@ -1969,15 +1980,21 @@
       "implementation": [
         "tools/verification_profile/codec.py#project",
         "tools/verification_profile/codec.py#from_view",
-        "tools/verification_profile/codec.py#from_view_json"
+        "tools/verification_profile/codec.py#from_view_json",
+        "tools/verification_profile/object_codec.py#project",
+        "tools/verification_profile/object_codec.py#from_view",
+        "tools/verification_profile/object_codec.py#from_view_json"
       ],
       "tests": [
         "tests/verification_profile/test_codec.py#test_frozen_vectors",
         "tests/verification_profile/test_codec.py#test_view_rejects_wrong_types_and_noncanonical_strings",
         "tests/verification_profile/test_codec.py#test_view_json_rejects_duplicates_and_invalid_constants",
-        "tests/verification_profile/test_codec.py#test_unknown_types_fail_closed"
+        "tests/verification_profile/test_codec.py#test_unknown_types_fail_closed",
+        "tests/verification_profile/test_encoding_objects.py#test_recorded_vectors_match_their_definition_and_outcome",
+        "tests/verification_profile/test_encoding_objects.py#test_every_declared_node_rejects_its_changes",
+        "tests/verification_profile/test_encoding_objects.py#test_unfrozen_wire_forms_fail_closed_in_both_directions"
       ],
-      "gap": "候选 ClaimTemplate/claim 切片的 Schema View 可逆、primitive/key 限制和字节对拍已完成；全对象 wire-key 表与五相位投影尚未冻结，参数块字段的线上表示（含 Direct `predicate_signature`，现以具名 opaque 测试 schema 承载）也尚未冻结。"
+      "gap": "11 类已冻结对象的 Schema View 投影与逆投影已逐位对拍；`EventFrontierSnapshot` 的 `EventSubjectRef`、带 claim 的 Profile、`SlotDecl.value_type`、参数块字段（含 Direct `predicate_signature`）及未列入 §3.2.1 固定表的 import 尚无冻结线上表示，全域往返性质归 #213。"
     },
     {
       "id": "SV-119",
@@ -2649,6 +2666,19 @@
         "SV-117"
       ],
       "scope": "非主网测试部署签名撤销；20 events、2 Receipt、9 负例；双机复验未恢复（aki2 不可达），仅单机。"
+    },
+    {
+      "id": "PROFILE-B1",
+      "report": "docs/testing/PROFILE-ENCODING-B1-20261225.md",
+      "completed_rules": [
+        "SV-25",
+        "SV-42",
+        "SV-52"
+      ],
+      "partial_rules": [
+        "SV-118"
+      ],
+      "scope": "L2 编码、容器与已冻结对象的 Schema View；全部 CBOR 入口的注入负例；不含未冻结线上表示与全域往返证明。"
     }
   ],
   "sha_consistency_policy": {

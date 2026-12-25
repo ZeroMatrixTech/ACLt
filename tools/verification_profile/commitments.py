@@ -2,7 +2,7 @@
 """Claim bindings, object records and assumption-state components over explicit schema documents."""
 import hashlib,json
 from pathlib import Path
-from tools.verification_profile import codec as c,profile as p,registration as r,references,registration_rules as common,method_rules,creation,selection
+from tools.verification_profile import codec as c,object_codec,profile as p,registration as r,references,registration_rules as common,method_rules,creation,selection
 EXTRA=json.loads((Path(__file__).parent/'rust/binding_types.json').read_text())
 TYPES=r.TYPES|creation.EXTRA|selection.EXTRA|method_rules.METHOD_TYPES
 if TYPES.keys()&EXTRA.keys():raise c.CodecError('duplicate binding type')
@@ -112,7 +112,7 @@ def range_slots(profile):
 
 
 def check_spec(profile,template,snapshot,imports):
-    p.verify_digest(profile);method=common.check_method(profile)
+    p.verify_digest(profile);method=common.check_method(profile);object_codec.check_profile(profile)
     if method=='REEXEC_AUDIT_ONLY':
         c.need('verified_claim_spec' not in profile,'SV-30: audit must omit claim')
         return
@@ -146,7 +146,7 @@ def check_concrete(profile,template,registry,bindings,imports):
 
 def check_states(profile,result,imports):
     """Candidate sum envelope; frozen state rows and AS-2 default reducer semantics."""
-    p.verify_digest(profile)
+    p.verify_digest(profile);object_codec.check_profile(profile)
     c.need(type(result) is dict and result.get('tag') in ('COMPLETE','INVALIDATING'),'SV-116: assumption result tag')
     if result['tag']=='INVALIDATING':
         c.fields(result,('tag','failure'));typed(result['failure'],'AssumptionFailureR8',imports);return None
@@ -195,7 +195,7 @@ def check_claim_guard(payload,imports):
 
 
 def wire_check(kind,value,imports):
-    if kind=='VerificationProfile':p.verify_digest(value);return
+    if kind=='VerificationProfile':p.verify_digest(value);object_codec.check_profile(value);return
     if kind in VERSIONED:
         schema=VERSIONED[kind];typed(value,schema,imports)
     else:

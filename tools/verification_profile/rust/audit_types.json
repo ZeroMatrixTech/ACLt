@@ -252,7 +252,7 @@
         "import_": "EvidenceIssuerRef"
       },
       "scope": "Scope",
-      "validity_window": "time-range",
+      "validity_window": "wire-time-range",
       "revocation_channel": {
         "import_": "ChannelRef"
       },
@@ -269,6 +269,14 @@
           "attribution": "text"
         },
         "optional": {}
+      }
+    },
+    "optional": {}
+  },
+  "FailureMapping": {
+    "fields": {
+      "entries": {
+        "array": "FailureRow"
       }
     },
     "optional": {}
@@ -336,14 +344,7 @@
       "assumption_references": {
         "array": "Assumption"
       },
-      "failure_mapping": {
-        "fields": {
-          "entries": {
-            "array": "FailureRow"
-          }
-        },
-        "optional": {}
-      },
+      "failure_mapping": "FailureMapping",
       "decision_mapping": "Decision"
     },
     "optional": {
@@ -562,14 +563,7 @@
       "assumption_references": {
         "array": "ReferencesAssumption"
       },
-      "failure_mapping": {
-        "fields": {
-          "entries": {
-            "array": "FailureRow"
-          }
-        },
-        "optional": {}
-      },
+      "failure_mapping": "FailureMapping",
       "decision_mapping": "Decision"
     },
     "optional": {
