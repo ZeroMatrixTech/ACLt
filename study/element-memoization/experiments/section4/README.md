@@ -1,6 +1,32 @@
-# 补遗 §4 的单循环对照与随机核对
+# 补遗 §4 的候选发现、准入与独立对照
 
-2026-12-26，主线 `3649f5e`，Ubuntu 26.04.1 LTS x86_64，CPython 3.14.4，标准库。从仓库根目录运行，保留断言。
+从仓库根目录运行，保留 Python 断言。单循环实验沿用主线 `3649f5e` 的 E2 求值器。双层实验另写求值器，按 [#241](https://github.com/ZeroMatrixTech/ACLt/issues/241#issuecomment-8079515301) 和 [#242](https://github.com/ZeroMatrixTech/ACLt/issues/242#issuecomment-8079515801) 的裁定区分已找到、尚未确定和遍历后全部排除。
+
+| 要核对的问题 | 复跑与结果 |
+|---|---|
+| 首个候选失败后还能否找到合格安排 | [单循环的 32 个安排](mixed.log)与[独立交叉核对](finite/single.log)，分列采用差额和含搜索的全账 |
+| 搜索成本花在哪里 | 下文对照提前停止、位置校验、构树时建索引、子树消费及[长链补查](scaling.log) |
+| 补遗 §4 的试验能否重跑 | [单循环新生成的 20,000 个样本](random.log)与[双层 1,794 个穷举、2,000 个随机输入](finite/verify.log)分别报告。原 #236 的输入未取得 |
+| 入口新增求值、成本不确定和试算改变记忆时如何判断 | [有限准入实验及边界](finite/README.md)与[两种检查顺序的实际支出](finite/memory.log) |
+
+## 复核全部 12 份日志
+
+```bash
+set -euo pipefail
+d=study/element-memoization/experiments/section4
+python3 -B "$d/check.py" --mixed | diff -u "$d/mixed.log" -
+python3 -B "$d/check.py" --compare | diff -u "$d/compare.log" -
+python3 -B "$d/check.py" | diff -u "$d/random.log" -
+for f in grouped positions construction representation consumption scaling finite/single finite/verify finite/memory; do
+    python3 -B "$d/$f.py" | diff -u "$d/$f.log" -
+done
+```
+
+每份输出独立与对应日志比较。仅定位某一输入时，可用下文的 `--case` 或[双层实验的分组重放](finite/README.md)。两组生成器使用不同的语法和样本空间。完整枚举用于核对覆盖，实际选择可以在首次确认合格时停止。
+
+## 单循环实验入口
+
+2026-12-26，主线 `3649f5e`，Ubuntu 26.04.1 LTS x86_64，CPython 3.14.4，标准库。
 
 ```bash
 python3 -B study/element-memoization/experiments/section4/check.py --mixed
@@ -260,7 +286,7 @@ Probe 对同样检查的直接执行（4,779 步）省 194 步。相对原路径
 
 **反例与选择。** 深度 128 的近似链即使采用 Probe 全账仍多 5,578 步。将第三条末叶改为 i，直接比较一次便命中。Abort 搜索 7,340 步，Sized 先做计数花 10,425 步，Probe 花 7,352 步。另将第三份 g(i) 放入左右任一侧的更深位置，Sized 和 Probe 均找到三份，实际读取 300 次。
 
-下节同一批 20,000 个短样本中，Probe 相对 Siblings 有 9,838 例少花、10,162 例多花，全批合计少花 530,032 步。Sized 合计比 Probe 又少花 14,683 步。四种搜索均有 19,575 例回退，均无单例回本。长链反例适合检查补查退化，短样本提示先试根也可能白花费用。默认路径保持不变。
+同一批 20,000 个短样本中，Probe 相对 Siblings 有 9,838 例少花、10,162 例多花，全批合计少花 530,032 步。Sized 合计比 Probe 又少花 14,683 步。四种搜索均有 19,575 例回退，均无单例回本。长链反例适合检查补查退化，短样本提示先试根也可能白花费用。默认路径保持不变。
 
 ## 声明域与计步
 
@@ -288,4 +314,4 @@ Probe 对同样检查的直接执行（4,779 步）省 194 步。相对原路径
 
 对照端直接逐位置重建嵌套结构键、扫描全部位置并检查是否引用 i，比较可共享集合与含位置、区域、时机的安排集合，另查重复。执行端逐轮比较原表达式与改写结果，用 E2 原路径核对累加值及执行账。逐激活按补遗表和实际检查次数复算差额，与槽位动作、改写、规划和选择器汇总值交叉核对。两端共用 E2 算术求值器，未独立验证 Python 算术或搜索单位的选取。
 
-本实验在入口已有所需绑定，加乘的步数可直接从树上取得，包括没有需求的激活。一般入口依据与未执行片段的成本仍见 [#241](https://github.com/ZeroMatrixTech/ACLt/issues/241)、[#242](https://github.com/ZeroMatrixTech/ACLt/issues/242)。未覆盖 E3 的部分函数、E5 的跨节点交付或排程、嵌套循环、多候选组合、次数界和 §6。有限核对不证明一般完备性、最优性或其他输入的回本情况。
+上述单循环实验在入口已有所需绑定，加乘的步数可直接从树上取得，包括没有需求的激活。一般入口依据与未执行片段的成本仍见 [#241](https://github.com/ZeroMatrixTech/ACLt/issues/241)、[#242](https://github.com/ZeroMatrixTech/ACLt/issues/242)。部分函数与双层循环另见[有限准入实验](finite/README.md)。本组未覆盖 E5 的跨节点交付或排程、多候选组合、次数界和 §6。有限核对不证明一般完备性、最优性或其他输入的回本情况。
