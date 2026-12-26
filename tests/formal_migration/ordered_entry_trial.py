@@ -40,6 +40,8 @@ class _Replay:
             resources[receipt] = {(name, item) for name in ('slots', 'funds') for item in labels(route[name])}
         self.related = {r: {other for other in resources if resources[other] & resources[r]} for r in resources}
         self.records = []
+        self.active_entry = b''  # original test entry, then None while retired
+
         self.pre_exclusions = set()
         self.excluded_generations = set()
         self.excluded_boundaries = set()
@@ -51,6 +53,9 @@ class _Replay:
         self.permissions = dict.fromkeys(self.routes, 0)
         self.effects = {r: [] for r in self.routes}
         self.committed = {}
+
+    def require_entry(self, entry):
+        c.need(type(entry) is bytes and self.active_entry == entry, 'inactive submission entry')
 
     def required(self, receipt):
         return set().union(*(self.writers[r] for r in self.related[receipt]))
@@ -82,7 +87,15 @@ class _Replay:
     def apply(self, pos, row):
         op, receipt = row['op'], row['receipt']
         c.need(receipt in self.routes, 'unknown receipt')
-        if op == 'PRE_EXCLUDED':
+        if op == 'RETIRE_ENTRY':
+            c.need(len(self.routes) == 1 and self.active_entry == b'', 'original entry not active')
+            self.active_entry = None
+        elif op == 'ENABLE_ENTRY':
+            c.need(self.active_entry is None and row['through'] == pos - 1
+                   and type(row['entry']) is bytes and row['entry']
+                   and len(self.proposals) == len(self.outcomes), 'invalid entry handover')
+            self.active_entry = row['entry']
+        elif op == 'PRE_EXCLUDED':
             # Backend fixture only. An absent request has no registration position.
             proposal = row['proposal']
             c.need(proposal['receipt'] == receipt, 'wrong exclusion receipt')
@@ -119,6 +132,7 @@ class _Replay:
                 self.excluded_boundaries.add(identity)
             self.pre_exclusions.add(c.encode(proposal))
         elif op == 'REGISTER':
+            c.need(self.active_entry is not None, 'entry retired')
             writer, at = row['writer'], row['at']
             c.uint(at)
             c.uint(row['generation'])
@@ -163,6 +177,7 @@ class _Replay:
             c.need(key not in self.seals or through >= self.seals[key][0], 'seal rollback')
             self.seals[key] = through, self.permissions[receipt]
         elif op == 'BOUNDARY':
+            c.need(self.active_entry is not None, 'entry retired')
             phase = row['phase']
             c.need((receipt, phase) not in self.committed, 'boundary already committed')
             c.need((receipt, phase, row['binding']) not in self.excluded_boundaries,
@@ -222,10 +237,18 @@ class OrderedLog:
             yield state, append
             db.commit()
 
-    def register(self, receipt, writer, key, generation, request, at):
+    def retire_original(self):
+        """Backend fixture for a single takeover. Dispositions of old proposals remain possible."""
+        with self._transaction() as (state, append):
+            c.need(len(state.routes) == 1, 'single recovery stream only')
+            if state.active_entry is not None:
+                append(dict(op='RETIRE_ENTRY', receipt=next(iter(state.routes))))
+
+    def register(self, receipt, writer, key, generation, request, at, *, entry=b''):
         row = dict(op='REGISTER', receipt=receipt, writer=writer, key=key, generation=generation,
                    request=request, at=at)
         with self._transaction() as (state, append):
+            state.require_entry(entry)
             last = state.latest.get((receipt, key))
             if last and c.encode(state.proposals[last]) == c.encode(row):
                 pos = last
@@ -284,9 +307,10 @@ class OrderedLog:
         with self._transaction() as (state, _):
             return state.coverage(receipt, phase, through, expected, binding)
 
-    def commit(self, ticket):
+    def commit(self, ticket, *, entry=b''):
         """Recompute the scoped cut inside the same transaction that records the test boundary."""
         with self._transaction() as (state, append):
+            state.require_entry(entry)
             data = c.decode(ticket)
             receipt, phase = data['receipt'], data['phase']
             old = state.committed.get((receipt, phase))

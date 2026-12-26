@@ -342,6 +342,7 @@ v0.5 是当前 ProtocolVersion 语义基线，V1 是建立在其上的首个 Con
 - [正式状态转换入口的接入设计与离线对照](02-architecture/transition-entry.md)。
 - [提案的最终排除、在途记录覆盖与提交时复核](testing/SCHEMA-VIEW-TG8-ORDERED-ENTRY-20261226.md)。
 - [入口进程中断、登记前排除与重启对账](testing/SCHEMA-VIEW-TG8-ENTRY-RECOVERY-20261226.md)。
+- [本地库损坏或丢失后的重建、对账与接管](testing/SCHEMA-VIEW-TG8-ENTRY-REBUILD-20261226.md)。
 - [TG-8：四种 Profile 的编码往返与注册检查](testing/SCHEMA-VIEW-TG8-METHODS-20261226.md)。
 - [TG-8：事件、槽位类型和路径顺序的跨实现对照](testing/SCHEMA-VIEW-TG8-COMPOSITES-20261226.md)。
 - [TG-8：Schema View 类型依据与有限往返核对](testing/SCHEMA-VIEW-TG8-20261226.md)。

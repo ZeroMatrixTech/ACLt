@@ -20,12 +20,14 @@ def binding(events, raw, generation):
 
 class RecoveryTrial:
     """The harness selects both databases and supplies the original checkpoint independently."""
-    def __init__(self, path, backend, config, initial, *, create=False, hook=lambda point: None):
+    def __init__(self, path, backend, config, initial, *, create=False, hook=lambda point: None,
+                 archive=None, replacement=False):
         self.path = Path(path).resolve()
         self.backend = backend
         self.config = config
         self.initial = initial
         self.hook = hook
+        self.archive = archive
         routes = c.decode(backend.manifest)['routes']
         c.need(len(routes) == 1, 'one receipt per recovery stream')
         self.receipt = next(iter(routes))
@@ -37,6 +39,8 @@ class RecoveryTrial:
             c.need(self.base and self.receipt in c.decode(initial['state'])['tasks'], 'missing task')
             os.close(os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
             with closing(sqlite3.connect(self.path)) as db:
+                db.execute('CREATE TABLE instance(id BLOB)')
+                db.execute('INSERT INTO instance VALUES(?)', (os.urandom(16) if replacement else b'',))
                 db.execute('CREATE TABLE projection(origin BLOB, seq INTEGER, state BLOB, seen BLOB, staged INTEGER, done INTEGER)')
                 db.execute('CREATE TABLE intents(generation INTEGER PRIMARY KEY, proposal BLOB, fact BLOB)')
                 db.execute('INSERT INTO projection VALUES(?,?,?,?,0,0)',
@@ -53,7 +57,13 @@ class RecoveryTrial:
                 yield db, log
                 db.commit()
 
-    def _check(self, db, log, reference):
+    def _entry(self, db):
+        rows = db.execute('SELECT id FROM instance').fetchall()
+        c.need(len(rows) == 1 and type(rows[0][0]) is bytes, 'missing local instance')
+        tag = rows[0][0]
+        return c.encode(dict(path=str(self.path), tag=tag)) if tag else b''
+
+    def _check(self, db, log, reference, *, rebuilding=False, inventory=None):
         heads = db.execute('SELECT * FROM projection').fetchall()
         c.need(len(heads) == 1 and heads[0][0] == self.origin, 'different recovery context')
         _, seq, state, seen, staged, done = heads[0]
@@ -64,7 +74,8 @@ class RecoveryTrial:
                'missing intent or receipt')
         events = prefix(reference)
         n = len(self.base)
-        c.need(events[:n] == self.base and n <= seq <= len(events) <= seq + 1, 'FM rollback or gap')
+        c.need(events[:n] == self.base and n <= seq <= len(events)
+               and (rebuilding or len(events) <= seq + 1), 'FM rollback or gap')
         captures = s2_evidence.verify(self.config, reference, self.initial['checkpoint'],
                                       transition=s3.Ledger.transition,
                                       capture=tuple(range(n+1, len(events)+1))).get('captures', {})
@@ -84,12 +95,16 @@ class RecoveryTrial:
                 early.add(pos)
             elif row['op'] in ('APPLIED', 'EXCLUDED'):
                 outcomes[row['start']] = (pos, row['op'])
+        if rebuilding:
+            c.need(not intents and seq == n and not old, 'expected a fresh projection')
+            rows = inventory if inventory is not None else [raw for _, raw in commits]
+            intents = [(generation, raw, None) for generation, raw in enumerate(rows, 1)]
         c.need(len(commits) <= len(intents) <= len(commits)+1, 'unmatched backend or intent')
         cursor = n
         facts = []
         previous_end = 0
         for g, (generation, proposal, saved) in enumerate(intents, 1):
-            c.need(g == generation and (saved is not None or g == len(intents)), 'intent order')
+            c.need(g == generation and (rebuilding or saved is not None or g == len(intents)), 'intent order')
             row = c.decode(proposal)
             boundary = row['op'] == 'BOUNDARY'
             if not boundary:
@@ -114,7 +129,7 @@ class RecoveryTrial:
             else:
                 end, outcome = outcomes.get(start, (None, None))
             if outcome is None or (outcome == 'APPLIED' and cursor == len(events)):
-                c.need(saved is None and len(events) == cursor, 'missing confirmation')
+                c.need(saved is None and len(events) == cursor and g == len(intents), 'missing confirmation')
                 break
             if outcome == 'APPLIED':
                 c.need(events[cursor] == (cursor+1, when, raw), 'wrong FM confirmation')
@@ -133,6 +148,8 @@ class RecoveryTrial:
     def submit(self, reference, request, now, writer, key):
         """One explicit new request. An ambiguous dispatch must be reconciled, never auto-retried."""
         with self._locked() as (db, log):
+            entry = self._entry(db)
+            log.require_entry(entry)
             intents, _, events = self._check(db, log, reference)
             c.need(not intents or intents[-1][2] is not None, 'reconcile outstanding proposal')
             c.need(request['body']['receipt'].hex() == self.receipt, 'wrong receipt')
@@ -161,11 +178,13 @@ class RecoveryTrial:
                    intents + [(generation, c.encode(row), None)]
                    and db.execute('SELECT seen,staged FROM projection').fetchall() ==
                    [(c.encode(log.records), generation)], 'incomplete staging')
+            if self.archive is not None:
+                self.archive.record(self.origin, generation, c.encode(row))
         self.hook('STAGED')
         if op in PHASES:
-            token = self.backend.commit(checked.ticket)
+            token = self.backend.commit(checked.ticket, entry=entry)
         else:
-            token = self.backend.register(self.receipt, writer, key, generation, bound, when)
+            token = self.backend.register(self.receipt, writer, key, generation, bound, when, entry=entry)
         self.hook('DISPATCHED')
         return token
 
