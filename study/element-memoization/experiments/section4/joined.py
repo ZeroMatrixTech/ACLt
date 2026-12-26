@@ -65,7 +65,7 @@ def select(count, bits, shape, name, *, revised, postorder):
     return plan
 
 
-def run(numbers, shape, bits):
+def run(numbers, shape, bits, *, observe=None):
     count = len(numbers)
     plans = {}
     control = decide(count, bits, shape, base_only=False, builder=by_minimum)
@@ -85,6 +85,8 @@ def run(numbers, shape, bits):
 
     def audit(number, reference, ordinary, baseline):
         # The reference is the independently executed unmodified Reduce.
+        if observe is not None:
+            observe(number, reference, ordinary, baseline)
         if not isinstance(ordinary[1], dict):
             costs = ordinary[1].costs
             c["reference_moves"] += (costs["push"] + costs["pop"]) // WORD
