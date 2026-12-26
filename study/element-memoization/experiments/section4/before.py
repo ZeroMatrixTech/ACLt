@@ -72,7 +72,7 @@ def price(ops, fee, c):
     return fixed, ops - WORD
 
 
-def before(count, bits, shape, *, suffix=False, probe=chain):
+def before(count, bits, shape, *, suffix=False, probe=chain, factory=Closed, install=INSTALL):
     """Only count, common record and declared grammar. No seed, task or log."""
     depth, outer, _ = shape
     assert depth >= 2 and outer >= 0
@@ -100,8 +100,8 @@ def before(count, bits, shape, *, suffix=False, probe=chain):
     c["resume"] += 1 + WORD + 1  # transfer, read and test returned route
     r = after_scan(shape, summary, budget, scan, c, base_only=False, builder=by_minimum)
     if r.path == "dispatch":
-        c["install"] += INSTALL
-        return Route("dispatch", c, Closed(r.gate))
+        c["install"] += install
+        return Route("dispatch", c, factory(r.gate))
     return r
 
 
@@ -117,7 +117,7 @@ def key(g):
 NAMES = ("fixed", "minimum", "tagged", "closed", "pop", "reduce")
 
 
-def compare(numbers, shape, bits, *, extra=False):
+def compare(numbers, shape, bits, *, extra=False, stack_audit=None):
     count = len(numbers)
     plans = decisions(count, shape, bits)
     if extra:
@@ -132,7 +132,7 @@ def compare(numbers, shape, bits, *, extra=False):
             assert type(p.gate) is Closed and key(p.gate) == key(control.gate)
             gate = p.gate
     if control.path == "dispatch":
-        bills, rows, _ = paired(numbers, shape, bits, closed_gate=gate)
+        bills, rows, _ = paired(numbers, shape, bits, closed_gate=gate, stack_audit=stack_audit)
         base = rows["closed"]
         net = {k: bills[k] + rows[k]["delta"] for k in NAMES}
     else:

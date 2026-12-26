@@ -1,0 +1,27 @@
+batch checks
+Moving empty 2 8 expected the current builder's top subtree
+Moving bottom 2 5 invalid subtree type
+Moving duplicate 11 18 expected the current builder's top subtree
+Moving internal 49 50 expected the current builder's top subtree
+Moving foreign 20 21 expected the current builder's top subtree
+Moving foreign_root 11 11 expected the current builder's top subtree
+Moving forged 11 11 expected the current builder's top subtree
+Moving plain 11 8 invalid subtree type
+Moving stale 30 27 expected the current builder's top subtree
+Moving twice 11 21 expected the current builder's top subtree
+Moving orphan 20 20 unconsumed subtree
+Moving reversed 20 14 expected the current builder's top subtree
+ordered 195
+leaf guard 17 moves 2 binding 7 search 39 transfer 6 rw 0 plan 0 run 0 delta 63
+miss guard 65 moves 8 binding 12 search 307 transfer 6 rw 0 plan 0 run 0 delta 384
+tie guard 65 moves 8 binding 12 search 237 transfer 6 rw 8 plan 2 run -14 delta 310
+variant guard 257 moves 32 binding 62 search 804 transfer 6 rw 18 plan 2 run -100 delta 1043
+mixed set 3003600 2700 34 2 200
+mixed aborted [6, 13, 20, 27] 266 42 [('bottom', 2), ('down', 12), ('identity', 25), ('peek', 50), ('pop', 24), ('push', 32), ('replace', 24), ('stack_init', 2), ('type_test', 25), ('up', 16)]
+no draws, declared and unknown order matched 1818
+full trees literal starts 128 net {'fixed': -52444, 'minimum': -52859, 'tagged': -52696, 'closed': -56018, 'pop': -55754, 'reduce': -60618, 'spine': -55971, 'tail': -55966, 'fork': -55970, 'moving': -55498, 'spine_old': -55448, 'spine_new': -55447, 'tail_old': -55443, 'tail_new': -55442, 'fork_old': -55447, 'fork_new': -55446}
+full trees i starts 0 net {'fixed': 6820, 'minimum': 5253, 'tagged': 2984, 'closed': 2990, 'pop': 2998, 'reduce': 2998, 'spine': 3037, 'tail': 3042, 'fork': 3038, 'moving': 2998, 'spine_old': 3048, 'spine_new': 3049, 'tail_old': 3053, 'tail_new': 3054, 'fork_old': 3049, 'fork_new': 3050}
+reversed and clustered matched (3, 2, False)
+reversed and clustered matched (3, 2, True)
+reversed and clustered matched (4, 3, False)
+reversed and clustered matched (4, 2, True)

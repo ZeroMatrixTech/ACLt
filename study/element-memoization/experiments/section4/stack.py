@@ -112,7 +112,7 @@ def receipt(b):
                    replace=reduced * WORD, empty_test=WORD + 1)
 
 
-def paired(numbers, shape, bits, *, closed_gate=None):
+def paired(numbers, shape, bits, *, closed_gate=None, stack_audit=None):
     route = decide(len(numbers), bits, shape, base_only=False, builder=by_minimum)
     assert route.path == "dispatch"
     gates = dict(pop=Popping(route.gate), reduce=Reducing(route.gate))
@@ -124,6 +124,8 @@ def paired(numbers, shape, bits, *, closed_gate=None):
         # comparison against Plain after checking every common term.
         for name, g in gates.items():
             trial = g.run(number, bits, shape)
+            if name == "reduce" and stack_audit is not None:
+                stack_audit(number, g, trial, baseline)
             assert g.receipt == gate.receipt and g.costs == gate.costs
             if isinstance(control[1], dict):
                 assert trial == control == baseline

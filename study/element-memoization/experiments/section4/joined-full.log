@@ -1,0 +1,9 @@
+batch full
+first 1100000 seed 21361226 count 20000 shape 3 2 False hits 100 plain 24276941 starts 4938 free 161300 fixed=-1596125 minimum=-1628665 tagged=-1668546 closed=-1796928 pop=-1787044 reduce=-1867694 spine=-1796881 tail=-1796876 fork=-1796880 moving=-1777168 spine_old=-1777118 spine_new=-1777117 tail_old=-1777113 tail_new=-1777112 fork_old=-1777117 fork_new=-1777116
+execution reference_moves=90526 starts=4938 fee=268850 reject=173153 guard=729146 up=45263 down=45263 binding=55491 search=123450 fallback=0 rewrite=39504 run=-2994699 delta=-1778258
+spine_old dispatch setup 1140 total 22499823 container -1867644 cursor -1415014 free_pairs -1615818 stress -1495818 missed 0
+spine_new dispatch setup 1141 total 22499824 container -1867643 cursor -1415013 free_pairs -1615817 stress -1495817 missed 0
+tail_old dispatch setup 1145 total 22499828 container -1867639 cursor -1415009 free_pairs -1615813 stress -1495813 missed 0
+tail_new dispatch setup 1146 total 22499829 container -1867638 cursor -1415008 free_pairs -1615812 stress -1495812 missed 0
+fork_old dispatch setup 1141 total 22499824 container -1867643 cursor -1415013 free_pairs -1615817 stress -1495817 missed 0
+fork_new dispatch setup 1142 total 22499825 container -1867642 cursor -1415012 free_pairs -1615816 stress -1495816 missed 0
