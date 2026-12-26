@@ -83,6 +83,10 @@ flowchart TD
 
 [协议 §14.5](../03-protocol/protocol-spec.md#145-提案留存与覆盖核对)要求保留原代次。[双位置试验](../testing/SCHEMA-VIEW-TG8-ENTRY-RETENTION-20261226.md)在实际登记和提交终态或结算前再次核对两份留存。重启后发现留存领先时，只把相应提案恢复为待对账项。缺项按独立依据补到新文件，冲突停止。旧入口停用后，候选库可先对账。恢复写入仍须在后端接管事务内复核选定位置、当前依据和每代处理结果。
 
+### 2.6 谁确认材料仍然适用
+
+[协议 §14.6](../03-protocol/protocol-spec.md#146-恢复操作的当前认可依据)要求核对本次操作所需的当前材料。[有限对照](../testing/SCHEMA-VIEW-TG8-ENTRY-RECOGNITION-20261226.md)将部署方指定的来源与授权、各来源提供的记录、另行保存的最新确认分开。试验在暂存前和实际交付前分别核对。若两次检查之间失去依据，保留已经暂存的原提案。留存补齐与入口接管不能借用对方的授权。确认位置发生分歧时保留历史读取和对账路径，停止依赖这些材料的新操作。
+
 ## 3. 现有接口如何迁移
 
 对照 [S2 归约与写入](../../tools/formal_migration/s2.py)、[S3 转换](../../tools/formal_migration/s3_authority.py)、[执行入口](../../tools/formal_migration/s2_worker.py)和[结算](../../tools/formal_migration/s3_settlement.py)。表中 16 个名称用于定位现有代码。正式接口不直接复用测试线上的类型或信任根。

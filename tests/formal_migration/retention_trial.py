@@ -157,7 +157,7 @@ class Pair:
         with tempfile.TemporaryDirectory(dir=folder.parent) as scratch:
             candidate = RecoveryTrial(Path(scratch)/'check', backend, config, initial,
                                       create=True, replacement=True)
-            with candidate._locked() as (db, log), self._inspect(self.locations) as copies:
+            with candidate._locked() as (db, log), self._inspect(self.locations) as copies, ExitStack() as locks:
                 evidence.check(candidate, log, reference)
                 c.need(log.active_entry is None and log.retention == self.layout
                        and tuple(log.records) == evidence.journal, 'not at retired position')
@@ -165,7 +165,11 @@ class Pair:
                 c.need(review.status == 'MISSING', 'repair refused: ' + review.status)
                 c.need(evidence.inventory == self._expected(), 'different witnessed inventory')
                 candidate._check(db, log, reference, rebuilding=True, inventory=evidence.inventory)
-                c.need(callable(current) and current() == evidence, 'no independent current inventory')
+                authority = backend.authority(log)
+                if authority is None:
+                    c.need(callable(current) and current() == evidence, 'no independent current inventory')
+                else:
+                    locks.enter_context(authority.guard('REPAIR', evidence))
                 # Exclusive directory creation. A partial set never qualifies for handover.
                 folder.mkdir(mode=0o700)
                 replacement = Pair(self.origin, self.owner, self.locations,

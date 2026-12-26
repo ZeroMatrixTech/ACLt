@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Crash trial. One serialized receipt, independent FM reference and local test journal."""
-from contextlib import closing, contextmanager
+from contextlib import ExitStack, closing, contextmanager
 import os
 from pathlib import Path
 import runpy
@@ -176,9 +176,10 @@ class RecoveryTrial:
 
     def submit(self, reference, request, now, writer, key):
         """One explicit new request. An ambiguous dispatch must be reconciled, never auto-retried."""
-        with self._locked() as (db, log):
+        with ExitStack() as locks, self._locked() as (db, log):
             entry = self._entry(db)
             log.require_entry(entry)
+            authority = self.backend.authority(log)
             self._retained(db, log)
             intents, _, events = self._check(db, log, reference)
             c.need(not intents or intents[-1][2] is not None, 'reconcile outstanding proposal')
@@ -202,6 +203,9 @@ class RecoveryTrial:
                 row = dict(op='REGISTER', receipt=self.receipt, writer=writer, key=key,
                            generation=generation, request=bound, at=when)
                 log.apply(len(log.records)+1, row)  # preflight on the disposable replay only
+            if authority is not None:
+                previous = tuple(raw for _, raw, _ in intents)
+                locks.enter_context(authority.writing(log, reference, self.archive, previous))
             db.execute('INSERT INTO intents VALUES(?,?,NULL)', (generation, c.encode(row)))
             db.execute('UPDATE projection SET seen=?,staged=?', (c.encode(log.records), generation))
             c.need(db.execute('SELECT * FROM intents ORDER BY generation').fetchall() ==
@@ -213,19 +217,25 @@ class RecoveryTrial:
                 self.hook('RETAINED')
         self.hook('STAGED')
         if op in PHASES:
-            token = self.backend.commit(checked.ticket, entry=entry, archive=self.archive)
+            token = self.backend.commit(checked.ticket, entry=entry, archive=self.archive, reference=reference)
         else:
-            token = self.backend.register(self.receipt, writer, key, generation, bound, when, entry=entry, archive=self.archive)
+            token = self.backend.register(self.receipt, writer, key, generation, bound, when, entry=entry, archive=self.archive, reference=reference)
         self.hook('DISPATCHED')
         return token
 
     def recover(self, reference):
         """Read the selected journal and FM trace. Publish no new permission or payment."""
-        with self._locked() as (db, log):
+        with ExitStack() as locks, self._locked() as (db, log):
             self._retained(db, log, restore=True)
             intents, facts, events = self._check(db, log, reference)
             pending = len(facts) != len(intents)
             new = bool(facts and intents[len(facts)-1][2] is None)
+            # Retain WAIT observations even in an outage. A new effect or a final
+            # exclusion must not clear the old obligation without current evidence.
+            if new and log.deployment is not None:
+                rows = tuple(raw for _, raw, _ in intents)
+                authority = self.backend.authority(log)
+                check = locks.enter_context(authority.writing(log, reference, self.archive, rows))
             db.execute('UPDATE projection SET seq=?,state=?,seen=?,done=?',
                        (len(events), reference['state'], c.encode(log.records), len(facts)))
             self.hook('PROJECTION_WRITTEN')
@@ -238,6 +248,8 @@ class RecoveryTrial:
                    [(self.origin, len(events), reference['state'], c.encode(log.records), len(intents), len(facts))],
                    'incomplete recovery write')
             self.hook('BEFORE_COMMIT')
+            if new and log.deployment is not None:
+                check()
         self.hook('AFTER_COMMIT')
         status = 'WAIT' if pending else ('RECOVERED' if new else 'REPLAY')
         return dict(status=status, checkpoint=len(events), pending=pending,

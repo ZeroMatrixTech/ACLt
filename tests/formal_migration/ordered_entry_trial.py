@@ -27,7 +27,11 @@ class Coverage:
 class _Replay:
     """Derive the required writers from the independent route table, never from observed traffic."""
     def __init__(self, manifest):
-        c.fields(manifest, ('stream', 'routes'))
+        c.fields(manifest, ('stream', 'routes'), ('deployment',))
+        self.deployment = None
+        if 'deployment' in manifest:
+            self.deployment = c.text(manifest['deployment'])
+            c.need(self.deployment, 'empty recognition deployment')
         self.stream = c.text(manifest['stream'])
         c.need(self.stream and type(manifest['routes']) is dict and manifest['routes'], 'empty stream')
         self.routes = manifest['routes']
@@ -206,7 +210,8 @@ class _Replay:
 
 class OrderedLog:
     """SQLite COMMIT stands for a final test record. No RPC, clock, consensus or live writes."""
-    def __init__(self, path, manifest, *, create=False):
+    def __init__(self, path, manifest, *, create=False, recognition=None):
+        self.recognition = recognition
         self.path = Path(path)
         self.manifest = c.encode(manifest)
         _Replay(c.decode(self.manifest))
@@ -245,21 +250,36 @@ class OrderedLog:
             yield state, append
             db.commit()
 
+    def authority(self, state):
+        # Unmarked manifests retain the historical external-premise experiment.
+        if state.deployment is None:
+            c.need(self.recognition is None, 'deployment not configured')
+            return None
+        c.need(self.recognition is not None and self.recognition.deployment == state.deployment,
+               'missing or wrong recognition deployment')
+        return self.recognition
+
     def configure_retention(self, layout):
         with self._transaction() as (state, append):
             append(dict(op='RETENTION', receipt=next(iter(state.routes)), layout=layout))
 
     @contextmanager
-    def _dispatch(self, entry, archive, row):
+    def _dispatch(self, entry, archive, row, reference):
         # Keep the retained copies locked through the actual ordered commit.
         with ExitStack() as locks, self._transaction() as (state, append):
             state.require_entry(entry)
+            authority = self.authority(state)
+            c.need(authority is None or state.retention is not None, 'missing retention scope')
             c.need(getattr(archive, 'layout', None) == state.retention, 'wrong retention layout')
             if state.retention is not None:
                 _, rows = locks.enter_context(archive.locked(archive.origin))
                 g = row['generation'] if row['op'] == 'REGISTER' else c.decode(row['binding'])['generation']
                 c.need(0 < c.uint(g) <= len(rows) and rows[g-1] == c.encode(row), 'not retained')
+                if authority is not None:
+                    check = locks.enter_context(authority.writing(state, reference, archive, rows))
             yield state, append
+            if authority is not None:
+                check()
 
     def retire_original(self):
         """Backend fixture for a single takeover. Dispositions of old proposals remain possible."""
@@ -268,10 +288,10 @@ class OrderedLog:
             if state.active_entry is not None:
                 append(dict(op='RETIRE_ENTRY', receipt=next(iter(state.routes))))
 
-    def register(self, receipt, writer, key, generation, request, at, *, entry=b'', archive=None):
+    def register(self, receipt, writer, key, generation, request, at, *, entry=b'', archive=None, reference=None):
         row = dict(op='REGISTER', receipt=receipt, writer=writer, key=key, generation=generation,
                    request=request, at=at)
-        with self._dispatch(entry, archive, row) as (state, append):
+        with self._dispatch(entry, archive, row, reference) as (state, append):
             last = state.latest.get((receipt, key))
             if last and c.encode(state.proposals[last]) == c.encode(row):
                 pos = last
@@ -330,13 +350,13 @@ class OrderedLog:
         with self._transaction() as (state, _):
             return state.coverage(receipt, phase, through, expected, binding)
 
-    def commit(self, ticket, *, entry=b'', archive=None):
+    def commit(self, ticket, *, entry=b'', archive=None, reference=None):
         """Recompute the scoped cut inside the same transaction that records the test boundary."""
         data = c.decode(ticket)
         receipt, phase = data['receipt'], data['phase']
         row = dict(op='BOUNDARY', receipt=receipt, phase=phase, through=data['through'],
                    binding=data['binding'], ticket=ticket)
-        with self._dispatch(entry, archive, row) as (state, append):
+        with self._dispatch(entry, archive, row, reference) as (state, append):
             old = state.committed.get((receipt, phase))
             if old:
                 c.need(old['ticket'] == ticket, 'different boundary')

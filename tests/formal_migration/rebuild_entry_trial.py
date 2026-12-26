@@ -123,7 +123,11 @@ def activate(entry, reference, evidence, archive, *, current=None, hook=lambda p
             c.need(tuple(c.decode(seen)) == evidence.journal, 'projection not at requested position')
             # The deployment fixture independently supplies its current accepted cut under lock.
             # A saved historical cut alone cannot authorize takeover, even if both stores rolled back.
-            c.need(callable(current) and current() == evidence, 'no matching current evidence')
+            authority = entry.backend.authority(log)
+            if authority is None:
+                c.need(callable(current) and current() == evidence, 'no matching current evidence')
+            else:
+                check = locks.enter_context(authority.guard('ENABLE', evidence))
             if log.active_entry == instance:
                 return 'REPLAY'
             switch = dict(op='ENABLE_ENTRY', receipt=entry.receipt, through=through, entry=instance)
@@ -131,5 +135,7 @@ def activate(entry, reference, evidence, archive, *, current=None, hook=lambda p
                 switch['layout'] = evidence.layout
             append(switch)
             hook('BEFORE_ENABLE_COMMIT')
+            if authority is not None:
+                check()
         hook('AFTER_ENABLE_COMMIT')
         return 'ENABLED'
