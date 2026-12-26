@@ -12,6 +12,7 @@ from tools.verification_profile import codec as c, commitments, object_codec as 
 from tools.verification_profile.object_evidence import ObjectEvidence
 from tools.verification_profile.authorization_evidence import AuthorizationEvidence
 from tools.verification_profile.map_publication import PublicationEvidence
+from tools.verification_profile.map_log import MapLogEvidence
 from tools.verification_profile.external_schema import (
     ExternalSchemas, check_measurements, compare_bound, declared_imports, validator_risk_record,
 )
@@ -191,6 +192,8 @@ def main():
     parser.add_argument('--authorization-context', type=Path, help='independently selected new-use context (JSON)')
     parser.add_argument('--assurance-profile', type=Path, help='caller-selected MainnetAssuranceProfile CBOR')
     parser.add_argument('--registry-snapshot', type=Path, help='independent RegistrySnapshot CBOR')
+    parser.add_argument('--map-log-basis', type=Path, help='independent local MAP log cuts and coverage (CBOR)')
+    parser.add_argument('--map-frontier', type=Path, help='local MAP EventFrontierSnapshot (CBOR)')
     parser.add_argument('--map-policy', type=Path, help='independently selected MAP operation grants (JSON)')
     parser.add_argument('--map-history', type=Path, help='MAP registration, rotation and revocations (JSON)')
     parser.add_argument('--external-records', type=Path, help='records for this specific registration and use (JSON)')
@@ -224,10 +227,15 @@ def main():
     if args.authorization_context:
         try:
             publication = None
-            if args.map_policy or args.map_history:
+            log = None
+            if args.map_log_basis or args.map_frontier:
+                log = MapLogEvidence(
+                    args.map_log_basis.read_bytes() if args.map_log_basis else None,
+                    args.map_frontier.read_bytes() if args.map_frontier else None)
+            if args.map_policy or args.map_history or log is not None:
                 publication = PublicationEvidence(
                     args.map_policy.read_text(encoding='utf-8') if args.map_policy else None,
-                    args.map_history.read_text(encoding='utf-8') if args.map_history else None)
+                    args.map_history.read_text(encoding='utf-8') if args.map_history else None, log=log)
             authorization = AuthorizationEvidence(
                 args.authorization_context.read_text(encoding='utf-8'),
                 args.assurance_profile.read_bytes() if args.assurance_profile else None,
@@ -235,7 +243,8 @@ def main():
                 args.external_records.read_text(encoding='utf-8') if args.external_records else '{}', publication=publication)
         except (OSError, UnicodeError, c.CodecError) as error:
             parser.error(f'invalid authorization evidence: {error}')
-    elif args.assurance_profile or args.registry_snapshot or args.external_records or args.map_policy or args.map_history:
+    elif (args.assurance_profile or args.registry_snapshot or args.external_records or args.map_policy
+          or args.map_history or args.map_log_basis or args.map_frontier):
         parser.error('authorization inputs require --authorization-context')
     result = report(raw, args.profile is None, rules, usage, objects, authorization)
     if args.compare_registration:

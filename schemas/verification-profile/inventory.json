@@ -2050,16 +2050,22 @@
       "requirement": "按 `log_backend_ref` 验证 checkpoint finality、EventRecord inclusion/consistency，并与 MainnetAssuranceProfile 逐位绑定（EF-6/EF-7）",
       "implementation": [
         "tools/formal_migration/s3_decision_replay.py#verify",
-        "tools/formal_migration/s2_evidence.py#verify"
+        "tools/formal_migration/s2_evidence.py#verify",
+        "tools/verification_profile/map_log.py#check_inclusions",
+        "tools/verification_profile/map_log.py#prefix_status",
+        "tools/verification_profile/map_log.py#history_checks"
       ],
       "tests": [
         "scripts/check-fm-decision-replay.py#run",
         "tests/formal_migration/test_s3_terminals.py#test_decision_replay_rejects_older_valid_signed_snapshot",
         "scripts/check-phase-d-envelope.py#run",
         "scripts/check-bound-creation.py#run",
-        "scripts/check-deployment-revocation.py#run"
+        "scripts/check-deployment-revocation.py#run",
+        "tests/verification_profile/test_map_log.py#test_permutation_with_valid_structure",
+        "tests/verification_profile/test_map_log.py#test_known_omission_despite_claimed_completeness",
+        "tests/verification_profile/test_map_log.py#test_conflicting_prefix_or_checkpoint"
       ],
-      "gap": "FM-S2/FM-S3 测试后端已校验签发者 checkpoint 签名、线性前缀重放/包含、预期 checkpoint 精确匹配及外部 anchor 一致性；仍缺按 `MainnetAssuranceProfile.log_backend_ref` 绑定后端、该后端的 checkpoint finality 与逐 EventRecord inclusion/consistency 证明。精确 pin 不是 finality oracle；OQ-04/OQ-05 的时钟/日志终局性合约未冻结，全相位来源认证未验收。"
+      "gap": "FM-S2/FM-S3 测试后端已校验签发者 checkpoint 签名、线性前缀重放/包含、预期 checkpoint 精确匹配及外部 anchor 一致性。§3.6.3 本地测试后端在独立提供的完整记录范围内对照 MAP 后端引用、快照事件位置和内容、前缀及撤销清单。测试确认与覆盖为带外前提。正式后端仍缺按 `MainnetAssuranceProfile.log_backend_ref` 绑定后端、该后端的 checkpoint finality 与逐 EventRecord inclusion/consistency 证明。精确 pin 不是 finality oracle；OQ-04/OQ-05 的时钟/日志终局性合约未冻结，全相位来源认证未验收。"
     },
     {
       "id": "SV-120",

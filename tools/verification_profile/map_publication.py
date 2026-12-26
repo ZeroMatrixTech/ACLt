@@ -48,7 +48,8 @@ def scope_check(data, target):
 class PublicationEvidence:
     """Independent caller policy and records. Key references do not authenticate signers."""
 
-    def __init__(self, policy=None, history=None):
+    def __init__(self, policy=None, history=None, log=None):
+        self.log = log
         self.policy = c.parse_view_json(policy) if policy is not None else {}
         self.history = c.parse_view_json(history) if history is not None else {}
         c.fields(self.policy, (), SCOPE + ('initial_key', 'grants', 'rotation', 'history_complete'))
@@ -160,6 +161,11 @@ class PublicationEvidence:
             checks['history_scope'] = scope_check(self.history, target)
             covered = c.project(self.policy.get('history_complete', False), 'bool', True)
             checks['coverage'] = 'MATCH' if covered and 'revocations' in self.history else 'UNVERIFIED'
+            if self.log is not None:
+                log = result['log'] = self.log.inspect(target, assurance, imports, self.history)
+                checks['log'] = log['status']
+                if log['status'] != 'MATCH':
+                    checks['coverage'] = 'UNVERIFIED'
             initial, change = self.rotation(target['evaluation_instant'], checks)
             actor, at = self.publication(target, assurance, imports, initial, change, checks)
             result.update(publisher=actor, registered_at=at)

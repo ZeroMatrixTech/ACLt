@@ -59,7 +59,10 @@ def evaluate(case):
 
 def cli(case, directory):
     args = [sys.executable, '-B', str(obj['SCRIPT'])]
-    for name, key in [('registration', 'data'), ('assurance-profile', 'assurance'), ('registry-snapshot', 'snapshot')]:
+    for name, key in [('registration', 'data'), ('assurance-profile', 'assurance'), ('registry-snapshot', 'snapshot'),
+                      ('map-log-basis', 'basis'), ('map-frontier', 'frontier')]:
+        if key not in case:
+            continue
         file = Path(directory) / (name + '.cbor')
         file.write_bytes(c.encode(case[key]))
         args.extend(['--' + name, str(file)])
