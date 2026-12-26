@@ -51,6 +51,13 @@ class EncodingObjectTests(unittest.TestCase):
             with self.subTest(change=name, path=path):
                 self.assertTrue(validate_profile_cbor(c.encode(item)))
 
+    def test_schema_view_composites_and_event_matrix(self):
+        coverage = runpy.run_path(str(ROOT / 'scripts/check-schema-view-coverage.py'))
+        counts = coverage['check']()
+        self.assertEqual((counts['matching'], counts['mismatched']), (10, 50))
+        self.assertEqual(counts['presence_patterns'], 562)
+        self.assertEqual(counts['added_members'], 37)
+
     def test_typed_schema_view_round_trips(self):
         DRIVER['check_tg8']()
         same = DRIVER['same_view']
@@ -75,7 +82,7 @@ class EncodingObjectTests(unittest.TestCase):
         self.assertIs(type(invalid.exception), c.CodecError)
 
     def test_unfrozen_wire_forms_fail_closed_in_both_directions(self):
-        for kind in ('EventFrontierSnapshot', 'ClaimTemplate'):
+        for kind in ('MethodParameters', 'PredicateSignature'):
             with self.assertRaisesRegex(c.CodecError, 'no frozen Schema View'):
                 o.inspect(kind, c.encode({}))
             with self.assertRaisesRegex(c.CodecError, 'no frozen Schema View'):

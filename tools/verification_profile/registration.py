@@ -112,6 +112,8 @@ def typed(value, schema, imports, catalog=None):
             return typed(value,catalog[schema],imports,catalog)
         if schema == 'native':
             c.encode(value)
+        elif schema == 'slot-value-type':
+            c.slot_value_type(value)
         elif schema == 'text':
             c.text(value)
         elif schema == 'bool':

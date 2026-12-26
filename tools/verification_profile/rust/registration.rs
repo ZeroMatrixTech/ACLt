@@ -233,6 +233,7 @@ pub(super) fn typed(value: &V, schema: &V, types: &V, imports: &Imports) -> R<()
         }
         return match kind.as_str() {
             "native" => { encode(value)?; Ok(()) },
+            "slot-value-type" => slot_value_type(value),
             "text" => { txt(value)?; Ok(()) },
             "bool" => need(matches!(value, V::B(_)), "bool"),
             "uint" => uint(value),
@@ -333,6 +334,20 @@ pub(super) fn frontier_digest(frontier: &V) -> R<Vec<u8>> {
     Ok(domain("ACLt/P0-1/EventFrontierSnapshot/1", &encode(&content)?))
 }
 
+// EF-4a. Snapshot version checks remain with the enclosing frontier.
+pub(super) fn subject_tag(kind: &str) -> R<&'static str> {
+    Ok(match kind {
+        "PHASE_I_VALIDATION" => "PHASE_I_RECORD",
+        "PHASE_F_VALIDATION" => "PHASE_F_CALL",
+        "CLUSTER_MAPPING_FIXED" => "CLUSTER_MAPPING",
+        "SNAPSHOT_FROZEN" => "ELIGIBILITY_SNAPSHOT",
+        "FUNDING_EXHAUSTED" | "DEADLINE_REACHED" | "EXECUTION_EXHAUSTED" |
+        "VERIFICATION_STARTED" | "VERIFICATION_TERMINAL_COMMITTED" => "RECEIPT",
+        "OTHER" => "OPAQUE_IMPORTED",
+        _ => return Err("event kind".into()),
+    })
+}
+
 pub(super) fn check_frontier(frontier: &V, imports: &Imports) -> R<()> {
     let header = get(frontier, "header")?;
     let version = integer(get(header, "schema_version")?)?;
@@ -347,18 +362,10 @@ pub(super) fn check_frontier(frontier: &V, imports: &Imports) -> R<()> {
         }
         previous = Some(key.clone());
         let kind = txt(get(row, "event_kind")?)?;
-        let tag = match kind {
-            "PHASE_I_VALIDATION" => "PHASE_I_RECORD",
-            "PHASE_F_VALIDATION" => "PHASE_F_CALL",
-            "CLUSTER_MAPPING_FIXED" => "CLUSTER_MAPPING",
-            "SNAPSHOT_FROZEN" => "ELIGIBILITY_SNAPSHOT",
-            "FUNDING_EXHAUSTED" | "DEADLINE_REACHED" | "EXECUTION_EXHAUSTED" => "RECEIPT",
-            "VERIFICATION_STARTED" | "VERIFICATION_TERMINAL_COMMITTED" => {
-                need(version == 2, "event version")?; "RECEIPT"
-            },
-            "OTHER" => "OPAQUE_IMPORTED",
-            _ => return Err("event kind".into()),
-        };
+        if matches!(kind, "VERIFICATION_STARTED" | "VERIFICATION_TERMINAL_COMMITTED") {
+            need(version == 2, "event version")?;
+        }
+        let tag = subject_tag(kind)?;
         let subject = get(row, "subject_ref")?;
         need(txt(get(subject, "tag")?)? == tag, "event subject tag")?;
         need(get(subject, "schema_ref").is_ok() == (kind == "OTHER"), "event subject fields")?;

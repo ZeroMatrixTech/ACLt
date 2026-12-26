@@ -33,7 +33,7 @@
           "slot": "text",
           "decl": {
             "kind": "text",
-            "value_type": "text",
+            "value_type": "slot-value-type",
             "source": "text"
           }
         }
@@ -82,7 +82,7 @@
             "slot": "text",
             "decl": {
               "kind": "text",
-              "value_type": "text",
+              "value_type": "slot-value-type",
               "source": "text"
             }
           }
@@ -132,6 +132,11 @@
     "text-set": [
       "text"
     ]
+  },
+  "slot-value-type": {
+    "text": ["OBJECT_REF", "DIGEST", "VERSION", "REF"],
+    "map": {"enum": ["text"]},
+    "constraint": "exactly one alternative, closed map, nonempty array of unique NFC texts in declaration order"
   },
   "schema_notation": "objects are closed field maps; [T] means homogeneous array; [tuple, T1, T2] means positional tuple",
   "version_range_wire_keys": {

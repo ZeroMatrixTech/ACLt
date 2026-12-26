@@ -539,7 +539,7 @@ ConformanceManifest {
   covers_schema_version  : uint                  [FROZEN, 入 ContentMap]
   covers_profile_digests : [Digest]              [FROZEN, 入 ContentMap]  # 有序集合，可为空
   vector_sets            : [VectorSetRef]        [FROZEN, 入 ContentMap]
-  file_digests           : [{path:String, sha256:Digest}] [FROZEN, 入 ContentMap] # path 升序、唯一、正斜杠
+  file_digests           : [{path:String, sha256:Digest}] [FROZEN, 入 ContentMap] # path 原文 UTF-8 字节严格升序，见 CM-5
 }
 ```
 
@@ -548,7 +548,7 @@ ConformanceManifest {
 - **CM-3（版本记录）**：manifest 与被测对象分别记录版本。追加向量时更新实际变更的记录；版本调整由维护者根据兼容影响决定。原强制版本增量和摘要必须改变的验收条件停用。
 
 - **CM-4（拓扑）**：manifest 单向引用 Profile（通过 `covers_profile_digests`），Profile 不引用 manifest。非法 Profile 向量是 schema 级的，不指向任何 `profile_digest`（它们描述的对象按定义无合法 digest）。
-- **CM-5**：`file_digests` 的 path MUST 使用正斜杠 `/` 作为分隔符，且 MUST 是相对于 manifest 所在目录的相对路径。
+- **CM-5**：`file_digests` 的 path MUST 使用正斜杠 `/` 作为分隔符，且 MUST 是相对于 manifest 所在目录的相对路径。各路径须先通过既有 NFC 检查，再按路径原文的 UTF-8 字节作字典序比较，严格升序且不得重复。比较时不含 CBOR 文本长度头。例如 `aa` 排在 `b` 前。此规则不改变其他字段按规范 CBOR 编码字节排序的要求。
 
 ### 3.5 `RegistrySnapshot`
 
@@ -696,11 +696,13 @@ VerifiedClaimSpec {
 
 SlotDecl {
   kind      : STATIC | RUNTIME
-  value_type: OBJECT_REF | DIGEST | VERSION | REF | ENUM(...)
+  value_type: OBJECT_REF | DIGEST | VERSION | REF | {enum: [String]}
   source    : PROFILE                              # kind = STATIC
             | RECEIPT | EVIDENCE_CHAIN | SNAPSHOT  # kind = RUNTIME
 }
 ```
+
+**槽位类型编码。** `ClaimTemplate.slot_decls` 与 `VerifiedClaimSpec.binding_schema` 中的 `SlotDecl.value_type` 使用同一表示。简单类型使用文本 `OBJECT_REF`、`DIGEST`、`VERSION` 或 `REF`。枚举使用仅含 `enum` 的封闭 map，值为非空数组。成员须为互不重复的 NFC 文本。保留声明次序，投影和逆投影均不得排序或去重。裸文本 `ENUM` 缺少成员，不能表达该分支。
 
 约束：
 
@@ -2054,7 +2056,7 @@ CausalEventRecord {
               | VERIFICATION_STARTED | VERIFICATION_TERMINAL_COMMITTED
               | OTHER
   parent_refs : [EventRef]                  # 编码字节升序、无重复
-  subject_ref : EventSubjectRef?             # 封闭 tagged union；只绑定 ID，避免摘要循环
+  subject_ref : EventSubjectRef              # EF-4a 所列各类事件均须提供
 }
 
 EventSubjectRef ::=
@@ -2065,6 +2067,8 @@ EventSubjectRef ::=
   | RECEIPT(ReceiptID)
   | OPAQUE_IMPORTED(schema_ref:ExternalVersionedObjectRef, id:String)
 ```
+
+**EventSubjectRef 编码。** 使用封闭 map。`tag` 是上列分支名称的文本，`id` 依该分支声明的类型编码。仅 `OPAQUE_IMPORTED` 使用且必须使用 `{tag, id, schema_ref}`，其中 `schema_ref` 为 `ExternalVersionedObjectRef`。其余五个分支均使用 `{tag, id}`。不允许缺字段、额外字段或未知分支。Schema View 保留这些字段。即使已知 `event_kind`，仍须提供 `tag` 并按 EF-4a 核对，不得推断补写。这里的 `tag` 是 map 字段名，与 §17.5B 禁止的 CBOR 语义标签无关。
 
 强制等式：
 
@@ -2597,7 +2601,7 @@ draft-8 的 SV-94 一面登记为 Type A、一面规定「不提供转换信封�
 | SV-81 | **B** | L1b | `REEXEC_BOUNDED` 的 `EligibilitySnapshot` 满足 PB-1—PB-4 四条绑定等式（owner，§13.1B） | A |
 | SV-82 | **B** | L1b | `sampling_units` ID 唯一（PB-5）；`EligibilitySnapshot.cluster_mapping_ref` 存在（PB-5b） | A |
 | SV-84 | R | L1b | `supersedes` 若存在，是完整三元组且所指对象在 `RegistrySnapshot` 中可解析（UVP-4） | A |
-| SV-85 | R | L1a | `ConformanceManifest.header` 提供唯一 `(id, version, digest)`，不得接受扁平重复字段；`file_digests` 的 path 使用正斜杠相对路径（CM-1、CM-5） | A |
+| SV-85 | R | L1a | `ConformanceManifest.header` 提供唯一 `(id, version, digest)`，不得接受扁平重复字段；`file_digests` 的 path 使用正斜杠相对路径，按通过 NFC 检查的原文 UTF-8 字节严格升序（CM-1、CM-5） | A |
 | SV-86a | R | L1a | 版本化对象严格使用 §3.3.2 为该对象冻结的唯一 wire shape；不得同时接受嵌套/展开两种形态 | A |
 | SV-86b | **R/I/F/B/D** | L1a | 运行期对象严格使用 `NESTED_HEADER`；无 `version`；`header.id` 经 UVP-1R 投影进入 ContentMap | A |
 | SV-86c | **R/I/F/B/D** | L1a | 对象未在 header 外重复声明 `id`/`version`/`digest`；扁平 Profile 不得额外出现 `header` | A |
@@ -2994,7 +2998,7 @@ FromSchemaView(schema_view, object_wire_key_table, type_context) -> canonical_cb
 
 **一致性。** 在上述域内，以同一 wire-key 规则和类型解释完成 `FromSchemaView(ToSchemaView(x)) = x`。每个 VPCV 同时携带 `cbor_hex` 与 `schema_view`。往返及跨实现对照时，`cbor_hex` 所表示的规范 CBOR 须逐字节相同。Schema View 须具有一致的类型解释和 JSON 数据值。对象成员的排列、无意义空白和解码后相同的字符串转义不影响数据值，数组顺序和 JSON 值类型仍须保留。若要求规范 JSON 字节，须另行明确序列化规则。
 
-以上列出规范要求。一般往返性质和实现符合性仍须分别证明或验证，见 [#213](https://github.com/ZeroMatrixTech/ACLt/issues/213)。本次裁定没有冻结 B1 [待定的具体编码选项](../testing/PROFILE-ENCODING-B1-20261225.md#待冻结事项)。
+以上列出规范要求。一般往返性质和实现符合性仍须分别证明或验证，见 [#213](https://github.com/ZeroMatrixTech/ACLt/issues/213)。[B1 待定事项](../testing/PROFILE-ENCODING-B1-20261225.md#待冻结事项)中的第 1、2、5 项已有后续裁定，分别见 §13.0.1 的 `EventSubjectRef` 编码、§5.1 的槽位类型编码和 CM-5。参数块、部分 import 和其他数组的额外限制仍待确认。
 
 **wire-key 通则（2026-11-19 冻结）**：在 `acl.enc.p0-1@1` 下，规范对象 CBOR map 的字段键与字段名文本相同，即 `object_wire_key_table` 为恒等映射。现有整数键例外只有 `VersionRange` 的 0/1（§17.3）。字段键的映射只处理键名，值的类型须由上述类型依据确定。
 
@@ -3097,7 +3101,7 @@ verified_claim_spec:
   claim_template_ref: (acl.ct.direct-predicate, [1,0,0], <digest>)
   binding_schema:
     predicate_ref:   { kind: STATIC,  value_type: REF,        source: PROFILE }
-    soundness_class: { kind: STATIC,  value_type: ENUM,       source: PROFILE }
+    soundness_class: { kind: STATIC,  value_type: {enum: [SOUND, SOUND_AND_COMPLETE]}, source: PROFILE }
     validator_ref:   { kind: STATIC,  value_type: REF,        source: PROFILE }
     input_refs:      { kind: RUNTIME, value_type: OBJECT_REF, source: RECEIPT }
     output_ref:      { kind: RUNTIME, value_type: OBJECT_REF, source: EVIDENCE_CHAIN }

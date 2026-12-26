@@ -12,6 +12,22 @@
     "PhaseIValidationRecord": "PhaseIRecord",
     "ReceiptIntent": "ReceiptIntent"
   },
+  "additional_views": {
+    "ClaimTemplate": "template",
+    "SlotDecl": "SlotDeclR8",
+    "VerifiedClaimSpec": "ClaimSpecR8",
+    "EventFrontierSnapshot": "ReferencesFrontier",
+    "CausalEventRecord": "Event",
+    "EventSubjectRef": "Subject"
+  },
+  "subject_ids": {
+    "PHASE_I_RECORD": {"identifier": "PHASE_I_RECORD"},
+    "PHASE_F_CALL": {"import_": "EventRef"},
+    "CLUSTER_MAPPING": {"identifier": "CLUSTER_MAPPING"},
+    "ELIGIBILITY_SNAPSHOT": "text",
+    "RECEIPT": "digest",
+    "OPAQUE_IMPORTED": "text"
+  },
   "pair_arrays": {
     "FailureMapping.entries": [
       "key"

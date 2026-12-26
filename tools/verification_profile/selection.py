@@ -142,7 +142,7 @@ def check_manifest(manifest,imports):
         path=row['path']
         c.need(path and '\0' not in path and not path.startswith('/') and '\\' not in path and not re.match(r'^[A-Za-z]:',path),
                'SV-85: canonical relative POSIX path required')
-        paths.append(path)
+        paths.append(path.encode('utf-8'))
     c.need(paths==sorted(set(paths)),'SV-85: file paths order or duplicate')
 
 

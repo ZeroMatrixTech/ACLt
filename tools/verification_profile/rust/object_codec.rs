@@ -6,6 +6,8 @@ use std::sync::OnceLock;
 
 struct Catalog {
     objects: V,
+    additional_views: V,
+    subject_ids: V,
     pair_arrays: V,
     types: V,
 }
@@ -34,6 +36,8 @@ fn load() -> R<Catalog> {
     }
     Ok(Catalog {
         objects: get(&table, "objects")?.clone(),
+        additional_views: get(&table, "additional_views")?.clone(),
+        subject_ids: get(&table, "subject_ids")?.clone(),
         pair_arrays: get(&table, "pair_arrays")?.clone(),
         types: V::M(types),
     })
@@ -124,6 +128,25 @@ pub(super) fn verify_profile(profile: &V) -> R<()> {
 
 fn view(types: &Catalog, value: &V, schema: &V, reverse: bool, owner: &str) -> R<V> {
     if let V::S(name) = schema {
+        if name == "template" {
+            let result = super::project(name, value, reverse)?;
+            super::template(if reverse { &result } else { value })?;
+            return Ok(result);
+        }
+        if name == "Subject" {
+            let tag = txt(get(value, "tag")?)?;
+            let id_type = get(&types.subject_ids, tag).map_err(|_| "unknown subject tag")?;
+            let id = view(types, get(value, "id")?, id_type, reverse, "")?;
+            let mut result = vec![("tag", s(tag)), ("id", id)];
+            if tag == "OPAQUE_IMPORTED" {
+                fields(value, &["tag", "id", "schema_ref"])?;
+                let reference = super::project("reference", get(value, "schema_ref")?, reverse)?;
+                result.push(("schema_ref", reference));
+            } else {
+                fields(value, &["tag", "id"])?;
+            }
+            return Ok(map(result));
+        }
         if let Ok(named) = get(&types.types, name) {
             if name == "ReferencesProfile" {
                 if let Ok(V::S(method)) = get(value, "verification_method") {
@@ -132,7 +155,12 @@ fn view(types: &Catalog, value: &V, schema: &V, reverse: bool, owner: &str) -> R
                     }
                 }
             }
-            return view(types, value, named, reverse, name);
+            let result = view(types, value, named, reverse, name)?;
+            if name == "Event" {
+                let tag = super::registration::subject_tag(txt(get(&result, "event_kind")?)?)?;
+                need(txt(get(get(&result, "subject_ref")?, "tag")?)? == tag, "SV-120: event kind/subject tag")?;
+            }
+            return Ok(result);
         }
         return match name.as_str() {
             "native" => Err("wire form not frozen".into()),
@@ -188,7 +216,7 @@ pub(super) fn run_profile(input: &str) -> R<V> {
 pub(super) fn run_object(kind: &str, input: &str, reverse: bool) -> R<V> {
     need(!kind.is_empty(), "missing Schema View type")?;
     let types = catalog()?;
-    let schema = get(&types.objects, kind).map_err(|_| "object has no frozen Schema View")?;
+    let schema = get(&types.objects, kind).or_else(|_| get(&types.additional_views, kind)).map_err(|_| "object has no frozen Schema View")?;
     let raw = if reverse {
         encode(&view(types, &parse_json(input)?, schema, true, "")?)?
     } else {

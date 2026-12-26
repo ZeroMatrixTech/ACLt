@@ -83,7 +83,7 @@
           "RUNTIME"
         ]
       },
-      "value_type": "native",
+      "value_type": "slot-value-type",
       "source": {
         "enum": [
           "PROFILE",

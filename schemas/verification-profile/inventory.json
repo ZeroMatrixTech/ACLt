@@ -1401,14 +1401,15 @@
       "layer": "L1a",
       "kind": "A",
       "status": "IMPLEMENTED",
-      "requirement": "`ConformanceManifest.header` 提供唯一 `(id, version, digest)`，不得接受扁平重复字段；`file_digests` 的 path 使用正斜杠相对路径（CM-1、CM-5）",
+      "requirement": "`ConformanceManifest.header` 提供唯一 `(id, version, digest)`，不得接受扁平重复字段；`file_digests` 的 path 使用正斜杠相对路径，按通过 NFC 检查的原文 UTF-8 字节严格升序（CM-1、CM-5）",
       "implementation": [
         "tools/verification_profile/selection.py#check_manifest"
       ],
       "tests": [
         "tests/verification_profile/test_selection.py#test_frozen_vectors",
         "tests/verification_profile/test_selection.py#test_manifest_paths_are_portable_data_not_file_reads",
-        "tests/verification_profile/test_selection.py#test_manifest_paths_and_cover_sets_are_unique"
+        "tests/verification_profile/test_selection.py#test_manifest_paths_and_cover_sets_are_unique",
+        "tests/verification_profile/test_encoding_objects.py#test_schema_view_composites_and_event_matrix"
       ],
       "gap": "Manifest 唯一嵌套 header，拒绝扁平重复身份、绝对路径、反斜杠、drive 路径和 NUL；文件路径升序唯一。不进行文件系统读取，允许相对父路径作为清单数据。"
     },
@@ -1994,9 +1995,10 @@
         "tests/verification_profile/test_encoding_objects.py#test_every_declared_node_rejects_its_changes",
         "tests/verification_profile/test_encoding_objects.py#test_unfrozen_wire_forms_fail_closed_in_both_directions",
         "tests/verification_profile/test_encoding_objects.py#test_typed_schema_view_round_trips",
-        "tests/verification_profile/test_encoding_objects.py#test_type_evidence_is_separate_from_invalid_input"
+        "tests/verification_profile/test_encoding_objects.py#test_type_evidence_is_separate_from_invalid_input",
+        "tests/verification_profile/test_encoding_objects.py#test_schema_view_composites_and_event_matrix"
       ],
-      "gap": "已在 11 类 B1 对象的有限样例上对照规范 CBOR 字节、Schema View 的类型解释与 JSON 数据值。不透明载荷只核对无损保存。`EventFrontierSnapshot` 的 `EventSubjectRef`、带 claim 的 Profile、`SlotDecl.value_type`、参数块字段（含 Direct `predicate_signature`）及未列入 §3.2.1 固定表的 import 尚无冻结线上表示，全域往返性质归 #213。"
+      "gap": "已对照 11 类 B1 对象、事件主体与记录、结构化日志绑定的快照、槽位声明、模板和 VerifiedClaimSpec 的有限样例。不透明载荷只核对无损保存。带 claim 的完整 Profile 仍未支持。参数块字段（含 Direct `predicate_signature`）及未列入 §3.2.1 固定表的 import 尚无冻结线上表示，全域往返性质归 #213。"
     },
     {
       "id": "SV-119",
@@ -2029,7 +2031,8 @@
         "tools/verification_profile/selection.py#check_event_subject"
       ],
       "tests": [
-        "tests/verification_profile/test_selection.py#test_event_subject_matrix_all_kinds"
+        "tests/verification_profile/test_selection.py#test_event_subject_matrix_all_kinds",
+        "tests/verification_profile/test_encoding_objects.py#test_schema_view_composites_and_event_matrix"
       ],
       "gap": "完整十类 event kind→subject 封闭矩阵，subject 必填、类型正确且无未知字段；此 helper 不认证日志或替代 snapshot 版本检查。"
     },

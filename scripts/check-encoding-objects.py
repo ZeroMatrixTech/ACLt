@@ -170,13 +170,13 @@ def container_cases():
 def object_fixtures():
     fixtures = {}
     for row in rows_of('commitment-bindings'):
-        if row['valid'] and row['id'].startswith('wire-') and row['id'][5:] in o.OBJECTS:
+        if row['valid'] and row['id'].startswith('wire-') and row['id'][5:] in o.B1_OBJECTS:
             fixtures[row['id'][5:]] = c.decode(bytes.fromhex(row['cbor_hex']))['payload']['object']
     row = next(x for x in rows_of('creation-bindings') if x['id'] == 'optional-I')
     fixtures['ReceiptIntent'] = c.decode(bytes.fromhex(row['cbor_hex']))['transcript']['input']['intent']
     row = next(x for x in rows_of('profile-references') if x['id'] == 'baseline-phase-r3')
     fixtures['VerificationProfile'] = c.decode(bytes.fromhex(row['cbor_hex']))['envelope']['object']
-    assert fixtures.keys() == o.OBJECTS.keys(), 'one fixture per object'
+    assert fixtures.keys() == o.B1_OBJECTS.keys(), 'one fixture per object'
     return fixtures
 
 
@@ -260,7 +260,7 @@ def mutations(value, schema, classes=CHANGES):
 
 
 def required_fields(kind):
-    return o.TYPES[o.OBJECTS[kind]]['fields']
+    return o.TYPES[o.B1_OBJECTS[kind]]['fields']
 
 
 def view_cases(kind, view):
@@ -272,7 +272,7 @@ def view_cases(kind, view):
     for key in required_fields(kind):
         yield f'missing-{key}', json.dumps({k: v for k, v in view.items() if k != key})
     # The first declared scalar of each representation is given in a second spelling.
-    schema = o.OBJECTS[kind]
+    schema = o.B1_OBJECTS[kind]
     native = c.decode(o.from_view(kind, view))
     seen = set()
     for path, scalar in nodes(native, schema):
@@ -305,7 +305,7 @@ def object_cases():
         yield dict(id=f'{kind}-raw', rule='SV-118', mode='object-' + kind, input=raw.hex(), valid=True, view=view)
         yield dict(id=f'{kind}-view', rule='SV-118', mode='view-object-' + kind, input=json.dumps(view), valid=True,
                    view=view, cbor_hex=raw.hex())
-        for name, rule, path, changed in mutations(value, o.OBJECTS[kind]):
+        for name, rule, path, changed in mutations(value, o.B1_OBJECTS[kind]):
             yield dict(id=f'{kind}-{name}-{path}', first=(kind, name), rule=rule, mode='object-' + kind,
                        input=c.encode(changed).hex(), valid=False, view=None)
         for key in required_fields(kind):
@@ -546,7 +546,7 @@ def tg8_cases():
 
     objects = [r for r in json.loads(VECTORS.read_text())['vectors']
                if r['valid'] and r['mode'].startswith('object-')]
-    assert {row['mode'][7:] for row in objects} == set(o.OBJECTS)
+    assert {row['mode'][7:] for row in objects} == set(o.B1_OBJECTS)
     for row in objects:
         # Change member order and whitespace without changing any JSON data.
         view = row['view']
@@ -571,9 +571,14 @@ def tg8_cases():
             yield 'view-object-VerificationProfile', json.dumps({'verification_method': method}), 'unsupported'
     for mode, source in [('view-', '"10"'), ('object-', 'a0'), ('view-object-', '{}')]:
         yield mode, source, 'missing'
-    for mode, source in [('view-unregistered', '"10"'), ('object-EventFrontierSnapshot', 'a0'),
-                         ('view-object-EventFrontierSnapshot', '{}')]:
+    for mode, source in [('view-unregistered', '"10"'), ('object-MethodParameters', 'a0'),
+                         ('view-object-MethodParameters', '{}')]:
         yield mode, source, 'unsupported'
+    # These now have declared views. Empty maps are invalid.
+    yield 'object-ClaimTemplate', 'a0', 'invalid'
+    yield 'view-object-ClaimTemplate', '{}', 'invalid'
+    yield 'object-EventFrontierSnapshot', 'a0', 'invalid'
+    yield 'view-object-EventFrontierSnapshot', '{}', 'invalid'
     for mode, source in [('view-object-VerificationProfile', '{"verification_method":"UNKNOWN"}'),
                          ('view-bool', '1'), ('view-uint', '"01"'), ('view-rational', '["2","4"]'),
                          ('view-version-range', '{"min_inclusive":[],"min_inclusive":["1","0","0"]}'),

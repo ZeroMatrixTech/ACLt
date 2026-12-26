@@ -76,13 +76,26 @@ fn reference(v:&V)->R<()> {fields(v,&["id","version","digest"])?;tid(get(v,"id")
 pub(crate) fn domain(tag:&str,raw:&[u8])->Vec<u8>{let mut x=vec![tag.len()as u8];x.extend(tag.as_bytes());x.extend(raw);sha256::hash(&x)}
 fn content(v:&V)->R<V>{let h=get(v,"header")?;Ok(map(vec![("schema_version",get(h,"schema_version")?.clone()),("encoding_profile_id",get(h,"encoding_profile_id")?.clone()),("normative_text",get(v,"normative_text")?.clone()),("slot_decls",get(v,"slot_decls")?.clone())]))}
 fn template_hash(v:&V)->R<Vec<u8>>{Ok(domain("ACLt/P0-1/ClaimTemplate/1",&encode(&content(v)?)?))}
+fn slot_value_type(v: &V) -> R<()> {
+    if let V::S(name) = v {
+        return need(["OBJECT_REF", "DIGEST", "VERSION", "REF"].contains(&name.as_str()), "slot type");
+    }
+    fields(v, &["enum"])?;
+    let members = arr(get(v, "enum")?)?;
+    need(!members.is_empty(), "empty slot enum")?;
+    let mut seen = std::collections::BTreeSet::new();
+    for member in members {
+        need(seen.insert(txt(member)?), "duplicate slot enum member")?;
+    }
+    Ok(())
+}
+
 fn template(v:&V)->R<()> {
  fields(v,&["header","normative_text","slot_decls","translations"])?;let h=get(v,"header")?;
  fields(h,&["schema_version","encoding_profile_id","id","version","digest"])?;
  need(integer(get(h,"schema_version")?)?==1,"schema version")?;need(txt(get(h,"encoding_profile_id")?)?==ENC,"encoding version")?;tid(get(h,"id")?)?;semver(get(h,"version")?)?;dig(get(h,"digest")?)?;txt(get(v,"normative_text")?)?;
  for row in arr(get(v,"slot_decls")?)? {fields(row,&["slot","decl"])?;need(!txt(get(row,"slot")?)?.is_empty(),"empty slot")?;let d=get(row,"decl")?;fields(d,&["kind","value_type","source"])?;
- let k=txt(get(d,"kind")?)?;let t=txt(get(d,"value_type")?)?;let src=txt(get(d,"source")?)?;
- need(["OBJECT_REF","DIGEST","VERSION","REF"].contains(&t),"slot type")?;
+ let k=txt(get(d,"kind")?)?;slot_value_type(get(d,"value_type")?)?;let src=txt(get(d,"source")?)?;
  need((k=="STATIC"&&src=="PROFILE")||(k=="RUNTIME"&&["RECEIPT","EVIDENCE_CHAIN","SNAPSHOT"].contains(&src)),"slot kind/source")?;}
  ordered(get(v,"slot_decls")?,"slot")?;
  for row in arr(get(v,"translations")?)? {fields(row,&["lang","text"])?;need(!txt(get(row,"lang")?)?.is_empty(),"lang")?;txt(get(row,"text")?)?;}
@@ -107,7 +120,7 @@ fn schema_fields(kind:&str)->Option<Vec<(&str,&str)>> {Some(match kind {
  "header"=>vec![("schema_version","uint"),("encoding_profile_id","text"),("id","text"),("version","semver"),("digest","digest")],
  "reference"=>vec![("id","text"),("version","semver"),("digest","digest")],
  "slot"=>vec![("slot","text"),("decl","decl")],
- "decl"=>vec![("kind","text"),("value_type","text"),("source","text")],
+ "decl"=>vec![("kind","text"),("value_type","slot-value-type"),("source","text")],
  "translation"=>vec![("lang","text"),("text","text")],
  "binding"=>vec![("slot_id","text"),("value","external")],
  "external"=>vec![("schema_ref","reference"),("canonical_bytes","bytes"),("object_digest","digest")],
@@ -117,6 +130,7 @@ fn gcd(mut a:u128,mut b:u128)->u128{while b!=0 {let r=a%b;a=b;b=r;}a}
 fn project(kind:&str,v:&V,reverse:bool)->R<V>{
  if let Some(fs)=schema_fields(kind) {fields(v,&fs.iter().map(|x|x.0).collect::<Vec<_>>())?;let mut out=Vec::new();for(k,t) in fs{out.push((k,project(t,get(v,k)?,reverse)?));}return Ok(map(out));}
  match kind {
+ "slot-value-type"=>{slot_value_type(v)?;Ok(v.clone())},
  "text"=>Ok(s(txt(v)?)),
  "bool"=>{need(matches!(v,V::B(_)),"bool")?;Ok(v.clone())},
  "uint"|"int"=>{let n=if reverse {let st=txt(v)?;need(st.len()<=21,"decimal length")?;let n=st.parse::<i128>().map_err(|_|"decimal")?;need(n.to_string()==st,"decimal canonical")?;n}else{integer(v)?};need(if kind=="uint"{n>=0&&n<=u64::MAX as i128}else{n>=i64::MIN as i128&&n<=i64::MAX as i128},"integer range")?;Ok(if reverse{V::N(n)}else{s(&n.to_string())})},

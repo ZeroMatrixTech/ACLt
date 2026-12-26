@@ -13,7 +13,8 @@ from tools.verification_profile import codec as c, profile as p, registration as
 
 RUST = Path(__file__).parent/'rust'
 TABLE = json.loads((RUST/'object_types.json').read_text())
-OBJECTS = TABLE['objects']
+B1_OBJECTS = TABLE['objects']
+OBJECTS = B1_OBJECTS | TABLE['additional_views']
 PAIR_ARRAYS = TABLE['pair_arrays']
 TYPES = {}
 for _source in [*(json.loads((RUST/(_name+'_types.json')).read_text()) for _name in
@@ -51,6 +52,8 @@ def canonical(value, schema, owner=''):
     if isinstance(schema, str):
         if schema in TYPES:
             canonical(value, TYPES[schema], schema)
+        elif schema == 'slot-value-type':
+            c.slot_value_type(value)
         elif schema not in ('native', 'external-object'):
             c.project(value, c.SCHEMAS[VIEW_KINDS.get(schema, schema)])
     elif 'fields' in schema:
@@ -84,12 +87,30 @@ def inspect_profile(raw):
 
 def project(value, schema, reverse=False, owner=''):
     if isinstance(schema, str):
+        if schema == 'slot-value-type':
+            return c.slot_value_type(value)
+        if schema == 'template':
+            result = c.project(value, c.TEMPLATE, reverse)
+            c.template(result if reverse else value, verify=False)
+            return result
+        if schema == 'Subject':
+            c.need(type(value) is dict, 'event subject map')
+            tag = c.text(value.get('tag'))
+            c.need(tag in TABLE['subject_ids'], 'unknown subject tag')
+            fields = {'tag': 'text', 'id': TABLE['subject_ids'][tag]}
+            if tag == 'OPAQUE_IMPORTED':
+                fields['schema_ref'] = {'import_': STRUCTURED_IMPORT}
+            return project(value, {'fields': fields, 'optional': {}}, reverse)
         if schema in TYPES:
             if schema == 'ReferencesProfile' and type(value) is dict:
                 method = value.get('verification_method')
                 if method in p.METHODS and method != 'REEXEC_AUDIT_ONLY':
                     raise c.UnsupportedSchemaView('unsupported Schema View method')
-            return project(value, TYPES[schema], reverse, schema)
+            result = project(value, TYPES[schema], reverse, schema)
+            if schema == 'Event':
+                c.need(r.SUBJECTS.get(result['event_kind']) == result['subject_ref']['tag'],
+                       'SV-120: event kind/subject tag')
+            return result
         if schema == 'external-object':
             return project(value, EXTERNAL_OBJECT, reverse)
         if schema == 'native':

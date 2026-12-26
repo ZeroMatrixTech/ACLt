@@ -179,6 +179,19 @@ def ordered(rows, key):
     keys = [encode(r[key]) for r in rows]
     need(all((a < b for a, b in zip(keys, keys[1:]))), 'pair-array order/duplicate')
 
+def slot_value_type(value):
+    # §5.1. Text enum members are data. Preserve their order in both directions.
+    if type(value) is str:
+        need(value in ('OBJECT_REF', 'DIGEST', 'VERSION', 'REF'), 'unknown slot type')
+        return value
+    fields(value, ['enum'])
+    members = value['enum']
+    need(type(members) is list and members, 'nonempty slot enum array')
+    checked = [text(member) for member in members]
+    need(len(set(checked)) == len(checked), 'duplicate slot enum member')
+    return {'enum': checked}
+
+
 def template(v, verify=True):
     fields(v, ['header', 'normative_text', 'slot_decls', 'translations'])
     h = v['header']
@@ -197,7 +210,7 @@ def template(v, verify=True):
         d = row['decl']
         fields(d, ['kind', 'value_type', 'source'])
         need(d['kind'] in ('STATIC', 'RUNTIME'), 'slot kind')
-        need(d['value_type'] in ('OBJECT_REF', 'DIGEST', 'VERSION', 'REF'), 'unsupported slot type')
+        slot_value_type(d['value_type'])
         need(d['source'] in (('PROFILE',) if d['kind'] == 'STATIC' else ('RECEIPT', 'EVIDENCE_CHAIN', 'SNAPSHOT')), 'slot source')
     ordered(v['slot_decls'], 'slot')
     for row in v['translations']:
@@ -259,7 +272,7 @@ def verify_chain(v):
     need(digest_consistency(v['rendered_claim_digest'] == claim_digest(v['claim_input'])), 'DISABLED: claim digest consistency')
 HEADER = {'schema_version': 'uint', 'encoding_profile_id': 'text', 'id': 'text', 'version': 'semver', 'digest': 'digest'}
 REF = {'id': 'text', 'version': 'semver', 'digest': 'digest'}
-DECL = {'kind': 'text', 'value_type': 'text', 'source': 'text'}
+DECL = {'kind': 'text', 'value_type': 'slot-value-type', 'source': 'text'}
 TEMPLATE = {'header': HEADER, 'normative_text': 'text', 'slot_decls': [{'slot': 'text', 'decl': DECL}], 'translations': [{'lang': 'text', 'text': 'text'}]}
 EXTERNAL = {'schema_ref': REF, 'canonical_bytes': 'bytes', 'object_digest': 'digest'}
 CLAIM = ('tuple', REF, [{'slot_id': 'text', 'value': EXTERNAL}])
@@ -290,6 +303,8 @@ def project(v, s, reverse=False):
         if s == 'digest':
             digest_bytes(v)
         return v if reverse else v.hex()
+    if s == 'slot-value-type':
+        return slot_value_type(v)
     if s == 'text':
         return text(v)
     if s == 'bool':

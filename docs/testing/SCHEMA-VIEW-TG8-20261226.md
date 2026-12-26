@@ -2,6 +2,8 @@
 
 本次按[维护者在 #213 的五条裁定](https://github.com/ZeroMatrixTech/ACLt/issues/213#issuecomment-8079998588)修订[规范 §17.5B、SV-118、VPR-49 和 VPCV-AW](../03-protocol/verification-profile-schema.md)。SV-118 仍为 `PARTIAL`。[B1 报告](PROFILE-ENCODING-B1-20261225.md)和原始向量保持原样。
 
+> 本文记录首轮结果。后续四项编码裁定、新增对象和最新请求数见[组合与边界](SCHEMA-VIEW-TG8-COMPOSITES-20261226.md)。
+
 ## 支持域与结果
 
 现有实现使用调用方选定的类型名、对象目录及递归字段声明。调用方可以从已知上下文取得类型名。对象无需新增类型字段，成功响应格式和 wire key 均未改变。两种实现均不从 JSON 字符串外观推断类型。
