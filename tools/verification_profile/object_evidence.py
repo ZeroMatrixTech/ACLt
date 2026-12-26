@@ -76,6 +76,23 @@ class ObjectEvidence:
                 content = c.project(row['content_hex'], 'bytes', True)
             self.observed[reference_key(row['reference'])].append((index, content))
 
+    def expected_binding(self, profile, path):
+        """Return the independent expectation only. Presence of an object is a separate check."""
+        scope = profile['profile_id'], tuple(profile['profile_version']), profile['verification_method']
+        entries = self.expected.get(scope, {}).get(path, [])
+        keys = {(key, owner) for key, owner, _ in entries}
+        if len(keys) != 1:
+            return None
+        key, owner = keys.pop()
+        match = ASSUMPTION.match(path)
+        if match:
+            source = profile['assumption_references']
+            index = match[1]
+            if len(index) > len(str(len(source))) or int(index) >= len(source) or source[int(index)]['assumption_id'] != owner:
+                return None
+        contents = {content for _, _, content in entries if content is not None}
+        return key, contents.pop() if len(contents) == 1 else None
+
     def inspect_profile(self, profile, declarations, resolution, parameters, lookup_aliases):
         scope = profile['profile_id'], tuple(profile['profile_version']), profile['verification_method']
         bindings = self.expected.get(scope, {})

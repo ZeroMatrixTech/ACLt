@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.verification_profile import codec as c, commitments, object_codec as o, profile as p, registration as reg
 from tools.verification_profile.object_evidence import ObjectEvidence
+from tools.verification_profile.authorization_evidence import AuthorizationEvidence
 from tools.verification_profile.external_schema import (
     ExternalSchemas, check_measurements, compare_bound, declared_imports, validator_risk_record,
 )
@@ -71,11 +72,13 @@ def parameter_evidence(profile, context, parameters):
     return evidence
 
 
-def report(raw, registration=False, rules=None, usage=None, objects=None):
+def report(raw, registration=False, rules=None, usage=None, objects=None, authorization=None):
     """A diagnostic, with no combined validity or admission verdict."""
     observations = check_measurements(usage, observations=True) if usage is not None else {}
     result = dict(round_trip='NOT_RUN', registration='NOT_RUN' if registration else 'NO_CONTEXT',
                   external_semantics='NOT_VERIFIED')
+    if authorization is not None:
+        result['new_authorization'] = dict(status='NOT_RUN', authorization_granted=False)
     lookup_aliases = rules.lookup_aliases if rules is not None else set()
     if objects is not None or lookup_aliases:
         result['object_resolution'] = dict(status='NOT_RUN', fields={})
@@ -145,6 +148,8 @@ def report(raw, registration=False, rules=None, usage=None, objects=None):
             result['registration'] = 'PASS'
         except c.CodecError as error:
             result.update(registration='REJECT', registration_error=str(error))
+    if authorization is not None:
+        result['new_authorization'] = authorization.inspect(envelope, result, objects)
     return result
 
 
@@ -182,6 +187,10 @@ def main():
     parser.add_argument('--observed-objects', type=Path, help='objects supplied for this comparison')
     parser.add_argument('--object-file', action='append', default=[], metavar='KEY=FILE',
                         help='raw object bytes for a named observation, repeatable')
+    parser.add_argument('--authorization-context', type=Path, help='independently selected new-use context (JSON)')
+    parser.add_argument('--assurance-profile', type=Path, help='caller-selected MainnetAssuranceProfile CBOR')
+    parser.add_argument('--registry-snapshot', type=Path, help='independent RegistrySnapshot CBOR')
+    parser.add_argument('--external-records', type=Path, help='records for this specific registration and use (JSON)')
     args = parser.parse_args()
     if args.compare_registration and args.profile:
         parser.error('--compare-registration requires --registration or --example')
@@ -208,7 +217,19 @@ def main():
                 args.observed_objects.read_text(encoding='utf-8') if args.observed_objects else '[]', files)
         except (OSError, UnicodeError, c.CodecError) as error:
             parser.error(f'invalid object evidence: {error}')
-    result = report(raw, args.profile is None, rules, usage, objects)
+    authorization = None
+    if args.authorization_context:
+        try:
+            authorization = AuthorizationEvidence(
+                args.authorization_context.read_text(encoding='utf-8'),
+                args.assurance_profile.read_bytes() if args.assurance_profile else None,
+                args.registry_snapshot.read_bytes() if args.registry_snapshot else None,
+                args.external_records.read_text(encoding='utf-8') if args.external_records else '{}')
+        except (OSError, UnicodeError, c.CodecError) as error:
+            parser.error(f'invalid authorization evidence: {error}')
+    elif args.assurance_profile or args.registry_snapshot or args.external_records:
+        parser.error('authorization inputs require --authorization-context')
+    result = report(raw, args.profile is None, rules, usage, objects, authorization)
     if args.compare_registration:
         result['proof_comparison'] = compare_proof_references(raw, args.compare_registration.read_bytes())
     print(json.dumps(result, indent=2, sort_keys=True))

@@ -1046,7 +1046,10 @@
         "tools/verification_profile/object_codec.py#profile_import_check",
         "tools/verification_profile/external_schema.py#compare_bound",
         "tools/verification_profile/object_evidence.py#reference_key",
-        "tools/verification_profile/object_evidence.py#inspect_profile"
+        "tools/verification_profile/object_evidence.py#inspect_profile",
+        "tools/verification_profile/authorization_evidence.py#registry_view",
+        "tools/verification_profile/authorization_evidence.py#component_check",
+        "tools/verification_profile/authorization_evidence.py#check_record"
       ],
       "tests": [
         "tests/verification_profile/test_codec.py#test_claim_transitive_binding",
@@ -1059,9 +1062,12 @@
         "tests/verification_profile/test_external_schema.py#test_resource_measurement_is_local_to_field_and_context",
         "tests/verification_profile/test_object_evidence.py#test_controlled_substitution_of_both_copies",
         "tests/verification_profile/test_object_evidence.py#test_evidence_and_schema_versions_and_issuer_are_independent",
-        "tests/verification_profile/test_object_evidence.py#test_all_direct_reference_positions_with_explicit_test_locators"
+        "tests/verification_profile/test_object_evidence.py#test_all_direct_reference_positions_with_explicit_test_locators",
+        "tests/verification_profile/test_authorization_evidence.py#test_existing_disabled_map_is_not_admission",
+        "tests/verification_profile/test_authorization_evidence.py#test_explicit_map_role_selectors",
+        "tests/verification_profile/test_authorization_evidence.py#test_registration_is_not_a_grant"
       ],
-      "gap": "模板及 audit R3 外部载荷的结构化版本引用已有局部绑定；其他运行对象、外部组件授权和官方 import 全集仍缺。 R9 的 ClusterMappingRef 使用封闭 {id,digest} 与 ClusterMappingID，拒绝 Version 与跨 ID 域；其他引用全集仍未闭合。 Direct v2 接口声明按 §7.1 固定，未核实实际函数。§3.2.1 已区分 ResourceBounds 的四种用途，R7 至 R9 的指定入口共用一份导入定义检查载体，显式单项上界可按同条件的用量比较。Profile v2 的 15 种不透明引用与标识符要求非空，7 种固定 ID 与另外 11 种独立选择的 ID 已分列，NativeValue 仅用于 R8 测试。测试锁不提供生产对象或实际用量依据。独立预期与观测可在声明的范围内核对引用及完整对象字节，未验证实际来源、身份或使用授权。"
+      "gap": "模板及 audit R3 外部载荷的结构化版本引用已有局部绑定；其他运行对象、外部组件授权和官方 import 全集仍缺。 R9 的 ClusterMappingRef 使用封闭 {id,digest} 与 ClusterMappingID，拒绝 Version 与跨 ID 域；其他引用全集仍未闭合。 Direct v2 接口声明按 §7.1 固定，未核实实际函数。§3.2.1 已区分 ResourceBounds 的四种用途，R7 至 R9 的指定入口共用一份导入定义检查载体，显式单项上界可按同条件的用量比较。Profile v2 的 15 种不透明引用与标识符要求非空，7 种固定 ID 与另外 11 种独立选择的 ID 已分列，NativeValue 仅用于 R8 测试。测试锁不提供生产对象或实际用量依据。独立预期与观测可在声明的范围内核对引用及完整对象字节，未验证实际来源、身份或使用授权。§3.6.1 的只读核对已区分 MAP 角色、组件注册与用途授权记录，尚无正式来源、最终性或新授权签发。"
     },
     {
       "id": "SV-63",
