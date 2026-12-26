@@ -1,0 +1,13 @@
+batch checks
+miss ('add', ('add', 1, 1), ('add', ('add', 1, 1), ('add', 1, 1))) floor 6 5 downstream -15 split fee 14
+literal shapes [('Capacity', 5258), ('Carry', 1380), ('CheckBoth', 703), ('CheckEdge', 546), ('CheckSingle', 1380), ('OneMore', 1380), ('SmallTail', 182), ('sources', 2629)]
+order matched (3, 2, False)
+order matched (3, 2, True)
+order matched (4, 3, False)
+order matched (4, 2, True)
+order matched (2, 0, False)
+unchanged 1 plain-small 10
+unchanged 32 plain-small 10
+unchanged 64 whole 617
+unchanged 100 whole 1258
+unchanged 113 whole 815
