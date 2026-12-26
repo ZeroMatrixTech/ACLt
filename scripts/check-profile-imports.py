@@ -124,6 +124,93 @@ def runtime_cases():
             yield 'all-references', key, mode, data, 'PASS'
 
 
+def proof_inputs():
+    """Only R8 supplies a template. Only claim-guard supplies concrete values."""
+    r8 = runpy.run_path(str(ROOT / 'scripts/check-commitment-bindings.py'))
+    r9 = runpy.run_path(str(ROOT / 'scripts/check-runtime-bindings.py'))
+    for op in ('registration', 'claim-guard'):
+        base, lock = r8['fixture'](op, 'PROOF_VERIFIED')
+        yield op, 'commitments:' + lock.hex(), base, 'payload'
+    base, lock, contract = r9['fixture']('ROUND_TRANSITION_NO_SNAPSHOT', 'PROOF_VERIFIED')
+    yield 'runtime', 'runtime-bindings:' + lock.hex() + ':' + contract.hex(), base, 'envelope'
+
+
+def proof_cases():
+    """Mutate independently supplied copies, including coordinated substitutions."""
+    for op, mode, base, key in proof_inputs():
+        yield 'proof-original', op, mode, base, 'PASS'
+        for field, slot in STATIC.items():
+            label = op + '/' + field
+            alias = PARAMETERS['PROOF_VERIFIED'][field]
+            changes = {'field': 'SV-44', 'static': 'SV-44', 'aligned': 'PASS',
+                       'integer': 'REJECT', 'missing-import': 'REJECT'}
+            if op == 'claim-guard':
+                changes.update(concrete='SV-35', stale='SV-35')
+            for change, expected in changes.items():
+                data = copy.deepcopy(base)
+                q = data[key]
+                profile = q['profile']
+                spec = profile['verified_claim_spec']
+                wrapped = next(x['value'] for x in spec['static_bindings'] if x['slot'] == slot)
+                value = 1 if change == 'integer' else b'other-reference'
+                if change in ('field', 'aligned', 'integer', 'stale'):
+                    profile['method_parameters'][field] = value
+                if change in ('static', 'aligned', 'integer', 'stale'):
+                    wrapped['canonical_bytes'] = c.encode(value)
+                if change == 'missing-import':
+                    ref, doc = schema_rows(data, alias)
+                    data['schema_documents'].remove(doc)
+                    entries = data['schema_lock']['entries']
+                    entries.remove(next(row for row in entries if row['ref'] is ref))
+                if op == 'claim-guard' and change in ('concrete', 'aligned', 'integer'):
+                    actual = q['claim_binding']['concrete_bindings']
+                    next(x['value'] for x in actual if x['slot_id'] == slot)['canonical_bytes'] = c.encode(value)
+                yield 'proof-' + change, label, mode, data, expected
+
+            # Keep the native payload identical, changing only its declared schema.
+            for other in STATIC:
+                data = copy.deepcopy(base)
+                q = data[key]
+                spec = q['profile']['verified_claim_spec']
+                wrapper = next(x['value'] for x in spec['static_bindings'] if x['slot'] == slot)
+                ref, _ = schema_rows(data, PARAMETERS['PROOF_VERIFIED'][other])
+                wrapper['schema_ref'] = ref
+                if op == 'claim-guard':
+                    actual = q['claim_binding']['concrete_bindings']
+                    next(x['value'] for x in actual if x['slot_id'] == slot)['schema_ref'] = ref
+                yield 'proof-schema', label + '/' + other, mode, data, 'PASS' if field == other else 'SV-44'
+
+        data = copy.deepcopy(base)
+        _, doc = schema_rows(data, 'NativeValue')
+        doc['content'] = c.encode(dict(c.decode(doc['content']), representation='OPAQUE_BSTR'))
+        yield 'proof-false-adapter', op, mode, data, 'SV-44'
+
+        for slot in (*STATIC.values(), 'output_ref', 'proof_ref'):
+            for change in ('drop', 'source', 'type'):
+                data = copy.deepcopy(base)
+                q = data[key]
+                spec = q['profile']['verified_claim_spec']
+                declarations = [spec['binding_schema']]
+                if 'template' in q:
+                    declarations.append(q['template']['slot_decls'])
+                for rows in declarations:
+                    row = next(x for x in rows if x['slot'] == slot)
+                    if change == 'drop':
+                        rows.remove(row)
+                    elif change == 'type':
+                        row['decl']['value_type'] = 'VERSION'
+                    elif slot in STATIC.values():
+                        row['decl'].update(kind='RUNTIME', source='EVIDENCE_CHAIN')
+                    else:
+                        row['decl']['source'] = 'RECEIPT'
+                if change != 'type':
+                    spec['static_bindings'] = [x for x in spec['static_bindings'] if x['slot'] != slot]
+                if op == 'claim-guard' and change == 'drop':
+                    actual = q['claim_binding']['concrete_bindings']
+                    actual.remove(next(x for x in actual if x['slot_id'] == slot))
+                yield 'proof-' + change, op + '/' + slot, mode, data, 'SV-06'
+
+
 def resource_cases():
     """Exercise each shared Profile input with and without a resolvable import."""
     selection = runpy.run_path(str(ROOT / 'scripts/check-selection-assets.py'))
@@ -180,7 +267,7 @@ def resource_cases():
 
 
 def check(binary=None):
-    cases = [*registration_cases(), *runtime_cases(), *resource_cases()]
+    cases = [*registration_cases(), *runtime_cases(), *resource_cases(), *proof_cases()]
     requests = [(mode, c.encode(data).hex()) for _, _, mode, data, _ in cases]
     rust = driver['run_rust'](binary, requests) if binary else None
     counts = Counter()

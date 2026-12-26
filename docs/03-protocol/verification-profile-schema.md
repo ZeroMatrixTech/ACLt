@@ -779,6 +779,10 @@ SlotDecl {
 | `output_ref` | RUNTIME | EVIDENCE_CHAIN | — |
 | `proof_ref` | RUNTIME | EVIDENCE_CHAIN | — |
 
+[维护者裁定（#213）](https://github.com/ZeroMatrixTech/ACLt/issues/213#issuecomment-8081877224)：上述六个槽位为必需项。四个 STATIC 槽位的 `value_type` MUST 为 `REF`，`output_ref` 与 `proof_ref` 的 `value_type` MUST 为 `OBJECT_REF`。模板与绑定声明即使彼此一致，也必须满足本表的槽位、种类与来源要求。
+
+静态值 MUST 使用 §7.2 对应字段的外部 Schema。按表中顺序分别为 `SystemRef`、`ParamsRef`、`BindingRuleRef` 和 `VerifierRef`。R8 测试专用的 `NativeValue` 包装可继续使用，解包后仍须按对应字段的实际类型检查，并按 CS-2 核对冻结值。同步替换且类型一致只说明本次输入内部一致，外部对象身份仍须独立依据。此处未指定这四项外部 Schema 的具体 ID 或内部编码。
+
 #### `CT-REEXEC-CANONICAL`
 
 > 在绑定的 `{rir_digest}`、输入对象 `{input_refs}`、`{rpr_profile_version}` 与等价谓词 `{equivalence_id}` 下，协议按 `{algorithm_id}` 在 `{profile_id}@{profile_version}` 冻结的 \(B,Q,\varepsilon_F\) 与假设集合 `{assumption_set_digest}` 之下，得到候选结果 `{result_digest}` 是被支持的规范结果。

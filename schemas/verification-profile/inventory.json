@@ -95,12 +95,14 @@
       "status": "IMPLEMENTED",
       "requirement": "`binding_schema` 键集合 = 模板槽位集合；`RUNTIME` 槽位不出现在 `static_bindings`（CS-1、CS-3）",
       "implementation": [
-        "tools/verification_profile/commitments.py#check_spec"
+        "tools/verification_profile/commitments.py#check_spec",
+        "tools/verification_profile/commitments.py#check_proof_roles"
       ],
       "tests": [
-        "tests/verification_profile/test_commitments.py#test_binding_schema_and_runtime_static_overlap"
+        "tests/verification_profile/test_commitments.py#test_binding_schema_and_runtime_static_overlap",
+        "tests/verification_profile/test_encoding_objects.py#test_import_context_and_snapshot_controls"
       ],
-      "gap": "模板与 binding_schema 的 slot/decl 按规范 CBOR 字节一致；STATIC 键完整，RUNTIME 不得进入 static_bindings。bool 与整数不能用 Python 相等关系混同。"
+      "gap": "模板与 binding_schema 的 slot/decl 按规范 CBOR 字节一致；STATIC 键完整，RUNTIME 不得进入 static_bindings。bool 与整数不能用 Python 相等关系混同。Proof 核对 §5.2 的六个必需槽位、种类、来源及类型。"
     },
     {
       "id": "SV-07",
@@ -725,12 +727,15 @@
       "status": "IMPLEMENTED",
       "requirement": "`static_bindings` 的每个值与 method parameters 对应字段逐位相同（CS-2）",
       "implementation": [
-        "tools/verification_profile/commitments.py#check_spec"
+        "tools/verification_profile/commitments.py#check_spec",
+        "tools/verification_profile/commitments.py#check_local_bindings",
+        "tools/verification_profile/commitments.py#proof_wrapper"
       ],
       "tests": [
-        "tests/verification_profile/test_commitments.py#test_static_values_are_exact_native_frozen_fields"
+        "tests/verification_profile/test_commitments.py#test_static_values_are_exact_native_frozen_fields",
+        "tests/verification_profile/test_encoding_objects.py#test_proof_wrapper_is_checked_separately_from_static_bytes"
       ],
-      "gap": "Direct/Proof/Bounded 的全部规范 STATIC 对应字段使用显式映射、锁定载荷 schema 和原生 CBOR 字节比较；不是第二份参数权威。"
+      "gap": "Direct/Proof/Bounded 的全部规范 STATIC 对应字段使用显式映射、锁定载荷 schema 和原生 CBOR 字节比较。Proof 按字段检查外部 Schema，R8 测试包装解包后检查字段类型。外部对象身份未核实。"
     },
     {
       "id": "SV-45",

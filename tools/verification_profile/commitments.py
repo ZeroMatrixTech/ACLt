@@ -117,27 +117,77 @@ def range_slots(profile):
     return result
 
 
+def check_proof_roles(schema):
+    """§5.2 requires these six roles even when both input declarations agree."""
+    for slot in (*PROOF_STATIC_SLOTS.values(), 'output_ref', 'proof_ref'):
+        decl = schema.get(slot)
+        static = slot in PROOF_STATIC_SLOTS.values()
+        kind, source = ('STATIC', 'PROFILE') if static else ('RUNTIME', 'EVIDENCE_CHAIN')
+        c.need(decl is not None and (decl['kind'], decl['source']) == (kind, source),
+               'SV-06: missing or misassigned Proof slot: ' + slot)
+        c.need(decl['value_type'] == ('REF' if static else 'OBJECT_REF'),
+               'SV-06: wrong Proof slot type: ' + slot)
+
+
+def proof_wrapper(value, alias, imports):
+    """Classify an already validated ExternalTypedObject by its actual import."""
+    doc = imports.documents[c.encode(c.reference_identity(value['schema_ref']))]
+    if doc['alias'] == alias:
+        return 'FIELD_SCHEMA'
+    if doc['alias'] == 'NativeValue' and doc['representation'] == 'NATIVE_CBOR':
+        return 'TEST_NATIVE'
+    return 'WRONG_SCHEMA'
+
+
+def check_local_bindings(profile, imports):
+    """Profile-local checks also available without a template or registry in Phase B."""
+    spec = profile['verified_claim_spec']
+    typed(spec, 'ClaimSpecR8', imports)
+    method = profile['verification_method']
+    c.need(spec['claim_template_ref']['id'] == TEMPLATES[method], 'SV-05: method/template ID')
+    ordered(spec['binding_schema'], 'slot')
+    ordered(spec['static_bindings'], 'slot')
+    schema = {x['slot']: x['decl'] for x in spec['binding_schema']}
+    if method == 'PROOF_VERIFIED':
+        check_proof_roles(schema)
+
+    for name, decl in schema.items():
+        c.need(name and ((decl['kind'] == 'STATIC' and decl['source'] == 'PROFILE') or
+                         (decl['kind'] == 'RUNTIME' and decl['source'] in ('RECEIPT','EVIDENCE_CHAIN','SNAPSHOT'))),
+               'slot source/kind')
+        if name in range_slots(profile):
+            c.need(decl['kind'] == 'RUNTIME', 'SV-49: version range requires RUNTIME slot')
+    static = {x['slot']: x['value'] for x in spec['static_bindings']}
+    c.need(set(static) == {k for k,v in schema.items() if v['kind'] == 'STATIC'},
+           'SV-06: static keys, missing value or runtime static binding')
+    expected = static_values(profile)
+    for name, value in static.items():
+        native = external_value(value, imports)
+        c.need(name in expected and c.encode(native) == c.encode(expected[name]),
+               'SV-44: STATIC binding differs from frozen field')
+    if method == 'PROOF_VERIFIED':
+        for field, slot in PROOF_STATIC_SLOTS.items():
+            alias = TYPES['ProofParamsR5']['fields'][field]['import_']
+            wrapped = static[slot]
+            c.need(proof_wrapper(wrapped, alias, imports) != 'WRONG_SCHEMA',
+                   'SV-44: wrong external schema for ' + slot)
+            # Even the TEST adapter must contain a value of the field's own type.
+            imports.check(alias, c.decode(wrapped['canonical_bytes']))
+
+
 def check_spec(profile,template,snapshot,imports):
     p.verify_digest(profile);method=common.check_method(profile);object_codec.check_profile(profile)
     if method=='REEXEC_AUDIT_ONLY':
         c.need('verified_claim_spec' not in profile,'SV-30: audit must omit claim')
         return
-    spec=profile['verified_claim_spec'];typed(spec,'ClaimSpecR8',imports)
-    c.need(spec['claim_template_ref']['id']==TEMPLATES[method],'SV-05: method/template ID')
+    check_local_bindings(profile, imports)
+    spec=profile['verified_claim_spec']
     check_digest(template,'ClaimTemplate',imports)
     selection.check_snapshot(snapshot);reference=identity(template)
     c.need(c.reference_identity(spec['claim_template_ref'])==c.reference_identity(reference) and any(x['object_kind']=='CLAIM_TEMPLATE' and all(x[k]==reference[k] for k in reference if k!='digest') and x['state'] in ('REGISTERED','ACTIVE') for x in snapshot['entries']),'SV-48: template identity/state/snapshot')
-    ordered(template['slot_decls'],'slot');ordered(template['translations'],'lang');ordered(spec['binding_schema'],'slot');ordered(spec['static_bindings'],'slot')
-    declared={x['slot']:x['decl'] for x in template['slot_decls']};schema={x['slot']:x['decl'] for x in spec['binding_schema']}
-    c.need(c.encode(declared)==c.encode(schema),'SV-06: template and binding schema differ')
-    for name,decl in schema.items():
-        c.need(name and ((decl['kind']=='STATIC' and decl['source']=='PROFILE') or (decl['kind']=='RUNTIME' and decl['source'] in ('RECEIPT','EVIDENCE_CHAIN','SNAPSHOT'))),'slot source/kind')
-        if name in range_slots(profile):c.need(decl['kind']=='RUNTIME','SV-49: version range requires RUNTIME slot')
-    static={x['slot']:x['value'] for x in spec['static_bindings']}
-    c.need(set(static)=={k for k,v in schema.items() if v['kind']=='STATIC'},'SV-06: static keys, missing value or runtime static binding')
-    expected=static_values(profile)
-    for name,value in static.items():
-        c.need(name in expected and c.encode(external_value(value,imports))==c.encode(expected[name]),'SV-44: STATIC binding differs from frozen field')
+    ordered(template['slot_decls'],'slot');ordered(template['translations'],'lang')
+    c.need(c.encode(template['slot_decls']) == c.encode(spec['binding_schema']),
+           'SV-06: template and binding schema differ')
 
 
 def check_concrete(profile,template,registry,bindings,imports):

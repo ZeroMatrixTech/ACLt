@@ -79,6 +79,7 @@ def parameter_evidence(profile, envelope, parameters):
             if len(matches) == 1:
                 try:
                     native = commitments.external_value(matches[0], imports)
+                    row['static_schema'] = commitments.proof_wrapper(matches[0], alias, imports)
                     row['static_value'] = 'MATCH' if c.encode(native) == c.encode(value) else 'MISMATCH'
                 except c.CodecError:
                     row['static_value'] = 'INVALID_BINDING'
@@ -145,15 +146,42 @@ def report(raw, registration=False):
     return result
 
 
+def compare_proof_references(raw, reference):
+    """Compare two independently supplied R8 inputs. Neither is a trust anchor."""
+    results = [report(source, registration=True) for source in (raw, reference)]
+    comparison = dict(external_identity='NOT_VERIFIED')
+    if any(item['registration'] != 'PASS' or item['round_trip'] != 'PASS' for item in results):
+        return dict(comparison, status='INVALID_INPUT')
+    if any(item['verification_method'] != 'PROOF_VERIFIED' for item in results):
+        return dict(comparison, status='NOT_PROOF')
+    current, other = (c.decode(source)['payload']['profile'] for source in (raw, reference))
+    if any(current[key] != other[key] for key in ('profile_id', 'profile_version')):
+        return dict(comparison, status='DIFFERENT_PROFILE')
+    fields = {}
+    for field in commitments.PROOF_STATIC_SLOTS:
+        path = 'method_parameters.' + field
+        left, right = (item['parameter_evidence'][path] for item in results)
+        same_schema = all(left[key] == right[key] for key in ('schema_id', 'version', 'representation'))
+        same_bytes = current['method_parameters'][field] == other['method_parameters'][field]
+        fields[field] = dict(same_schema_declaration=same_schema, same_reference_bytes=same_bytes)
+    return dict(comparison, status='COMPARED', fields=fields)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument('--profile', type=Path, help='standalone Profile CBOR')
     source.add_argument('--registration', type=Path, help='R8 registration envelope CBOR')
     source.add_argument('--example', choices=p.METHODS, help='published R8 registration fixture')
+    parser.add_argument('--compare-registration', type=Path, help='second R8 envelope for Proof reference comparison')
     args = parser.parse_args()
+    if args.compare_registration and args.profile:
+        parser.error('--compare-registration requires --registration or --example')
     raw = example(args.example) if args.example else (args.profile or args.registration).read_bytes()
-    print(json.dumps(report(raw, args.profile is None), indent=2, sort_keys=True))
+    result = report(raw, args.profile is None)
+    if args.compare_registration:
+        result['proof_comparison'] = compare_proof_references(raw, args.compare_registration.read_bytes())
+    print(json.dumps(result, indent=2, sort_keys=True))
 
 
 if __name__ == '__main__':

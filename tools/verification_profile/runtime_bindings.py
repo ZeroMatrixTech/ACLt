@@ -119,6 +119,8 @@ def inspect(raw,lock_pin,contract_pin):
         c.need(bool(contract['scheme_id']) and bool(contract['allowed_randomness_parameters']),'empty runtime contract')
         e=v['envelope'];snapshot=shape(e,i);profile=e['profile'];p.verify_digest(profile)
         b.common.check_method(profile);b.common.check_assumptions(profile['assumption_references'],i);b.method_rules.check_asset_matrix(profile,i);selection.check_parameter_refs(profile);object_codec.check_profile(profile)
+        if profile['verification_method'] == 'PROOF_VERIFIED':
+            b.check_local_bindings(profile, i)
         reg.check_bundle(e['bundle'],i,'ReferencesBundle');b.check_digest(e['assurance_profile'],'MainnetAssuranceProfile',i)
         before=e['payload']['transition']['prior_round_state']['round_stage'];failure=None
         try:guard(e,snapshot,contract,i)

@@ -123,6 +123,7 @@ class EncodingObjectTests(unittest.TestCase):
                 slot = checks['STATIC'].get(path.split('.')[-1])
                 if slot:
                     self.assertEqual((row['slot'], row['static_value']), (slot, 'MATCH'))
+                    self.assertEqual(row['static_schema'], 'TEST_NATIVE')
         raw = diagnostic['example']('PROOF_VERIFIED')
         data = c.decode(raw)
         data['payload']['profile']['method_parameters']['public_params_ref'] = b'changed'
@@ -155,6 +156,52 @@ class EncodingObjectTests(unittest.TestCase):
             self.assertEqual(counts['bounds-' + case + '/REJECT'], 16)
         self.assertEqual(counts['bounds-bool-version/REJECT'], 4)
         self.assertEqual(counts['bounds-duplicate/REJECT'], 4)
+        self.assertEqual(counts['proof-aligned/PASS'], 12)
+        self.assertEqual(counts['proof-drop/SV-06'], 18)
+        self.assertEqual(counts['proof-source/SV-06'], 18)
+        self.assertEqual(counts['proof-type/SV-06'], 18)
+        self.assertEqual(counts['proof-schema/PASS'], 12)
+        self.assertEqual(counts['proof-schema/SV-44'], 36)
+        self.assertEqual(counts['proof-false-adapter/SV-44'], 3)
+        self.assertEqual(counts['proof-stale/SV-35'], 4)
+        self.assertEqual(counts['proof-field/SV-44'], 12)
+
+    def test_proof_reference_comparison_keeps_type_and_content_separate(self):
+        diagnostic = runpy.run_path(str(ROOT / 'scripts/report-profile-view.py'))
+        checks = runpy.run_path(str(ROOT / 'scripts/check-profile-imports.py'))
+        compare = diagnostic['compare_proof_references']
+        original = diagnostic['example']('PROOF_VERIFIED')
+        self.assertEqual(compare(original, b'')['status'], 'INVALID_INPUT')
+        self.assertEqual(compare(original, diagnostic['example']('DIRECT_VERIFIED'))['status'], 'NOT_PROOF')
+        data = c.decode(original)
+        data['payload']['profile']['profile_id'] = 'acl.vp.stats.alternate'
+        self.assertEqual(compare(c.encode(data), original)['status'], 'DIFFERENT_PROFILE')
+        for action, label, _, data, _ in checks['registration_cases']():
+            method, _, field = label.partition('/')
+            if method != 'PROOF_VERIFIED' or field not in checks['STATIC'] or action not in ('both-static', 'rename'):
+                continue
+            with self.subTest(field=field, action=action):
+                result = compare(c.encode(data), original)
+                self.assertEqual(result['status'], 'COMPARED')
+                self.assertEqual(result['external_identity'], 'NOT_VERIFIED')
+                self.assertEqual(set(result['fields']), set(checks['STATIC']))
+                for name, row in result['fields'].items():
+                    self.assertEqual(row['same_schema_declaration'], field != name or action != 'rename')
+                    self.assertEqual(row['same_reference_bytes'], field != name or action != 'both-static')
+
+    def test_proof_wrapper_is_checked_separately_from_static_bytes(self):
+        diagnostic = runpy.run_path(str(ROOT / 'scripts/report-profile-view.py'))
+        checks = runpy.run_path(str(ROOT / 'scripts/check-profile-imports.py'))
+        data = c.decode(diagnostic['example']('PROOF_VERIFIED'))
+        spec = data['payload']['profile']['verified_claim_spec']
+        value = next(x['value'] for x in spec['static_bindings'] if x['slot'] == 'verifier_ref')
+        for alias, wrapper, expected in [('VerifierRef', 'FIELD_SCHEMA', 'PASS'),
+                                         ('SystemRef', 'WRONG_SCHEMA', 'REJECT')]:
+            value['schema_ref'] = checks['schema_rows'](data, alias)[0]
+            result = diagnostic['report'](c.encode(data), registration=True)
+            row = result['parameter_evidence']['method_parameters.verifier_ref']
+            self.assertEqual((result['round_trip'], result['registration']), ('PASS', expected))
+            self.assertEqual((row['static_value'], row['static_schema']), ('MATCH', wrapper))
 
     def test_resource_roles_never_derive_budget_from_opaque_bytes(self):
         diagnostic = runpy.run_path(str(ROOT / 'scripts/report-profile-view.py'))

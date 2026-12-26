@@ -201,6 +201,11 @@ impl Imports {
         }
     }
 
+    pub(super) fn schema_document(&self, reference: &V) -> R<&V> {
+        self.documents.get(&encode(&reference_identity(reference)?)?)
+            .ok_or_else(|| "external payload schema not in lock".into())
+    }
+
     pub(super) fn native_schema(&self) -> Option<&V> {
         self.aliases.get("NativeValue")
     }
@@ -210,7 +215,7 @@ impl Imports {
         fields(value, &["schema_ref", "canonical_bytes", "object_digest"])?;
         let reference = get(value, "schema_ref")?;
         self.check("ExternalVersionedObjectRef", reference)?;
-        let document = self.documents.get(&encode(&reference_identity(reference)?)?).ok_or("external payload schema not in lock")?;
+        let document = self.schema_document(reference)?;
         let raw = bytes(get(value, "canonical_bytes")?)?;
         let payload = decode(raw)?;
         Self::payload(&payload, txt(get(document, "representation")?)?)?;
