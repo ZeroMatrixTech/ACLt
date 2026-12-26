@@ -1,0 +1,60 @@
+rejected case index check visited billed_before_rejection
+cross_group global probe 5 81
+cross_group global cardinality 7 130
+cross_group group probe 5 69
+cross_group group cardinality 7 126
+same_group global probe 5 81
+same_group global cardinality 7 112
+same_group group probe 5 69
+same_group group cardinality 7 108
+leaf_leaf global probe 3 32
+leaf_leaf global cardinality 3 55
+leaf_leaf group probe 3 27
+leaf_leaf group cardinality 3 53
+leaf_op global probe 5 81
+leaf_op global cardinality 5 93
+leaf_op group probe 5 69
+leaf_op group cardinality 5 90
+ancestor global probe 4 40
+ancestor global cardinality 7 130
+ancestor group probe 4 34
+ancestor group cardinality 7 126
+reused_node global probe 5 81
+reused_node global cardinality 7 112
+reused_node group probe 5 69
+reused_node group cardinality 7 108
+bool global probe 1 2
+bool global cardinality 1 2
+bool group probe 1 2
+bool group cardinality 1 2
+mixed duplicate pairs 2211 rejected in all 4 modes
+N index check acc baseline search run rewrite plan adopt full
+100 global probe 3003600 3600 1503 2700 34 2 -864 639
+{'visit': 67, 'position_type': 67, 'position_probe': 201, 'position_reserve': 201, 'metadata': 167, 'key': 234, 'insert': 130, 'positions': 201, 'groups': 138, 'position_count': 2, 'position_estimate': 16, 'estimate': 36, 'region': 17, 'score': 17, 'select': 9}
+100 global cardinality 3003600 3600 1104 2700 34 2 -864 240
+{'visit': 67, 'position_type': 67, 'metadata': 167, 'key': 234, 'insert': 130, 'positions': 201, 'groups': 138, 'size': 2, 'position_count': 3, 'position_estimate': 16, 'estimate': 36, 'region': 17, 'score': 17, 'select': 9}
+100 group probe 3003600 3600 1268 2700 34 2 -864 404
+{'visit': 67, 'position_type': 67, 'position_probe': 201, 'position_set': 134, 'metadata': 167, 'key': 234, 'insert': 130, 'groups': 171, 'size': 2, 'position_estimate': 16, 'estimate': 36, 'region': 17, 'score': 17, 'select': 9}
+100 group cardinality 3003600 3600 1070 2700 34 2 -864 206
+{'visit': 67, 'position_type': 67, 'position_set': 134, 'metadata': 167, 'key': 234, 'insert': 130, 'groups': 171, 'size': 2, 'position_count': 3, 'position_estimate': 16, 'estimate': 36, 'region': 17, 'score': 17, 'select': 9}
+122 global probe 5339208 4392 1503 3294 34 2 -1062 441
+122 global cardinality 5339208 4392 1104 3294 34 2 -1062 42
+122 group probe 5339208 4392 1268 3294 34 2 -1062 206
+122 group cardinality 5339208 4392 1070 3294 34 2 -1062 8
+123 global probe 5467268 4428 1503 3321 34 2 -1071 432
+123 global cardinality 5467268 4428 1104 3321 34 2 -1071 33
+123 group probe 5467268 4428 1268 3321 34 2 -1071 197
+123 group cardinality 5467268 4428 1070 3321 34 2 -1071 -1
+126 global probe 5863704 4536 1503 3402 34 2 -1098 405
+126 global cardinality 5863704 4536 1104 3402 34 2 -1098 6
+126 group probe 5863704 4536 1268 3402 34 2 -1098 170
+126 group cardinality 5863704 4536 1070 3402 34 2 -1098 -28
+127 global probe 5999988 4572 1503 3429 34 2 -1107 396
+127 global cardinality 5999988 4572 1104 3429 34 2 -1107 -3
+127 group probe 5999988 4572 1268 3429 34 2 -1107 161
+127 group cardinality 5999988 4572 1070 3429 34 2 -1107 -37
+paired seed 20261226 samples 20000 adopted 1649 paid_any 0
+search global probe 10335421
+search global cardinality 8445697
+search group probe 9188082
+search group cardinality 8273220
