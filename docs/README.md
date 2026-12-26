@@ -339,6 +339,7 @@ v0.5 是当前 ProtocolVersion 语义基线，V1 是建立在其上的首个 Con
 - [TG-8 MAP 发布权限、单次轮换与撤销](testing/SCHEMA-VIEW-TG8-MAP-PUBLICATION-20261226.md)。
 - [TG-8 MAP 日志事件与撤销清单对照](testing/SCHEMA-VIEW-TG8-MAP-LOG-20261226.md)。
 - [TG-8 已确认 MAP 事件的写入与恢复](testing/SCHEMA-VIEW-TG8-MAP-PROJECTION-20261226.md)。
+- [正式状态转换入口的接入设计与离线对照](02-architecture/transition-entry.md)。
 - [TG-8：四种 Profile 的编码往返与注册检查](testing/SCHEMA-VIEW-TG8-METHODS-20261226.md)。
 - [TG-8：事件、槽位类型和路径顺序的跨实现对照](testing/SCHEMA-VIEW-TG8-COMPOSITES-20261226.md)。
 - [TG-8：Schema View 类型依据与有限往返核对](testing/SCHEMA-VIEW-TG8-20261226.md)。

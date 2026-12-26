@@ -1718,9 +1718,13 @@
         "tests/verification_profile/test_map_projection.py#test_confirmed_revocation_applies_despite_new_use_rejection",
         "tests/verification_profile/test_map_projection.py#test_interrupted_process_and_lost_ack",
         "tests/verification_profile/test_map_projection.py#test_no_write_without_authority_or_finality",
-        "tests/verification_profile/test_map_projection.py#test_corruption_stops_replay_rebuild_preserves_old_file"
+        "tests/verification_profile/test_map_projection.py#test_corruption_stops_replay_rebuild_preserves_old_file",
+        "tests/formal_migration/test_transition_entry.py#test_inventory_and_effects",
+        "tests/formal_migration/test_transition_entry.py#test_before_deadline_late_confirmation",
+        "tests/formal_migration/test_transition_entry.py#test_terminal_coverage_then_settlement_lost_reply",
+        "tests/formal_migration/test_transition_entry.py#test_underfunded_activation_is_still_a_write"
       ],
-      "gap": "不计入 P0-1B Type A。§3.6.4 仅在本地隔离库验证已确认 MAP 事件的写入、撤销、重试、恢复与前缀对账。FM 非主网路径未接入 MAP 最终确认。正式后端、生产写入权限、未记录转换和恢复对账仍待核查。"
+      "gap": "不计入 P0-1B Type A。§3.6.4 仅在本地隔离库验证已确认 MAP 事件的写入、撤销、重试、恢复与前缀对账。协议 §14.1 已有入口设计和离线对照。FM 非主网路径未接入 MAP 最终确认。正式后端、生产写入权限、未记录转换和恢复对账仍待核查。"
     },
     {
       "id": "SV-101",
