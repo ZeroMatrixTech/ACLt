@@ -1,0 +1,11 @@
+folded destinations
+batch holdout
+first 1500000 count 5000 hits 50 plain=4386497 starts=923 setup=1855 emit=523 slots=44 peak=7 stack=317682 fetch=236394 test=14209 hit=2359 kind_exit=0 move=0 fee=39262 reject=25375 after=-145334 pair=-95899 tape=-104217 strict=-104217 combined=-104170 wide=-104169
+first 1505000 count 5000 hits 50 plain=3023333 starts=594 setup=1838 emit=515 slots=44 peak=7 stack=317826 fetch=241154 test=10981 hit=1783 kind_exit=1347 move=0 fee=19111 reject=14441 after=-21756 pair=15539 tape=-807 strict=9433 combined=41 wide=461
+first 1510000 count 5000 hits 50 plain=6040151 starts=719 setup=2427 emit=1099 slots=92 peak=9 stack=544860 fetch=395846 test=16856 hit=2834 kind_exit=0 move=0 fee=44478 reject=31240 after=-151335 pair=-95107 tape=-104430 strict=-104430 combined=-104383 wide=-104382
+first 1515000 count 5000 hits 50 plain=3902117 starts=713 setup=2422 emit=1099 slots=92 peak=9 stack=547074 fetch=402662 test=17568 hit=2835 kind_exit=0 move=0 fee=30757 reject=19501 after=-58528 pair=-10902 tape=-25349 strict=-20349 combined=460 wide=-25303
+batch new
+first 1600000 count 5000 hits 50 plain=4419893 starts=896 setup=1855 emit=523 slots=44 peak=7 stack=323730 fetch=240416 test=14234 hit=2427 kind_exit=0 move=0 fee=38860 reject=25250 after=-147221 pair=-97972 tape=-106506 strict=-106506 combined=-106459 wide=-106458
+first 1605000 count 5000 hits 50 plain=3026438 starts=589 setup=1838 emit=515 slots=44 peak=7 stack=318636 fetch=241854 test=10992 hit=1822 kind_exit=1328 move=0 fee=19142 reject=14505 after=-21637 pair=15724 tape=-657 strict=9555 combined=41 wide=461
+first 1610000 count 5000 hits 50 plain=6052295 starts=697 setup=2427 emit=1099 slots=92 peak=9 stack=546858 fetch=397158 test=17364 hit=2839 kind_exit=0 move=0 fee=44439 reject=31369 after=-150349 pair=-94123 tape=-103483 strict=-103483 combined=-103436 wide=-103435
+first 1615000 count 5000 hits 50 plain=3918056 starts=670 setup=2422 emit=1099 slots=92 peak=9 stack=551232 fetch=405446 test=17730 hit=2894 kind_exit=0 move=0 fee=30822 reject=20150 after=-56863 pair=-9115 tape=-23619 strict=-18619 combined=460 wide=-23573
