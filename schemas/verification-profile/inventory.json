@@ -1742,9 +1742,17 @@
         "tests/formal_migration/test_rebuild_entry.py#test_registered_pending_reconciles_before_activation",
         "tests/formal_migration/test_rebuild_entry.py#test_atomic_takeover_and_late_old_dispatch",
         "tests/formal_migration/test_rebuild_entry.py#test_matched_historical_stores_are_not_current_evidence",
-        "tests/formal_migration/test_rebuild_entry.py#test_interrupted_rebuild_and_lost_enable_reply"
+        "tests/formal_migration/test_rebuild_entry.py#test_interrupted_rebuild_and_lost_enable_reply",
+        "tests/formal_migration/test_retention_entry.py#test_one_copy_survives_local_rollback",
+        "tests/formal_migration/test_retention_entry.py#test_both_copies_precede_local_commit",
+        "tests/formal_migration/test_retention_entry.py#test_delivery_rechecks_after_local_commit",
+        "tests/formal_migration/test_retention_entry.py#test_conflict_blocks_repair_and_takeover",
+        "tests/formal_migration/test_retention_entry.py#test_joint_rollback_requires_independent_current_inventory",
+        "tests/formal_migration/test_retention_entry.py#test_gap_is_filled_only_in_new_files",
+        "tests/formal_migration/test_retention_entry.py#test_two_matching_but_wrong_copies_do_not_win",
+        "tests/formal_migration/test_retention_entry.py#test_terminal_delivery_rechecks_retention"
       ],
-      "gap": "不计入 P0-1B Type A。§3.6.4 仅在本地隔离库验证已确认 MAP 事件的写入、撤销、重试、恢复与前缀对账。协议 §14.1 已有入口设计和离线对照。§14.2 仅在有序测试日志上对照提案排除、在途覆盖和提交时复核。§14.3 仅对照单 Receipt 入口的登记前排除与进程中断恢复。§14.4 仅在单一测试后端重建入口投影并核对一次接管。FM 非主网路径未接入 MAP 最终确认。正式后端、生产写入权限、未记录转换和恢复对账仍待核查。"
+      "gap": "不计入 P0-1B Type A。§3.6.4 仅在本地隔离库验证已确认 MAP 事件的写入、撤销、重试、恢复与前缀对账。协议 §14.1 已有入口设计和离线对照。§14.2 仅在有序测试日志上对照提案排除、在途覆盖和提交时复核。§14.3 仅对照单 Receipt 入口的登记前排除与进程中断恢复。§14.4 仅在单一测试后端重建入口投影并核对一次接管。§14.5 仅用本机两处留存和独立测试输入对照暂存失败、缺项、冲突与共同回退。FM 非主网路径未接入 MAP 最终确认。正式后端、生产写入权限、未记录转换和恢复对账仍待核查。"
     },
     {
       "id": "SV-101",

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Offline trial only. One serialized test backend, explicit routes and trusted final writes."""
-from contextlib import closing, contextmanager
+from contextlib import ExitStack, closing, contextmanager
 from dataclasses import dataclass
 import os
 from pathlib import Path
@@ -40,6 +40,7 @@ class _Replay:
             resources[receipt] = {(name, item) for name in ('slots', 'funds') for item in labels(route[name])}
         self.related = {r: {other for other in resources if resources[other] & resources[r]} for r in resources}
         self.records = []
+        self.retention = None
         self.active_entry = b''  # original test entry, then None while retired
 
         self.pre_exclusions = set()
@@ -87,13 +88,20 @@ class _Replay:
     def apply(self, pos, row):
         op, receipt = row['op'], row['receipt']
         c.need(receipt in self.routes, 'unknown receipt')
-        if op == 'RETIRE_ENTRY':
+        if op == 'RETENTION':
+            c.need(pos == 1 and len(self.routes) == 1 and type(row['layout']) is bytes,
+                   'retention must be configured at the start')
+            self.retention = row['layout']
+        elif op == 'RETIRE_ENTRY':
             c.need(len(self.routes) == 1 and self.active_entry == b'', 'original entry not active')
             self.active_entry = None
         elif op == 'ENABLE_ENTRY':
             c.need(self.active_entry is None and row['through'] == pos - 1
                    and type(row['entry']) is bytes and row['entry']
                    and len(self.proposals) == len(self.outcomes), 'invalid entry handover')
+            if self.retention is not None:
+                c.need(type(row['layout']) is bytes, 'missing successor layout')
+                self.retention = row['layout']
             self.active_entry = row['entry']
         elif op == 'PRE_EXCLUDED':
             # Backend fixture only. An absent request has no registration position.
@@ -237,6 +245,22 @@ class OrderedLog:
             yield state, append
             db.commit()
 
+    def configure_retention(self, layout):
+        with self._transaction() as (state, append):
+            append(dict(op='RETENTION', receipt=next(iter(state.routes)), layout=layout))
+
+    @contextmanager
+    def _dispatch(self, entry, archive, row):
+        # Keep the retained copies locked through the actual ordered commit.
+        with ExitStack() as locks, self._transaction() as (state, append):
+            state.require_entry(entry)
+            c.need(getattr(archive, 'layout', None) == state.retention, 'wrong retention layout')
+            if state.retention is not None:
+                _, rows = locks.enter_context(archive.locked(archive.origin))
+                g = row['generation'] if row['op'] == 'REGISTER' else c.decode(row['binding'])['generation']
+                c.need(0 < c.uint(g) <= len(rows) and rows[g-1] == c.encode(row), 'not retained')
+            yield state, append
+
     def retire_original(self):
         """Backend fixture for a single takeover. Dispositions of old proposals remain possible."""
         with self._transaction() as (state, append):
@@ -244,11 +268,10 @@ class OrderedLog:
             if state.active_entry is not None:
                 append(dict(op='RETIRE_ENTRY', receipt=next(iter(state.routes))))
 
-    def register(self, receipt, writer, key, generation, request, at, *, entry=b''):
+    def register(self, receipt, writer, key, generation, request, at, *, entry=b'', archive=None):
         row = dict(op='REGISTER', receipt=receipt, writer=writer, key=key, generation=generation,
                    request=request, at=at)
-        with self._transaction() as (state, append):
-            state.require_entry(entry)
+        with self._dispatch(entry, archive, row) as (state, append):
             last = state.latest.get((receipt, key))
             if last and c.encode(state.proposals[last]) == c.encode(row):
                 pos = last
@@ -307,15 +330,16 @@ class OrderedLog:
         with self._transaction() as (state, _):
             return state.coverage(receipt, phase, through, expected, binding)
 
-    def commit(self, ticket, *, entry=b''):
+    def commit(self, ticket, *, entry=b'', archive=None):
         """Recompute the scoped cut inside the same transaction that records the test boundary."""
-        with self._transaction() as (state, append):
-            state.require_entry(entry)
-            data = c.decode(ticket)
-            receipt, phase = data['receipt'], data['phase']
+        data = c.decode(ticket)
+        receipt, phase = data['receipt'], data['phase']
+        row = dict(op='BOUNDARY', receipt=receipt, phase=phase, through=data['through'],
+                   binding=data['binding'], ticket=ticket)
+        with self._dispatch(entry, archive, row) as (state, append):
             old = state.committed.get((receipt, phase))
             if old:
                 c.need(old['ticket'] == ticket, 'different boundary')
                 return 'REPLAY'
-            append(dict(op='BOUNDARY', receipt=receipt, phase=phase, through=data['through'], binding=data['binding'], ticket=ticket))
+            append(row)
             return 'COMMITTED'

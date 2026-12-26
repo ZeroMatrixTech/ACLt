@@ -145,11 +145,41 @@ class RecoveryTrial:
                'unmatched FM position')
         return intents, facts, events
 
+    def _retained(self, db, log, *, restore=False):
+        layout = getattr(self.archive, 'layout', None)
+        if log.retention is not None or layout is not None:
+            # A replacement may reconcile before takeover, but cannot dispatch.
+            candidate = (restore and log.active_entry is None and self._entry(db)
+                         and getattr(self.archive, 'original_layout', None) == log.retention)
+            c.need(log.retention is not None and (layout == log.retention or candidate),
+                   'wrong retention layout')
+            if not self._entry(db):
+                c.need(self.archive.owner == str(self.path), 'wrong original entry')
+        if self.archive is None:
+            return
+        local = tuple(row[0] for row in db.execute('SELECT proposal FROM intents ORDER BY generation'))
+        if log.retention is not None and restore:
+            rows = self.archive.observed(self.origin)
+        else:
+            with self.archive.locked(self.origin) as (_, rows):
+                pass
+        c.need(rows[:len(local)] == local, 'retention prefix conflict')
+        if len(rows) == len(local):
+            return
+        c.need(restore and len(rows) == len(local)+1, 'reconcile retained proposal')
+        # Import only an uncommitted intent. _check validates the binding before commit.
+        n = len(rows)
+        c.need(db.execute('SELECT staged,done FROM projection').fetchall() == [(n-1, n-1)],
+               'unexpected local generation')
+        db.execute('INSERT INTO intents VALUES(?,?,NULL)', (n, rows[-1]))
+        db.execute('UPDATE projection SET staged=?', (n,))
+
     def submit(self, reference, request, now, writer, key):
         """One explicit new request. An ambiguous dispatch must be reconciled, never auto-retried."""
         with self._locked() as (db, log):
             entry = self._entry(db)
             log.require_entry(entry)
+            self._retained(db, log)
             intents, _, events = self._check(db, log, reference)
             c.need(not intents or intents[-1][2] is not None, 'reconcile outstanding proposal')
             c.need(request['body']['receipt'].hex() == self.receipt, 'wrong receipt')
@@ -180,17 +210,19 @@ class RecoveryTrial:
                    [(c.encode(log.records), generation)], 'incomplete staging')
             if self.archive is not None:
                 self.archive.record(self.origin, generation, c.encode(row))
+                self.hook('RETAINED')
         self.hook('STAGED')
         if op in PHASES:
-            token = self.backend.commit(checked.ticket, entry=entry)
+            token = self.backend.commit(checked.ticket, entry=entry, archive=self.archive)
         else:
-            token = self.backend.register(self.receipt, writer, key, generation, bound, when, entry=entry)
+            token = self.backend.register(self.receipt, writer, key, generation, bound, when, entry=entry, archive=self.archive)
         self.hook('DISPATCHED')
         return token
 
     def recover(self, reference):
         """Read the selected journal and FM trace. Publish no new permission or payment."""
         with self._locked() as (db, log):
+            self._retained(db, log, restore=True)
             intents, facts, events = self._check(db, log, reference)
             pending = len(facts) != len(intents)
             new = bool(facts and intents[len(facts)-1][2] is None)

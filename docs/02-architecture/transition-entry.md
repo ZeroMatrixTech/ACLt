@@ -79,6 +79,10 @@ flowchart TD
 
 [协议 §14.4](../03-protocol/protocol-spec.md#144-本地库损坏或丢失后的状态重建)要求分开核对重建和启用。[单后端试验](../testing/SCHEMA-VIEW-TG8-ENTRY-REBUILD-20261226.md)先在新库重放独立确认的记录。读历史事实要带位置。若原入口的提案覆盖不明，或仍有未决项，保留只读并继续对账。后端停用旧入口后，仍允许处理已有提案的最终结果。切换时在后端事务内重新核对当前依据、旧入口的独立留存记录和候选库。重建本身不签发新的执行权或付款权。
 
+### 2.5 留存已提交而本地事务未提交
+
+[协议 §14.5](../03-protocol/protocol-spec.md#145-提案留存与覆盖核对)要求保留原代次。[双位置试验](../testing/SCHEMA-VIEW-TG8-ENTRY-RETENTION-20261226.md)在实际登记和提交终态或结算前再次核对两份留存。重启后发现留存领先时，只把相应提案恢复为待对账项。缺项按独立依据补到新文件，冲突停止。旧入口停用后，候选库可先对账。恢复写入仍须在后端接管事务内复核选定位置、当前依据和每代处理结果。
+
 ## 3. 现有接口如何迁移
 
 对照 [S2 归约与写入](../../tools/formal_migration/s2.py)、[S3 转换](../../tools/formal_migration/s3_authority.py)、[执行入口](../../tools/formal_migration/s2_worker.py)和[结算](../../tools/formal_migration/s3_settlement.py)。表中 16 个名称用于定位现有代码。正式接口不直接复用测试线上的类型或信任根。

@@ -55,6 +55,7 @@ class Evidence:
     events: tuple
     state: bytes
     inventory: tuple | None = None
+    layout: bytes | None = None
 
     def check(self, entry, log, reference):
         c.need(self.origin == entry.origin, 'wrong reconstruction scope')
@@ -108,6 +109,10 @@ def activate(entry, reference, evidence, archive, *, current=None, hook=lambda p
             else:
                 c.need(log.active_entry == instance and len(log.records) == through + 1
                        and c.decode(log.records[-1])['op'] == 'ENABLE_ENTRY', 'not retired or already replaced')
+            if log.retention is not None:
+                c.need(evidence.layout == getattr(archive, 'layout', None) and evidence.layout,
+                       'wrong approved layout')
+                c.need(log.retention in (archive.original_layout, archive.layout), 'different original layout')
             _, rows = locks.enter_context(archive.locked(entry.origin))
             c.need(rows == evidence.inventory, 'archive changed or incomplete')
             intents, facts, _ = entry._check(db, log, reference)
@@ -121,7 +126,10 @@ def activate(entry, reference, evidence, archive, *, current=None, hook=lambda p
             c.need(callable(current) and current() == evidence, 'no matching current evidence')
             if log.active_entry == instance:
                 return 'REPLAY'
-            append(dict(op='ENABLE_ENTRY', receipt=entry.receipt, through=through, entry=instance))
+            switch = dict(op='ENABLE_ENTRY', receipt=entry.receipt, through=through, entry=instance)
+            if log.retention is not None:
+                switch['layout'] = evidence.layout
+            append(switch)
             hook('BEFORE_ENABLE_COMMIT')
         hook('AFTER_ENABLE_COMMIT')
         return 'ENABLED'
