@@ -95,15 +95,21 @@ impl Imports {
     }
 
     pub(super) fn new_mode(lock: &V, documents: &V, pin: &[u8], references: bool) -> R<Self> {
-        Self::new_inner(lock, documents, pin, references, false)
+        Self::new_inner(lock, documents, Some(pin), references, false)
     }
 
     pub(super) fn new_bindings(lock: &V, documents: &V, pin: &[u8]) -> R<Self> {
-        Self::new_inner(lock, documents, pin, true, true)
+        Self::new_inner(lock, documents, Some(pin), true, true)
     }
 
-    fn new_inner(lock: &V, documents: &V, pin: &[u8], references: bool, native: bool) -> R<Self> {
-        need(pin.len() == 32 && digest_consistency(sha256::hash(&encode(lock)?) == pin), "schema lock pin")?;
+    pub(super) fn for_view(lock: &V, documents: &V) -> R<Self> {
+        Self::new_inner(lock, documents, None, true, true)
+    }
+
+    fn new_inner(lock: &V, documents: &V, pin: Option<&[u8]>, references: bool, native: bool) -> R<Self> {
+        if let Some(pin) = pin {
+            need(pin.len() == 32 && digest_consistency(sha256::hash(&encode(lock)?) == pin), "schema lock pin")?;
+        }
         fields(lock, &["version", "entries"])?;
         need(integer(get(lock, "version")?)? == 1, "schema lock version")?;
         let mut docs = BTreeMap::new();
@@ -131,6 +137,7 @@ impl Imports {
             fields(row, &["alias", "ref"])?;
             let alias = txt(get(row, "alias")?)?;
             let reference = get(row, "ref")?;
+            versioned_ref(reference)?;
             let doc = docs.get(&encode(&reference_identity(reference)?)?).ok_or("unresolved schema document")?;
             need(txt(get(doc, "alias")?)? == alias, "schema alias binding")?;
             let id = txt(get(reference, "id")?)?;
@@ -180,11 +187,13 @@ impl Imports {
         Ok(Self { aliases, documents: docs, references })
     }
 
+    pub(super) fn resolve(&self, alias: &str) -> R<&V> {
+        self.schema_document(self.aliases.get(alias).ok_or("unresolved import")?)
+    }
+
     pub(super) fn check(&self, alias: &str, value: &V) -> R<()> {
-        need(self.aliases.contains_key(alias), "unresolved import")?;
+        let document = self.resolve(alias)?;
         if self.references {
-            let reference = self.aliases.get(alias).ok_or("unresolved import")?;
-            let document = self.documents.get(&encode(&reference_identity(reference)?)?).ok_or("unresolved schema document")?;
             Self::payload(value, txt(get(document, "representation")?)?)
         } else {
             bytes(value)?;

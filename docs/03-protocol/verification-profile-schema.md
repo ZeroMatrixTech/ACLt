@@ -357,6 +357,10 @@ P0-1B 不得从字段名猜测类型。以下标量与容器为本文件所有�
 
 每个 import 记录 `(SchemaID, Version, Digest)` 与对应 schema；lockfile 和 `file_digests` 保留记录，SHA一致性门禁停用。官方主网再由 `MainnetAssuranceProfile` 绑定允许的外部组件注册/日志 contract。`RegistrySnapshot` 只覆盖 §3.5 的 UVP 语义注册对象，MUST NOT 为了容纳外部 schema 或工程组件而扩张 `RegistryObjectKind`。未知版本 fail closed。尚未由对应 OQ 冻结内部字段的 imported type 在本文件中按**不透明原子值**处理：检查其已声明 schema；摘要字段记录，SHA一致性判定停用，未声明子字段按不透明值处理。
 
+**外部 Schema 的解析依据（#213）。** 调用方独立提供可用的解析规则。按 Schema ID 和完整版本精确选择规则，并核对字段别名与载体是否相容。明确冲突时 MUST 拒绝。依据不足与实现未支持须分别报告，不得自动回退到其他版本。输入自带的声明不能单独证明来源或授权。检查结果须注明实际覆盖的类型与范围。
+
+**字节串中的内层对象。** 保留原始 CBOR 和 §17.5B 的外层十六进制视图。只有外部定义明确规定字节串内另含一层规范 CBOR 及其类型时，才按该类型另行解码并检查内部结构。外部定义要求的检查失败时，MUST NOT 以外层保存或往返成功宣称符合该定义。
+
 **Profile v2 的资源上界（#213）。** 下列四个位置共用外部类型 `ResourceBounds`。同一份 Schema 锁内 MUST 使用同一份外部定义。字段位置决定约束对象，各处可取不同的值。
 
 | 位置 | 约束对象 |

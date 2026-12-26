@@ -7,6 +7,7 @@ mod fm_policy;
 mod profile;
 mod registration;
 mod object_codec;
+mod external_schema;
 mod method_rules;
 mod creation;
 mod selection;
@@ -182,6 +183,7 @@ fn run(line:&str)->R<V>{
  if let Some(pin)=mode.strip_prefix("phase-r3:"){return registration::run_references(input,pin);}
  if let Some(pin)=mode.strip_prefix("phase-r:"){return registration::run(input,pin);}
  if ["profile-digest","profile-decision","audit-profile"].contains(&mode){return profile::run(mode,input);}
+ if let Some(rules)=mode.strip_prefix("external-schema:"){return external_schema::run(rules,input);}
  if mode=="profile-l2"{return object_codec::run_profile(input);}
  if let Some(kind)=mode.strip_prefix("view-object-"){return object_codec::run_object(kind,input,true);}
  if let Some(kind)=mode.strip_prefix("object-"){return object_codec::run_object(kind,input,false);}

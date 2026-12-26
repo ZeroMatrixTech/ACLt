@@ -332,6 +332,7 @@ v0.5 是当前 ProtocolVersion 语义基线，V1 是建立在其上的首个 Con
 - [TG-8：Direct 接口声明与外部参数依据](testing/SCHEMA-VIEW-TG8-IMPORTS-20261226.md)。
 - [TG-8 资源上界的类型与计量依据](testing/SCHEMA-VIEW-TG8-BOUNDS-20261226.md)。
 - [TG-8 Proof 模板、静态引用与跨输入比较](testing/SCHEMA-VIEW-TG8-PROOF-20261226.md)。
+- [TG-8 外部 Schema 的解析依据与内层 CBOR](testing/SCHEMA-VIEW-TG8-EXTERNAL-20261226.md)。
 - [TG-8：四种 Profile 的编码往返与注册检查](testing/SCHEMA-VIEW-TG8-METHODS-20261226.md)。
 - [TG-8：事件、槽位类型和路径顺序的跨实现对照](testing/SCHEMA-VIEW-TG8-COMPOSITES-20261226.md)。
 - [TG-8：Schema View 类型依据与有限往返核对](testing/SCHEMA-VIEW-TG8-20261226.md)。

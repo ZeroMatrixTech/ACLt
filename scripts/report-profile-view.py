@@ -9,6 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.verification_profile import codec as c, commitments, object_codec as o, profile as p, registration as reg
+from tools.verification_profile.external_schema import ExternalSchemas, declared_imports
 
 
 BOUND_ROLES = {
@@ -26,32 +27,22 @@ def example(method):
     return bytes.fromhex(row['cbor_hex'])
 
 
-def opaque_parameters(value, schema, path):
-    """Report imports actually present in the selected Profile blocks."""
-    if isinstance(schema, str):
-        if schema in o.TYPES:
-            yield from opaque_parameters(value, o.TYPES[schema], path)
-    elif 'import_' in schema:
-        if schema['import_'] != o.STRUCTURED_IMPORT:
-            yield path, (schema['import_'], value)
-    elif 'fields' in schema:
-        fields = schema['fields'] | schema['optional']
-        for key, child in value.items():
-            yield from opaque_parameters(child, fields[key], path + '.' + key)
-    elif 'array' in schema or 'set' in schema:
-        for i, item in enumerate(value):
-            yield from opaque_parameters(item, schema.get('array', schema.get('set')), f'{path}[{i}]')
-
-
-def parameter_evidence(profile, envelope, parameters):
-    """Distinguish a declared ID, an available import, and a checked static value."""
+def import_context(envelope):
     imports = None
     status = 'NO_CONTEXT'
     if envelope is not None:
         try:
             imports = commitments.Imports(envelope['schema_lock'], envelope['schema_documents'], None)
+        except c.UnsupportedSchemaView:
+            status = 'UNSUPPORTED_CONTEXT'
         except (c.CodecError, KeyError, TypeError, IndexError):
             status = 'INVALID_CONTEXT'
+    return imports, status
+
+
+def parameter_evidence(profile, context, parameters):
+    """Distinguish a declared ID, an available import, and a checked static value."""
+    imports, status = context
     proof = profile['verification_method'] == 'PROOF_VERIFIED'
     evidence = {}
     for path, (alias, value) in parameters.items():
@@ -62,9 +53,8 @@ def parameter_evidence(profile, envelope, parameters):
         if alias not in imports.refs:
             row['carrier'] = 'MISSING_ALIAS'
             continue
-        ref = imports.refs[alias]
-        doc = imports.documents[c.encode(c.reference_identity(ref))]
-        row.update(schema_id=ref['id'], version=ref['version'], representation=doc['representation'])
+        doc = imports.resolve(alias)
+        row.update(schema_id=doc['id'], version=doc['version'], representation=doc['representation'])
         try:
             imports.check(alias, value)
             row['carrier'] = 'PASS'
@@ -86,10 +76,12 @@ def parameter_evidence(profile, envelope, parameters):
     return evidence
 
 
-def report(raw, registration=False):
+def report(raw, registration=False, rules=None):
     """A diagnostic, with no combined validity or admission verdict."""
     result = dict(round_trip='NOT_RUN', registration='NOT_RUN' if registration else 'NO_CONTEXT',
                   external_semantics='NOT_VERIFIED')
+    if rules is not None:
+        result['schema_resolution'] = dict(status='NOT_RUN', fields={})
     try:
         value = c.decode(raw)
         envelope = value if registration else None
@@ -118,13 +110,17 @@ def report(raw, registration=False):
         restored = o.from_view_json('VerificationProfile', json.dumps(view))
         result['round_trip'] = 'PASS' if restored == original else 'BYTE_MISMATCH'
         result['verification_method'] = value['verification_method']
-        fields = o.profile_view_schema(value, False)['fields']
-        parameters = {path: item for key in ('method_parameters', 'safety_parameters', 'liveness_parameters')
-                      if key in value for path, item in opaque_parameters(value[key], fields[key], key)}
-        other_bounds = {path: item for key in ('contract_tuple_constraints', 'result_equivalence')
-                        for path, item in opaque_parameters(value[key], fields[key], key)
-                        if item[0] == 'ResourceBounds'}
-        evidence = parameter_evidence(value, envelope, parameters | other_bounds)
+        declarations = dict(declared_imports(value, o.profile_view_schema(value, False), ''))
+        context = import_context(envelope)
+        if rules is not None:
+            imports, status = context
+            result['schema_resolution'] = (rules.inspect_profile(value, imports) if imports is not None
+                                           else dict(status=status, fields={}))
+        parameters = {path: item for path, item in declarations.items()
+                      if path.startswith(('method_parameters.', 'safety_parameters.', 'liveness_parameters.'))
+                      and item[0] not in (None, o.STRUCTURED_IMPORT)}
+        bounds = {path: item for path, item in declarations.items() if item[0] == 'ResourceBounds'}
+        evidence = parameter_evidence(value, context, parameters | bounds)
         result['parameter_evidence'] = {path: evidence[path] for path in parameters}
         # OPAQUE_BSTR supplies no unit, applicability or comparison rule.
         result['resource_bounds'] = {
@@ -174,11 +170,16 @@ def main():
     source.add_argument('--registration', type=Path, help='R8 registration envelope CBOR')
     source.add_argument('--example', choices=p.METHODS, help='published R8 registration fixture')
     parser.add_argument('--compare-registration', type=Path, help='second R8 envelope for Proof reference comparison')
+    parser.add_argument('--schema-rules', type=Path, help='independent JSON import rules for the primary input')
     args = parser.parse_args()
     if args.compare_registration and args.profile:
         parser.error('--compare-registration requires --registration or --example')
     raw = example(args.example) if args.example else (args.profile or args.registration).read_bytes()
-    result = report(raw, args.profile is None)
+    try:
+        rules = ExternalSchemas(args.schema_rules.read_text(encoding='utf-8')) if args.schema_rules else None
+    except (OSError, UnicodeError, c.CodecError) as error:
+        parser.error(f'invalid schema rules: {error}')
+    result = report(raw, args.profile is None, rules)
     if args.compare_registration:
         result['proof_comparison'] = compare_proof_references(raw, args.compare_registration.read_bytes())
     print(json.dumps(result, indent=2, sort_keys=True))
