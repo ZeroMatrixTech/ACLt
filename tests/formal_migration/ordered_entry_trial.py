@@ -1,0 +1,242 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Offline trial only. One serialized test backend, explicit routes and trusted final writes."""
+from contextlib import closing, contextmanager
+from dataclasses import dataclass
+import os
+from pathlib import Path
+import sqlite3
+
+from tools.verification_profile import codec as c
+
+
+def labels(values):
+    c.need(type(values) is list and values and all(c.text(v) for v in values), 'missing scope')
+    c.need(len(set(values)) == len(values), 'duplicate scope label')
+    return frozenset(values)
+
+
+@dataclass(frozen=True)
+class Coverage:
+    status: str
+    missing: tuple
+    pending: tuple
+    effects: tuple
+    ticket: bytes = b''
+
+
+class _Replay:
+    """Derive the required writers from the independent route table, never from observed traffic."""
+    def __init__(self, manifest):
+        c.fields(manifest, ('stream', 'routes'))
+        self.stream = c.text(manifest['stream'])
+        c.need(self.stream and type(manifest['routes']) is dict and manifest['routes'], 'empty stream')
+        self.routes = manifest['routes']
+        self.writers = {}
+        resources = {}
+        for receipt, route in self.routes.items():
+            c.need(c.text(receipt), 'receipt')
+            c.fields(route, ('slots', 'funds', 'writers'))
+            self.writers[receipt] = labels(route['writers'])
+            resources[receipt] = {(name, item) for name in ('slots', 'funds') for item in labels(route[name])}
+        self.related = {r: {other for other in resources if resources[other] & resources[r]} for r in resources}
+        self.proposals = {}
+        self.latest = {}
+        self.outcomes = {}
+        self.seals = {}
+        self.revision = dict.fromkeys(self.routes, 0)
+        self.permissions = dict.fromkeys(self.routes, 0)
+        self.effects = {r: [] for r in self.routes}
+        self.committed = {}
+
+    def required(self, receipt):
+        return set().union(*(self.writers[r] for r in self.related[receipt]))
+
+    def coverage(self, receipt, phase, through, expected, binding):
+        c.uint(through)
+        c.need(phase in ('FINALIZE', 'SETTLE') and receipt in self.routes, 'unknown boundary')
+        c.need((receipt, phase) not in self.committed, 'boundary already committed')
+        if phase == 'SETTLE':
+            c.need((receipt, 'FINALIZE') in self.committed, 'terminal not committed')
+            c.need(through >= self.committed[receipt, 'FINALIZE']['through'], 'boundary rollback')
+        related = self.related[receipt]
+        missing = []
+        for writer in sorted(self.required(receipt)):
+            seal = self.seals.get((receipt, phase, writer))
+            if not seal or seal[0] < through or seal[1] != self.permissions[receipt]:
+                missing.append(writer)
+        pending = tuple(pos for pos, row in self.proposals.items()
+                        if row['receipt'] in related and pos not in self.outcomes)
+        effects = tuple(self.effects[receipt])
+        if missing or pending:
+            return Coverage('WAIT', tuple(missing), pending, effects)
+        if expected != effects:
+            return Coverage('REPLAY_REQUIRED', (), (), effects)
+        ticket = c.encode(dict(stream=self.stream, receipt=receipt, phase=phase, through=through,
+                               revision=self.revision[receipt], effects=list(effects), binding=binding))
+        return Coverage('COVERED', (), (), effects, ticket)
+
+    def apply(self, pos, row):
+        op, receipt = row['op'], row['receipt']
+        c.need(receipt in self.routes, 'unknown receipt')
+        if op == 'REGISTER':
+            writer, at = row['writer'], row['at']
+            c.uint(at)
+            c.uint(row['generation'])
+            c.need(writer in self.writers[receipt], 'writer not authorized')
+            c.need(type(row['request']) is bytes and row['request'] and c.text(row['key']), 'request binding')
+            c.need((receipt, 'FINALIZE') not in self.committed, 'receipt already closed')
+            key = receipt, row['key']
+            last = self.latest.get(key)
+            if last:
+                c.need(self.outcomes.get(last) == 'EXCLUDED', 'unresolved or already applied')
+            prior_generation = self.proposals[last]['generation'] if last else 0
+            c.need(row['generation'] > prior_generation, 'wrong generation')
+            for (target, _, author), (through, _) in self.seals.items():
+                if receipt in self.related[target] and writer == author:
+                    c.need(at > through, 'past writer seal')
+            for (target, _), boundary in self.committed.items():
+                if receipt in self.related[target]:
+                    c.need(at > boundary['through'], 'past committed boundary')
+            self.proposals[pos] = row
+            self.latest[key] = pos
+        elif op in ('APPLIED', 'EXCLUDED'):
+            start = row['start']
+            c.uint(start)
+            proposal = self.proposals.get(start)
+            c.need(proposal and proposal['receipt'] == receipt, 'unknown proposal')
+            c.need(start not in self.outcomes, 'conflicting final outcome')
+            if op == 'APPLIED':
+                c.need(proposal['writer'] in self.writers[receipt], 'writer no longer authorized')
+            self.outcomes[start] = op
+        elif op == 'WRITERS':
+            self.writers[receipt] = labels(row['writers'])
+            for target in self.related[receipt]:
+                self.permissions[target] = pos
+        elif op == 'SEAL':
+            phase, writer, through = row['phase'], row['writer'], row['through']
+            c.uint(through)
+            c.need(phase in ('FINALIZE', 'SETTLE') and writer in self.required(receipt), 'invalid seal')
+            if phase == 'SETTLE':
+                c.need((receipt, 'FINALIZE') in self.committed, 'terminal not committed')
+            key = receipt, phase, writer
+            c.need(key not in self.seals or through >= self.seals[key][0], 'seal rollback')
+            self.seals[key] = through, self.permissions[receipt]
+        elif op == 'BOUNDARY':
+            phase = row['phase']
+            c.need((receipt, phase) not in self.committed, 'boundary already committed')
+            coverage = self.coverage(receipt, phase, row['through'], tuple(self.effects[receipt]), row['binding'])
+            c.need(coverage.status == 'COVERED' and row['ticket'] == coverage.ticket, 'recheck boundary')
+            self.committed[receipt, phase] = row
+        else:
+            raise c.CodecError('unknown event')
+        targets = {receipt} if op == 'SEAL' else self.related[receipt]
+        for target in targets:
+            self.revision[target] = pos
+            if op in ('APPLIED', 'BOUNDARY'):
+                self.effects[target].append(c.encode([pos, self.proposals[row['start']] if op == 'APPLIED'
+                                                      else dict(receipt=receipt, phase=row['phase'], through=row['through'],
+                                                                binding=row['binding'])]))
+
+
+class OrderedLog:
+    """SQLite COMMIT stands for a final test record. No RPC, clock, consensus or live writes."""
+    def __init__(self, path, manifest, *, create=False):
+        self.path = Path(path)
+        self.manifest = c.encode(manifest)
+        _Replay(c.decode(self.manifest))
+        if create:
+            os.close(os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
+            with closing(sqlite3.connect(self.path)) as db:
+                db.execute('CREATE TABLE control(manifest BLOB, last INTEGER)')
+                db.execute('CREATE TABLE journal(pos INTEGER PRIMARY KEY, entry BLOB NOT NULL)')
+                db.execute('INSERT INTO control VALUES(?,0)', (self.manifest,))
+                db.commit()
+
+    @contextmanager
+    def _transaction(self):
+        with closing(sqlite3.connect(self.path.resolve().as_uri() + '?mode=rw', uri=True,
+                                     isolation_level=None)) as db:
+            db.execute('BEGIN IMMEDIATE')
+            state = _Replay(c.decode(self.manifest))
+            rows = db.execute('SELECT pos,entry FROM journal ORDER BY pos').fetchall()
+            c.need(db.execute('SELECT manifest,last FROM control').fetchall() == [(self.manifest, len(rows))],
+                   'different scope or missing log records')
+            for pos, (sequence, raw) in enumerate(rows, 1):
+                c.need(sequence == pos, 'gap in ordered log')
+                state.apply(pos, c.decode(raw))
+
+            def append(row):
+                pos = len(rows) + 1
+                raw = c.encode(row)
+                state.apply(pos, c.decode(raw))
+                db.execute('INSERT INTO journal VALUES(?,?)', (pos, raw))
+                db.execute('UPDATE control SET last=?', (pos,))
+                c.need(db.execute('SELECT entry FROM journal WHERE pos=?', (pos,)).fetchall() == [(raw,)]
+                       and db.execute('SELECT last FROM control').fetchall() == [(pos,)], 'incomplete write')
+                return pos
+
+            yield state, append
+            db.commit()
+
+    def register(self, receipt, writer, key, generation, request, at):
+        row = dict(op='REGISTER', receipt=receipt, writer=writer, key=key, generation=generation,
+                   request=request, at=at)
+        with self._transaction() as (state, append):
+            last = state.latest.get((receipt, key))
+            if last and c.encode(state.proposals[last]) == c.encode(row):
+                pos = last
+            else:
+                pos = append(row)
+            return c.encode(dict(stream=state.stream, position=pos, proposal=row))
+
+    def resolve(self, handle):
+        """Independent read of the outcome, without accepting a client conclusion."""
+        return self._outcome(handle, None)
+
+    def finalize_proposal(self, handle, outcome):
+        """Backend-only fixture for the final disposition, not a requester operation."""
+        c.need(outcome in ('APPLIED', 'EXCLUDED'), 'invalid resolution')
+        return self._outcome(handle, outcome)
+
+    def _outcome(self, handle, outcome):
+        with self._transaction() as (state, append):
+            token = c.decode(handle)
+            pos = token['position']
+            c.uint(pos)
+            record = state.proposals.get(pos)
+            if not record or handle != c.encode(dict(stream=state.stream, position=pos, proposal=record)):
+                c.need(outcome is None, 'wrong proposal binding')
+                return 'UNKNOWN'
+            previous = state.outcomes.get(pos)
+            if outcome is None:
+                return previous or 'PENDING'
+            if previous:
+                c.need(previous == outcome, 'conflicting final outcome')
+                return previous
+            append(dict(op=outcome, receipt=record['receipt'], start=pos))
+            return outcome
+
+    def change_writers(self, receipt, writers):
+        with self._transaction() as (_, append):
+            append(dict(op='WRITERS', receipt=receipt, writers=writers))
+
+    def seal(self, receipt, phase, writer, through):
+        with self._transaction() as (_, append):
+            append(dict(op='SEAL', receipt=receipt, phase=phase, writer=writer, through=through))
+
+    def check(self, receipt, phase, through, expected, binding=b''):
+        c.need(type(binding) is bytes, 'boundary input')
+        with self._transaction() as (state, _):
+            return state.coverage(receipt, phase, through, expected, binding)
+
+    def commit(self, ticket):
+        """Recompute the scoped cut inside the same transaction that records the test boundary."""
+        with self._transaction() as (state, append):
+            data = c.decode(ticket)
+            receipt, phase = data['receipt'], data['phase']
+            old = state.committed.get((receipt, phase))
+            if old:
+                c.need(old['ticket'] == ticket, 'different boundary')
+                return 'REPLAY'
+            append(dict(op='BOUNDARY', receipt=receipt, phase=phase, through=data['through'], binding=data['binding'], ticket=ticket))
+            return 'COMMITTED'

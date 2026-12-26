@@ -40,7 +40,10 @@ class _Pending:
 class EntryTrial:
     """One serialized stream. The fixture controls delivery of confirmed test snapshots."""
 
-    def __init__(self, config, initial):
+    def __init__(self, config, initial, *, backend=None):
+        self._backend = backend
+        self._registration = None
+        self._boundary_ticket = None
         self._config = c.encode(config)
         self._snapshot = c.encode(initial)
         s3.verify_snapshot(c.decode(self._config), c.decode(self._snapshot), initial['checkpoint'])
@@ -122,3 +125,74 @@ class EntryTrial:
                'projection differs from recorded transition')
         self._snapshot, self._pending = raw, None
         return self._view('APPLIED', validated_at=staged.validated_at, observed_at=observed_at)
+
+    # Integration with the ordered test backend. Only opaque, checkpoint-bound requests cross this boundary.
+    def _binding(self, request):
+        base = prefix(c.decode(self._snapshot))
+        return c.encode(dict(base=[list(row) for row in base], request=request))
+
+    def _require_backend(self, log):
+        c.need(log is not None and log is self._backend, 'different test backend')
+
+    def register_pending(self, log, writer, key):
+        self._require_backend(log)
+        p = self._pending
+        c.need(p is not None, 'no proposal')
+        request = c.decode(p.request)
+        c.need(request['op'] not in ('S3_FINALIZE', 'S3_SETTLE'), 'use the boundary entry')
+        if self._registration and self._registration[0] == p.generation:
+            registered = c.decode(self._registration[1])['proposal']
+            c.need((registered['writer'], registered['key']) == (writer, key), 'different registration')
+        handle = log.register(request['body']['receipt'].hex(), writer, key, p.generation,
+                              self._binding(p.request), p.validated_at)
+        self._registration = p.generation, handle
+        return handle
+
+    def exclude_from_log(self, log, writer, key, handle):
+        self._require_backend(log)
+        p = self._pending
+        if p is None:
+            return self._view('NO_CHANGE')
+        row = dict(op='REGISTER', receipt=c.decode(p.request)['body']['receipt'].hex(),
+                   writer=writer, key=key, generation=p.generation, request=self._binding(p.request),
+                   at=p.validated_at)
+        if (self._registration != (p.generation, handle)
+                or c.encode(c.decode(handle)['proposal']) != c.encode(row) or log.resolve(handle) != 'EXCLUDED'):
+            return self._view('WAIT_FOR_RECONCILIATION')
+        return self.exclude(TestExclusion(prefix(c.decode(self._snapshot)), p.generation, p.request))
+
+    def prepare_boundary(self, log, request, now, effects):
+        self._require_backend(log)
+        phase = {'S3_FINALIZE': 'FINALIZE', 'S3_SETTLE': 'SETTLE'}[request['op']]
+        rid = request['body']['receipt']
+        check = log.check(rid.hex(), phase, now, effects, binding=self._binding(c.encode(request)))
+        if check.status != 'COVERED':
+            return self._view(check.status), None
+        evidence = TestClosure(rid, prefix(c.decode(self._snapshot)), now)
+        report = self.propose(request, now, closure=evidence)
+        if report['status'] != 'PENDING':
+            return report, None
+        c.need(now == self._pending.validated_at, 'changed validation time')
+        self._boundary_ticket = check.ticket
+        return report, check.ticket
+
+    def commit_boundary(self, log, ticket, reference, observed_at):
+        # The FM snapshot is a separate reference trace. Do not publish even its
+        # test projection until the journal has atomically rechecked the ticket.
+        import copy
+        self._require_backend(log)
+        c.need(ticket and ticket == self._boundary_ticket, 'different coverage ticket')
+        p = self._pending
+        c.need(p is not None, 'no corresponding proposal')
+        data = c.decode(ticket)
+        request = c.decode(p.request)
+        c.need(request['op'] == 'S3_' + data['phase'] and data['phase'] in ('FINALIZE', 'SETTLE')
+               and data['receipt'] == request['body']['receipt'].hex() and data['through'] == p.validated_at
+               and data['binding'] == self._binding(p.request), 'different boundary request')
+        trial = copy.copy(self)
+        report = trial.reconcile(reference, observed_at=observed_at)
+        if report['status'] != 'APPLIED':
+            return report
+        log.commit(ticket)
+        self._snapshot, self._pending = trial._snapshot, trial._pending
+        return report

@@ -1722,9 +1722,15 @@
         "tests/formal_migration/test_transition_entry.py#test_inventory_and_effects",
         "tests/formal_migration/test_transition_entry.py#test_before_deadline_late_confirmation",
         "tests/formal_migration/test_transition_entry.py#test_terminal_coverage_then_settlement_lost_reply",
-        "tests/formal_migration/test_transition_entry.py#test_underfunded_activation_is_still_a_write"
+        "tests/formal_migration/test_transition_entry.py#test_underfunded_activation_is_still_a_write",
+        "tests/formal_migration/test_ordered_entry.py#test_concurrent_exclusion_and_application",
+        "tests/formal_migration/test_ordered_entry.py#test_cancellation_requires_matching_final_record",
+        "tests/formal_migration/test_ordered_entry.py#test_shared_funds_slots_and_effect_replay",
+        "tests/formal_migration/test_ordered_entry.py#test_incomplete_log_cannot_support_either_claim",
+        "tests/formal_migration/test_ordered_entry.py#test_concurrent_commit_rechecks_at_write_time",
+        "tests/formal_migration/test_ordered_entry.py#test_finalization_and_settlement_use_distinct_cuts"
       ],
-      "gap": "不计入 P0-1B Type A。§3.6.4 仅在本地隔离库验证已确认 MAP 事件的写入、撤销、重试、恢复与前缀对账。协议 §14.1 已有入口设计和离线对照。FM 非主网路径未接入 MAP 最终确认。正式后端、生产写入权限、未记录转换和恢复对账仍待核查。"
+      "gap": "不计入 P0-1B Type A。§3.6.4 仅在本地隔离库验证已确认 MAP 事件的写入、撤销、重试、恢复与前缀对账。协议 §14.1 已有入口设计和离线对照。§14.2 仅在有序测试日志上对照提案排除、在途覆盖和提交时复核。FM 非主网路径未接入 MAP 最终确认。正式后端、生产写入权限、未记录转换和恢复对账仍待核查。"
     },
     {
       "id": "SV-101",
