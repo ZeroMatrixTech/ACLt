@@ -171,14 +171,17 @@ class PublicationEvidence:
             result.update(publisher=actor, registered_at=at)
             scoped = checks['policy_scope'] == checks['history_scope'] == 'MATCH'
             items = result['revocations'] = self.revocations(target, actor, at, scoped)
+            if items:
+                checks['revocation_evidence'] = summarize({i: row['evidence'] for i, row in enumerate(items)})
+            # Operation authority is separate from effects on a proposed use.
+            if self.log is not None:
+                result['operation_evidence'] = summarize(checks)
             for kind, field in [('key', 'key_at_registration'), ('map', 'version_at_evaluation')]:
                 effects = {i: row['effect'] for i, row in enumerate(items) if row['kind'] == kind}
                 coverage = checks['coverage']
                 if not scoped or (kind == 'key' and (actor is None or at is None)):
                     coverage = 'UNVERIFIED'
                 checks[field] = summarize(dict(effects, coverage=coverage))
-            if items:
-                checks['revocation_evidence'] = summarize({i: row['evidence'] for i, row in enumerate(items)})
         except (c.CodecError, KeyError, TypeError, IndexError, RecursionError) as error:
             return dict(result, status='REJECT', reason='INVALID_PUBLICATION_MATERIAL', error=str(error))
         return dict(result, status=summarize(checks))

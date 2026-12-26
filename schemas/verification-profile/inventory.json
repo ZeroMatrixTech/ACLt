@@ -1709,9 +1709,18 @@
       "kind": "B",
       "status": "TYPE_B",
       "requirement": "官方主网实现不得绕过 MAP-6 日志后端写入或用未 finalized 事件改变协议状态；由接口审计、故障恢复和链/透明日志对账承担",
-      "implementation": [],
-      "tests": [],
-      "gap": "不计入 P0-1B Type A；须独立处理其工程义务或延期/作废状态。"
+      "implementation": [
+        "tools/verification_profile/map_projection.py#apply_checkpoint",
+        "tools/verification_profile/map_projection.py#commit_verified",
+        "scripts/replay-map-log.py#main"
+      ],
+      "tests": [
+        "tests/verification_profile/test_map_projection.py#test_confirmed_revocation_applies_despite_new_use_rejection",
+        "tests/verification_profile/test_map_projection.py#test_interrupted_process_and_lost_ack",
+        "tests/verification_profile/test_map_projection.py#test_no_write_without_authority_or_finality",
+        "tests/verification_profile/test_map_projection.py#test_corruption_stops_replay_rebuild_preserves_old_file"
+      ],
+      "gap": "不计入 P0-1B Type A。§3.6.4 仅在本地隔离库验证已确认 MAP 事件的写入、撤销、重试、恢复与前缀对账。FM 非主网路径未接入 MAP 最终确认。正式后端、生产写入权限、未记录转换和恢复对账仍待核查。"
     },
     {
       "id": "SV-101",
