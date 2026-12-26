@@ -7,7 +7,13 @@ registry authorization and the remaining Phase R checks are separate obligations
 from tools.verification_profile import codec as c
 
 TAGS = {1: 'ACLt/P0-1/Profile/1', 2: 'ACLt/P0-1/Profile/2'}
-METHODS = ('DIRECT_VERIFIED', 'PROOF_VERIFIED', 'REEXEC_BOUNDED', 'REEXEC_AUDIT_ONLY')
+PARAM_TYPES = {
+    'DIRECT_VERIFIED': 'DirectParamsR5',
+    'PROOF_VERIFIED': 'ProofParamsR5',
+    'REEXEC_BOUNDED': 'BoundedParamsR5',
+    'REEXEC_AUDIT_ONLY': 'AuditParams',
+}
+METHODS = tuple(PARAM_TYPES)
 CONTENT_FIELDS = (
     'schema_version', 'encoding_profile_id', 'supersedes', 'task_type',
     'contract_tuple_constraints', 'admission_predicate', 'verified_claim_spec',

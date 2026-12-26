@@ -85,6 +85,25 @@ def inspect_profile(raw):
     return result
 
 
+def profile_view_schema(value, reverse):
+    """Select a closed test representation before traversing any Profile field."""
+    c.need(type(value) is dict, 'Profile map')
+    method = c.text(value.get('verification_method'))
+    c.need(method in p.PARAM_TYPES, 'unknown verification method')
+    base = TYPES['ReferencesProfile']
+    if method == 'REEXEC_AUDIT_ONLY':
+        return base
+    version = c.project(value.get('schema_version'), 'uint', reverse) if reverse else c.uint(value.get('schema_version'))
+    if version != 2:
+        raise c.UnsupportedSchemaView('unsupported Schema View version')
+    fields = dict(base['fields'], verification_method='text', method_parameters=p.PARAM_TYPES[method],
+                  verified_claim_spec='ClaimSpecR8')
+    if method == 'REEXEC_BOUNDED':
+        fields.update(safety_parameters='SafetyR5', liveness_parameters='LivenessR5',
+                      failure_mapping='BoundedFailureMapping')
+    return {'fields': fields, 'optional': base['optional']}
+
+
 def project(value, schema, reverse=False, owner=''):
     if isinstance(schema, str):
         if schema == 'slot-value-type':
@@ -102,11 +121,8 @@ def project(value, schema, reverse=False, owner=''):
                 fields['schema_ref'] = {'import_': STRUCTURED_IMPORT}
             return project(value, {'fields': fields, 'optional': {}}, reverse)
         if schema in TYPES:
-            if schema == 'ReferencesProfile' and type(value) is dict:
-                method = value.get('verification_method')
-                if method in p.METHODS and method != 'REEXEC_AUDIT_ONLY':
-                    raise c.UnsupportedSchemaView('unsupported Schema View method')
-            result = project(value, TYPES[schema], reverse, schema)
+            declared = profile_view_schema(value, reverse) if schema == 'ReferencesProfile' else TYPES[schema]
+            result = project(value, declared, reverse, schema)
             if schema == 'Event':
                 c.need(r.SUBJECTS.get(result['event_kind']) == result['subject_ref']['tag'],
                        'SV-120: event kind/subject tag')

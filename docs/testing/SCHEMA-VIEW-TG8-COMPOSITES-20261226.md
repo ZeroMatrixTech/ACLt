@@ -1,6 +1,8 @@
 # TG-8　事件、槽位类型和路径顺序的跨实现对照
 
-本轮依据维护者在 [#213](https://github.com/ZeroMatrixTech/ACLt/issues/213#issuecomment-8079998588) 确认的五项原则及后续对四个编码问题的答复。现行要求见[规范 §3.4、§5.1、§13.0.1、§17.5B](../03-protocol/verification-profile-schema.md)。[首轮核对](SCHEMA-VIEW-TG8-20261226.md)与 [B1 的待定事项](PROFILE-ENCODING-B1-20261225.md#待冻结事项)保留当时的结果。SV-118 仍为 `PARTIAL`。
+本轮依据维护者在 [#213](https://github.com/ZeroMatrixTech/ACLt/issues/213#issuecomment-8079998588) 确认的五项原则及后续对[四个编码问题的答复](https://github.com/ZeroMatrixTech/ACLt/issues/213#issuecomment-8081112748)。现行要求见[规范 §3.4、§5.1、§13.0.1、§17.5B](../03-protocol/verification-profile-schema.md)。[首轮核对](SCHEMA-VIEW-TG8-20261226.md)与 [B1 的待定事项](PROFILE-ENCODING-B1-20261225.md#待冻结事项)保留当时的结果。SV-118 仍为 `PARTIAL`。
+
+> 本文记录组合测试首轮结果。后续四种方法的完整 Profile 和注册对照见[方法与适用范围](SCHEMA-VIEW-TG8-METHODS-20261226.md)。
 
 ## 四项决定与可观察差异
 

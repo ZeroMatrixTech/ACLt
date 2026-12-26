@@ -567,8 +567,13 @@ def tg8_cases():
 
     for method, value in profile_fixtures().items():
         if method != 'REEXEC_AUDIT_ONLY':
-            yield 'object-VerificationProfile', c.encode(value).hex(), 'unsupported'
-            yield 'view-object-VerificationProfile', json.dumps({'verification_method': method}), 'unsupported'
+            # The old partial fixtures contain empty parameter and claim maps.
+            yield 'object-VerificationProfile', c.encode(value).hex(), 'invalid'
+            yield 'view-object-VerificationProfile', json.dumps({'verification_method': method}), 'invalid'
+            legacy = dict(value, schema_version=1)
+            yield 'object-VerificationProfile', c.encode(legacy).hex(), 'unsupported'
+            yield 'view-object-VerificationProfile', json.dumps(dict(verification_method=method,
+                                                                     schema_version='1')), 'unsupported'
     for mode, source in [('view-', '"10"'), ('object-', 'a0'), ('view-object-', '{}')]:
         yield mode, source, 'missing'
     for mode, source in [('view-unregistered', '"10"'), ('object-MethodParameters', 'a0'),
@@ -589,7 +594,7 @@ def tg8_cases():
 def check_tg8(binary=None):
     rows = list(tg8_cases())
     rust = run_rust(binary, [(mode, data) for mode, data, _ in rows]) if binary else None
-    categories = {'missing Schema View type': 'missing', 'unsupported Schema View method': 'unsupported',
+    categories = {'missing Schema View type': 'missing', 'unsupported Schema View version': 'unsupported',
                   'object has no frozen Schema View': 'unsupported', 'unknown kind': 'unsupported',
                   'wire form not frozen': 'unsupported'}
     for index, (mode, source, expected) in enumerate(rows):

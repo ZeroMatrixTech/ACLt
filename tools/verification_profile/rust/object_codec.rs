@@ -126,6 +126,35 @@ pub(super) fn verify_profile(profile: &V) -> R<()> {
     check_profile(profile)
 }
 
+// Inspect the discriminator before walking the map, independent of JSON key order.
+// Shared fields follow the original audit declaration. Keep that catalog immutable.
+fn profile_schema(base: &V, value: &V, reverse: bool) -> R<V> {
+    let method = txt(get(value, "verification_method")?)?;
+    let params = super::method_rules::parameter_type(method)?;
+    if method == "REEXEC_AUDIT_ONLY" {
+        return Ok(base.clone());
+    }
+    let version = get(value, "schema_version")?;
+    let native = super::project("uint", version, reverse)?;
+    need(integer(if reverse { &native } else { version })? == 2, "unsupported Schema View version")?;
+    let bounded = method == "REEXEC_BOUNDED";
+    let mut fields = rows(get(base, "fields")?)?.to_vec();
+    for (key, schema) in &mut fields {
+        match txt(key)? {
+            "verification_method" => *schema = s("text"),
+            "method_parameters" => *schema = s(params),
+            "failure_mapping" if bounded => *schema = s("BoundedFailureMapping"),
+            _ => {}
+        }
+    }
+    fields.push((s("verified_claim_spec"), s("ClaimSpecR8")));
+    if bounded {
+        fields.push((s("safety_parameters"), s("SafetyR5")));
+        fields.push((s("liveness_parameters"), s("LivenessR5")));
+    }
+    Ok(map(vec![("fields", V::M(fields)), ("optional", get(base, "optional")?.clone())]))
+}
+
 fn view(types: &Catalog, value: &V, schema: &V, reverse: bool, owner: &str) -> R<V> {
     if let V::S(name) = schema {
         if name == "template" {
@@ -149,11 +178,7 @@ fn view(types: &Catalog, value: &V, schema: &V, reverse: bool, owner: &str) -> R
         }
         if let Ok(named) = get(&types.types, name) {
             if name == "ReferencesProfile" {
-                if let Ok(V::S(method)) = get(value, "verification_method") {
-                    if super::profile::METHODS.contains(&method.as_str()) && method != "REEXEC_AUDIT_ONLY" {
-                        return Err("unsupported Schema View method".into());
-                    }
-                }
+                return view(types, value, &profile_schema(named, value, reverse)?, reverse, name);
             }
             let result = view(types, value, named, reverse, name)?;
             if name == "Event" {

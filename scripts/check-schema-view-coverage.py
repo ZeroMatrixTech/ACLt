@@ -163,7 +163,7 @@ def same_spelling():
 
 
 def projected_example(value):
-    """Independent expectations for these text-keyed examples with uint and bstr leaves."""
+    """Expected JSON for the fixtures. Only VersionRange uses integer map keys."""
     if type(value) is bytes:
         return value.hex()
     if type(value) is int:
@@ -171,6 +171,9 @@ def projected_example(value):
     if type(value) is list:
         return [projected_example(item) for item in value]
     if type(value) is dict:
+        if 0 in value:
+            assert set(value) <= {0, 1}
+            return {('min_inclusive', 'max_exclusive')[k]: projected_example(v) for k, v in value.items()}
         assert all(type(k) is str for k in value)
         return {k: projected_example(v) for k, v in value.items()}
     assert type(value) in (str, bool)
@@ -332,7 +335,92 @@ def slot_cases(counts):
     yield from pair('nested declaration', 'chain', native)
 
 
+def method_cases(counts):
+    """Use complete R8 inputs. The earlier method-only fixtures have empty claims."""
+    rows = {r['id']: r for r in driver['rows_of']('commitment-bindings') if r['valid']}
+    sources = {method: rows['method-registration-' + method] for method in driver['METHODS']}
+    envelopes = {m: c.decode(bytes.fromhex(r['cbor_hex'])) for m, r in sources.items()}
+    profiles = {m: e['payload']['profile'] for m, e in envelopes.items()}
+    bounded = profiles['REEXEC_BOUNDED']
+    direct = profiles['DIRECT_VERIFIED']
+
+    def exercise(label, method, profile, representation, registration):
+        raw = c.encode(profile).hex()
+        view = projected_example(profile)
+        # Put the discriminant last in JSON. Selection must not depend on member order.
+        view['verification_method'] = view.pop('verification_method')
+        expected = (raw, view) if representation else None
+        counts['method_view_pairs' if representation else 'invalid_method_pairs'] += 1
+        name = method + '/' + label
+        yield name, 'object-VerificationProfile', raw, expected
+        yield name, 'view-object-VerificationProfile', json.dumps(view), expected
+        envelope = copy.deepcopy(envelopes[method])
+        envelope['payload']['profile'] = profile
+        mode = 'commitments:' + sources[method]['lock_pin']
+        counts['registration_accept' if registration else 'registration_reject'] += 1
+        if representation and not registration:
+            counts['view_only'] += 1
+        yield name, mode, c.encode(envelope).hex(), registration or None
+
+    for method, original in profiles.items():
+        assert original['verification_method'] == method
+        yield from exercise('baseline', method, original, True, True)
+        for donor, other in profiles.items():
+            if donor != method:
+                swapped = dict(original, method_parameters=other['method_parameters'])
+                counts['parameter_swaps'] += 1
+                yield from exercise('params-from-' + donor, method, swapped, False, False)
+        for field in original['method_parameters']:
+            changed = copy.deepcopy(original)
+            del changed['method_parameters'][field]
+            counts['required_parameters_removed'] += 1
+            yield from exercise('remove-' + field, method, changed, False, False)
+        for field, source in [('verified_claim_spec', direct), ('safety_parameters', bounded),
+                              ('liveness_parameters', bounded)]:
+            changed = original.copy()
+            if field in changed:
+                del changed[field]
+            else:
+                changed[field] = source[field]
+            yield from exercise('toggle-' + field, method, changed, False, False)
+        changed = copy.deepcopy(original)
+        if method == 'REEXEC_BOUNDED':
+            del changed['failure_mapping']['max_invalid_samples']
+        else:
+            changed['failure_mapping']['max_invalid_samples'] = 1
+        yield from exercise('toggle-max-invalid', method, changed, False, False)
+        changed = copy.deepcopy(original)
+        value = changed['failure_mapping']['entries'][0]['value']
+        old, new = ('evidence_class', 'outcome') if method == 'REEXEC_BOUNDED' else ('outcome', 'evidence_class')
+        value[new] = value.pop(old)
+        yield from exercise('wrong-result-field', method, changed, False, False)
+
+        # These values have valid encodings. Each violates a different existing registration rule.
+        changed = copy.deepcopy(original)
+        if method == 'DIRECT_VERIFIED':
+            changed['method_parameters']['verifier_replication_min'] = 0
+        elif method == 'PROOF_VERIFIED':
+            changed['failure_mapping']['entries'][0]['value']['outcome'] = 'ACCEPT'
+        elif method == 'REEXEC_BOUNDED':
+            changed['method_parameters']['mixture_weights'][0]['m'] = 0
+        else:
+            changed['decision_mapping']['rules'] = []
+        yield from exercise('registration-only-rejection', method, changed, True, False)
+
+    for label, weights in [('duplicate', [3, 3]), ('descending', [4, 3])]:
+        changed = copy.deepcopy(bounded)
+        changed['method_parameters']['mixture_weights'] = [dict(m=m, weight=[1, 2]) for m in weights]
+        yield from exercise(label, 'REEXEC_BOUNDED', changed, False, False)
+
+    for label, signature, valid in [('opaque', b'different opaque test signature', True),
+                                    ('wrong-carrier', {}, False)]:
+        changed = copy.deepcopy(direct)
+        changed['method_parameters']['predicate_signature'] = signature
+        yield from exercise(label, 'DIRECT_VERIFIED', changed, valid, valid)
+
+
 def requests(counts):
+    yield from method_cases(counts)
     yield from slot_cases(counts)
     yield from event_and_path_cases(counts)
     native, view = same_spelling()
@@ -368,11 +456,14 @@ def check(binary=None):
             context = label, mode, language
             if expected is True:
                 assert not driver['rejected'](answer), (context, answer)
+                if mode.startswith('commitments:'):
+                    assert answer['operation'] == 'registration', context
+                    assert answer['full_schema_valid'] is False and answer['production_admission'] is False, context
             elif expected is None:
                 assert driver['rejected'](answer), context
                 assert answer['error'] not in ('missing Schema View type', 'unknown kind',
                                                'object has no frozen Schema View', 'wire form not frozen',
-                                               'unsupported Schema View method'), context
+                                               'unsupported Schema View version'), context
             else:
                 assert not driver['rejected'](answer), (context, answer)
                 assert answer['cbor_hex'] == expected[0], context
@@ -380,7 +471,9 @@ def check(binary=None):
     assert counts['objects'] == len(o.B1_OBJECTS)
     assert {mode[7:] for _, mode, _, _ in cases if mode.startswith('object-')} == set(o.OBJECTS)
     counts['requests'] = len(cases)
-    return dict(counts)
+    result = dict(counts)
+    result['predicate_signature_semantics'] = 'NOT_VERIFIED'
+    return result
 
 
 if __name__ == '__main__':

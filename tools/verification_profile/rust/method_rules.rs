@@ -32,6 +32,16 @@ fn outcomes(name: &str) -> &'static [&'static str] {
         _ => &["CONCORDANT","DISCORDANT","INCONCLUSIVE","VERIFICATION_INVALIDATING"],
     }
 }
+pub(super) fn parameter_type(method: &str) -> R<&'static str> {
+    match method {
+        "DIRECT_VERIFIED" => Ok("DirectParamsR5"),
+        "PROOF_VERIFIED" => Ok("ProofParamsR5"),
+        "REEXEC_BOUNDED" => Ok("BoundedParamsR5"),
+        "REEXEC_AUDIT_ONLY" => Ok("AuditParams"),
+        _ => Err("unknown verification method".into()),
+    }
+}
+
 fn check_parameters(profile: &V, imports: &Imports, types: &V) -> R<()> {
     let name=method(profile)?;need(integer(get(profile,"schema_version")?)?==2,"R5 requires Profile v2")?;
     let params=get(profile,"method_parameters")?;rows(params)?;
@@ -50,7 +60,7 @@ fn check_parameters(profile: &V, imports: &Imports, types: &V) -> R<()> {
     if name=="DIRECT_VERIFIED" {
         need(txt(get(params,"determinism")?)?=="DETERMINISTIC" && arr(get(params,"effects")?)?.is_empty(),"SV-16: deterministic no-effects")?;
     }
-    let kind=match name { "DIRECT_VERIFIED"=>"DirectParamsR5", "PROOF_VERIFIED"=>"ProofParamsR5", "REEXEC_BOUNDED"=>"BoundedParamsR5", _=>"AuditParams" };
+    let kind=parameter_type(name)?;
     typed(params,&s(kind),types,imports)?;
     if name=="DIRECT_VERIFIED" {
         need(integer(get(params,"verifier_replication_min")?)?>=1,"direct verifier replication minimum")?;

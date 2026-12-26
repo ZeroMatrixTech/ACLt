@@ -176,6 +176,7 @@ v0.5 和 V1 继续用于标识语义基线与实现目标；维护者可以按�
 
 | 日期 | 基线 | 变化 | 证据/文档 | 影响的 Gate |
 |---|---|---|---|---|
+| 2026-12-26 | v0.5 | TG-8（#213）按方法选择 Profile v2 的参数声明，四种方法的完整注册样例均可往返。新增 73 个输入分开核对编码与注册，外部参数语义仍未核实 | [方法对照及单份输入报告](../testing/SCHEMA-VIEW-TG8-METHODS-20261226.md) | 不变 |
 | 2026-12-26 | v0.5 | TG-8（#213）落实事件主体、Manifest 路径和槽位类型裁定。新增六种对象入口，1,754 个组合请求通过。完整带 claim 的 Profile 仍未支持 | [组合与边界](../testing/SCHEMA-VIEW-TG8-COMPOSITES-20261226.md) | 不变 |
 | 2026-12-26 | v0.5 | TG-8（#213）按类型解释和 JSON 数据值核对 Schema View，按字节核对规范 CBOR。Python 与 Rust 区分类型依据不足、未支持及非法输入。875 个跨语言请求通过，SV-118 仍为 partial | [适用范围与复跑](../testing/SCHEMA-VIEW-TG8-20261226.md) | 不变 |
 | 2026-12-25 | v0.5 | B1（#206）：L2 编码规则接入全部 CBOR 入口，Profile v2 的容器与整数区间统一检查；11 类已冻结对象有 Python 与 Rust 两份 Schema View 投影和逆投影；注册路径的 `TimeRange` 只接受 2 元数组，旧 map 向量保留为历史。SV-25、SV-42、SV-52 提升为 implemented，SV-118 仍为 partial；119 项 Type A 现为 65 implemented / 32 partial / 2 not implemented，另 20 项按 2026-11-19 决定停用。未冻结的线上形式已列出，没有自拟 | [B1 报告](../testing/PROFILE-ENCODING-B1-20261225.md)、#206 | 不变 |

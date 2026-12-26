@@ -8,7 +8,7 @@ METHOD_TYPES=json.loads((Path(__file__).parent/'rust/method_types.json').read_te
 if reg.TYPES.keys() & METHOD_TYPES.keys():
     raise c.CodecError('duplicate method type name')
 TYPES=reg.TYPES|METHOD_TYPES
-PARAM_TYPES=dict(zip(p.METHODS,('DirectParamsR5','ProofParamsR5','BoundedParamsR5','AuditParams')))
+PARAM_TYPES=p.PARAM_TYPES
 OUTCOMES={
  'DIRECT_VERIFIED':('ACCEPT','REJECT','INCONCLUSIVE','VERIFICATION_INVALIDATING'),
  'PROOF_VERIFIED':('PROOF_ACCEPTED','PROOF_REJECTED','INCONCLUSIVE','VERIFICATION_INVALIDATING'),

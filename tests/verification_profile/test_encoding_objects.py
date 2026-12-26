@@ -57,6 +57,38 @@ class EncodingObjectTests(unittest.TestCase):
         self.assertEqual((counts['matching'], counts['mismatched']), (10, 50))
         self.assertEqual(counts['presence_patterns'], 562)
         self.assertEqual(counts['added_members'], 37)
+        self.assertEqual(counts['parameter_swaps'], 12)
+        self.assertEqual(counts['view_only'], 4)
+        self.assertEqual(counts['registration_accept'], 5)
+
+    def test_profile_report_separates_round_trip_registration_and_opaque_fields(self):
+        diagnostic = runpy.run_path(str(ROOT / 'scripts/report-profile-view.py'))
+        report = diagnostic['report']
+        for method in DRIVER['METHODS']:
+            raw = diagnostic['example'](method)
+            result = report(raw, registration=True)
+            self.assertEqual((result['round_trip'], result['registration']), ('PASS', 'PASS'))
+            self.assertEqual(result['verification_method'], method)
+            self.assertEqual(result['external_semantics'], 'NOT_VERIFIED')
+            standalone = c.encode(c.decode(raw)['payload']['profile'])
+            self.assertEqual(report(standalone), dict(result, registration='NO_CONTEXT'))
+        envelope = c.decode(diagnostic['example']('DIRECT_VERIFIED'))
+        profile = envelope['payload']['profile']
+        params = profile['method_parameters']
+        params['predicate_signature'] = b'different opaque test signature'
+        result = report(c.encode(envelope), registration=True)
+        self.assertEqual(result['opaque_parameters']['method_parameters.predicate_signature'], 'PredicateSignature')
+        self.assertEqual(result['external_semantics'], 'NOT_VERIFIED')
+        self.assertEqual(result['registration'], 'PASS')
+        params['verifier_replication_min'] = 0
+        result = report(c.encode(envelope), registration=True)
+        self.assertEqual((result['round_trip'], result['registration']), ('PASS', 'REJECT'))
+        self.assertIn('replication', result['registration_error'])
+        params['predicate_signature'] = {}
+        result = report(c.encode(envelope), registration=True)
+        self.assertEqual((result['round_trip'], result['registration']), ('INVALID', 'REJECT'))
+        self.assertEqual(report(c.encode(dict(profile, schema_version=1)))['round_trip'], 'UNSUPPORTED')
+        self.assertEqual(report(b'\xa0', registration=True)['round_trip'], 'NOT_RUN')
 
     def test_typed_schema_view_round_trips(self):
         DRIVER['check_tg8']()

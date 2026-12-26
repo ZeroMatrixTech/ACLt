@@ -29,6 +29,8 @@
     "OPAQUE_IMPORTED": "text"
   },
   "pair_arrays": {
+    "BoundedFailureMapping.entries": ["key"],
+    "BoundedParamsR5.mixture_weights": ["m"],
     "FailureMapping.entries": [
       "key"
     ],
@@ -57,6 +59,24 @@
     ]
   },
   "types": {
+    "BoundedFailureMapping": {
+      "fields": {
+        "entries": {
+          "array": {
+            "fields": {
+              "key": "text",
+              "value": {
+                "fields": {"evidence_class": "text", "attribution": "text"},
+                "optional": {}
+              }
+            },
+            "optional": {}
+          }
+        },
+        "max_invalid_samples": "uint"
+      },
+      "optional": {}
+    },
     "ProfileL2": {
       "fields": {},
       "optional": {
