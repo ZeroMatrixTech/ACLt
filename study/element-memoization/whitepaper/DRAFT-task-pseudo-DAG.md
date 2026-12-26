@@ -24,7 +24,7 @@ Copyright © 2026 北京凌矩阵科技有限责任公司。版权所有，保�
 
 ## §4　首轮候选域：共享提取与循环外提
 
-维护者已选定首轮允许的两种改写：把同源重复的片段提成一个共享槽位，以及把循环内输入不变的片段提到循环外。两者可用同一组定义表述。本节的引理和命题给出证明提纲，维护者已于 2026 年 12 月 25 日核对。
+维护者已选定首轮允许的两种改写：把同源重复的片段提成一个共享槽位，以及把循环内输入不变的片段提到循环外。两者可用同一组定义表述。维护者于 2026 年 12 月 25 日核对了本节初稿的证明提纲。下文另列首次使用的计步复核。
 
 ### 适用范围
 
@@ -44,33 +44,63 @@ Copyright © 2026 北京凌矩阵科技有限责任公司。版权所有，保�
 
 | 求值时机 | 做法 | 附加条件 |
 |---|---|---|
-| 首次使用（默认） | 槽位为空时求值并写入，此后直接读取 | 无 |
-| 入口 | Γ 的每次激活开始时先求值并写入 | 输入在入口处均已就绪；可证明片段处处有定义且求值终止 |
+| 首次使用（默认） | 首次需要时求值并写入，每次使用都读槽 | 无 |
+| 入口 | Γ 的每次激活开始时先求值并写入 | 完整输入绑定在入口已就绪，且每次可达的入口求值都有定义并终止 |
 
 例如循环体含 g(x) + i，x 是任务输入。g(x) 只出现一次，但 x 归属 Γ₀，该位置又在循环内，因此可在 Γ₀ 内共享。g(i) 的输入归属循环体，不能提到循环外。
 
+### 求值的合法性
+
+按维护者对 [#241](https://github.com/ZeroMatrixTech/ACLt/issues/241) 的裁定，要素的合法性依据可以独立于任务，覆盖输入类型的全部或一部分，并跨任务复用。对具体安排，须确认所有可能实际发生的求值都满足相应条件，包括改写新增的求值。检查对象是每次求值的**完整输入绑定**。只要有可靠依据说明全部可达绑定都落在适用范围内，就无需逐个枚举，也无需证明其余输入上的合法性。覆盖依据不足时保留未知，不能据此判为不合法。
+
+例如整数除法 `100 // x` 在非零整数上有定义且终止。承诺 x > 0 和承诺 x < 0 的两个任务可以共用这一依据。若原路径只在 x ≠ 0 时求值，入口改写却在 x = 0 时也实际执行该除法，就有一个除零反例。若仅知一个包含零的粗略范围，尚不知零是否可达，则保留未知。原路径的分支保护不能直接用来缩小改写后的入口范围。
+
+还须单独检查就绪性。循环体先定义 z = i + 1，再算 (z + 1) + (z + 1)。两个位置可以在定义之后共享，但 z 归属循环体并不保证体入口已有它的值。
+
 ### 准入条件
 
-记 σ 为片段单次求值步数，j 为 Γ 的一次激活中原路径在 Π 上的求值次数。答案占一词时，按 §6.1 的参考计量，读、写、检查和置位各 2 步。此处假定片段求值、槽位 t 与 Π 的各次使用同在一个逻辑节点；跨节点时，还须按 §6.1 计入实际发生的消息。一次激活的执行差额如下。
+记 σ 为片段单次求值步数，j 为 Γ 的一次激活中原路径在 Π 上的求值次数。改写后每次使用读槽一次，共读 j 次。首次使用安排另记 h，表示这次激活中实际检查就绪标志的次数。一次检查可以服务同一分支内的多次读取。检查位置由本轮采用的改写实现确定。
+
+下表采用 §6.1 的参考计量。片段求值、槽位 t 和所有使用均在同一逻辑节点，答案占一词。假定没有可直接复用的现成答案，同一次激活内两条路径每次实际求值均为 σ 步。读槽、写槽、检查和写标志各花 2 步。跨节点时还须计入实际发生的消息。
+
+首次使用安排在激活开始时初始化标志，只在有需求时检查。若 j = 0，只花初始化的 2 步。若 j ≥ 1，另有一次求值、一次写槽、一次置位，以及 h 次检查和 j 次读槽。按 [#239](https://github.com/ZeroMatrixTech/ACLt/issues/239) 所列动作核算，再扣除原路径的求值开销。
 
 | 求值时机 | j = 0 | j ≥ 1 |
 |---|---|---|
-| 首次使用 | 2 | σ + 6 − j(σ − 4) |
+| 首次使用 | 2（h = 0） | σ + 6 + 2h + 2j − jσ |
 | 入口 | σ + 2 | σ + 2 − j(σ − 2) |
 
-安排的采用差额为 Δ_adopt = W_rw + W_plan + 各次激活的执行差额之和，准入条件为 Δ_adopt < 0。Ω 须以下列一种方式给出：
+若每次读槽前都检查一次，则 h = j。此时 j ≥ 1 的首次使用差额可写为 σ + 6 − j(σ − 4)。多次读取共用一次检查时，仍须按实际检查次数核算。
 
-- **有限记录。** 给出有限条已终止的原路径执行记录，逐次激活数出 j 和 σ 并求和。
-- **次数界。** 给定 σ，声明 Γ 至多激活 m 次、Π 上合计至少求值 k 次，以差额上界小于零为准入条件。首次使用的上界为 W_rw + W_plan + m(σ + 6) − k(σ − 4)，要求 σ > 4；入口的上界为 W_rw + W_plan + m(σ + 2) − k(σ − 2)，要求 σ > 2。这是充分条件，m > 1 时可能拒绝实际省步的安排。
+安排的采用差额为 Δ_adopt = W_rw + W_plan + 各次激活的执行差额之和，准入条件为 Δ_adopt < 0。
 
-**对 §4.1 的修订。** §4.1 以全账净省判定发现成功。首轮改为分别报告两个结论：Δ_adopt < 0 表示找到合格安排；W_search + Δ_adopt < 0 表示本轮全账回本。若把已花的搜索步数计入准入，同一安排会因检查得较晚而变为不合格，“域内是否有合格安排”便依赖检查顺序。
+**成本依据。** 按维护者对 [#242](https://github.com/ZeroMatrixTech/ACLt/issues/242) 的裁定，成本可随输入绑定、求解方法、初始记忆、执行安排及计量规则变化。注明依据实际依赖的条件，满足这些条件时即可跨任务复用。可用静态结构分析、已有求值记录、适用的成本分析成果，也可额外求值或回放。取得成本依据和取得可复用的答案各有条件。
 
-以 E2 中 50 轮循环的 33 步片段为例，Γ 为 Γ₀，搜索 818 步，改写 7 步。首次使用的 30 次门槛由上述公式算出，其余全账数值与 E2 的日志一致。[E2]
+只需足以完成当前判断的精度。采用差额的可靠上界小于零即可确认省步，可靠下界大于或等于零即可排除省步。若现有范围仍包含两种可能，收益未知，可继续分析或暂缓该安排。声明精确账目时，须另有相应精度的依据。
+
+Ω 采用下列两种口径之一。
+
+- **有限记录。** 对每条已终止的原路径记录，逐次激活数出 j，首次使用时按改写后的检查位置和实际分支路径确定 h。需要精确差额时按表逐项核算。即使 j = 0，只要 Γ 已激活且安排在入口新算一次，就仍要计入 σ。原路径没执行这一步，不能从零次使用推出零成本。Γ 未激活时没有这项开销。
+- **次数界。** 给定统一的 σ，声明 Γ 至多激活 m 次、Π 上合计至少求值 k 次，以差额上界小于零为准入条件。首次使用的上界为 W_rw + W_plan + m(σ + 6) − k(σ − 4)，要求 σ > 4；入口的上界为 W_rw + W_plan + m(σ + 2) − k(σ − 2)，要求 σ > 2。首次使用的上界按逐次检查计。合并检查时，只有确认每次激活 h ≤ j 且其余费用不变，才沿用此界。上界大于或等于零只能说明未通过这项充分条件，单凭这一点无法排除实际省步。
+
+**对 §4.1 的修订。** 分别报告采用和全账。满足合法性条件后，Δ_adopt < 0 表示安排合格，W_search + Δ_adopt < 0 表示本轮全账净省。为发现、分析和核验候选实际做的工作都要计入相应支出，即便最终未采用该候选。搜索中已经发生的试算计入搜索。若所得答案满足当前接纳和复用条件，后续求解可直接使用，按实际读取和传递等动作计费。同一次计算只计一次，不能再套用表中的新算开销。
+
+若试算改变了可用记忆，须说明比较的起点和两条路径各自可用的结果，按剩余动作重算差额。不能把试算结果当成免费初始记忆，也不能把搜索累计支出重复加进每个候选的采用差额。见[准入回放](../experiments/admission/README.md)。
+
+E2 的 S1 在 50 轮循环中选取 33 步片段，Γ 为 Γ₀，搜索 818 步，改写 7 步。采用首次使用时，每次进入分支检查一次、读槽一次，h = j。[补充回放](../experiments/E2/e2-first-use-accounting-20261226.log)逐一核对了进入 0 至 50 次的差额。[E2]
 
 | 求值时机 | 规划步数 | 准入所需进入次数 | 全账回本所需进入次数 | 50 次全部进入时的全账差额 |
 |---|---|---|---|---|
 | 入口 | 2 | 2 | 28 | −688 |
 | 首次使用 | 4 | 2 | 30 | −582 |
+
+E2 的 S4a 每次进入分支检查一次、读槽两次。片段求值 7 步，搜索 826 步，改写 47 步，首次使用的规划花 4 步。下表在同一输入下对照逐次检查的估算与 [E2 回放](../experiments/E2/e2-first-use-accounting-20261226.py)。112 轮是扩展输入。采用差额不含搜索，全账差额含搜索。
+
+| 总轮数 / 进入次数 | j | h（E2） | 账目 | 逐次检查估算 | E2 实际差额 |
+|---|---|---|---|---|---|
+| 100 / 9 | 18 | 9 | 采用 | +10 | −8 |
+| 100 / 100 | 200 | 100 | 全账 | +290 | +90 |
+| 112 / 112 | 224 | 112 | 全账 | +218 | −6 |
 
 ### 证明提纲
 
@@ -82,9 +112,13 @@ Copyright © 2026 北京凌矩阵科技有限责任公司。版权所有，保�
 
 **引理 4（枚举恰好覆盖）。** 枚举器对每个位置由内向外检查区域，遇到首个不可共享的区域即停止，再按（键，区域）归组并套用候选条件。若某输入的归属区域在 Γ 内层，它也在 Γ 任一外层区域的内层，所以提前停止不会遗漏。由 C1，键相同恰好对应同源结构重复；键记录了输入来源，同组位置的可共享性一致。位置和区域有限，枚举终止。
 
-**引理 5（准入可判定）。** 有限记录下，差额公式由两侧实际动作逐项相减得到，求和在有限步内完成。次数界下只需判定一个不等式；首次使用且 j = 0 时的差额 2 不超过 σ + 6，上界仍成立。交付正确性由引理 3 保证。
+**引理 5（给定依据下的准入判定）。** 沿用引理 3 的交付前提。若能在有限步内核实输入就绪和合法性覆盖，并取得足以判定声明准入条件的可比较成本依据，则剩余检查有限。有限记录逐次激活求和或比较可靠的差额界，首次使用分别计入 h 次检查和 j 次读取。次数界下检查上述不等式。若 h ≤ j，逐次检查的费用覆盖实际检查费用，j = 0 时的初始化费用 2 也不超过 σ + 6。
 
-**命题（相对存在性完备）。** 固定 φ、Ω 与计量参数。发现器按任一固定顺序逐一检查上述安排。域内有合格安排时，它返回其中一个并结束；遍历结束仍未返回时，域内没有合格安排。由引理 1、4、5 即得。返回哪一个可以随检查顺序改变，是否存在则与顺序无关。
+例如，给定有限个已就绪的整数绑定、只含整数加减乘的有限表达式树和 E2 的固定逐运算计量，逐节点检查输入并计数即可取得新算成本。对未执行过的片段也可以这样做。这个例子没有给出对任意片段都能找到合法性依据和成本界的算法。
+
+**命题（相对存在性完备）。** 固定 φ、Ω、比较起点、可用记忆及计量规则。假设域内每个安排的准入检查都能在有限步内作出正确的是非判断，且检查顺序不改变这些条件。由引理 1、4、5，逐一检查时，有合格安排即可返回一个，遍历后全部排除则域内没有合格安排。顺序可影响返回哪一个。若先前试算改变了后续比较条件，不能直接沿用原来的顺序无关结论。
+
+**依据不足时。** 仍可返回另一个已确认合格的安排。若尚无这样的安排，且仍有候选未排除，即使已列完全部候选，也只能报告尚未确定。已有反例或独立的成本依据足以排除某安排时，无须补全该安排的其余信息。
 
 命题不覆盖只让部分同类位置共享的安排、几个候选合用才省步的安排和最优性，也不覆盖要素合并与代数改写。不同来源在运行时恰好取得相等值的复用属于 S2。
 
@@ -120,7 +154,7 @@ Copyright © 2026 北京凌矩阵科技有限责任公司。版权所有，保�
 
 维护者已确定，首轮完备性以给定有限表示及声明的允许改写所确定的有限候选模板域为准。循环中某个位置实际激活五十次，本身不会把五十次运行机会加入该域。
 
-对共享提取与循环外提，上节给出覆盖整个声明域的证明提纲，已由维护者核对。换用其他改写后若要声称发现算法在该域内具有存在性完备性，须给出有限域、无遗漏且能结束的枚举，以及对每个候选都终止并正确判定声明准入条件的检查。这样，有合格安排时，发现器可以返回首个并结束；完整遍历仍无合格安排时，才可报告域内无解。提前停止且尚未找到方案时，求解仍可沿原路径进行。上节的命题只适用于其中声明的域，没有为开放的改写集合或最优性给出证明。
+对共享提取与循环外提，§4 给出在上述前提下覆盖声明域的证明提纲。换用其他改写后若要声称发现算法在该域内具有存在性完备性，须给出有限域、无遗漏且能结束的枚举，以及对每个候选都终止并正确判定声明准入条件的检查。这样，有合格安排时，发现器可以返回首个并结束；完整遍历并已排除每个安排时，才可报告域内无解。提前停止且尚未找到方案时，求解仍可沿原路径进行。§4 的命题只适用于其中声明的域，没有为开放的改写集合或最优性给出证明。
 
 在给定表示和声明域内，候选身份仅由原始出现位置及其共同接口确定。新增对象字段须说明它服务于 ACLt 的哪项具体判断、执行或核验，只登记确有用途且无法从既有信息得出的内容，并采用足以支持该用途的最简表示。以 f(g(x)) + h(g(x)) 为例，若允许引入 t = g(x)，两处 g(x) 的原始位置及其共同接口就标识了这一共享候选。给 t 换名或在另一改写轮次遇到同一候选，均沿用这一身份。同一候选若有不同执行安排，各安排仍须分别核验和核算。执行时按键复用答案，还须识别要素及其完整输入绑定（§8.3）。
 
@@ -130,7 +164,7 @@ Copyright © 2026 北京凌矩阵科技有限责任公司。版权所有，保�
 
 | 编号 | 首轮取舍及理由 | 后续启动前提 | 预期验收证据 |
 |---|---|---|---|
-| S1 模板发现 | 已选 A。给定表示和声明域内，仅以原始出现位置及共同接口标识候选。允许的改写为共享提取与循环外提，只从原表示生成候选。 | 改写范围已定，定义与证明提纲见上文 §4。加入其他改写时，须重新说明如何保持候选域有限。 | 引理 1–5 及命题已由维护者核对：域有限、枚举覆盖该域且终止、准入判定正确且终止。 |
+| S1 模板发现 | 已选 A。给定表示和声明域内，仅以原始出现位置及共同接口标识候选。允许的改写为共享提取与循环外提，只从原表示生成候选。 | 改写范围已定，定义与证明提纲见上文 §4。加入其他改写时，须重新说明如何保持候选域有限。 | 引理 1–5 及命题的初稿已由维护者核对。§4 补入 #241、#242 的裁定。相对完备性依赖逐项可判定的前提，通用的有限判定方法仍待研究。 |
 | S2 运行机会 | B 登记为后续阶段。一次静态出现可以对应多次激活，S1 的覆盖结论不能回答哪些运行机会被发现。 | 声明执行族、可共享条件，以及何谓覆盖、怎样计量。 | 对声明的有限记录列出可共享机会与覆盖对应；若主张覆盖整个执行族，另给适用于该族的论证。 |
 | S3 执行分配 | 已选计划内选择：在有限的候选分配中，可行且净省步数即可采用。asg 记录实际执行者，激活开始后不改派。 | 若要求步数最少，指定比较范围；若允许临时改派，给出改派协议与允许的阶段。 | 引理 6 已由维护者核对。逐个安排核对可行性、含通信的步数和实际执行者；优化主张另给相应比较证据。 |
 | S4 进展与终止 | 首轮只证已确认交付边无环。合批反例说明，待决等待仍可阻塞。 | 明确调度与交付的推进条件；主张任务终止时，再给出求值和循环展开的终止条件。 | 分别论证待决需求如何推进、所声明的执行为何结束；列明各自适用范围。 |
@@ -162,7 +196,7 @@ This claim alone cannot determine whether a pending arrangement can finish. In t
 
 ## §4　First-stage candidate domain: shared extraction and loop hoisting
 
-The maintainer has selected two permitted rewrites for the first stage: extracting same-source repeated fragments into one shared slot, and moving fragments whose inputs do not change inside a loop out of that loop. One set of definitions covers both. The lemmas and proposition below are given as proof outlines, which the maintainer reviewed on 25 December 2026.
+The maintainer has selected two permitted rewrites for the first stage: extracting same-source repeated fragments into one shared slot, and moving fragments whose inputs do not change inside a loop out of that loop. One set of definitions covers both. The maintainer reviewed the original proof outlines on 25 December 2026. This section also reports a subsequent check of the first-use ledger.
 
 ### Scope
 
@@ -182,33 +216,63 @@ Let φ be a given finite representation built from bindings, operations, branche
 
 | Evaluation time | Procedure | Additional conditions |
 |---|---|---|
-| First use (default) | Evaluate and write when the slot is empty; read it afterwards | None |
-| Entry | Evaluate and write at the start of each activation of Γ | All inputs are available at entry; the fragment is provably defined everywhere and its evaluation provably terminates |
+| First use (default) | Evaluate and write on first demand, then read the slot on every use | None |
+| Entry | Evaluate and write at the start of each activation of Γ | The complete input binding is ready at entry, and every reachable entry evaluation is defined and terminates |
 
 For example, let a loop body contain g(x) + i, where x is a task input. g(x) occurs once, but x has home Γ₀ and the position lies inside the loop, so the fragment is shareable in Γ₀. The input of g(i) has the loop body as home, so g(i) cannot be moved out of the loop.
 
+### Legality of evaluation
+
+Under the maintainer's ruling on [#241](https://github.com/ZeroMatrixTech/ACLt/issues/241), evidence of legality for an element can be independent of any one task. It may cover all or part of the input type and carry over to other tasks. For each arrangement, check the **complete input binding** of every evaluation that can actually occur, including evaluations introduced by the rewrite. A sound containment argument covering all reachable bindings suffices. There is no need to enumerate reachable bindings or prove legality for other inputs. Insufficient coverage leaves legality unknown.
+
+For example, integer division `100 // x` is defined and terminates for nonzero integers. Tasks promising x > 0 and x < 0 can use the same evidence. If the original evaluates only when x ≠ 0 but the entry rewrite actually divides at x = 0, that execution is a counterexample. A coarse enclosure containing zero leaves the question open if reachability of zero is unknown. A guard on the original path need not hold at the new entry.
+
+Check readiness separately. Suppose a loop body defines z = i + 1 and then evaluates (z + 1) + (z + 1). The two occurrences can share after the definition. Having the body as the home region of z does not guarantee its availability at body entry.
+
 ### Admission criterion
 
-Let σ be the steps of one evaluation of the fragment, and j the number of evaluations at positions in Π made by the original path during one activation of Γ. For a one-word answer under the reference cost model of §6.1, a read, a write, a check and setting a flag each cost 2 steps. This assumes that the evaluation of the fragment, the slot t and all uses in Π are on one logical node; across nodes, the messages actually sent must also be charged according to §6.1. The execution difference for one activation is as follows.
+Let σ be the step count for one evaluation of the fragment and j the number of evaluations at positions in Π on the original path during one activation of Γ. The rewrite reads the slot once per use, for j reads. For first use, let h count the readiness checks actually performed during that activation. One check can serve several reads in the same branch. The rewrite implementation fixes the check locations for the round.
+
+The table uses the reference costs of §6.1. Evaluation, slot t and all uses are on one logical node. The answer occupies one word. Assume no existing answer can be reused directly. Within an activation each fresh evaluation on either path costs σ steps. A slot read, a slot write, a flag check and a flag write each cost 2 steps. Across nodes, also charge the messages actually sent under §6.1.
+
+The first-use strategy initializes the flag at activation start and checks it only on demand. When j = 0, the only cost is 2 steps for initialization. For j ≥ 1, add one evaluation, one slot write, one flag set, h checks and j reads. Subtract the cost of the original evaluations as in the [itemized first-use ledger](https://github.com/ZeroMatrixTech/ACLt/issues/239).
 
 | Evaluation time | j = 0 | j ≥ 1 |
 |---|---|---|
-| First use | 2 | σ + 6 − j(σ − 4) |
+| First use | 2 (h = 0) | σ + 6 + 2h + 2j − jσ |
 | Entry | σ + 2 | σ + 2 − j(σ − 2) |
 
-The adoption difference of an arrangement is Δ_adopt = W_rw + W_plan + the sum of the execution differences over all activations. The admission criterion is Δ_adopt < 0. Ω must be given in one of the following forms:
+Checking before each read gives h = j and the first-use difference σ + 6 − j(σ − 4) for j ≥ 1. When reads share a check, use the actual check count.
 
-- **Finite records.** Supply finitely many records of terminated executions of the original path, count j and σ for each activation, and sum.
-- **Count bounds.** Given σ, declare that Γ is activated at most m times and that positions in Π are evaluated at least k times in total. The admission criterion is that an upper bound on the difference is below zero. The bound is W_rw + W_plan + m(σ + 6) − k(σ − 4) for first use, requiring σ > 4, and W_rw + W_plan + m(σ + 2) − k(σ − 2) for entry, requiring σ > 2. This condition is sufficient; when m > 1 it may reject an arrangement that does save steps.
+The adoption difference of an arrangement is Δ_adopt = W_rw + W_plan + the sum of the execution differences over all activations. The admission criterion is Δ_adopt < 0.
 
-**Amendment to §4.1.** §4.1 judges a successful discovery by net savings on the full ledger. The first stage instead reports two conclusions separately: Δ_adopt < 0 means that a qualifying arrangement has been found, and W_search + Δ_adopt < 0 means that the round breaks even on the full ledger. If search steps already spent counted towards admission, the same arrangement could cease to qualify merely by being checked later, and whether the domain contains a qualifying arrangement would depend on the checking order.
+**Cost evidence.** Under the maintainer's ruling on [#242](https://github.com/ZeroMatrixTech/ACLt/issues/242), cost can depend on the input binding, solution method, initial memory, execution arrangement and metering rules. State the actual conditions of applicability. Evidence can carry over across tasks whenever these hold. Sources include static structural analysis, prior evaluation records, applicable cost analyses and additional evaluation or replay. Reusing an answer has its own acceptance conditions.
 
-Take the 33-step fragment in the 50-iteration loop of E2, with Γ = Γ₀, 818 search steps and 7 rewrite steps. The first-use threshold of 30 is computed from the formulas above; the other full-ledger values agree with the E2 log. [E2]
+Use the precision needed for the decision. A sound upper bound below zero on the adoption difference confirms savings. A sound lower bound at or above zero rules them out. If both outcomes remain possible, savings are unknown. Continue the analysis or defer the arrangement. An exact ledger requires evidence of the corresponding precision.
+
+Use one of the following two forms of Ω.
+
+- **Finite records.** For each terminated execution of the original path, count j per activation. For first use, determine h from the check locations after rewriting and the branches taken. For an exact difference, account for each term in the table. Even when j = 0, charge σ if Γ activates and entry performs a fresh evaluation. Zero uses give no measurement of that skipped computation. An inactive Γ incurs no such charge.
+- **Count bounds.** Given a uniform σ, declare that Γ is activated at most m times and that positions in Π are evaluated at least k times in total. The admission criterion is that an upper bound on the difference is below zero. The bound is W_rw + W_plan + m(σ + 6) − k(σ − 4) for first use, requiring σ > 4, and W_rw + W_plan + m(σ + 2) − k(σ − 2) for entry, requiring σ > 2. The first-use bound charges one check per read. For shared checks, use this bound only when h ≤ j in each activation and all other costs remain unchanged. Failure of this sufficient test alone does not rule out actual savings.
+
+**Amendment to §4.1.** Report adoption and the full ledger separately. Once legality holds, Δ_adopt < 0 qualifies the arrangement and W_search + Δ_adopt < 0 indicates net savings for the round. Account for all work actually performed to discover, analyse and verify candidates, even for discarded candidates. Charge a trial performed during search to search. If the answer meets current acceptance and reuse conditions, the solver can use it directly, charging the actual reads, transfers and other actions. Count the computation once. The fresh evaluation charge in the table no longer applies to that use.
+
+If a trial changes available memory, specify the comparison point and the results available to each path. Recompute the difference from the remaining actions. Do not treat the trial answer as free initial memory or charge accumulated search expenses again to each candidate's adoption difference. See the [admission examples](../experiments/admission/README.md).
+
+In E2 scenario S1 the selected fragment costs 33 steps and Γ = Γ₀. Search costs 818 steps and rewriting costs 7 for the 50-iteration loop. First use makes one check and one read per branch entry, so h = j. The [supplemental replay](../experiments/E2/e2-first-use-accounting-20261226.log) checks every branch-entry count from 0 to 50. [E2]
 
 | Evaluation time | Planning steps | Branch entries needed for admission | Branch entries needed to break even on the full ledger | Full-ledger difference when all 50 iterations enter |
 |---|---|---|---|---|
 | Entry | 2 | 2 | 28 | −688 |
 | First use | 4 | 2 | 30 | −582 |
+
+In E2 scenario S4a each branch entry makes one check and two reads. Evaluation costs 7 steps, search 826, rewriting 47 and first-use planning 4. The table compares an estimate charging one check per read with the [E2 replay](../experiments/E2/e2-first-use-accounting-20261226.py) on the same inputs. The 112-iteration run extends the original example. The adoption difference excludes search and the full ledger includes it.
+
+| Iterations / branch entries | j | h (E2) | Ledger | Per-read estimate | E2 difference |
+|---|---|---|---|---|---|
+| 100 / 9 | 18 | 9 | Adoption | +10 | −8 |
+| 100 / 100 | 200 | 100 | Full | +290 | +90 |
+| 112 / 112 | 224 | 112 | Full | +218 | −6 |
 
 ### Proof outline
 
@@ -220,9 +284,13 @@ Take the 33-step fragment in the 50-iteration loop of E2, with Γ = Γ₀, 818 s
 
 **Lemma 4 (exact enumeration).** For each position the enumerator examines regions from the inside outwards, stops at the first region in which the fragment is not shareable, then groups by (key, region) and applies the candidate conditions. If the home of some input lies inside Γ, it also lies inside every region enclosing Γ, so stopping early misses nothing. By C1, equal keys correspond exactly to same-source structural repetitions. Keys record input sources, so positions in one group agree on shareability. Positions and regions are finite, so the enumeration terminates.
 
-**Lemma 5 (decidable admission).** With finite records, the difference formulas follow by subtracting the actual actions on the two sides term by term, and the sum finishes in finitely many steps. With count bounds, only one inequality needs to be decided; under first use with j = 0 the difference 2 does not exceed σ + 6, so the bound still holds. Lemma 3 supplies correctness of delivery.
+**Lemma 5 (deciding admission given evidence).** Retain the delivery assumptions of Lemma 3. Suppose input readiness and legality coverage can be checked in finitely many steps and comparable cost evidence sufficient for the stated decision can also be obtained in finitely many steps. The remaining checks are finite. For finite records, sum per activation or compare sound bounds on the difference. Count h checks and j reads separately for first use. For count bounds, test the inequality above. When h ≤ j, charging one check per read covers the actual checks. For j = 0, initialization costs 2 steps, at most σ + 6.
 
-**Proposition (relative existential completeness).** Fix φ, Ω and the cost parameters. The finder checks the arrangements above one by one in any fixed order. If the domain contains a qualifying arrangement, the finder returns one and stops. If the enumeration ends without a return, the domain contains none. This follows from Lemmas 1, 4 and 5. Which arrangement is returned may vary with the checking order; whether one exists does not.
+For example, take finitely many ready integer bindings, a finite expression tree using only integer addition, subtraction and multiplication, and E2's fixed charge per operation. Visiting the nodes to check inputs and count operations gives the fresh evaluation cost even for a skipped fragment. This example supplies no general procedure for obtaining legality evidence and cost bounds for arbitrary fragments.
+
+**Proposition (relative existential completeness).** Fix φ, Ω, the comparison point, available memory and metering rules. Suppose every arrangement in the domain has a correct terminating yes/no admission check and the checking order leaves those conditions unchanged. By Lemmas 1, 4 and 5, checking one by one returns a qualifying arrangement if one exists. Exhausting the domain and ruling out every arrangement establishes absence. Order may affect which witness is returned. If earlier trials change the conditions for subsequent comparisons, the order independence conclusion does not automatically carry over.
+
+**Insufficient evidence.** Another independently confirmed witness still suffices. Without one, any remaining unresolved candidate leaves existence open even after enumeration is complete. A counterexample or an independent cost argument that already excludes an arrangement makes further evidence for that arrangement unnecessary.
 
 The proposition does not cover arrangements that share only some positions of a class, arrangements that save steps only when several candidates are combined, or optimality. It also leaves out element merging and algebraic rewrites. Reuse when different sources happen to yield equal values at runtime belongs to S2.
 
@@ -258,7 +326,7 @@ The completeness proposition of §4 fixes the node assignment and covers only th
 
 The maintainer has chosen the finite candidate-template domain determined by a given finite representation and its declared permitted rewrites as the scope of first-stage completeness. Fifty actual activations of one loop position do not by themselves add fifty execution opportunities to this domain.
 
-For shared extraction and loop hoisting, the preceding section outlines a proof that candidate generation covers the declared domain; the maintainer has reviewed it. With other rewrites, a claim of existential completeness relative to the declared domain requires a finite domain, a terminating enumeration that misses no candidate, and a check that terminates on each candidate and correctly decides the stated admission criterion. Under these assumptions the finder may stop at the first qualifying arrangement. It may report that none exists in the domain only after exhausting the enumeration without a match. If it stops early without finding one, the solver can still follow the original path. The proposition of the preceding section applies only to the domain declared there and gives no proof for an open collection of rewrites or optimality.
+For shared extraction and loop hoisting, §4 outlines a proof of coverage of the declared domain under the stated assumptions. With other rewrites, a claim of existential completeness relative to the declared domain requires a finite domain, a terminating enumeration that misses no candidate, and a check that terminates on each candidate and correctly decides the stated admission criterion. Under these assumptions the finder may stop at the first qualifying arrangement. It may report that none exists in the domain only after exhaustive enumeration and exclusion of every arrangement. If it stops early without finding one, the solver can still follow the original path. The proposition in §4 applies only to the domain declared there and gives no proof for an open collection of rewrites or optimality.
 
 Within the given representation and declared domain, only the original occurrence positions and their common interface determine candidate identity. Each proposed object field must identify the specific ACLt decision, execution step or check it serves, and only information needed for that purpose that cannot be derived from existing information is recorded, in the simplest form sufficient for that purpose. In f(g(x)) + h(g(x)), if introducing t = g(x) is permitted, the original positions of the two occurrences of g(x) and their common interface identify this sharing candidate. Renaming t or encountering the candidate in another rewrite round preserves its identity. Each distinct execution arrangement for that candidate still requires its own validation and cost accounting. At runtime, reusing an answer by key also requires identifying the element and its complete input binding (§8.3).
 
@@ -268,7 +336,7 @@ The first-stage assignment objective and the range for changing nodes are given 
 
 | ID | First-stage decision and reason | Prerequisite for follow-up | Acceptance evidence sought |
 |---|---|---|---|
-| S1 Template discovery | A is selected. Within the given representation and declared domain, only the original occurrence positions and common interface identify a candidate. The permitted rewrites are shared extraction and loop hoisting, with candidates generated only from the original representation. | The rewrite scope is settled; definitions and proof outlines are in §4 above. Adding other rewrites requires a new account of how the candidate domain stays finite. | The maintainer has reviewed Lemmas 1–5 and the proposition: finiteness, coverage and termination of enumeration, and correctness and termination of admission checking. |
+| S1 Template discovery | A is selected. Within the given representation and declared domain, only the original occurrence positions and common interface identify a candidate. The permitted rewrites are shared extraction and loop hoisting, with candidates generated only from the original representation. | The rewrite scope is settled; definitions and proof outlines are in §4 above. Adding other rewrites requires a new account of how the candidate domain stays finite. | The maintainer reviewed the original outlines of Lemmas 1–5 and the proposition. Section 4 incorporates the rulings on #241 and #242. Relative completeness depends on decidable checks for each arrangement. A general finite decision procedure remains open. |
 | S2 Execution opportunities | B is retained for a later stage. One static occurrence can have many activations, so S1 coverage leaves open which execution opportunities are found. | Declare the execution family, the sharing criterion, and how coverage is defined and measured. | For declared finite records, match shareable opportunities to coverage. A claim over an entire execution family requires an argument for that family. |
 | S3 Execution assignment | Selection within the plan is chosen: among finitely many candidate assignments, one that is feasible with a net step saving may be adopted. asg records the actual executor, and an activation is not reassigned once started. | To require the fewest steps, specify the comparison domain. To allow ad hoc reassignment, give a reassignment protocol and the stages permitting it. | The maintainer has reviewed Lemma 6. For each arrangement, check feasibility, steps including communication, and the actual executor. Supply separate comparative evidence for any optimization claim. |
 | S4 Progress and termination | The initial argument establishes acyclicity of confirmed delivery edges. The batching example shows that pending waits may still block. | State scheduling and delivery assumptions for progress. A termination claim additionally needs conditions on evaluation and loop unfolding. | Show separately how pending demands progress and why executions in the declared scope finish. |
