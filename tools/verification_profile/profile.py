@@ -45,6 +45,19 @@ AUDIT_OUTCOMES = ('CONCORDANT', 'DISCORDANT', 'INCONCLUSIVE', 'VERIFICATION_INVA
 ATTRIBUTIONS = ('PROVIDER_FAULT', 'VERIFIER_FAULT', 'PLATFORM_FAULT', 'REQUESTER_FAULT', 'NO_ATTRIBUTION')
 
 
+# §7.1 fixes the declaration bytes, not the behavior of an external predicate.
+DIRECT_SIGNATURE = b'(InputRefs,Output,Certificate?)->{ACCEPT,REJECT,UNDECIDED}'
+
+
+def check_direct_signature(profile):
+    c.need(type(profile) is dict, 'Profile map')
+    if profile.get('schema_version') == 2 and profile.get('verification_method') == 'DIRECT_VERIFIED':
+        params = profile.get('method_parameters')
+        signature = params.get('predicate_signature') if type(params) is dict else None
+        c.need(type(signature) is bytes and signature == DIRECT_SIGNATURE,
+               'SV-04: Direct predicate_signature declaration')
+
+
 def content_map(profile):
     """UVP-1V projection for every Profile v2 method, independent of nested semantics."""
     c.fields(profile, REQUIRED_FIELDS, OPTIONAL_FIELDS)

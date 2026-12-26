@@ -184,10 +184,12 @@ pub(super) fn project(input: &str) -> R<V> {
 }
 
 pub(super) fn asset_rules(profile:&V,snapshot:&V,imports:&Imports)->R<()> {
+ profile::check_direct_signature(profile)?;
  let types=catalogue()?;common_rules(profile,snapshot,&types,imports)?;check_matrix(profile,imports,&types,None)?;Ok(())
 }
 
 pub(super) fn asset_input(profile:&V,imports:&Imports)->R<()> {
+ profile::check_direct_signature(profile)?;
  let types=catalogue()?;super::registration::rule_assumptions(get(profile,"assumption_references")?,&types,imports)?;
  check_matrix(profile,imports,&types,None)?;Ok(())
 }

@@ -184,6 +184,7 @@ def slot_value_type(value):
     if type(value) is str:
         need(value in ('OBJECT_REF', 'DIGEST', 'VERSION', 'REF'), 'unknown slot type')
         return value
+    need(type(value) is dict, 'expected slot type name or enum declaration')
     fields(value, ['enum'])
     members = value['enum']
     need(type(members) is list and members, 'nonempty slot enum array')

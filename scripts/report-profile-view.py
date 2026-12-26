@@ -8,7 +8,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from tools.verification_profile import codec as c, commitments, object_codec as o, profile as p
+from tools.verification_profile import codec as c, commitments, object_codec as o, profile as p, registration as reg
 
 
 def example(method):
@@ -25,7 +25,7 @@ def opaque_parameters(value, schema, path):
             yield from opaque_parameters(value, o.TYPES[schema], path)
     elif 'import_' in schema:
         if schema['import_'] != o.STRUCTURED_IMPORT:
-            yield path, schema['import_']
+            yield path, (schema['import_'], value)
     elif 'fields' in schema:
         fields = schema['fields'] | schema['optional']
         for key, child in value.items():
@@ -35,12 +35,55 @@ def opaque_parameters(value, schema, path):
             yield from opaque_parameters(item, schema.get('array', schema.get('set')), f'{path}[{i}]')
 
 
+def parameter_evidence(profile, envelope, parameters):
+    """Distinguish a declared ID, an available import, and a checked static value."""
+    imports = None
+    status = 'NO_CONTEXT'
+    if envelope is not None:
+        try:
+            imports = commitments.Imports(envelope['schema_lock'], envelope['schema_documents'], None)
+        except (c.CodecError, KeyError, TypeError, IndexError):
+            status = 'INVALID_CONTEXT'
+    proof = profile['verification_method'] == 'PROOF_VERIFIED'
+    evidence = {}
+    for path, (alias, value) in parameters.items():
+        row = dict(alias=alias, fixed_schema_id=reg.FIXED_IMPORTS.get(alias), carrier=status)
+        evidence[path] = row
+        if imports is None:
+            continue
+        if alias not in imports.refs:
+            row['carrier'] = 'MISSING_ALIAS'
+            continue
+        ref = imports.refs[alias]
+        doc = imports.documents[c.encode(c.reference_identity(ref))]
+        row.update(schema_id=ref['id'], version=ref['version'], representation=doc['representation'])
+        try:
+            imports.check(alias, value)
+            row['carrier'] = 'PASS'
+        except c.CodecError:
+            row['carrier'] = 'REJECT'
+            continue
+        slot = commitments.PROOF_STATIC_SLOTS.get(path.removeprefix('method_parameters.')) if proof else None
+        if slot:
+            bindings = profile['verified_claim_spec']['static_bindings']
+            matches = [item['value'] for item in bindings if item['slot'] == slot]
+            row.update(slot=slot, static_value='MISSING_OR_AMBIGUOUS')
+            if len(matches) == 1:
+                try:
+                    native = commitments.external_value(matches[0], imports)
+                    row['static_value'] = 'MATCH' if c.encode(native) == c.encode(value) else 'MISMATCH'
+                except c.CodecError:
+                    row['static_value'] = 'INVALID_BINDING'
+    return evidence
+
+
 def report(raw, registration=False):
     """A diagnostic, with no combined validity or admission verdict."""
     result = dict(round_trip='NOT_RUN', registration='NOT_RUN' if registration else 'NO_CONTEXT',
                   external_semantics='NOT_VERIFIED')
     try:
         value = c.decode(raw)
+        envelope = value if registration else None
         if registration:
             c.need(type(value) is dict and value.get('operation') == 'registration', 'expected R8 registration')
             payload = value.get('payload')
@@ -54,15 +97,24 @@ def report(raw, registration=False):
         return result
 
     try:
+        if (type(value) is dict and type(value.get('schema_version')) is int and value['schema_version'] == 2
+                and value.get('verification_method') == 'DIRECT_VERIFIED'):
+            try:
+                p.check_direct_signature(value)
+                result['signature_declaration'] = 'MATCH'
+            except c.CodecError:
+                result['signature_declaration'] = 'INVALID'
         original = c.encode(value) if registration else raw
         view = o.inspect('VerificationProfile', original)['schema_view']
         restored = o.from_view_json('VerificationProfile', json.dumps(view))
         result['round_trip'] = 'PASS' if restored == original else 'BYTE_MISMATCH'
         result['verification_method'] = value['verification_method']
         fields = o.profile_view_schema(value, False)['fields']
-        result['opaque_parameters'] = {
-            path: alias for key in ('method_parameters', 'safety_parameters', 'liveness_parameters')
-            if key in value for path, alias in opaque_parameters(value[key], fields[key], key)}
+        parameters = {path: item for key in ('method_parameters', 'safety_parameters', 'liveness_parameters')
+                      if key in value for path, item in opaque_parameters(value[key], fields[key], key)}
+        result['parameter_evidence'] = parameter_evidence(value, envelope, parameters)
+        result['opaque_parameters'] = {path: alias for path, (alias, _) in parameters.items()
+                                       if path != 'method_parameters.predicate_signature'}
     except c.CodecError as error:
         result['round_trip'] = {c.MissingTypeEvidence: 'MISSING_TYPE', c.UnsupportedSchemaView: 'UNSUPPORTED',
                                 c.CodecError: 'INVALID'}.get(type(error), 'ERROR')

@@ -124,4 +124,7 @@ def inspect(raw,lock_pin,contract_pin):
         try:guard(e,snapshot,contract,i)
         except c.CodecError as ex:failure=str(ex)
         return dict(accepted=failure is None,failure_rule=failure or '',consequence=CONSEQUENCES[before] if failure else 'VALIDATED',prior_stage=before,payload_tag=e['payload']['tag'],schema_lock_sha256=c.digest_record_hex(lock_pin),runtime_contract_sha256=c.digest_record_hex(contract_pin),full_schema_valid=False,formal_phase_b_conformance=False,source_authentication=False,production_admission=False,protocol_decision_emitted=False,state_committed=False)
+    except c.CodecError:
+        # CodecError is a ValueError. Preserve the rule of a structural rejection.
+        raise
     except (KeyError,TypeError,ValueError,IndexError,RecursionError) as ex:raise c.CodecError('malformed runtime input') from ex

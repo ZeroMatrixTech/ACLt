@@ -667,7 +667,8 @@ pub(super) fn common_rules(profile: &V, registry: &V, types: &V, imports: &Impor
         need(found, "SV-84: unresolved supersedes")?;
     }
     if let Ok(declaration) = get(profile, "degradation") { rule_degradation(declaration, types, imports)?; }
-    object_codec::check_profile(profile)?;
+    // R4/R5 retain the original carrier-only experiment.
+    object_codec::check_profile_containers(profile)?;
     Ok(map(vec![
         ("verification_method", s(method)), ("assumptions", V::N(arr(assumptions)?.len() as i128)),
         ("assumption_set_digest_hex", s(&hex(&assumption_set_digest(assumptions)?))),

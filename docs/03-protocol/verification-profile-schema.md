@@ -1030,6 +1030,14 @@ DirectParams {
 # 现位于 cost_parameters.direct_cost_ratio_estimate
 ```
 
+**Profile v2 的接口声明编码。** `DIRECT_VERIFIED` 的 `method_parameters.predicate_signature` MUST 为 CBOR `bstr`，内容恰为以下 58 个 ASCII 字节，不包含换行、引号或额外空白。
+
+```text
+(InputRefs,Output,Certificate?)->{ACCEPT,REJECT,UNDECIDED}
+```
+
+Schema View 按 §17.5B 的 `bstr` 规则使用小写十六进制字符串。完整 Profile 校验须拒绝缺失、其他载体或不同字节，不做大小写转换或空白归一化。该检查仅确认接口声明。实际谓词是否遵循此接口及其正确性仍需独立依据。
+
 - **DV-1**：`soundness_class = SOUND` 表示 `ACCEPT ⇒ claim 成立`，MUST NOT 被解释为 `REJECT ⇒ 结果错误`。此时 `reject_attribution` MUST 为 `NO_ATTRIBUTION`。
 - **DV-2**：`SOUND_AND_COMPLETE` 才允许 `reject_attribution = PROVIDER_FAULT`，并 MUST 提供完备性论证引用。
 - **DV-3**：`UNDECIDED` MUST 映射为 `INCONCLUSIVE`（§10.2），MUST NOT 映射为 `REJECT`。
@@ -2516,7 +2524,7 @@ draft-8 的 SV-94 一面登记为 Type A、一面规定「不提供转换信封�
 | SV-01 | R | L1a | `schema_version` 与 `encoding_profile_id` 已知；无未知字段 | A |
 | SV-02 | R | L2 | **本轮政策停用**：保留相关摘要字段作记录；原 SHA 复算与一致性判定退出当前验收。历史规则说明见 Git 记录。 | A |
 | SV-03 | R | L1a | `verification_method` ∈ 四元枚举 | A |
-| SV-04 | R | L1a | `method_parameters` 变体与 `verification_method` 匹配 | A |
+| SV-04 | R | L1a | `method_parameters` 变体与 `verification_method` 匹配，Direct v2 的接口声明字节符合 §7.1 | A |
 | SV-05 | R | L1a | `claim_template_ref.template_id` 与方法一一对应（CLM-3） | A |
 | SV-06 | R | L1b | `binding_schema` 键集合 = 模板槽位集合；`RUNTIME` 槽位不出现在 `static_bindings`（CS-1、CS-3） | A |
 | SV-07 | R | L1b | `exclusion_ids` ⊇ 全部 `EXC-BASE-*`（14 项） | A |
@@ -2998,7 +3006,7 @@ FromSchemaView(schema_view, object_wire_key_table, type_context) -> canonical_cb
 
 **一致性。** 在上述域内，以同一 wire-key 规则和类型解释完成 `FromSchemaView(ToSchemaView(x)) = x`。每个 VPCV 同时携带 `cbor_hex` 与 `schema_view`。往返及跨实现对照时，`cbor_hex` 所表示的规范 CBOR 须逐字节相同。Schema View 须具有一致的类型解释和 JSON 数据值。对象成员的排列、无意义空白和解码后相同的字符串转义不影响数据值，数组顺序和 JSON 值类型仍须保留。若要求规范 JSON 字节，须另行明确序列化规则。
 
-以上列出规范要求。一般往返性质和实现符合性仍须分别证明或验证，见 [#213](https://github.com/ZeroMatrixTech/ACLt/issues/213)。[B1 待定事项](../testing/PROFILE-ENCODING-B1-20261225.md#待冻结事项)中的第 1、2、5 项已有后续裁定，分别见 §13.0.1 的 `EventSubjectRef` 编码、§5.1 的槽位类型编码和 CM-5。参数块、部分 import 和其他数组的额外限制仍待确认。
+以上列出规范要求。一般往返性质和实现符合性仍须分别证明或验证，见 [#213](https://github.com/ZeroMatrixTech/ACLt/issues/213)。[B1 待定事项](../testing/PROFILE-ENCODING-B1-20261225.md#待冻结事项)中的第 1、2、5 项已有后续裁定，分别见 §13.0.1 的 `EventSubjectRef` 编码、§5.1 的槽位类型编码和 CM-5。第 3 项中的 Direct 接口声明编码见 §7.1。其他参数表示、部分 import 和其他数组的额外限制仍待确认。
 
 **wire-key 通则（2026-11-19 冻结）**：在 `acl.enc.p0-1@1` 下，规范对象 CBOR map 的字段键与字段名文本相同，即 `object_wire_key_table` 为恒等映射。现有整数键例外只有 `VersionRange` 的 0/1（§17.3）。字段键的映射只处理键名，值的类型须由上述类型依据确定。
 

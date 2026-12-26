@@ -72,16 +72,25 @@ def canonical(value, schema, owner=''):
             strictly_ascending([c.encode(item) for item in value], 'SV-42: set order or duplicate')
 
 
-def check_profile(profile):
+def check_profile_containers(profile):
     """L2 container and integer checks of a Profile v2; v1 stays a read-only legacy form."""
     if profile['schema_version'] == 2:
         canonical(profile, 'ProfileL2')
 
 
+def check_profile(profile):
+    check_profile_containers(profile)
+    p.check_direct_signature(profile)
+
+
 def inspect_profile(raw):
     """Raw Profile entry: identity projection plus the L2 container checks."""
     result = p.inspect('profile-digest', raw)
-    check_profile(c.decode(raw))
+    value = c.decode(raw)
+    check_profile_containers(value)
+    # This L2 entry also accepts historical partial profiles without method fields.
+    if type(value['method_parameters']) is dict and 'predicate_signature' in value['method_parameters']:
+        p.check_direct_signature(value)
     return result
 
 
@@ -123,6 +132,8 @@ def project(value, schema, reverse=False, owner=''):
         if schema in TYPES:
             declared = profile_view_schema(value, reverse) if schema == 'ReferencesProfile' else TYPES[schema]
             result = project(value, declared, reverse, schema)
+            if schema == 'ReferencesProfile':
+                p.check_direct_signature(result if reverse else value)
             if schema == 'Event':
                 c.need(r.SUBJECTS.get(result['event_kind']) == result['subject_ref']['tag'],
                        'SV-120: event kind/subject tag')

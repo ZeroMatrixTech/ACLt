@@ -93,10 +93,16 @@ def check_method_exclusions(profile):
         c.need(profile['method_parameters']['reject_attribution']=='NO_ATTRIBUTION','SV-09: SOUND reject attribution')
 
 
+PROOF_STATIC_SLOTS = {
+    'proof_system_ref': 'proof_system_ref', 'public_params_ref': 'params_ref',
+    'statement_binding_rule': 'statement_binding_rule', 'verifier_ref': 'verifier_ref',
+}
+
+
 def static_values(profile):
     method=profile['verification_method'];params=profile['method_parameters']
     if method=='DIRECT_VERIFIED':return {k:params[k] for k in ('predicate_ref','soundness_class','validator_ref')}
-    if method=='PROOF_VERIFIED':return dict(proof_system_ref=params['proof_system_ref'],params_ref=params['public_params_ref'],statement_binding_rule=params['statement_binding_rule'],verifier_ref=params['verifier_ref'])
+    if method=='PROOF_VERIFIED':return {slot:params[key] for key,slot in PROOF_STATIC_SLOTS.items()}
     if method=='REEXEC_BOUNDED':return dict(equivalence_id=profile['result_equivalence']['equivalence_id'],algorithm_id=params['algorithm_id'],profile_id=profile['profile_id'],profile_version=profile['profile_version'],assumption_set_digest=common.assumption_set_digest(profile['assumption_references']))
     return {}
 

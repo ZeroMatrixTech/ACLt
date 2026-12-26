@@ -114,7 +114,7 @@ fn canonical(types: &Catalog, value: &V, schema: &V, owner: &str) -> R<()> {
     Ok(())
 }
 
-pub(super) fn check_profile(profile: &V) -> R<()> {
+pub(super) fn check_profile_containers(profile: &V) -> R<()> {
     if integer(get(profile, "schema_version")?)? != 2 {
         return Ok(());
     }
@@ -123,7 +123,8 @@ pub(super) fn check_profile(profile: &V) -> R<()> {
 
 pub(super) fn verify_profile(profile: &V) -> R<()> {
     super::profile::run("profile-digest", &hex(&encode(profile)?))?;
-    check_profile(profile)
+    check_profile_containers(profile)?;
+    super::profile::check_direct_signature(profile)
 }
 
 // Inspect the discriminator before walking the map, independent of JSON key order.
@@ -178,7 +179,9 @@ fn view(types: &Catalog, value: &V, schema: &V, reverse: bool, owner: &str) -> R
         }
         if let Ok(named) = get(&types.types, name) {
             if name == "ReferencesProfile" {
-                return view(types, value, &profile_schema(named, value, reverse)?, reverse, name);
+                let result = view(types, value, &profile_schema(named, value, reverse)?, reverse, name)?;
+                super::profile::check_direct_signature(if reverse { &result } else { value })?;
+                return Ok(result);
             }
             let result = view(types, value, named, reverse, name)?;
             if name == "Event" {
@@ -234,7 +237,11 @@ fn view(types: &Catalog, value: &V, schema: &V, reverse: bool, owner: &str) -> R
 
 pub(super) fn run_profile(input: &str) -> R<V> {
     let result = super::profile::run("profile-digest", input)?;
-    check_profile(&decode(&unhex(input)?)?)?;
+    let profile = decode(&unhex(input)?)?;
+    check_profile_containers(&profile)?;
+    if get(get(&profile, "method_parameters")?, "predicate_signature").is_ok() {
+        super::profile::check_direct_signature(&profile)?;
+    }
     Ok(result)
 }
 

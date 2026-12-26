@@ -42,7 +42,8 @@ class EncodingObjectTests(unittest.TestCase):
             'registration-assets', 'commitments', 'phase-i6', 'phase-f6', 'runtime-bindings', 'decision-replay'})
 
     def test_validator_entry_applies_the_same_container_checks(self):
-        value = DRIVER['profile_fixtures']()['DIRECT_VERIFIED']
+        diagnostic = runpy.run_path(str(ROOT / 'scripts/report-profile-view.py'))
+        value = c.decode(diagnostic['example']('DIRECT_VERIFIED'))['payload']['profile']
         self.assertEqual(validate_profile_cbor(c.encode(value)), [])
         changed = [row for row in DRIVER['mutations'](value, 'ProfileL2', {
             key: rows for key, rows in DRIVER['CHANGES'].items() if key != 'record'})]
@@ -59,7 +60,7 @@ class EncodingObjectTests(unittest.TestCase):
         self.assertEqual(counts['added_members'], 37)
         self.assertEqual(counts['parameter_swaps'], 12)
         self.assertEqual(counts['view_only'], 4)
-        self.assertEqual(counts['registration_accept'], 5)
+        self.assertEqual(counts['registration_accept'], 4)
 
     def test_profile_report_separates_round_trip_registration_and_opaque_fields(self):
         diagnostic = runpy.run_path(str(ROOT / 'scripts/report-profile-view.py'))
@@ -71,15 +72,28 @@ class EncodingObjectTests(unittest.TestCase):
             self.assertEqual(result['verification_method'], method)
             self.assertEqual(result['external_semantics'], 'NOT_VERIFIED')
             standalone = c.encode(c.decode(raw)['payload']['profile'])
-            self.assertEqual(report(standalone), dict(result, registration='NO_CONTEXT'))
+            local = report(standalone)
+            self.assertEqual(local['registration'], 'NO_CONTEXT')
+            self.assertEqual(local['round_trip'], 'PASS')
+            self.assertEqual(local['opaque_parameters'], result['opaque_parameters'])
+            self.assertTrue(all(x['carrier'] == 'NO_CONTEXT' for x in local['parameter_evidence'].values()))
         envelope = c.decode(diagnostic['example']('DIRECT_VERIFIED'))
         profile = envelope['payload']['profile']
         params = profile['method_parameters']
-        params['predicate_signature'] = b'different opaque test signature'
         result = report(c.encode(envelope), registration=True)
-        self.assertEqual(result['opaque_parameters']['method_parameters.predicate_signature'], 'PredicateSignature')
-        self.assertEqual(result['external_semantics'], 'NOT_VERIFIED')
-        self.assertEqual(result['registration'], 'PASS')
+        self.assertEqual(result['signature_declaration'], 'MATCH')
+        self.assertNotIn('method_parameters.predicate_signature', result['opaque_parameters'])
+        original = params['predicate_signature']
+        for other in (None, b'different opaque test signature', original + b' ', original.decode()):
+            if other is None:
+                del params['predicate_signature']
+            else:
+                params['predicate_signature'] = other
+            result = report(c.encode(envelope), registration=True)
+            self.assertEqual(result['signature_declaration'], 'INVALID')
+            self.assertEqual((result['round_trip'], result['registration']), ('INVALID', 'REJECT'))
+            self.assertEqual(validate_profile_cbor(c.encode(profile))[0].sv_id, 'SV-04')
+        params['predicate_signature'] = original
         params['verifier_replication_min'] = 0
         result = report(c.encode(envelope), registration=True)
         self.assertEqual((result['round_trip'], result['registration']), ('PASS', 'REJECT'))
@@ -89,6 +103,53 @@ class EncodingObjectTests(unittest.TestCase):
         self.assertEqual((result['round_trip'], result['registration']), ('INVALID', 'REJECT'))
         self.assertEqual(report(c.encode(dict(profile, schema_version=1)))['round_trip'], 'UNSUPPORTED')
         self.assertEqual(report(b'\xa0', registration=True)['round_trip'], 'NOT_RUN')
+
+    def test_import_evidence_on_registration_and_standalone(self):
+        diagnostic = runpy.run_path(str(ROOT / 'scripts/report-profile-view.py'))
+        checks = runpy.run_path(str(ROOT / 'scripts/check-profile-imports.py'))
+        report = diagnostic['report']
+        for method, fields in checks['PARAMETERS'].items():
+            result = report(diagnostic['example'](method), registration=True)
+            evidence = result['parameter_evidence']
+            self.assertEqual({path.split('.')[-1]: row['alias'] for path, row in evidence.items()}, fields)
+            for path, row in evidence.items():
+                self.assertEqual(row['carrier'], 'PASS')
+                self.assertEqual(row['representation'], 'OPAQUE_BSTR')
+                self.assertEqual(row['fixed_schema_id'], checks['FIXED'].get(row['alias']))
+                if row['fixed_schema_id']:
+                    self.assertEqual(row['schema_id'], row['fixed_schema_id'])
+                else:
+                    self.assertTrue(row['schema_id'].startswith('acl.schema.test-'))
+                slot = checks['STATIC'].get(path.split('.')[-1])
+                if slot:
+                    self.assertEqual((row['slot'], row['static_value']), (slot, 'MATCH'))
+        raw = diagnostic['example']('PROOF_VERIFIED')
+        data = c.decode(raw)
+        data['payload']['profile']['method_parameters']['public_params_ref'] = b'changed'
+        result = report(c.encode(data), registration=True)
+        self.assertEqual(result['registration'], 'REJECT')
+        self.assertEqual(result['parameter_evidence']['method_parameters.public_params_ref']['static_value'],
+                         'MISMATCH')
+        ref, doc = checks['schema_rows'](data, 'ParamsRef')
+        data['schema_documents'].remove(doc)
+        result = report(c.encode(data), registration=True)
+        self.assertEqual(result['round_trip'], 'PASS')
+        self.assertEqual(result['parameter_evidence']['method_parameters.public_params_ref']['carrier'],
+                         'INVALID_CONTEXT')
+        entries = data['schema_lock']['entries']
+        entries.remove(next(row for row in entries if row['ref'] is ref))
+        result = report(c.encode(data), registration=True)
+        self.assertEqual(result['parameter_evidence']['method_parameters.public_params_ref']['carrier'],
+                         'MISSING_ALIAS')
+        self.assertEqual(result['parameter_evidence']['method_parameters.verifier_ref']['carrier'], 'PASS')
+
+    def test_import_context_and_snapshot_controls(self):
+        checks = runpy.run_path(str(ROOT / 'scripts/check-profile-imports.py'))
+        counts = checks['check']()
+        self.assertEqual(counts['bytes/SV-44'], 4)
+        self.assertEqual(counts['profile-only/SV-81'], 3)
+        self.assertEqual(counts['bytes/SV-04'], 1)
+        self.assertEqual(counts['direct-runtime/SV-04'], 1)
 
     def test_typed_schema_view_round_trips(self):
         DRIVER['check_tg8']()

@@ -19,6 +19,11 @@ BASE_EVENTS=tuple(x for x in p.AUDIT_EVENTS if not x.startswith('EQUIVALENCE_'))
 
 
 def check_parameters(profile,imports):
+    p.check_direct_signature(profile)
+    return _parameter_carriers(profile,imports)
+
+
+def _parameter_carriers(profile,imports):
     method=common.check_method(profile)
     c.need(profile['schema_version']==2,'R5 requires Profile v2')
     params=profile['method_parameters']
@@ -106,6 +111,10 @@ def check_decision(profile,claimed_reachable=None):
 
 def check_matrix(profile,imports,claimed_reachable=None):
     method=check_parameters(profile,imports)
+    return _matrix_result(profile,method,claimed_reachable)
+
+
+def _matrix_result(profile,method,claimed_reachable):
     check_failure(profile)
     reachable=check_decision(profile,claimed_reachable)
     return dict(verification_method=method,events=len(expected_events(profile)),conditions=expected_conditions(profile),
@@ -119,7 +128,9 @@ def inspect(raw,pin):
     result=common.check_rules(value['profile'],value['registry_snapshot'],imports)
     c.digest_bytes(value['assumption_set_digest'])
     c.need(c.digest_consistency(value['assumption_set_digest'].hex()==result['assumption_set_digest_hex']),'SV-73: assumption set digest')
-    result.update(check_matrix(value['profile'],imports,value['reachable_terminals']))
+    # Preserve the R5 method-only experiment over opaque test signatures.
+    method=_parameter_carriers(value['profile'],imports)
+    result.update(_matrix_result(value['profile'],method,value['reachable_terminals']))
     return result
 
 

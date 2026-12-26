@@ -2,6 +2,8 @@
 
 [此前五项原则](https://github.com/ZeroMatrixTech/ACLt/issues/213#issuecomment-8079998588)和[四项补充裁定](https://github.com/ZeroMatrixTech/ACLt/issues/213#issuecomment-8081112748)给出了类型依据、组合规则和槽位类型表示。本轮在已有 R5 方法声明与 R8 注册样例上试验按 `verification_method` 选取参数块。方法参数中的外部类型继续采用现有测试载体。未将其定为通用协议表示。
 
+> 本文记录固定 Direct 接口声明前的结果。后续裁定、当前报告字段和兼容范围见[接口声明与外部参数依据](SCHEMA-VIEW-TG8-IMPORTS-20261226.md)。
+
 ## 如何读单份输入的结果
 
 从仓库根目录运行[诊断脚本](../../scripts/report-profile-view.py)。示例来自[承诺绑定向量](../../tests/verification_profile/codec/commitment-bindings-vectors.json)的 `method-registration-*` 正例。

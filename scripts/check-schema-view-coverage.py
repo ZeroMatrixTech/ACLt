@@ -412,11 +412,20 @@ def method_cases(counts):
         changed['method_parameters']['mixture_weights'] = [dict(m=m, weight=[1, 2]) for m in weights]
         yield from exercise(label, 'REEXEC_BOUNDED', changed, False, False)
 
-    for label, signature, valid in [('opaque', b'different opaque test signature', True),
-                                    ('wrong-carrier', {}, False)]:
+    literal = b'(InputRefs,Output,Certificate?)->{ACCEPT,REJECT,UNDECIDED}'
+    assert direct['method_parameters']['predicate_signature'] == literal
+    for label, signature in [('opaque', b'different opaque test signature'), ('wrong-carrier', {}),
+                             ('text', literal.decode('ascii')), ('truncated', literal[:-1]),
+                             ('whitespace', literal + b' '), ('case', literal.lower()),
+                             ('empty', b''), ('invalid-utf8', bytes([255]))]:
         changed = copy.deepcopy(direct)
         changed['method_parameters']['predicate_signature'] = signature
-        yield from exercise(label, 'DIRECT_VERIFIED', changed, valid, valid)
+        yield from exercise(label, 'DIRECT_VERIFIED', changed, False, False)
+        yield label, 'profile-l2', c.encode(changed).hex(), None
+
+    # This historical method-only experiment still checks the bstr carrier.
+    row = next(r for r in driver['rows_of']('method-matrix') if r['id'] == 'signature-semantics-not-established')
+    yield row['id'], 'method-matrix:' + row['lock_pin'], row['cbor_hex'], True
 
 
 def requests(counts):
