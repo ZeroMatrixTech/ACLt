@@ -2632,7 +2632,7 @@ draft-8 的 SV-94 一面登记为 Type A、一面规定「不提供转换信封�
 | SV-115 | **D** | L1b | 重放 method evaluator；重算 condition vector、`FirstTrue`、`CanonicalTerminal`，并要求与 Decision.terminal_state 逐位一致（DE-1—DE-3） | A |
 | SV-116 | **D** | L1a | `AssumptionEvaluationResult` 恰为 `COMPLETE(snapshot)` 或 `INVALIDATING(failure)`；两分支字段互斥且完备 | A |
 | SV-117 | **I/F/B/D** | L1b | `MainnetAssuranceProfile` 的 network、窗口、Profile capability、组件/ExecutionCapability contract/reducer 允许集合与损失上限绑定；未 `ENABLED` 的方法不得产生 `ACCEPT`；新版非主网分支按 §9.2.2 验证部署绑定 | A |
-| SV-118 | **R/I/F/B/D** | L2 | `ToSchemaView/FromSchemaView` 可逆；输入满足 primitive/key 限制；`cbor_hex` 与 `schema_view` 向量逐位一致 | A |
+| SV-118 | **R/I/F/B/D** | L2 | `ToSchemaView/FromSchemaView` 在类型解释唯一且满足规范编码条件的域内可逆。输入满足 primitive/key 限制。规范 CBOR 逐字节一致，Schema View 的类型解释与 JSON 数据值一致 | A |
 | SV-119 | **R/I/F/B/D** | L1b | 按 `log_backend_ref` 验证 checkpoint finality、EventRecord inclusion/consistency，并与 MainnetAssuranceProfile 逐位绑定（EF-6/EF-7） | A |
 | SV-120 | **R/I/F/B/D** | L1b | `CausalEventRecord.event_kind -> subject_ref` 满足 EF-4a 封闭矩阵 | A |
 | SV-121 | **D** | L1b | `ExecutionObservation` 投影：合法 closure 且零有效提交才产生 `EXECUTION_FAILED`；source unavailable/malformed 产生 invalidating | A |
@@ -2691,7 +2691,7 @@ INV-01—INV-16 在 Profile 对象上的投影。**不是**新的不变量：新
 | VPR-46 | 官方主网状态转换必须绑定经批准的 finalized append-only 日志后端；实现不得绕过后端 | INV-13、INV-16 |
 | VPR-47 | Phase D 必须从完整显式输入重放 evaluator，并由 `FirstTrue + CanonicalTerminal` 唯一派生终态 | INV-04、INV-16 |
 | VPR-48 | 假设求值是 `COMPLETE | INVALIDATING` 和类型；不可读路径必须可构造且 fail closed | INV-04、INV-13 |
-| VPR-49 | JSON Schema 只验证可逆 `ACLt Schema View v1`；CBOR 与 Schema View 投影必须跨实现逐位一致 | INV-16 |
+| VPR-49 | JSON Schema 只验证可逆 `ACLt Schema View v1`。跨实现按 §17.5B 比较规范 CBOR 字节、Schema View 的类型解释与 JSON 数据值 | INV-16 |
 | VPR-50 | qualification 的终态后 join 固定延后到 P0-5；终态 Decision 不得被 update refs 改写 | INV-04、INV-13 |
 
 ## 15. Conformance vectors
@@ -2766,7 +2766,7 @@ tests/verification_profile/
 | VPCV-AT Phase D 判决闭包 | ≥12 | 四种方法各一重放正例；自报 outcome 与重放不符、condition vector 缺项/乱序、FirstTrue 错误、CanonicalTerminal 错误、TRUSTED 无 ENABLED capability 均拒绝 |
 | VPCV-AU 假设求值和类型 | ≥6 | COMPLETE 正例；INVALIDATING 四类 failure；失败分支被错误要求完整 snapshot 的实现反例 |
 | VPCV-AV 执行闭合投影 | ≥7 | 零有效提交且耗尽事件合法产生 FAILED；仍有有效提交、事件缺失、kind/subject 错、来源不可用、未知 contract 均不得产生 FAILED |
-| VPCV-AW Schema View | ≥12 | uint64/int64 边界、bstr、Rational、整数 wire key、重复/未知 key、不可逆映射；`From(To(x))=x` 且两实现 JSON/CBOR 逐位一致 |
+| VPCV-AW Schema View | ≥12 | uint64/int64 边界、bstr、Rational、整数 wire key、重复/未知 key、不可逆映射。在相同类型解释下检查 `From(To(x))=x`，规范 CBOR 逐字节一致，Schema View 的类型解释与 JSON 数据值一致 |
 | VPCV-AX 工程日志后端 | ≥10 | finalized checkpoint、inclusion/consistency 正例；遗漏事件、错误 proof、未 final、backend 不在允许集合、状态机绕过后端的接口审计向量 |
 | VPCV-AY Phase B tagged union | ≥12 | 七个 payload 各一正例；含无 Snapshot 启动/终态事件与统计字段反例；跨变体多余/缺失字段、stage/tag 不一致、SnapshotFreeze 无 freeze record 均拒绝 |
 
@@ -2971,20 +2971,32 @@ L1b 是 draft-4 遗漏的一层。它 MUST 是**确定性纯函数**：同一输
 
 #### `ACLt Schema View v1`（draft-11；AUD-09 B-08）
 
-标准 JSON object 不能无损表达任意 CBOR key 与 uint64，因此 L1a 不再直接声称验证“CBOR DAG”。冻结投影：
+标准 JSON object 不能无损表达任意 CBOR key 与 uint64。下列投影和逆投影均须使用能唯一确定类型的依据，适用范围见 [TG-8 维护者裁定](https://github.com/ZeroMatrixTech/ACLt/issues/213#issuecomment-8079998588)。
 
 ```text
-ToSchemaView(canonical_cbor, object_wire_key_table) -> JSONValue
+ToSchemaView(canonical_cbor, object_wire_key_table, type_context) -> JSONValue
+FromSchemaView(schema_view, object_wire_key_table, type_context) -> canonical_cbor
 ```
+
+这里的 `type_context` 表示可用的类型依据，可来自声明、上下文、外部 Schema 或显式标识。已有依据能唯一确定类型时，无须在对象或调用中重复携带。禁止根据值的外观猜测类型。例如，JSON 字符串 `"10"` 在 `uint`、`bstr`、`String` 三种声明下分别还原为规范 CBOR `0a`、`4110`、`623130`。只给字符串和 wire-key 表不足以决定取哪一种。
+
+**适用范围。** 可逆性要求适用于类型解释明确且满足规范编码条件的对象，可以根据类型组合规则推广。实现可以支持其中一部分。检查时区分已知违反规则、类型依据不足和实现未支持。后两种情形均不能据此将对象判为非法，也不能当作往返成功。
+
+**组成类型。** 按组成类型和组合规则递归处理，保留具有语义的结构、顺序、重复性、可选状态及联合分支。额外限制由类型或字段明确声明。普通数组保留重复项，声明为集合时才按相应集合规则检查。不得在投影中自行排序、去重或补齐缺失的可选字段。允许外部 Schema 或不透明表示。说明无损保存的范围时须另行说明内部语义是否经过验证。
+
+**现行投影规则**
 
 - 规范对象的 CBOR map key 按下述 wire-key 通则映射为文本字段名；未知/重复/不可逆 key 在投影前拒绝；
 - `bstr` 映射为小写偶数位十六进制字符串；
 - `int/uint` 映射为规范十进制字符串，`-0`、前导零和 `+` 号禁止；
 - `Rational` 映射为两个规范十进制字符串组成的定长数组；
-- array 保持顺序；bool/string 保持 JSON 同类值；null、float、tag 与 indefinite-length 在 L2 拒绝，不进入 Schema View；
-- 必须满足 `FromSchemaView(ToSchemaView(x)) = x`；每个 VPCV 同时携带 `cbor_hex` 与 `schema_view`，两实现必须逐位一致。
+- array 保持顺序；bool/string 保持 JSON 同类值；null、float、tag 与 indefinite-length 在 L2 拒绝，不进入 Schema View。
 
-**wire-key 通则（2026-11-19 冻结）**：在 `acl.enc.p0-1@1` 下，规范对象 CBOR map 的字段键与字段名文本相同，即 `object_wire_key_table` 为恒等映射。现有整数键例外只有 `VersionRange` 的 0/1（§17.3）。该通则不提供逆映射所需的字段类型表：`FromSchemaView` 仍需要类型信息才能区分 bstr 十六进制、整数十进制与 `String`；该问题由 TG-8（#213）处理。
+**一致性。** 在上述域内，以同一 wire-key 规则和类型解释完成 `FromSchemaView(ToSchemaView(x)) = x`。每个 VPCV 同时携带 `cbor_hex` 与 `schema_view`。往返及跨实现对照时，`cbor_hex` 所表示的规范 CBOR 须逐字节相同。Schema View 须具有一致的类型解释和 JSON 数据值。对象成员的排列、无意义空白和解码后相同的字符串转义不影响数据值，数组顺序和 JSON 值类型仍须保留。若要求规范 JSON 字节，须另行明确序列化规则。
+
+以上列出规范要求。一般往返性质和实现符合性仍须分别证明或验证，见 [#213](https://github.com/ZeroMatrixTech/ACLt/issues/213)。本次裁定没有冻结 B1 [待定的具体编码选项](../testing/PROFILE-ENCODING-B1-20261225.md#待冻结事项)。
+
+**wire-key 通则（2026-11-19 冻结）**：在 `acl.enc.p0-1@1` 下，规范对象 CBOR map 的字段键与字段名文本相同，即 `object_wire_key_table` 为恒等映射。现有整数键例外只有 `VersionRange` 的 0/1（§17.3）。字段键的映射只处理键名，值的类型须由上述类型依据确定。
 
 L2 先验证原始 CBOR 可被安全、唯一地投影；L1a 再验证 Schema View；L1b 消费同一 Schema View 与显式 bundle。投影算法自身是 Type A/L2 owner，不得由不同 JSON Schema 实现自行定义。
 

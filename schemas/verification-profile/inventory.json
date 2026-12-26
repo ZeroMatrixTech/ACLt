@@ -1976,7 +1976,7 @@
       "layer": "L2",
       "kind": "A",
       "status": "PARTIAL",
-      "requirement": "`ToSchemaView/FromSchemaView` 可逆；输入满足 primitive/key 限制；`cbor_hex` 与 `schema_view` 向量逐位一致",
+      "requirement": "`ToSchemaView/FromSchemaView` 在类型解释唯一且满足规范编码条件的域内可逆。输入满足 primitive/key 限制。规范 CBOR 逐字节一致，Schema View 的类型解释与 JSON 数据值一致",
       "implementation": [
         "tools/verification_profile/codec.py#project",
         "tools/verification_profile/codec.py#from_view",
@@ -1992,9 +1992,11 @@
         "tests/verification_profile/test_codec.py#test_unknown_types_fail_closed",
         "tests/verification_profile/test_encoding_objects.py#test_recorded_vectors_match_their_definition_and_outcome",
         "tests/verification_profile/test_encoding_objects.py#test_every_declared_node_rejects_its_changes",
-        "tests/verification_profile/test_encoding_objects.py#test_unfrozen_wire_forms_fail_closed_in_both_directions"
+        "tests/verification_profile/test_encoding_objects.py#test_unfrozen_wire_forms_fail_closed_in_both_directions",
+        "tests/verification_profile/test_encoding_objects.py#test_typed_schema_view_round_trips",
+        "tests/verification_profile/test_encoding_objects.py#test_type_evidence_is_separate_from_invalid_input"
       ],
-      "gap": "11 类已冻结对象的 Schema View 投影与逆投影已逐位对拍；`EventFrontierSnapshot` 的 `EventSubjectRef`、带 claim 的 Profile、`SlotDecl.value_type`、参数块字段（含 Direct `predicate_signature`）及未列入 §3.2.1 固定表的 import 尚无冻结线上表示，全域往返性质归 #213。"
+      "gap": "已在 11 类 B1 对象的有限样例上对照规范 CBOR 字节、Schema View 的类型解释与 JSON 数据值。不透明载荷只核对无损保存。`EventFrontierSnapshot` 的 `EventSubjectRef`、带 claim 的 Profile、`SlotDecl.value_type`、参数块字段（含 Direct `predicate_signature`）及未列入 §3.2.1 固定表的 import 尚无冻结线上表示，全域往返性质归 #213。"
     },
     {
       "id": "SV-119",

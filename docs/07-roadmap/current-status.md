@@ -176,6 +176,7 @@ v0.5 和 V1 继续用于标识语义基线与实现目标；维护者可以按�
 
 | 日期 | 基线 | 变化 | 证据/文档 | 影响的 Gate |
 |---|---|---|---|---|
+| 2026-12-26 | v0.5 | TG-8（#213）按类型解释和 JSON 数据值核对 Schema View，按字节核对规范 CBOR。Python 与 Rust 区分类型依据不足、未支持及非法输入。875 个跨语言请求通过，SV-118 仍为 partial | [适用范围与复跑](../testing/SCHEMA-VIEW-TG8-20261226.md) | 不变 |
 | 2026-12-25 | v0.5 | B1（#206）：L2 编码规则接入全部 CBOR 入口，Profile v2 的容器与整数区间统一检查；11 类已冻结对象有 Python 与 Rust 两份 Schema View 投影和逆投影；注册路径的 `TimeRange` 只接受 2 元数组，旧 map 向量保留为历史。SV-25、SV-42、SV-52 提升为 implemented，SV-118 仍为 partial；119 项 Type A 现为 65 implemented / 32 partial / 2 not implemented，另 20 项按 2026-11-19 决定停用。未冻结的线上形式已列出，没有自拟 | [B1 报告](../testing/PROFILE-ENCODING-B1-20261225.md)、#206 | 不变 |
 | 2026-12-25 | v0.5 | C2：协调进程在 RESERVE 已持久化、已求解未记账、ANSWER 已记录、ACCEPT 已提交、PUBLISH 已提交未交付 5 个边界被杀死后，重启的进程说明所停边界并停止，不派发、不改账、不交付；结果记为 `SAFE_STOP`，不是恢复成功，没有自动续跑。5 个边界有来宾级证据，其中 2 个另有物理双机证据 | [C2 报告](../testing/C2-COORDINATOR-CRASH-20261225.md)、#209 | 不变 |
 | 2026-11-30 | v0.5 | 新增白皮书小剧场 `docs/00-overview/whitepaper-theater.html`：沿用 `aclt-theater.html` 的像素引擎和导游，用 13 关演示要素记忆化白皮书的求解过程。剧场字体按两页用字重新子集化 ZCOOL KuaiLe 与 Noto Sans SC 400 档，5 个 WOFF2 合计 386,792 字节，其余三档保持原文件 | [白皮书小剧场](../00-overview/whitepaper-theater.html)、[第三方材料](../08-governance/third-party-materials.md)、`study/element-memoization/README.md` | 不变 |

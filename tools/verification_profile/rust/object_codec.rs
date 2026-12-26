@@ -125,6 +125,13 @@ pub(super) fn verify_profile(profile: &V) -> R<()> {
 fn view(types: &Catalog, value: &V, schema: &V, reverse: bool, owner: &str) -> R<V> {
     if let V::S(name) = schema {
         if let Ok(named) = get(&types.types, name) {
+            if name == "ReferencesProfile" {
+                if let Ok(V::S(method)) = get(value, "verification_method") {
+                    if super::profile::METHODS.contains(&method.as_str()) && method != "REEXEC_AUDIT_ONLY" {
+                        return Err("unsupported Schema View method".into());
+                    }
+                }
+            }
             return view(types, value, named, reverse, name);
         }
         return match name.as_str() {
@@ -179,6 +186,7 @@ pub(super) fn run_profile(input: &str) -> R<V> {
 }
 
 pub(super) fn run_object(kind: &str, input: &str, reverse: bool) -> R<V> {
+    need(!kind.is_empty(), "missing Schema View type")?;
     let types = catalog()?;
     let schema = get(&types.objects, kind).map_err(|_| "object has no frozen Schema View")?;
     let raw = if reverse {

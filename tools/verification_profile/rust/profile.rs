@@ -17,7 +17,7 @@ const OPTIONAL: &[&str] = &[
 const IDENTITY_ADVISORY: &[&str] = &[
     "profile_id", "profile_version", "profile_digest", "cost_parameters", "documentation",
 ];
-const METHODS: &[&str] = &["DIRECT_VERIFIED", "PROOF_VERIFIED", "REEXEC_BOUNDED", "REEXEC_AUDIT_ONLY"];
+pub(super) const METHODS: &[&str] = &["DIRECT_VERIFIED", "PROOF_VERIFIED", "REEXEC_BOUNDED", "REEXEC_AUDIT_ONLY"];
 const CONDITIONS: &[&str] = &[
     "VERIFICATION_INVALIDATING", "ACCEPT", "REJECT_COMPLETE", "REJECT_SOUND_ONLY",
     "EXECUTION_FAILED", "BUDGET_EXHAUSTED", "DEADLINE_REACHED", "EVIDENCE_EXHAUSTED",

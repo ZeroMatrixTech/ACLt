@@ -22,4 +22,6 @@ python -m unittest discover -s tests/verification_profile -t . -v
 
 后续编码切片更新：本页 3/8/108 与 18 摘要全未实现的统计保留为盘点时基线；当前登记已变为 3/19/97，2 个摘要部分实现、16 个未实现。Python/Rust 限域对拍及 SV-42 说明勘误见 [编码切片记录](../../docs/testing/CLAIM-CODEC-20261023.md)；以 coverage.json / inventory.json 当前记录为准。
 
+2026-12-26（TG-8，#213）用 `python3 -B scripts/check-encoding-objects.py --schema-view-only` 对照 B1 对象模式和类型依据、JSON 值与 CBOR 字节的往返。见[支持边界与用例分组](../../docs/testing/SCHEMA-VIEW-TG8-20261226.md)。
+
 2026-12-25（B1，#206）：编码向量在 `codec/encoding-b1-vectors.json`，由 `scripts/check-encoding-objects.py` 与 `make test-claim-codec` 对拍。`codec/profile-registration-vectors.json` 含已停用的 map 形式 `TimeRange`，只作历史保留，当前判定为拒绝；等价的数组形式在 `codec/profile-registration-array-vectors.json`。详见 [B1 报告](../../docs/testing/PROFILE-ENCODING-B1-20261225.md)。

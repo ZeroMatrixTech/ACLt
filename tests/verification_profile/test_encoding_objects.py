@@ -51,6 +51,29 @@ class EncodingObjectTests(unittest.TestCase):
             with self.subTest(change=name, path=path):
                 self.assertTrue(validate_profile_cbor(c.encode(item)))
 
+    def test_typed_schema_view_round_trips(self):
+        DRIVER['check_tg8']()
+        same = DRIVER['same_view']
+        self.assertTrue(same({'a': True, 'b': ['x']}, {'b': ['x'], 'a': True}))
+        self.assertFalse(same([True], [1]))
+        self.assertFalse(same(['b', 'a', 'b'], ['a', 'b', 'b']))
+        self.assertFalse(same(['b', 'a', 'b'], ['b', 'a']))
+
+    def test_type_evidence_is_separate_from_invalid_input(self):
+        for module in (c, o):
+            for name in (None, ''):
+                with self.assertRaises(c.MissingTypeEvidence):
+                    module.from_view(name, '10')
+                with self.assertRaises(c.MissingTypeEvidence):
+                    module.inspect(name, b'\x0a')
+            with self.assertRaises(c.UnsupportedSchemaView):
+                module.from_view('Unknown', '10')
+        with self.assertRaises(c.UnsupportedSchemaView):
+            o.project(b'opaque', 'native')
+        with self.assertRaises(c.CodecError) as invalid:
+            c.from_view('uint', '01')
+        self.assertIs(type(invalid.exception), c.CodecError)
+
     def test_unfrozen_wire_forms_fail_closed_in_both_directions(self):
         for kind in ('EventFrontierSnapshot', 'ClaimTemplate'):
             with self.assertRaisesRegex(c.CodecError, 'no frozen Schema View'):

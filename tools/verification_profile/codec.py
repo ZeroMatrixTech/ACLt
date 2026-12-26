@@ -20,6 +20,24 @@ IMPORT_DIGEST = hashlib.sha256(IMPORT_SOURCE).digest()
 class CodecError(ValueError):
     pass
 
+class MissingTypeEvidence(CodecError):
+    """No unique type was supplied to the typed projection."""
+
+
+class UnsupportedSchemaView(CodecError):
+    """The requested type or variant has no projection in this implementation."""
+
+
+def resolve_type(kind, table, unsupported):
+    if kind is None or kind == '':
+        raise MissingTypeEvidence('missing Schema View type')
+    if not isinstance(kind, str):
+        raise CodecError('expected type name')
+    if kind not in table:
+        raise UnsupportedSchemaView(unsupported)
+    return table[kind]
+
+
 def need(ok, message='invalid slice value'):
     if not ok:
         raise CodecError(message)
@@ -299,8 +317,7 @@ def project(v, s, reverse=False):
     raise CodecError('unknown type')
 
 def validate_kind(kind, v):
-    need(kind in SCHEMAS, 'unknown kind')
-    project(v, SCHEMAS[kind])
+    project(v, resolve_type(kind, SCHEMAS, 'unknown kind'))
     if kind == 'text-set':
         need(all((encode(a) < encode(b) for a, b in zip(v, v[1:]))), 'set order/duplicate')
     if kind == 'template':
@@ -311,14 +328,14 @@ def validate_kind(kind, v):
         verify_chain(v)
 
 def from_view(kind, v):
-    need(kind in SCHEMAS, 'unknown kind')
-    native = project(v, SCHEMAS[kind], True)
+    native = project(v, resolve_type(kind, SCHEMAS, 'unknown kind'), True)
     validate_kind(kind, native)
     raw = encode(native)
     decode(raw)
     return raw
 
 def inspect(kind, raw):
+    resolve_type(kind, SCHEMAS, 'unknown kind')
     v = decode(raw)
     validate_kind(kind, v)
     result = {'cbor_hex': encode(v).hex(), 'schema_view': project(v, SCHEMAS[kind]),
@@ -354,4 +371,5 @@ def parse_view_json(source):
         raise CodecError('invalid Schema View JSON') from exc
 
 def from_view_json(kind, source):
+    resolve_type(kind, SCHEMAS, 'unknown kind')
     return from_view(kind, parse_view_json(source))

@@ -85,11 +85,17 @@ def inspect_profile(raw):
 def project(value, schema, reverse=False, owner=''):
     if isinstance(schema, str):
         if schema in TYPES:
+            if schema == 'ReferencesProfile' and type(value) is dict:
+                method = value.get('verification_method')
+                if method in p.METHODS and method != 'REEXEC_AUDIT_ONLY':
+                    raise c.UnsupportedSchemaView('unsupported Schema View method')
             return project(value, TYPES[schema], reverse, schema)
         if schema == 'external-object':
             return project(value, EXTERNAL_OBJECT, reverse)
-        c.need(schema != 'native', 'wire form not frozen')
-        return c.project(value, c.SCHEMAS[VIEW_KINDS.get(schema, schema)], reverse)
+        if schema == 'native':
+            raise c.UnsupportedSchemaView('wire form not frozen')
+        scalar = c.resolve_type(VIEW_KINDS.get(schema, schema), c.SCHEMAS, 'unknown kind')
+        return c.project(value, scalar, reverse)
     if 'fields' in schema:
         c.fields(value, schema['fields'], schema['optional'])
         children = schema['fields'] | schema['optional']
@@ -113,8 +119,7 @@ def project(value, schema, reverse=False, owner=''):
 
 
 def object_type(kind):
-    c.need(kind in OBJECTS, 'object has no frozen Schema View')
-    return OBJECTS[kind]
+    return c.resolve_type(kind, OBJECTS, 'object has no frozen Schema View')
 
 
 def inspect(kind, raw):
@@ -129,4 +134,5 @@ def from_view(kind, view):
 
 
 def from_view_json(kind, source):
+    object_type(kind)
     return from_view(kind, c.parse_view_json(source))

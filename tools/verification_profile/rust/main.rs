@@ -175,6 +175,7 @@ fn run(line:&str)->R<V>{
  if mode.strip_prefix("view-").unwrap_or(mode).starts_with("fm2-"){return fm_policy::run(mode,input);}
  if mode.strip_prefix("view-").unwrap_or(mode).starts_with("fm-"){return fm::run(mode,input);}
  let public_kind=mode.strip_prefix("view-").unwrap_or(mode);
+ need(!public_kind.is_empty(),"missing Schema View type")?;
  need(["uint","int","bool","text","bytes","digest","semver","rational","version-range","instant","time-range","text-set","template","claim","chain"].contains(&public_kind),"unknown kind")?;
  let (kind,raw)=if let Some(kind)=mode.strip_prefix("view-"){let view=parse_json(input)?;let v=project(kind,&view,true)?;validate(kind,&v)?;(kind,encode(&v)?)}else{(mode,unhex(input)?)};
  let v=decode(&raw)?;validate(kind,&v)?;
