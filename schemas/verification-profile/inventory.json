@@ -1728,9 +1728,16 @@
         "tests/formal_migration/test_ordered_entry.py#test_shared_funds_slots_and_effect_replay",
         "tests/formal_migration/test_ordered_entry.py#test_incomplete_log_cannot_support_either_claim",
         "tests/formal_migration/test_ordered_entry.py#test_concurrent_commit_rechecks_at_write_time",
-        "tests/formal_migration/test_ordered_entry.py#test_finalization_and_settlement_use_distinct_cuts"
+        "tests/formal_migration/test_ordered_entry.py#test_finalization_and_settlement_use_distinct_cuts",
+        "tests/formal_migration/test_recovery_entry.py#test_dispatch_lost_handle_and_final_exclusion",
+        "tests/formal_migration/test_recovery_entry.py#test_staged_without_registration_never_resends",
+        "tests/formal_migration/test_recovery_entry.py#test_pre_exclusion_of_unconfirmed_boundary",
+        "tests/formal_migration/test_recovery_entry.py#test_query_commit_crash_and_receipt_replay",
+        "tests/formal_migration/test_recovery_entry.py#test_late_result_recovery_preserves_time_and_cost",
+        "tests/formal_migration/test_recovery_entry.py#test_terminal_then_settlement_ack_loss",
+        "tests/formal_migration/test_recovery_entry.py#test_backend_cannot_forget_observed_registration"
       ],
-      "gap": "不计入 P0-1B Type A。§3.6.4 仅在本地隔离库验证已确认 MAP 事件的写入、撤销、重试、恢复与前缀对账。协议 §14.1 已有入口设计和离线对照。§14.2 仅在有序测试日志上对照提案排除、在途覆盖和提交时复核。FM 非主网路径未接入 MAP 最终确认。正式后端、生产写入权限、未记录转换和恢复对账仍待核查。"
+      "gap": "不计入 P0-1B Type A。§3.6.4 仅在本地隔离库验证已确认 MAP 事件的写入、撤销、重试、恢复与前缀对账。协议 §14.1 已有入口设计和离线对照。§14.2 仅在有序测试日志上对照提案排除、在途覆盖和提交时复核。§14.3 仅对照单 Receipt 入口的登记前排除与进程中断恢复。FM 非主网路径未接入 MAP 最终确认。正式后端、生产写入权限、未记录转换和恢复对账仍待核查。"
     },
     {
       "id": "SV-101",

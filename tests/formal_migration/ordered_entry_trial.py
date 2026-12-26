@@ -39,6 +39,10 @@ class _Replay:
             self.writers[receipt] = labels(route['writers'])
             resources[receipt] = {(name, item) for name in ('slots', 'funds') for item in labels(route[name])}
         self.related = {r: {other for other in resources if resources[other] & resources[r]} for r in resources}
+        self.records = []
+        self.pre_exclusions = set()
+        self.excluded_generations = set()
+        self.excluded_boundaries = set()
         self.proposals = {}
         self.latest = {}
         self.outcomes = {}
@@ -78,7 +82,43 @@ class _Replay:
     def apply(self, pos, row):
         op, receipt = row['op'], row['receipt']
         c.need(receipt in self.routes, 'unknown receipt')
-        if op == 'REGISTER':
+        if op == 'PRE_EXCLUDED':
+            # Backend fixture only. An absent request has no registration position.
+            proposal = row['proposal']
+            c.need(proposal['receipt'] == receipt, 'wrong exclusion receipt')
+            if proposal['op'] == 'REGISTER':
+                c.fields(proposal, ('op', 'receipt', 'writer', 'key', 'generation', 'request', 'at'))
+                c.need(c.text(proposal['writer']) and c.text(proposal['key']) and
+                       type(proposal['request']) is bytes and proposal['request'], 'missing binding')
+                c.uint(proposal['at'])
+                key = receipt, proposal['key']
+                generation = c.uint(proposal['generation'])
+                last = self.latest.get(key)
+                if last:
+                    c.need(self.outcomes.get(last) == 'EXCLUDED'
+                           and self.proposals[last]['generation'] < proposal['generation'],
+                           'already registered')
+                c.need(generation and (key, generation) not in self.excluded_generations,
+                       'conflicting pre-exclusion')
+                self.excluded_generations.add((key, generation))
+            else:
+                c.fields(proposal, ('op', 'receipt', 'phase', 'through', 'binding', 'ticket'))
+                phase = proposal['phase']
+                c.need(proposal['op'] == 'BOUNDARY' and phase in ('FINALIZE', 'SETTLE')
+                       and (receipt, phase) not in self.committed, 'invalid or committed boundary')
+                bound = c.decode(proposal['binding'])
+                c.fields(bound, ('base', 'generation', 'request'))
+                c.need(c.uint(bound['generation']) and type(bound['request']) is bytes and bound['request'],
+                       'missing boundary proposal identity')
+                ticket = c.decode(proposal['ticket'])
+                c.need(ticket['stream'] == self.stream and ticket['receipt'] == receipt
+                       and ticket['phase'] == phase and ticket['binding'] == proposal['binding']
+                       and ticket['through'] == c.uint(proposal['through']), 'different boundary binding')
+                identity = receipt, phase, proposal['binding']
+                c.need(identity not in self.excluded_boundaries, 'conflicting pre-exclusion')
+                self.excluded_boundaries.add(identity)
+            self.pre_exclusions.add(c.encode(proposal))
+        elif op == 'REGISTER':
             writer, at = row['writer'], row['at']
             c.uint(at)
             c.uint(row['generation'])
@@ -89,6 +129,7 @@ class _Replay:
             last = self.latest.get(key)
             if last:
                 c.need(self.outcomes.get(last) == 'EXCLUDED', 'unresolved or already applied')
+            c.need((key, row['generation']) not in self.excluded_generations, 'excluded before registration')
             prior_generation = self.proposals[last]['generation'] if last else 0
             c.need(row['generation'] > prior_generation, 'wrong generation')
             for (target, _, author), (through, _) in self.seals.items():
@@ -124,6 +165,8 @@ class _Replay:
         elif op == 'BOUNDARY':
             phase = row['phase']
             c.need((receipt, phase) not in self.committed, 'boundary already committed')
+            c.need((receipt, phase, row['binding']) not in self.excluded_boundaries,
+                   'excluded before boundary')
             coverage = self.coverage(receipt, phase, row['through'], tuple(self.effects[receipt]), row['binding'])
             c.need(coverage.status == 'COVERED' and row['ticket'] == coverage.ticket, 'recheck boundary')
             self.committed[receipt, phase] = row
@@ -164,6 +207,7 @@ class OrderedLog:
             for pos, (sequence, raw) in enumerate(rows, 1):
                 c.need(sequence == pos, 'gap in ordered log')
                 state.apply(pos, c.decode(raw))
+                state.records.append(raw)
 
             def append(row):
                 pos = len(rows) + 1
@@ -188,6 +232,17 @@ class OrderedLog:
             else:
                 pos = append(row)
             return c.encode(dict(stream=state.stream, position=pos, proposal=row))
+
+    def exclude_before_registration(self, identity):
+        """Backend-only final decision for the exact independently specified unregistered proposal."""
+        with self._transaction() as (state, append):
+            token = c.decode(identity)
+            c.fields(token, ('stream', 'proposal'))
+            c.need(token['stream'] == state.stream, 'wrong exclusion stream')
+            proposal = token['proposal']
+            if c.encode(proposal) not in state.pre_exclusions:
+                append(dict(op='PRE_EXCLUDED', receipt=proposal['receipt'], proposal=proposal))
+            return 'EXCLUDED'
 
     def resolve(self, handle):
         """Independent read of the outcome, without accepting a client conclusion."""
