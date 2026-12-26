@@ -9,6 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.verification_profile import codec as c, commitments, object_codec as o, profile as p, registration as reg
+from tools.verification_profile.object_evidence import ObjectEvidence
 from tools.verification_profile.external_schema import (
     ExternalSchemas, check_measurements, compare_bound, declared_imports, validator_risk_record,
 )
@@ -70,11 +71,14 @@ def parameter_evidence(profile, context, parameters):
     return evidence
 
 
-def report(raw, registration=False, rules=None, usage=None):
+def report(raw, registration=False, rules=None, usage=None, objects=None):
     """A diagnostic, with no combined validity or admission verdict."""
     observations = check_measurements(usage, observations=True) if usage is not None else {}
     result = dict(round_trip='NOT_RUN', registration='NOT_RUN' if registration else 'NO_CONTEXT',
                   external_semantics='NOT_VERIFIED')
+    lookup_aliases = rules.lookup_aliases if rules is not None else set()
+    if objects is not None or lookup_aliases:
+        result['object_resolution'] = dict(status='NOT_RUN', fields={})
     if rules is not None:
         result['schema_resolution'] = dict(status='NOT_RUN', fields={})
     try:
@@ -122,6 +126,12 @@ def report(raw, registration=False, rules=None, usage=None):
         result['resource_bounds'] = {
             path: dict(row, **compare_bound(path, resolved.get(path, {}), observations))
             for path, row in evidence.items() if row['alias'] == 'ResourceBounds'}
+        if 'object_resolution' in result:
+            if rules is None or context[0] is None:
+                result['object_resolution']['status'] = 'NO_RULES' if rules is None else context[1]
+            else:
+                result['object_resolution'] = (objects or ObjectEvidence()).inspect_profile(
+                    value, declarations, result['schema_resolution'], evidence, lookup_aliases)
         result['opaque_parameters'] = {path: alias for path, (alias, _) in parameters.items()
                                        if path != 'method_parameters.predicate_signature'}
     except c.CodecError as error:
@@ -168,6 +178,10 @@ def main():
     parser.add_argument('--compare-registration', type=Path, help='second R8 envelope for Proof reference comparison')
     parser.add_argument('--schema-rules', type=Path, help='independent JSON import rules for the primary input')
     parser.add_argument('--resource-usage', type=Path, help='caller observations for this input by bound path')
+    parser.add_argument('--expected-objects', type=Path, help='independent field bindings and expected bytes')
+    parser.add_argument('--observed-objects', type=Path, help='objects supplied for this comparison')
+    parser.add_argument('--object-file', action='append', default=[], metavar='KEY=FILE',
+                        help='raw object bytes for a named observation, repeatable')
     args = parser.parse_args()
     if args.compare_registration and args.profile:
         parser.error('--compare-registration requires --registration or --example')
@@ -181,7 +195,20 @@ def main():
         check_measurements(usage, observations=True)
     except (OSError, UnicodeError, c.CodecError) as error:
         parser.error(f'invalid resource usage: {error}')
-    result = report(raw, args.profile is None, rules, usage)
+    objects = None
+    if args.expected_objects or args.observed_objects or args.object_file:
+        try:
+            files = {}
+            for entry in args.object_file:
+                name, sep, path = entry.partition('=')
+                c.need(name and sep and path and name not in files, 'expected unique KEY=FILE')
+                files[name] = Path(path).read_bytes()
+            objects = ObjectEvidence(
+                args.expected_objects.read_text(encoding='utf-8') if args.expected_objects else '[]',
+                args.observed_objects.read_text(encoding='utf-8') if args.observed_objects else '[]', files)
+        except (OSError, UnicodeError, c.CodecError) as error:
+            parser.error(f'invalid object evidence: {error}')
+    result = report(raw, args.profile is None, rules, usage, objects)
     if args.compare_registration:
         result['proof_comparison'] = compare_proof_references(raw, args.compare_registration.read_bytes())
     print(json.dumps(result, indent=2, sort_keys=True))

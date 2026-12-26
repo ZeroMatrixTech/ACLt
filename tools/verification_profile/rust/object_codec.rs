@@ -85,12 +85,16 @@ fn scalar(kind: &str) -> &str {
 
 // This check belongs to Profile v2. Other objects using the same aliases
 // retain their own rules, as do the historical method-only carrier experiments.
+pub(super) fn is_profile_reference(alias: &str) -> R<bool> {
+    let Ok(check) = get(&catalog()?.profile_v2_import_checks, alias) else { return Ok(false); };
+    Ok(txt(check)? == "NONEMPTY_BYTES")
+}
+
 pub(super) fn profile_import_check(alias: &str, value: &V) -> R<()> {
-    let Ok(check) = get(&catalog()?.profile_v2_import_checks, alias) else { return Ok(()); };
-    match txt(check)? {
-        "NONEMPTY_BYTES" => need(!bytes(value)?.is_empty(), &format!("empty Profile v2 import: {alias}")),
-        _ => Ok(()),
+    if is_profile_reference(alias)? {
+        need(!bytes(value)?.is_empty(), &format!("empty Profile v2 import: {alias}"))?;
     }
+    Ok(())
 }
 
 fn canonical(types: &Catalog, value: &V, schema: &V, owner: &str) -> R<()> {

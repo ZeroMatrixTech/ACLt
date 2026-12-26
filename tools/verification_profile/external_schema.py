@@ -96,11 +96,15 @@ class ExternalSchemas:
         c.need(type(rows) is list, 'external schema rules must be an array')
         self._index = {}
         for row in rows:
-            c.fields(row, ('alias', 'id', 'version', 'representation'), ('embedded_cbor', 'limits'))
+            c.fields(row, ('alias', 'id', 'version', 'representation'), ('embedded_cbor', 'limits', 'object_lookup'))
             alias, rep = c.text(row['alias']), c.text(row['representation'])
             c.need(alias and rep, 'empty rule')
             if 'embedded_cbor' in row:
                 c.need(rep == 'OPAQUE_BSTR' and c.text(row['embedded_cbor']), 'embedded CBOR declaration')
+            if 'object_lookup' in row:
+                c.need(o.TABLE['profile_v2_import_checks'].get(alias) == 'NONEMPTY_BYTES' and
+                       rep == 'OPAQUE_BSTR' and row['object_lookup'] in ('EXACT_BYTES', 'LOCATE_ONLY'),
+                       'unsupported object lookup declaration')
             if 'limits' in row:
                 c.need(alias == 'ResourceBounds' and row.get('embedded_cbor') == 'uint',
                        'limits require an embedded ResourceBounds uint')
@@ -112,6 +116,10 @@ class ExternalSchemas:
             key = identifier, tuple(version)
             c.need(key not in self._index, 'duplicate external rule')
             self._index[key] = row
+
+    @property
+    def lookup_aliases(self):
+        return {row['alias'] for row in self._index.values() if 'object_lookup' in row}
 
     def inspect(self, imports, alias, value):
         """Use an already validated import context. Keep the original carrier on inner failure."""
@@ -127,6 +135,8 @@ class ExternalSchemas:
         if rule['alias'] != alias or rule['representation'] != doc['representation']:
             return dict(result, rule='CONFLICT')
         result['rule'] = 'MATCH'
+        if 'object_lookup' in rule:
+            result['object_lookup'] = rule['object_lookup']
         if 'embedded_cbor' not in rule:
             return dict(result, inner='NOT_DECLARED')
         kind = result['embedded_cbor'] = rule['embedded_cbor']

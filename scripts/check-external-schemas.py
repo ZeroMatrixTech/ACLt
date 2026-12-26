@@ -255,8 +255,31 @@ def check_profiles(binary=None):
     return len(cases)
 
 
+def lookup_controls():
+    # The policy is outside the envelope. A locator has no effect on a different version.
+    rules = {row['alias']: row for row in json.loads(RULES)}
+    samples = {case[3]['alias']: case[3] for case in published()}
+    for group in REF_PATHS.values():
+        for alias in group:
+            item = samples[alias]
+            for mode in ('EXACT_BYTES', 'LOCATE_ONLY'):
+                rule = dict(rules[alias], object_lookup=mode)
+                expected = dict(result(item['value']), object_lookup=mode)
+                yield 'lookup', alias + '/' + mode, json.dumps([rule]), item, expected
+    item = samples['VerifierRef']
+    rule = dict(rules['VerifierRef'], object_lookup='EXACT_BYTES')
+    for alias in ('PredicateSignature', 'DocBlock', 'ResourceBounds', 'NativeValue'):
+        bad = dict(rules[alias], object_lookup='EXACT_BYTES')
+        yield 'lookup-config', alias, json.dumps([bad]), item, None
+    for change in (dict(object_lookup=True), dict(object_lookup='unknown'), dict(representation='NATIVE_CBOR')):
+        yield 'lookup-config', repr(change), json.dumps([dict(rule, **change)]), item, None
+    other = dict(rule, version=['1', '0', '1'])
+    yield 'lookup-config', 'other-version', json.dumps([other]), item, result(item['value'], 'MISSING_RULE', 'NOT_CHECKED')
+    yield 'lookup-config', 'injected', RULES, dict(item, object_lookup='EXACT_BYTES'), None
+
+
 def check(binary=None):
-    cases = [*published(), *controls(), *type_controls()]
+    cases = [*published(), *controls(), *type_controls(), *lookup_controls()]
     requests = [('external-schema:' + rules.encode().hex(), c.encode(item).hex())
                 for _, _, rules, item, _ in cases]
     rust = driver['run_rust'](binary, requests) if binary else None

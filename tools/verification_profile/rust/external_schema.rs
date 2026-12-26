@@ -16,6 +16,12 @@ fn catalog(source: &str) -> R<BTreeMap<Vec<u8>, V>> {
             }
             need(rep == "OPAQUE_BSTR" && !txt(kind)?.is_empty(), "embedded CBOR declaration")?;
         }
+        if let Ok(lookup) = get(row, "object_lookup") {
+            keys.push("object_lookup");
+            need(object_codec::is_profile_reference(txt(get(row, "alias")?)?)? &&
+                 rep == "OPAQUE_BSTR" && matches!(txt(lookup)?, "EXACT_BYTES" | "LOCATE_ONLY"),
+                 "unsupported object lookup declaration")?;
+        }
         if let Ok(limits) = get(row, "limits") {
             keys.push("limits");
             need(txt(get(row, "alias")?)? == "ResourceBounds" && txt(get(row, "embedded_cbor")?)? == "uint",
@@ -100,6 +106,11 @@ pub(super) fn run(source: &str, input: &str) -> R<V> {
             }
         },
     };
+    if selection == "MATCH" {
+        if let Some(lookup) = index.get(&key).and_then(|rule| get(rule, "object_lookup").ok()) {
+            result.push(("object_lookup", lookup.clone()));
+        }
+    }
     result.push(("rule", s(selection)));
     result.push(("inner", s(inner)));
     Ok(map(result))
