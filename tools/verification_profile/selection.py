@@ -180,7 +180,7 @@ def applicability(payload,imports):
     """Components with explicit TEST adapter facts; never infer fields of ReceiptIntent."""
     c.fields(payload,('profile','declared_scope','evaluation_instant','n_max','intent_effects','slot','degradation_authorized','source_failure_reasons'))
     profile=payload['profile'];method=common.check_method(profile);p.verify_digest(profile)
-    common.check_assumptions(profile['assumption_references'],imports);method_rules.check_matrix(profile,imports);check_parameter_refs(profile);object_codec.check_profile(profile)
+    common.check_assumptions(profile['assumption_references'],imports);method_rules.check_asset_matrix(profile,imports);check_parameter_refs(profile);object_codec.check_profile(profile)
     c.uint(payload['n_max']);r.typed(payload['evaluation_instant'],'int',imports)
     typed(payload['declared_scope'],'DeclaredScopeR7',imports)
     c.need(payload['declared_scope']['fault_domains'] and payload['declared_scope']['geography'],'SV-58: empty declared dimension')
@@ -223,7 +223,7 @@ def inspect_components(raw,lock_pin):
         c.fields(payload,('manifest',));check_manifest(payload['manifest'],imports);result['digest_hex']=payload['manifest']['header']['digest'].hex()
     elif operation=='profile-refs':
         c.fields(payload,('profile','registry_snapshot'));profile=payload['profile']
-        common.check_rules(profile,payload['registry_snapshot'],imports);method_rules.check_matrix(profile,imports);check_parameter_refs(profile)
+        common.check_rules(profile,payload['registry_snapshot'],imports);method_rules.check_asset_matrix(profile,imports);check_parameter_refs(profile)
     elif operation=='profile-lookup':
         c.fields(payload,('profile','registry_snapshot','slot'));typed(payload['slot'],'SlotR7',imports)
         check_selected(payload['slot'],payload['profile'],payload['registry_snapshot'])

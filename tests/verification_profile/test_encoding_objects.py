@@ -60,7 +60,7 @@ class EncodingObjectTests(unittest.TestCase):
         self.assertEqual(counts['added_members'], 37)
         self.assertEqual(counts['parameter_swaps'], 12)
         self.assertEqual(counts['view_only'], 4)
-        self.assertEqual(counts['registration_accept'], 4)
+        self.assertEqual(counts['registration_accept'], 8)
 
     def test_profile_report_separates_round_trip_registration_and_opaque_fields(self):
         diagnostic = runpy.run_path(str(ROOT / 'scripts/report-profile-view.py'))
@@ -150,6 +150,47 @@ class EncodingObjectTests(unittest.TestCase):
         self.assertEqual(counts['profile-only/SV-81'], 3)
         self.assertEqual(counts['bytes/SV-04'], 1)
         self.assertEqual(counts['direct-runtime/SV-04'], 1)
+        self.assertEqual(counts['bounds-distinct/PASS'], 16)
+        for case in ('contract', 'decider', 'unresolved'):
+            self.assertEqual(counts['bounds-' + case + '/REJECT'], 16)
+        self.assertEqual(counts['bounds-bool-version/REJECT'], 4)
+        self.assertEqual(counts['bounds-duplicate/REJECT'], 4)
+
+    def test_resource_roles_never_derive_budget_from_opaque_bytes(self):
+        diagnostic = runpy.run_path(str(ROOT / 'scripts/report-profile-view.py'))
+        checks = runpy.run_path(str(ROOT / 'scripts/check-profile-imports.py'))
+        for method in DRIVER['METHODS']:
+            data = c.decode(diagnostic['example'](method))
+            profile = data['payload']['profile']
+            expected = {'contract_tuple_constraints.resource_bounds': 'TASK_CONTRACT'}
+            if method == 'DIRECT_VERIFIED':
+                expected['method_parameters.resource_bound'] = 'DIRECT_PREDICATE'
+            if method == 'PROOF_VERIFIED':
+                expected['method_parameters.verification_cost_bound'] = 'PROOF_VERIFICATION'
+
+            def verify(raw, registration, carrier, status):
+                result = diagnostic['report'](raw, registration)
+                self.assertEqual((result['round_trip'], result['registration']), ('PASS', status))
+                rows = result['resource_bounds']
+                self.assertEqual({path: row['role'] for path, row in rows.items()}, expected)
+                for row in rows.values():
+                    self.assertEqual((row['carrier'], row['limit_exceeded']), (carrier, 'NOT_VERIFIED'))
+                    if carrier == 'PASS':
+                        self.assertEqual(row['schema_id'], 'acl.schema.test-resourcebounds@1')
+
+            verify(c.encode(data), True, 'PASS', 'PASS')
+            profile['result_equivalence'].update(relation_kind='DECIDER_PREDICATE',
+                                                  decider_ref='acl.pred.test@1.0.0',
+                                                  decider_resource_bound=c.encode({'gas_limit': 10}))
+            expected['result_equivalence.decider_resource_bound'] = 'EQUIVALENCE_DECIDER'
+            verify(c.encode(data), True, 'PASS', 'PASS')
+            verify(c.encode(profile), False, 'NO_CONTEXT', 'NO_CONTEXT')
+            ref, doc = checks['schema_rows'](data, 'ResourceBounds')
+            data['schema_documents'].remove(doc)
+            verify(c.encode(data), True, 'INVALID_CONTEXT', 'REJECT')
+            entries = data['schema_lock']['entries']
+            entries.remove(next(row for row in entries if row['ref'] is ref))
+            verify(c.encode(data), True, 'MISSING_ALIAS', 'REJECT')
 
     def test_typed_schema_view_round_trips(self):
         DRIVER['check_tg8']()

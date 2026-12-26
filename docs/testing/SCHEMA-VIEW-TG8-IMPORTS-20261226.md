@@ -2,6 +2,8 @@
 
 [四种方法的初次对照](SCHEMA-VIEW-TG8-METHODS-20261226.md)发现，R5 可以保存任意签名字节。维护者随后批准 [§7.1](../03-protocol/verification-profile-schema.md) 的唯一接口声明编码。完整 Direct Profile v2 要求 58 字节的 ASCII 声明。该规则只检查写入 Profile 的声明，未执行谓词，也未确认其实现、参数来源或结果可靠性。
 
+> 本文保留最初 88 个对照请求的结果。后续两项裁定、更新后的计数和兼容范围见[资源上界的类型与计量依据](SCHEMA-VIEW-TG8-BOUNDS-20261226.md)。
+
 ## 从 13 个位置追查到 12 个类型
 
 下表只计四个 `method-registration-*` 正例中实际出现的方法、安全与活性参数。[注册样例](../../tests/verification_profile/codec/commitment-bindings-vectors.json)的 Schema 文档均只声明 `OPAQUE_BSTR`。其中两个别名有 §3.2.1 固定 ID，另外 11 处使用测试 ID。`ResourceBounds` 出现两次。Direct 接口字节已有单独的规范依据，余下 12 处仍按不透明载荷处理。

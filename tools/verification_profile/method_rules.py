@@ -114,6 +114,14 @@ def check_matrix(profile,imports,claimed_reachable=None):
     return _matrix_result(profile,method,claimed_reachable)
 
 
+def check_asset_matrix(profile,imports):
+    """Check R7–R9 Profile blocks against the same import context as the method."""
+    result=check_matrix(profile,imports)
+    reg.typed(profile['contract_tuple_constraints'],'Constraints',imports)
+    reg.typed(profile['result_equivalence'],'Equivalence',imports)
+    return result
+
+
 def _matrix_result(profile,method,claimed_reachable):
     check_failure(profile)
     reachable=check_decision(profile,claimed_reachable)

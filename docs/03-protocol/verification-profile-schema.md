@@ -357,6 +357,17 @@ P0-1B 不得从字段名猜测类型。以下标量与容器为本文件所有�
 
 每个 import 记录 `(SchemaID, Version, Digest)` 与对应 schema；lockfile 和 `file_digests` 保留记录，SHA一致性门禁停用。官方主网再由 `MainnetAssuranceProfile` 绑定允许的外部组件注册/日志 contract。`RegistrySnapshot` 只覆盖 §3.5 的 UVP 语义注册对象，MUST NOT 为了容纳外部 schema 或工程组件而扩张 `RegistryObjectKind`。未知版本 fail closed。尚未由对应 OQ 冻结内部字段的 imported type 在本文件中按**不透明原子值**处理：检查其已声明 schema；摘要字段记录，SHA一致性判定停用，未声明子字段按不透明值处理。
 
+**Profile v2 的资源上界（#213）。** 下列四个位置共用外部类型 `ResourceBounds`。同一份 Schema 锁内 MUST 使用同一份外部定义。字段位置决定约束对象，各处可取不同的值。
+
+| 位置 | 约束对象 |
+|---|---|
+| §4.1 `contract_tuple_constraints.resource_bounds` | Profile 适用的任务合约 |
+| §7.1 `method_parameters.resource_bound` | Direct 谓词求值 |
+| §7.2 `method_parameters.verification_cost_bound` | Proof 证书检查 |
+| §12 `result_equivalence.decider_resource_bound`（如有） | 结果等价判定器求值 |
+
+MUST NOT 仅凭类型相同推定各上界数值相等、可换算或可相互抵扣。只有在外部定义明确计量对象、单位、适用范围和比较规则时，才可据此判断是否超限。依据不足时，超限判断 MUST 保留为未核实。载体检查通过不表示预算充足。此处未指定具体单位、上界数值或固定的外部 Schema ID。
+
 规范结构中的 map 必须声明 wire 表示。`FailureMapping.entries`、权重表和所有“枚举到值”的映射统一编码为按 key 编码字节排序、key 唯一的 `[{key, value}]` 数组；不得由实现自行选择 JSON object、CBOR map 或 pair array。
 
 ### 3.3 统一版本—摘要模型（UVP）

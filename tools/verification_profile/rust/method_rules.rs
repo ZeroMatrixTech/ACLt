@@ -183,13 +183,20 @@ pub(super) fn project(input: &str) -> R<V> {
     Ok(if let Some(condition)=condition {map(vec![("condition_present",V::B(true)),("condition",s(condition))])}else{map(vec![("condition_present",V::B(false))])})
 }
 
+// Shared R7–R9 blocks. The historical R5 method-only experiment stays separate.
+fn asset_matrix(profile:&V,imports:&Imports,types:&V)->R<()> {
+ check_matrix(profile,imports,types,None)?;
+ typed(get(profile,"contract_tuple_constraints")?,&s("Constraints"),types,imports)?;
+ typed(get(profile,"result_equivalence")?,&s("Equivalence"),types,imports)
+}
+
 pub(super) fn asset_rules(profile:&V,snapshot:&V,imports:&Imports)->R<()> {
  profile::check_direct_signature(profile)?;
- let types=catalogue()?;common_rules(profile,snapshot,&types,imports)?;check_matrix(profile,imports,&types,None)?;Ok(())
+ let types=catalogue()?;common_rules(profile,snapshot,&types,imports)?;asset_matrix(profile,imports,&types)
 }
 
 pub(super) fn asset_input(profile:&V,imports:&Imports)->R<()> {
  profile::check_direct_signature(profile)?;
  let types=catalogue()?;super::registration::rule_assumptions(get(profile,"assumption_references")?,&types,imports)?;
- check_matrix(profile,imports,&types,None)?;Ok(())
+ asset_matrix(profile,imports,&types)
 }

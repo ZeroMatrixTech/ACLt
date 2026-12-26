@@ -330,6 +330,7 @@ v0.5 是当前 ProtocolVersion 语义基线，V1 是建立在其上的首个 Con
 - [R16：非主网测试部署的签名撤销](testing/PROFILE-PHASE-D-R16-20261111.md)。
 - [B1：已冻结对象的规范编码与 Schema View](testing/PROFILE-ENCODING-B1-20261225.md)。
 - [TG-8：Direct 接口声明与外部参数依据](testing/SCHEMA-VIEW-TG8-IMPORTS-20261226.md)。
+- [TG-8 资源上界的类型与计量依据](testing/SCHEMA-VIEW-TG8-BOUNDS-20261226.md)。
 - [TG-8：四种 Profile 的编码往返与注册检查](testing/SCHEMA-VIEW-TG8-METHODS-20261226.md)。
 - [TG-8：事件、槽位类型和路径顺序的跨实现对照](testing/SCHEMA-VIEW-TG8-COMPOSITES-20261226.md)。
 - [TG-8：Schema View 类型依据与有限往返核对](testing/SCHEMA-VIEW-TG8-20261226.md)。

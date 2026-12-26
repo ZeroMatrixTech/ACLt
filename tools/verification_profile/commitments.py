@@ -238,7 +238,7 @@ def inspect_components(raw,pin):
     imports=Imports(value['schema_lock'],value['schema_documents'],pin);op=value['operation'];v=value['payload'];out={}
     if op=='registration':
         c.fields(v,('profile','registry_snapshot','exclusion_registry'),('template',));profile=v['profile']
-        common.check_rules(profile,v['registry_snapshot'],imports);method_rules.check_matrix(profile,imports);selection.check_parameter_refs(profile)
+        common.check_rules(profile,v['registry_snapshot'],imports);method_rules.check_asset_matrix(profile,imports);selection.check_parameter_refs(profile)
         references.check_excluded(profile['excluded_claims'],v['exclusion_registry'],v['registry_snapshot']);check_method_exclusions(profile)
         check_spec(profile,v.get('template'),v['registry_snapshot'],imports)
     elif op=='claim-guard':check_claim_guard(v,imports)

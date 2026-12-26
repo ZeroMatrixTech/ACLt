@@ -1035,15 +1035,17 @@
       "requirement": "引用类型正确：版本化 UVP 对象用 `VersionedObjectRef`；不版本化运行期产物用对应 `RuntimeObjectRef<IDType>` 具体别名；外部工程组件用 `ExternalVersionedObjectRef`，不得伪装成 `RegistryObjectKind`；任何引用不得只给 `Digest`（REF-1—REF-6）",
       "implementation": [
         "tools/verification_profile/codec.py#ref",
-        "tools/verification_profile/references.py#versioned_ref"
+        "tools/verification_profile/references.py#versioned_ref",
+        "tools/verification_profile/method_rules.py#check_asset_matrix"
       ],
       "tests": [
         "tests/verification_profile/test_codec.py#test_claim_transitive_binding",
         "tests/verification_profile/test_references.py#test_external_payload_schema_and_hash_are_both_bound",
         "tests/verification_profile/test_encoding_objects.py#test_import_evidence_on_registration_and_standalone",
-        "tests/verification_profile/test_encoding_objects.py#test_import_context_and_snapshot_controls"
+        "tests/verification_profile/test_encoding_objects.py#test_import_context_and_snapshot_controls",
+        "tests/verification_profile/test_encoding_objects.py#test_resource_roles_never_derive_budget_from_opaque_bytes"
       ],
-      "gap": "模板及 audit R3 外部载荷的结构化版本引用已有局部绑定；其他运行对象、外部组件授权和官方 import 全集仍缺。 R9 的 ClusterMappingRef 使用封闭 {id,digest} 与 ClusterMappingID，拒绝 Version 与跨 ID 域；其他引用全集仍未闭合。 Direct v2 接口声明按 §7.1 固定，未核实实际函数。其他方法参数 import（`ResourceBounds`/`EffectID`/`SystemRef`/`ParamsRef`/`BindingRuleRef`/`VerifierRef`/`PopulationDefRef`/`SchemaRef`/`CommitmentSchemeRef` 等）仍由 TEST schema lock 承载，§3.2.1 的正式 import ID 与解析全集未冻结。"
+      "gap": "模板及 audit R3 外部载荷的结构化版本引用已有局部绑定；其他运行对象、外部组件授权和官方 import 全集仍缺。 R9 的 ClusterMappingRef 使用封闭 {id,digest} 与 ClusterMappingID，拒绝 Version 与跨 ID 域；其他引用全集仍未闭合。 Direct v2 接口声明按 §7.1 固定，未核实实际函数。§3.2.1 已区分 ResourceBounds 的四种用途，R7 至 R9 的指定入口共用一份导入定义检查载体，超限判断仍缺计量依据。相关 import（`ResourceBounds`/`EffectID`/`SystemRef`/`ParamsRef`/`BindingRuleRef`/`VerifierRef`/`PopulationDefRef`/`SchemaRef`/`CommitmentSchemeRef` 等）仍由 TEST schema lock 承载，§3.2.1 的正式 import ID 与解析全集未冻结。"
     },
     {
       "id": "SV-63",

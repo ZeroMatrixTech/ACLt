@@ -365,6 +365,15 @@ def method_cases(counts):
     for method, original in profiles.items():
         assert original['verification_method'] == method
         yield from exercise('baseline', method, original, True, True)
+        with_decider = copy.deepcopy(original)
+        with_decider['result_equivalence'].update(
+            relation_kind='DECIDER_PREDICATE', decider_ref='acl.pred.test@1.0.0', decider_resource_bound=b'')
+        yield from exercise('empty-decider-bound', method, with_decider, True, True)
+        for block, key in [('contract_tuple_constraints', 'resource_bounds'),
+                           ('result_equivalence', 'decider_resource_bound')]:
+            changed = copy.deepcopy(with_decider)
+            changed[block][key] = {}
+            yield from exercise('wrong-carrier-' + key, method, changed, False, False)
         for donor, other in profiles.items():
             if donor != method:
                 swapped = dict(original, method_parameters=other['method_parameters'])

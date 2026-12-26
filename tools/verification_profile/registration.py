@@ -79,6 +79,8 @@ class Imports:
             c.need(key not in self.documents,'duplicate schema document')
             document = c.decode(row['content'])
             c.fields(document, ('alias','id','version','representation'))
+            # Python equality alone would accept [True, 0, 0] as SemVer [1, 0, 0].
+            c.semver(document['version'])
             c.need(document['id']==ref['id'] and document['version']==ref['version'] and
                    document['representation'] in self.representations,'unsupported import schema')
             self.documents[key] = document

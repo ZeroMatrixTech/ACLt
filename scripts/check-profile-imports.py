@@ -40,12 +40,18 @@ def schema_rows(data, alias):
     return ref, row
 
 
-def registration_cases():
+def registration_examples():
     rows = {r['id']: r for r in driver['rows_of']('commitment-bindings') if r['valid']}
-    for method, fields in PARAMETERS.items():
+    for method in PARAMETERS:
         row = rows['method-registration-' + method]
         mode = 'commitments:' + row['lock_pin']
         original = c.decode(bytes.fromhex(row['cbor_hex']))
+        yield method, mode, original
+
+
+def registration_cases():
+    for method, mode, original in registration_examples():
+        fields = PARAMETERS[method]
         yield 'registration', method, mode, original, 'PASS'
         for key, alias in fields.items():
             label = method + '/' + key
@@ -118,12 +124,67 @@ def runtime_cases():
             yield 'all-references', key, mode, data, 'PASS'
 
 
+def resource_cases():
+    """Exercise each shared Profile input with and without a resolvable import."""
+    selection = runpy.run_path(str(ROOT / 'scripts/check-selection-assets.py'))
+    runtime = runpy.run_path(str(ROOT / 'scripts/check-runtime-bindings.py'))
+    for method, mode, original in registration_examples():
+        tag = 'SNAPSHOT_FREEZE' if method == 'REEXEC_BOUNDED' else 'ROUND_TRANSITION_NO_SNAPSHOT'
+        rt, lock, contract = runtime['fixture'](tag, method)
+        inputs = [(mode, original, 'payload'),
+                  ('runtime-bindings:' + lock.hex() + ':' + contract.hex(), rt, 'envelope')]
+        for operation in ('profile-refs', 'applicability-test'):
+            asset, lock = selection['fixture'](operation, method)
+            inputs.append(('registration-assets:' + lock.hex(), asset, 'payload'))
+        for call, base, key in inputs:
+            label = method + '/' + base.get('operation', tag)
+            # Exercise the optional field and unequal carriers in the positive control.
+            base[key]['profile']['result_equivalence'].update(
+                relation_kind='DECIDER_PREDICATE', decider_ref='acl.pred.test@1.0.0',
+                decider_resource_bound=b'decider-limit')
+            yield 'bounds-distinct', label, call, base, 'PASS'
+            data = copy.deepcopy(base)
+            profile = data[key]['profile']
+            profile['contract_tuple_constraints']['resource_bounds'] = 1
+            yield 'bounds-contract', label, call, data, 'REJECT'
+            data = copy.deepcopy(base)
+            data[key]['profile']['result_equivalence']['decider_resource_bound'] = 1
+            yield 'bounds-decider', label, call, data, 'REJECT'
+            data = copy.deepcopy(base)
+            _, doc = schema_rows(data, 'ResourceBounds')
+            data['schema_documents'].remove(doc)
+            entries = data['schema_lock']['entries']
+            entries.remove(next(row for row in entries if row['alias'] == 'ResourceBounds'))
+            yield 'bounds-unresolved', label, call, data, 'REJECT'
+
+        # R8: one schema for all roles, irrespective of equality or meaning of payloads.
+        for change in ('equal', 'empty', 'duplicate', 'bool-version'):
+            data = copy.deepcopy(original)
+            profile = data['payload']['profile']
+            ref, doc = schema_rows(data, 'ResourceBounds')
+            if change == 'duplicate':
+                other = copy.deepcopy(doc)
+                other['ref']['id'] = 'acl.schema.test-second-bounds@1'
+                other['content'] = c.encode(dict(c.decode(doc['content']), id=other['ref']['id']))
+                data['schema_documents'].append(other)
+                entries = data['schema_lock']['entries']
+                position = next(i for i, row in enumerate(entries) if row['ref'] is ref)
+                entries.insert(position, dict(alias='ResourceBounds', ref=other['ref']))
+            elif change == 'bool-version':
+                doc['content'] = c.encode(dict(c.decode(doc['content']), version=[True, 0, 0]))
+            else:
+                value = b'test-resource-bound' if change == 'equal' else b''
+                profile['contract_tuple_constraints']['resource_bounds'] = value
+                profile['result_equivalence']['decider_resource_bound'] = value
+            yield 'bounds-' + change, method, mode, data, 'PASS' if change in ('equal', 'empty') else 'REJECT'
+
+
 def check(binary=None):
-    cases = [*registration_cases(), *runtime_cases()]
+    cases = [*registration_cases(), *runtime_cases(), *resource_cases()]
     requests = [(mode, c.encode(data).hex()) for _, _, mode, data, _ in cases]
     rust = driver['run_rust'](binary, requests) if binary else None
     counts = Counter()
-    for i, ((group, label, mode, _, expected), (_, raw)) in enumerate(zip(cases, requests, strict=True)):
+    for i, ((group, label, mode, data, expected), (_, raw)) in enumerate(zip(cases, requests, strict=True)):
         try:
             py = driver['python_result'](mode, raw)
         except c.CodecError as error:
@@ -135,7 +196,8 @@ def check(binary=None):
                 assert answer['accepted'] is (expected == 'PASS'), context
                 assert answer['failure_rule'] == ('' if expected == 'PASS' else expected), context
             elif expected == 'PASS':
-                assert not driver['rejected'](answer) and answer['operation'] == 'registration', context
+                assert not driver['rejected'](answer) and answer['operation'] == data['operation'], context
+                assert answer['full_schema_valid'] is False, context
             else:
                 assert driver['rejected'](answer), context
                 if expected != 'REJECT':

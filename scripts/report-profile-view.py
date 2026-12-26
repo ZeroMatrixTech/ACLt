@@ -11,6 +11,14 @@ sys.path.insert(0, str(ROOT))
 from tools.verification_profile import codec as c, commitments, object_codec as o, profile as p, registration as reg
 
 
+BOUND_ROLES = {
+    'contract_tuple_constraints.resource_bounds': 'TASK_CONTRACT',
+    'method_parameters.resource_bound': 'DIRECT_PREDICATE',
+    'method_parameters.verification_cost_bound': 'PROOF_VERIFICATION',
+    'result_equivalence.decider_resource_bound': 'EQUIVALENCE_DECIDER',
+}
+
+
 def example(method):
     path = ROOT / 'tests/verification_profile/codec/commitment-bindings-vectors.json'
     row = next(r for r in json.loads(path.read_text())['vectors']
@@ -19,7 +27,7 @@ def example(method):
 
 
 def opaque_parameters(value, schema, path):
-    """Report only carriers actually present in the selected parameter blocks."""
+    """Report imports actually present in the selected Profile blocks."""
     if isinstance(schema, str):
         if schema in o.TYPES:
             yield from opaque_parameters(value, o.TYPES[schema], path)
@@ -112,7 +120,15 @@ def report(raw, registration=False):
         fields = o.profile_view_schema(value, False)['fields']
         parameters = {path: item for key in ('method_parameters', 'safety_parameters', 'liveness_parameters')
                       if key in value for path, item in opaque_parameters(value[key], fields[key], key)}
-        result['parameter_evidence'] = parameter_evidence(value, envelope, parameters)
+        other_bounds = {path: item for key in ('contract_tuple_constraints', 'result_equivalence')
+                        for path, item in opaque_parameters(value[key], fields[key], key)
+                        if item[0] == 'ResourceBounds'}
+        evidence = parameter_evidence(value, envelope, parameters | other_bounds)
+        result['parameter_evidence'] = {path: evidence[path] for path in parameters}
+        # OPAQUE_BSTR supplies no unit, applicability or comparison rule.
+        result['resource_bounds'] = {
+            path: dict(row, role=BOUND_ROLES[path], limit_exceeded='NOT_VERIFIED')
+            for path, row in evidence.items() if row['alias'] == 'ResourceBounds'}
         result['opaque_parameters'] = {path: alias for path, (alias, _) in parameters.items()
                                        if path != 'method_parameters.predicate_signature'}
     except c.CodecError as error:
