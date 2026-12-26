@@ -11,7 +11,24 @@ fn catalog(source: &str) -> R<BTreeMap<Vec<u8>, V>> {
         let rep = txt(get(row, "representation")?)?;
         if let Ok(kind) = get(row, "embedded_cbor") {
             keys.push("embedded_cbor");
+            if txt(kind)? == "risk-records" {
+                need(txt(get(row, "alias")?)? == "DocBlock", "risk records require DocBlock")?;
+            }
             need(rep == "OPAQUE_BSTR" && !txt(kind)?.is_empty(), "embedded CBOR declaration")?;
+        }
+        if let Ok(limits) = get(row, "limits") {
+            keys.push("limits");
+            need(txt(get(row, "alias")?)? == "ResourceBounds" && txt(get(row, "embedded_cbor")?)? == "uint",
+                 "limits require an embedded ResourceBounds uint")?;
+            let V::M(rows) = limits else { return Err("limits map".into()); };
+            for (path, rule) in rows {
+                object_codec::check_bound_path(txt(path)?)?;
+                fields(rule, &["metric", "unit", "scope", "inclusive"])?;
+                for key in ["metric", "unit", "scope"] {
+                    need(!txt(get(rule, key)?)?.is_empty(), "empty measurement attribute")?;
+                }
+                need(matches!(get(rule, "inclusive")?, V::B(_)), "bound comparison must declare inclusive")?;
+            }
         }
         fields(row, &keys)?;
         let id = get(row, "id")?;
@@ -45,6 +62,10 @@ pub(super) fn run(source: &str, input: &str) -> R<V> {
     let alias = txt(get(&request, "alias")?)?;
     let value = get(&request, "value")?;
     imports.check(alias, value)?;
+    object_codec::profile_import_check(alias, value)?;
+    if alias == "PredicateSignature" {
+        need(bytes(value)? == profile::DIRECT_SIGNATURE, "SV-04: Direct predicate_signature declaration")?;
+    }
     let doc = imports.resolve(alias)?;
     let key = encode(&V::A(vec![get(doc, "id")?.clone(), get(doc, "version")?.clone()]))?;
     let mut result = vec![("carrier_cbor_hex", s(&hex(&encode(value)?)))];
@@ -60,9 +81,14 @@ pub(super) fn run(source: &str, input: &str) -> R<V> {
                 result.push(("embedded_cbor", name.clone()));
                 match kind {
                     "bool" | "uint" | "int" | "text" | "bytes" | "digest" | "instant"
-                    | "semver" | "time-range" | "version-range" | "rational" | "text-set" => {
-                        match embedded(kind, bytes(value)?) {
+                    | "semver" | "time-range" | "version-range" | "rational" | "text-set" | "risk-records" => {
+                        let schema = if kind == "risk-records" { "text-set" } else { kind };
+                        match embedded(schema, bytes(value)?) {
                             Ok(view) => {
+                                if kind == "risk-records" {
+                                    let recorded = arr(&view)?.contains(&s("EXC-IMPL-VALIDATOR"));
+                                    result.push(("records_validator_risk", V::B(recorded)));
+                                }
                                 result.push(("inner_view", view));
                                 ("MATCH", "PASS")
                             }

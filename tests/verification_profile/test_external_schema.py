@@ -38,6 +38,116 @@ class ExternalSchemaTests(unittest.TestCase):
             self.assertEqual(result['external_semantics'], 'NOT_VERIFIED')
         self.assertEqual(aliases, {row['alias'] for row in rules})
 
+    def test_profile_v2_minimum_checks(self):
+        aliases = {key for group in checks['REF_PATHS'].values() for key in group}
+        self.assertEqual(len(aliases), 15)
+        table = reporter['o'].TABLE['profile_v2_import_checks']
+        self.assertEqual({key for key, check in table.items() if check == 'NONEMPTY_BYTES'}, aliases)
+        self.assertEqual(set(table), {row['alias'] for row in json.loads(checks['RULES'])})
+        for method in checks['COUNTS']:
+            data, rules = fixture(method)
+            result = evaluate(data, rules)
+            for row in result['schema_resolution']['fields'].values():
+                self.assertEqual(row['profile_check'], table[row['alias']])
+            self.assertEqual(result['dv5_risk_record'],
+                             'NOT_VERIFIED' if method == 'DIRECT_VERIFIED' else 'NOT_APPLICABLE')
+
+    def test_nonempty_applies_to_members_not_to_array_shape(self):
+        data, rules = fixture()
+        scope = data['payload']['profile']['assumption_references'][0]['scope']
+        for field in ('geography', 'fault_domains'):
+            for items in ([], [b'\xff', b'\x00', b'\xff'], [b'a', b'']):
+                scope[field] = items
+                result = evaluate(data, rules)
+                self.assertEqual(result['round_trip'], 'INVALID' if b'' in items else 'PASS')
+            scope[field] = [b'\xff']
+
+    def test_dv5_risk_records_are_explicit_and_conditional(self):
+        data, rules = fixture()
+        profile = data['payload']['profile']
+        doc = next(x for x in rules if x['alias'] == 'DocBlock')
+        marker = 'EXC-IMPL-VALIDATOR'
+        self.assertIn(marker, profile['excluded_claims']['exclusion_ids'])
+        for kind, records, minimum, expected in [
+                ('text-set', [marker], 1, 'NOT_VERIFIED'),
+                ('risk-records', [marker], 1, 'PASS'),
+                ('risk-records', [], 1, 'REJECT'),
+                ('risk-records', [marker.lower()], 1, 'REJECT'),
+                ('risk-records', [marker, marker], 1, 'REJECT'),
+                ('risk-records', [], 2, 'NOT_APPLICABLE')]:
+            doc['embedded_cbor'] = kind
+            profile['documentation'] = c.encode(records)
+            profile['method_parameters']['verifier_replication_min'] = minimum
+            output = evaluate(data, rules)
+            self.assertEqual(output['round_trip'], 'PASS')
+            self.assertEqual(output['dv5_risk_record'], expected)
+            self.assertEqual(output['schema_resolution']['status'],
+                             'REJECT' if expected == 'REJECT' else 'DECLARED_CHECKS_PASSED')
+        profile['method_parameters']['verifier_replication_min'] = 1
+        self.assertEqual(evaluate(data, [doc])['schema_resolution']['status'], 'REJECT')
+        self.assertEqual(evaluate(data, [])['dv5_risk_record'], 'NOT_VERIFIED')
+        self.assertEqual(reporter['report'](c.encode(profile))['dv5_risk_record'], 'NOT_VERIFIED')
+
+    def test_resource_measurement_is_local_to_field_and_context(self):
+        data, rules = fixture()
+        profile = data['payload']['profile']
+        resource = next(x for x in rules if x['alias'] == 'ResourceBounds')
+        contract = 'contract_tuple_constraints.resource_bounds'
+        direct = 'method_parameters.resource_bound'
+        profile['contract_tuple_constraints']['resource_bounds'] = c.encode(10)
+        profile['method_parameters']['resource_bound'] = c.encode(10)
+        metric = dict(metric='work', unit='steps', scope='example')
+        resource.update(embedded_cbor='uint', limits={
+            contract: dict(metric, inclusive=False), direct: dict(metric, inclusive=True)})
+        usage = dict(metric, id=resource['id'], version=resource['version'], used='10')
+
+        def compare(observations):
+            report = reporter['report'](c.encode(data), True, Rules(json.dumps(rules)), observations)
+            return {key: row['limit_exceeded'] for key, row in report['resource_bounds'].items()}
+
+        self.assertEqual(compare({contract: usage, direct: usage}), {contract: 'YES', direct: 'NO'})
+        self.assertEqual(compare({direct: dict(usage, used='11')}), {contract: 'NOT_VERIFIED', direct: 'YES'})
+        self.assertEqual(compare({contract: dict(usage, used='9')})[contract], 'NO')
+        for change in (dict(id='acl.schema.other@1'), dict(version=['1','0','1']),
+                       dict(metric='size'), dict(unit='bytes'), dict(scope='other')):
+            self.assertEqual(compare({direct: dict(usage, **change)})[direct], 'NOT_VERIFIED')
+        for used in (True, '01', '-1', str(2**64)):
+            with self.assertRaises(c.CodecError):
+                compare({direct: dict(usage, used=used)})
+        profile['method_parameters']['resource_bound'] = b'\x18\x0a'
+        self.assertEqual(compare({direct: usage})[direct], 'NOT_VERIFIED')
+        self.assertEqual(evaluate(data, rules)['schema_resolution']['status'], 'REJECT')
+        profile['method_parameters']['resource_bound'] = c.encode(10)
+        del resource['limits']
+        self.assertEqual(compare({direct: usage})[direct], 'NOT_VERIFIED')
+
+    def test_proof_and_equivalence_have_separate_bounds(self):
+        data, rules = fixture('PROOF_VERIFIED')
+        profile = data['payload']['profile']
+        resource = next(x for x in rules if x['alias'] == 'ResourceBounds')
+        profile['contract_tuple_constraints']['resource_bounds'] = c.encode(1)
+        profile['method_parameters']['verification_cost_bound'] = c.encode(0)
+        profile['result_equivalence'].update(relation_kind='DECIDER_PREDICATE',
+                                              decider_ref='acl.pred.test@1.0.0',
+                                              decider_resource_bound=c.encode(2**64 - 1))
+        proof = 'method_parameters.verification_cost_bound'
+        decider = 'result_equivalence.decider_resource_bound'
+        metric = dict(metric='work', unit='steps', scope='example')
+        resource.update(embedded_cbor='uint', limits={key: dict(metric, inclusive=True) for key in (proof, decider)})
+        usage = dict(metric, id=resource['id'], version=resource['version'], used=str(2**64 - 1))
+        report = reporter['report'](c.encode(data), True, Rules(json.dumps(rules)), {proof: usage, decider: usage})
+        self.assertEqual(report['schema_resolution']['status'], 'DECLARED_CHECKS_PASSED')
+        self.assertEqual(report['resource_bounds'][proof]['limit_exceeded'], 'YES')
+        self.assertEqual(report['resource_bounds'][decider]['limit_exceeded'], 'NO')
+
+    def test_r8_adapter_cannot_be_redeclared_as_opaque(self):
+        data, rules = fixture('REEXEC_AUDIT_ONLY')
+        doc = next(x for x in data['schema_documents'] if x['ref']['id'] == 'acl.schema.r8-native-value@1')
+        doc['content'] = c.encode(dict(c.decode(doc['content']), representation='OPAQUE_BSTR'))
+        output = evaluate(data, rules)
+        self.assertEqual(output['registration'], 'REJECT')
+        self.assertEqual(output['schema_resolution']['status'], 'INVALID_CONTEXT')
+
     def test_opaque_inner_failure_cannot_be_masked(self):
         data, rules = fixture()
         profile = data['payload']['profile']

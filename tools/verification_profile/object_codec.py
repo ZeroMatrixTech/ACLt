@@ -43,6 +43,13 @@ def check_pairs(owner, field, rows):
                        'SV-42: pair-array order or duplicate')
 
 
+def profile_import_check(alias, value):
+    """Minimum v2 requirements, independent of the selected external definition."""
+    check = TABLE['profile_v2_import_checks'].get(alias)
+    if check == 'NONEMPTY_BYTES':
+        c.need(type(value) is bytes and len(value) > 0, 'empty or invalid Profile v2 import: ' + alias)
+
+
 def canonical(value, schema, owner=''):
     """Check declared containers and scalar ranges of the fields that are present.
 
@@ -64,7 +71,9 @@ def canonical(value, schema, owner=''):
                 check_pairs(owner, key, value[key])
     elif 'enum' in schema or 'identifier' in schema:
         c.text(value)
-    elif 'import_' not in schema:
+    elif 'import_' in schema:
+        profile_import_check(schema['import_'], value)
+    else:
         c.need(type(value) is list, 'SV-42: declared array')
         for item in value:
             canonical(item, schema.get('array', schema.get('set')))
@@ -133,7 +142,7 @@ def project(value, schema, reverse=False, owner=''):
             declared = profile_view_schema(value, reverse) if schema == 'ReferencesProfile' else TYPES[schema]
             result = project(value, declared, reverse, schema)
             if schema == 'ReferencesProfile':
-                p.check_direct_signature(result if reverse else value)
+                check_profile(result if reverse else value)
             if schema == 'Event':
                 c.need(r.SUBJECTS.get(result['event_kind']) == result['subject_ref']['tag'],
                        'SV-120: event kind/subject tag')

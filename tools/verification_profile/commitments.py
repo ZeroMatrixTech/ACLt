@@ -25,8 +25,10 @@ class Imports(references.Imports):
         super().__init__(lock,documents,pin)
         for alias,ref in self.refs.items():
             doc=self.documents[c.encode(c.reference_identity(ref))]
-            if doc['representation']=='NATIVE_CBOR':
-                c.need(alias=='NativeValue' and ref['id']=='acl.schema.r8-native-value@1','native schema namespace')
+            native_id = ref['id'] == 'acl.schema.r8-native-value@1'
+            if alias == 'NativeValue' or native_id or doc['representation'] == 'NATIVE_CBOR':
+                c.need(alias == 'NativeValue' and native_id and doc['representation'] == 'NATIVE_CBOR',
+                       'SV-44: R8 test-only native schema namespace')
             if alias in ALIASES:
                 c.need(ref['id']=='acl.schema.'+ALIASES[alias]+'@1' and doc['representation']=='OPAQUE_BSTR','fixed imported alias')
 

@@ -9,15 +9,9 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.verification_profile import codec as c, commitments, object_codec as o, profile as p, registration as reg
-from tools.verification_profile.external_schema import ExternalSchemas, declared_imports
-
-
-BOUND_ROLES = {
-    'contract_tuple_constraints.resource_bounds': 'TASK_CONTRACT',
-    'method_parameters.resource_bound': 'DIRECT_PREDICATE',
-    'method_parameters.verification_cost_bound': 'PROOF_VERIFICATION',
-    'result_equivalence.decider_resource_bound': 'EQUIVALENCE_DECIDER',
-}
+from tools.verification_profile.external_schema import (
+    ExternalSchemas, check_measurements, compare_bound, declared_imports, validator_risk_record,
+)
 
 
 def example(method):
@@ -76,8 +70,9 @@ def parameter_evidence(profile, context, parameters):
     return evidence
 
 
-def report(raw, registration=False, rules=None):
+def report(raw, registration=False, rules=None, usage=None):
     """A diagnostic, with no combined validity or admission verdict."""
+    observations = check_measurements(usage, observations=True) if usage is not None else {}
     result = dict(round_trip='NOT_RUN', registration='NOT_RUN' if registration else 'NO_CONTEXT',
                   external_semantics='NOT_VERIFIED')
     if rules is not None:
@@ -116,15 +111,16 @@ def report(raw, registration=False, rules=None):
             imports, status = context
             result['schema_resolution'] = (rules.inspect_profile(value, imports) if imports is not None
                                            else dict(status=status, fields={}))
+        result['dv5_risk_record'] = validator_risk_record(value, result.get('schema_resolution', {}).get('fields', {}))
         parameters = {path: item for path, item in declarations.items()
                       if path.startswith(('method_parameters.', 'safety_parameters.', 'liveness_parameters.'))
                       and item[0] not in (None, o.STRUCTURED_IMPORT)}
         bounds = {path: item for path, item in declarations.items() if item[0] == 'ResourceBounds'}
         evidence = parameter_evidence(value, context, parameters | bounds)
         result['parameter_evidence'] = {path: evidence[path] for path in parameters}
-        # OPAQUE_BSTR supplies no unit, applicability or comparison rule.
+        resolved = result.get('schema_resolution', {}).get('fields', {})
         result['resource_bounds'] = {
-            path: dict(row, role=BOUND_ROLES[path], limit_exceeded='NOT_VERIFIED')
+            path: dict(row, **compare_bound(path, resolved.get(path, {}), observations))
             for path, row in evidence.items() if row['alias'] == 'ResourceBounds'}
         result['opaque_parameters'] = {path: alias for path, (alias, _) in parameters.items()
                                        if path != 'method_parameters.predicate_signature'}
@@ -171,6 +167,7 @@ def main():
     source.add_argument('--example', choices=p.METHODS, help='published R8 registration fixture')
     parser.add_argument('--compare-registration', type=Path, help='second R8 envelope for Proof reference comparison')
     parser.add_argument('--schema-rules', type=Path, help='independent JSON import rules for the primary input')
+    parser.add_argument('--resource-usage', type=Path, help='caller observations for this input by bound path')
     args = parser.parse_args()
     if args.compare_registration and args.profile:
         parser.error('--compare-registration requires --registration or --example')
@@ -179,7 +176,12 @@ def main():
         rules = ExternalSchemas(args.schema_rules.read_text(encoding='utf-8')) if args.schema_rules else None
     except (OSError, UnicodeError, c.CodecError) as error:
         parser.error(f'invalid schema rules: {error}')
-    result = report(raw, args.profile is None, rules)
+    try:
+        usage = c.parse_view_json(args.resource_usage.read_text(encoding='utf-8')) if args.resource_usage else {}
+        check_measurements(usage, observations=True)
+    except (OSError, UnicodeError, c.CodecError) as error:
+        parser.error(f'invalid resource usage: {error}')
+    result = report(raw, args.profile is None, rules, usage)
     if args.compare_registration:
         result['proof_comparison'] = compare_proof_references(raw, args.compare_registration.read_bytes())
     print(json.dumps(result, indent=2, sort_keys=True))

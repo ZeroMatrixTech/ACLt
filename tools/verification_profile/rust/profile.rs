@@ -5,7 +5,7 @@ use super::*;
 
 
 // §7.1 fixes a declaration, not the behavior of an external predicate.
-const DIRECT_SIGNATURE: &[u8] = b"(InputRefs,Output,Certificate?)->{ACCEPT,REJECT,UNDECIDED}";
+pub(super) const DIRECT_SIGNATURE: &[u8] = b"(InputRefs,Output,Certificate?)->{ACCEPT,REJECT,UNDECIDED}";
 
 pub(super) fn check_direct_signature(profile: &V) -> R<()> {
     if integer(get(profile, "schema_version")?)? == 2 && txt(get(profile, "verification_method")?)? == "DIRECT_VERIFIED" {

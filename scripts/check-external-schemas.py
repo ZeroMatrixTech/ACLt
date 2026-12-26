@@ -127,8 +127,136 @@ def inspect(rules, item):
     return Rules(rules).inspect(imports, item['alias'], item['value'])
 
 
+# Independent field paths for the 15 v2 nonempty aliases. For Proof we mutate
+# both values so an inequality guard cannot mask an empty reference.
+REF_PATHS = {
+    'DIRECT_VERIFIED': {
+        'ChannelRef': ('assumption_references', 0, 'revocation_channel'),
+        'EvidenceIssuerRef': ('assumption_references', 0, 'evidence_issuer_ref'),
+        'EvidenceRef': ('assumption_references', 0, 'evidence_ref'),
+        'EnvironmentClassID': ('assumption_references', 0, 'scope', 'environment_class'),
+        'FaultDomainID': ('assumption_references', 0, 'scope', 'fault_domains', 0),
+        'RegionID': ('assumption_references', 0, 'scope', 'geography', 0),
+    },
+    'PROOF_VERIFIED': {
+        'BindingRuleRef': ('method_parameters', 'statement_binding_rule'),
+        'SystemRef': ('method_parameters', 'proof_system_ref'),
+        'ParamsRef': ('method_parameters', 'public_params_ref'),
+        'VerifierRef': ('method_parameters', 'verifier_ref'),
+    },
+    'REEXEC_BOUNDED': {
+        'PopulationDefRef': ('method_parameters', 'population_definition'),
+        'CommitmentSchemeRef': ('method_parameters', 'randomness_commitment'),
+        'SchemaRef': ('method_parameters', 'snapshot_schema_ref'),
+        'DatasetRef': ('liveness_parameters', 'calibration_dataset_ref'),
+    },
+    'REEXEC_AUDIT_ONLY': {'RetentionPolicyRef': ('method_parameters', 'evidence_retention')},
+}
+
+
+def type_controls():
+    rules = json.loads(RULES)
+    for method, aliases in REF_PATHS.items():
+        data = c.decode(reporter['example'](method))
+        for alias in aliases:
+            for value in (b'', b'\x00\xff'):
+                yield 'reference', alias + '/' + value.hex(), RULES, request(data, alias, value), (
+                    result(value) if value else None)
+    data = c.decode(reporter['example']('DIRECT_VERIFIED'))
+    for alias in ('DocBlock', 'ResourceBounds', 'PredicateSignature'):
+        yield 'non-reference', alias, RULES, request(data, alias, b''), (
+            None if alias == 'PredicateSignature' else result(b''))
+
+    marker = 'EXC-IMPL-VALIDATOR'
+    rule = dict(DOC, embedded_cbor='risk-records')
+    for records, present in [([marker], True), (['a', marker], True), ([], False),
+                             ([marker.lower()], False), ([marker + ' '], False)]:
+        raw = c.encode(records)
+        expected = result(raw, inner='PASS', kind='risk-records', view=records)
+        expected['records_validator_risk'] = present
+        yield 'risk-record', repr(records), json.dumps([rule]), request(data, 'DocBlock', raw), expected
+    for raw in [c.encode([marker, marker]), c.encode([marker, 'a']), c.encode(marker), b'\x80\x00']:
+        yield 'risk-record', raw.hex(), json.dumps([rule]), request(data, 'DocBlock', raw), result(
+            raw, inner='INVALID', kind='risk-records')
+    yield 'risk-record', 'wrong alias', json.dumps([dict(rule, alias='DatasetRef')]), request(data, 'DocBlock', b''), None
+
+    path = 'method_parameters.resource_bound'
+    measure = dict(metric='work', unit='steps', scope='test', inclusive=True)
+    spec = next(row for row in rules if row['alias'] == 'ResourceBounds')
+    bound = dict(spec, embedded_cbor='uint', limits={path: measure})
+    for label, change in [('valid', {}), ('exclusive', dict(limits={path: dict(measure, inclusive=False)})),
+                          ('alias', dict(alias='DocBlock')), ('type', dict(embedded_cbor='int')),
+                          ('path', dict(limits={'wrong': measure})), ('scope', dict(limits={path: dict(measure, scope='')})),
+                          ('inclusive', dict(limits={path: dict(measure, inclusive=1)}))]:
+        expected = result(b'\x0a', inner='PASS', kind='uint', view='10') if label in ('valid', 'exclusive') else None
+        yield 'bound-rule', label, json.dumps([dict(bound, **change)]), request(data, 'ResourceBounds', b'\x0a'), expected
+
+    samples = {case[3]['alias']: case[3] for case in published()}
+    for rule in rules:
+        alias = rule['alias']
+        item = copy.deepcopy(samples[alias])
+        ref = next(x['ref'] for x in item['schema_lock']['entries'] if x['alias'] == alias)
+        doc = next(x for x in item['schema_documents'] if x['ref']['id'] == ref['id'])
+        new_id = 'acl.schema.alternative@1'
+        ref['id'] = doc['ref']['id'] = new_id
+        doc['content'] = c.encode(dict(c.decode(doc['content']), id=new_id))
+        matched = json.dumps([dict(rule, id=new_id)])
+        if rule['id'].startswith('acl.schema.test-'):
+            yield 'independent-id', alias, RULES, item, result(item['value'], 'MISSING_RULE', 'NOT_CHECKED')
+            yield 'independent-id', alias, matched, item, result(item['value'])
+        else:
+            yield 'reserved-id', alias, matched, item, None
+
+
+def profile_cases():
+    samples = {row['id']: row for row in driver['rows_of']('commitment-bindings') if row['valid']}
+    for method, aliases in REF_PATHS.items():
+        sample = samples['method-registration-' + method]
+        base = c.decode(bytes.fromhex(sample['cbor_hex']))
+        original = base['payload']['profile']
+        original_view = reporter['o'].inspect('VerificationProfile', c.encode(original))['schema_view']
+        for alias, path in aliases.items():
+            for value in (b'', b'\x00\xff'):
+                data, view = copy.deepcopy(base), copy.deepcopy(original_view)
+                profile = data['payload']['profile']
+                for target, payload in ((profile, value), (view, value.hex())):
+                    child = target
+                    for segment in path[:-1]:
+                        child = child[segment]
+                    child[path[-1]] = payload
+                    if method == 'PROOF_VERIFIED':
+                        slot = 'params_ref' if path[-1] == 'public_params_ref' else path[-1]
+                        bindings = target['verified_claim_spec']['static_bindings']
+                        wrapped = next(x['value'] for x in bindings if x['slot'] == slot)
+                        raw = c.encode(value)
+                        wrapped['canonical_bytes'] = raw if target is profile else raw.hex()
+                label = alias + '/' + value.hex()
+                valid = bool(value)
+                native = c.encode(profile).hex()
+                yield label, 'commitments:' + sample['lock_pin'], c.encode(data).hex(), valid, None
+                yield label, 'profile-l2', native, valid, None
+                yield label, 'object-VerificationProfile', native, valid, native
+                yield label, 'view-object-VerificationProfile', json.dumps(view), valid, native
+
+
+def check_profiles(binary=None):
+    cases = list(profile_cases())
+    rust = driver['run_rust'](binary, [(mode, data) for _, mode, data, _, _ in cases]) if binary else None
+    for i, (label, mode, data, valid, native) in enumerate(cases):
+        try:
+            py = driver['python_result'](mode, data)
+        except c.CodecError as error:
+            py = {'error': str(error)}
+        for language, answer in [('python', py)] + ([('rust', rust[i])] if rust else []):
+            context = label, mode, language, valid, answer.get('error')
+            assert driver['rejected'](answer) != valid, context
+            if valid and native:
+                assert answer['cbor_hex'] == native, context
+    return len(cases)
+
+
 def check(binary=None):
-    cases = [*published(), *controls()]
+    cases = [*published(), *controls(), *type_controls()]
     requests = [('external-schema:' + rules.encode().hex(), c.encode(item).hex())
                 for _, _, rules, item, _ in cases]
     rust = driver['run_rust'](binary, requests) if binary else None
@@ -145,7 +273,8 @@ def check(binary=None):
             else:
                 assert driver['same_view'](answer, expected), context
         counts[group] += 1
-    return dict(counts, requests=len(cases))
+    counts['profile-boundary'] = check_profiles(binary)
+    return dict(counts, requests=sum(counts.values()))
 
 
 if __name__ == '__main__':

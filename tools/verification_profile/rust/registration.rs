@@ -167,7 +167,11 @@ impl Imports {
             }
             if native {
                 let representation=txt(get(doc,"representation")?)?;
-                if representation=="NATIVE_CBOR" {need(alias=="NativeValue"&&id=="acl.schema.r8-native-value@1","native schema namespace")?;}
+                let native_id = id == "acl.schema.r8-native-value@1";
+                if alias == "NativeValue" || native_id || representation == "NATIVE_CBOR" {
+                    need(alias == "NativeValue" && native_id && representation == "NATIVE_CBOR",
+                         "SV-44: R8 test-only native schema namespace")?;
+                }
                 let fixed=match alias {"NetworkID"=>Some("network-id"),"MaintenanceAuthorityRef"=>Some("maintenance-authority-ref"),"PrincipalRef"=>Some("principal-ref"),"LogicalObjectRef"=>Some("logical-object-ref"),_=>None};
                 if let Some(fixed)=fixed {need(id==format!("acl.schema.{fixed}@1")&&representation=="OPAQUE_BSTR","fixed imported alias")?;}
             }

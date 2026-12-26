@@ -361,6 +361,17 @@ P0-1B 不得从字段名猜测类型。以下标量与容器为本文件所有�
 
 **字节串中的内层对象。** 保留原始 CBOR 和 §17.5B 的外层十六进制视图。只有外部定义明确规定字节串内另含一层规范 CBOR 及其类型时，才按该类型另行解码并检查内部结构。外部定义要求的检查失败时，MUST NOT 以外层保存或往返成功宣称符合该定义。
 
+**Profile v2 的 19 个导入别名（#213）。** 下表只涵盖本轮四种方法的 Profile 样例。前两组共 15 种类型使用不透明 `bstr` 表示时，值 MUST 非空。允许任意非空二进制内容，不要求 UTF-8。数组逐成员检查，本条不增加数组长度、排序或去重限制。非空不证明对象存在、身份或授权。
+
+| 类型 | 选择依据 | 约束 |
+|---|---|---|
+| `EvidenceIssuerRef`、`EvidenceRef`、`DatasetRef`、`ChannelRef`、`EnvironmentClassID`、`FaultDomainID`、`RegionID` | 上表 7 个固定 Schema ID | 非空字节串 |
+| `SystemRef`、`ParamsRef`、`BindingRuleRef`、`VerifierRef`、`PopulationDefRef`、`SchemaRef`、`CommitmentSchemeRef`、`RetentionPolicyRef` | 调用方独立规则与锁精确匹配 | 非空字节串。Proof 静态值另见 §5.2 |
+| `PredicateSignature`、`DocBlock`、`ResourceBounds` | 调用方独立规则与锁精确匹配 | 分别见 §7.1 的接口声明、DV-5 和本节的资源上界 |
+| `NativeValue` | R8 测试适配 | 仅保留测试包装，不能代替字段的实际类型 |
+
+以上 11 种按独立依据选择的类型不采用样例中的 `test-*` 名称作为固定 ID。已固定 ID 的 7 种类型也须按完整版本核对实际定义。
+
 **Profile v2 的资源上界（#213）。** 下列四个位置共用外部类型 `ResourceBounds`。同一份 Schema 锁内 MUST 使用同一份外部定义。字段位置决定约束对象，各处可取不同的值。
 
 | 位置 | 约束对象 |
@@ -371,6 +382,8 @@ P0-1B 不得从字段名猜测类型。以下标量与容器为本文件所有�
 | §12 `result_equivalence.decider_resource_bound`（如有） | 结果等价判定器求值 |
 
 MUST NOT 仅凭类型相同推定各上界数值相等、可换算或可相互抵扣。只有在外部定义明确计量对象、单位、适用范围和比较规则时，才可据此判断是否超限。依据不足时，超限判断 MUST 保留为未核实。载体检查通过不表示预算充足。此处未指定具体单位、上界数值或固定的外部 Schema ID。
+
+**可选单项上界。** 外部定义可以明确指定字节串内为一个规范 CBOR `uint`，并按上表字段分别声明计量对象、单位、适用范围及是否允许等于上界。调用方另行提供本次用量，仅在字段、Schema ID、完整版本与各项计量条件均匹配时才可比较。允许相等时用量大于上界才超限，不允许相等时达到上界即超限。仅知道一个整数不提供计量解释。没有为任何字段默认启用这一表示，不做单位换算或跨字段抵扣。
 
 规范结构中的 map 必须声明 wire 表示。`FailureMapping.entries`、权重表和所有“枚举到值”的映射统一编码为按 key 编码字节排序、key 唯一的 `[{key, value}]` 数组；不得由实现自行选择 JSON object、CBOR map 或 pair array。
 
@@ -1062,6 +1075,7 @@ Schema View 按 §17.5B 的 `bstr` 规则使用小写十六进制字符串。完
 - **DV-3**：`UNDECIDED` MUST 映射为 `INCONCLUSIVE`（§10.2），MUST NOT 映射为 `REJECT`。
 - **DV-4**：成本估计 MUST NOT 参与合法性判断。成本门槛由 `SelectionSlot.gate` 或部署准入承担。draft-4 起该估计值位于 `cost_parameters.direct_cost_ratio_estimate`——`[ADVISORY]` 标记只允许出现在顶层字段（§17.6、SV-50）。
 - **DV-5**：`verifier_replication_min = 1` 允许，但 `EXC-IMPL-VALIDATOR` 承担全部风险，MUST 在 `documentation` 记录。
+  外部定义可以明确指定 `DocBlock` 的内层规范 CBOR `Set<String>` 为风险记录。采用该定义时，此项要求以精确成员 `EXC-IMPL-VALIDATOR` 核对，缺项 MUST 拒绝。普通不透明文档及未指定风险含义的文本集合保留未核实。不得以排除项清单含有同名条目替代文档检查。
 
 `predicate_ref` 或 `validator_ref` 变更 MUST 提升 `MAJOR`。
 
