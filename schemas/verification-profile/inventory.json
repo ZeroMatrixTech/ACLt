@@ -1988,16 +1988,22 @@
         "tools/verification_profile/deployment.py#check_nonmainnet_binding",
         "tools/formal_migration/deployment_creation.py#verify",
         "tools/formal_migration/phase_d_envelope.py#verify",
-        "tools/formal_migration/s3_revocation.py#transition"
+        "tools/formal_migration/s3_revocation.py#transition",
+        "tools/verification_profile/authorization_evidence.py#check_map",
+        "tools/verification_profile/map_publication.py#map_binding",
+        "tools/verification_profile/map_publication.py#revocations"
       ],
       "tests": [
         "tests/verification_profile/test_deployment.py#test_declaration_mutation_and_cross_deployment_substitution",
         "tests/verification_profile/test_deployment.py#test_expiry_revocation_source_and_funding_boundaries",
         "scripts/check-phase-d-envelope.py#run",
         "scripts/check-bound-creation.py#run",
-        "scripts/check-deployment-revocation.py#run"
+        "scripts/check-deployment-revocation.py#run",
+        "tests/verification_profile/test_map_publication.py#test_cli_cutover_and_revocation",
+        "tests/verification_profile/test_map_publication.py#test_each_permission_at_its_own_event_time",
+        "tests/verification_profile/test_map_publication.py#test_version_revocation_and_conflicts"
       ],
-      "gap": "已检查非主网候选 I/F/B/D 的固定测试部署绑定、来源引用、窗口、资金上限与签名撤销；仍缺主网 MAP 的 network/窗口/Profile capability、组件/ExecutionCapability contract/reducer 允许集合与损失上限绑定，未 `ENABLED` 方法不得产生 `ACCEPT` 的检查，以及正式 §9.2.2 信封、来源注册/授权与撤销传播/新鲜性验收。"
+      "gap": "§3.6.1 和 §3.6.2 已提供有限材料的只读核对，区分发布、轮换、撤销权限与版本影响，未接入主网签发及日志核验。已检查非主网候选 I/F/B/D 的固定测试部署绑定、来源引用、窗口、资金上限与签名撤销；仍缺主网 MAP 的 network/窗口/Profile capability、组件/ExecutionCapability contract/reducer 允许集合与损失上限绑定，未 `ENABLED` 方法不得产生 `ACCEPT` 的检查，以及正式 §9.2.2 信封、来源注册/授权与撤销传播/新鲜性验收。"
     },
     {
       "id": "SV-118",

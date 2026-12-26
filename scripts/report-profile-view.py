@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT))
 from tools.verification_profile import codec as c, commitments, object_codec as o, profile as p, registration as reg
 from tools.verification_profile.object_evidence import ObjectEvidence
 from tools.verification_profile.authorization_evidence import AuthorizationEvidence
+from tools.verification_profile.map_publication import PublicationEvidence
 from tools.verification_profile.external_schema import (
     ExternalSchemas, check_measurements, compare_bound, declared_imports, validator_risk_record,
 )
@@ -190,6 +191,8 @@ def main():
     parser.add_argument('--authorization-context', type=Path, help='independently selected new-use context (JSON)')
     parser.add_argument('--assurance-profile', type=Path, help='caller-selected MainnetAssuranceProfile CBOR')
     parser.add_argument('--registry-snapshot', type=Path, help='independent RegistrySnapshot CBOR')
+    parser.add_argument('--map-policy', type=Path, help='independently selected MAP operation grants (JSON)')
+    parser.add_argument('--map-history', type=Path, help='MAP registration, rotation and revocations (JSON)')
     parser.add_argument('--external-records', type=Path, help='records for this specific registration and use (JSON)')
     args = parser.parse_args()
     if args.compare_registration and args.profile:
@@ -220,14 +223,19 @@ def main():
     authorization = None
     if args.authorization_context:
         try:
+            publication = None
+            if args.map_policy or args.map_history:
+                publication = PublicationEvidence(
+                    args.map_policy.read_text(encoding='utf-8') if args.map_policy else None,
+                    args.map_history.read_text(encoding='utf-8') if args.map_history else None)
             authorization = AuthorizationEvidence(
                 args.authorization_context.read_text(encoding='utf-8'),
                 args.assurance_profile.read_bytes() if args.assurance_profile else None,
                 args.registry_snapshot.read_bytes() if args.registry_snapshot else None,
-                args.external_records.read_text(encoding='utf-8') if args.external_records else '{}')
+                args.external_records.read_text(encoding='utf-8') if args.external_records else '{}', publication=publication)
         except (OSError, UnicodeError, c.CodecError) as error:
             parser.error(f'invalid authorization evidence: {error}')
-    elif args.assurance_profile or args.registry_snapshot or args.external_records:
+    elif args.assurance_profile or args.registry_snapshot or args.external_records or args.map_policy or args.map_history:
         parser.error('authorization inputs require --authorization-context')
     result = report(raw, args.profile is None, rules, usage, objects, authorization)
     if args.compare_registration:

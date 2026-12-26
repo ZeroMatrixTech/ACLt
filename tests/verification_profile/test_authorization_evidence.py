@@ -64,7 +64,10 @@ def cli(case, directory):
         file.write_bytes(c.encode(case[key]))
         args.extend(['--' + name, str(file)])
     for name, key in [('authorization-context', 'context'), ('external-records', 'records'),
-                      ('schema-rules', 'rules'), ('expected-objects', 'expected'), ('observed-objects', 'observed')]:
+                      ('schema-rules', 'rules'), ('expected-objects', 'expected'), ('observed-objects', 'observed'),
+                      ('map-policy', 'policy'), ('map-history', 'history')]:
+        if key not in case:
+            continue
         file = Path(directory) / (name + '.json')
         file.write_text(json.dumps(case[key]))
         args.extend(['--' + name, str(file)])

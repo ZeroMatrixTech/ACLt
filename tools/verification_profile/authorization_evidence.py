@@ -109,12 +109,13 @@ def check_record(row, target, binding, observations, grant):
 class AuthorizationEvidence:
     """The caller supplies the target, approved MAP and snapshot separately from the evidence."""
 
-    def __init__(self, context, assurance=None, snapshot=None, records='{}'):
+    def __init__(self, context, assurance=None, snapshot=None, records='{}', publication=None):
         context = c.parse_view_json(context)
         c.fields(context, BASE + USE)
         self.target = {key: scope_value(key, value) for key, value in context.items()}
         self.assurance = assurance
         self.snapshot = snapshot
+        self.publication = publication
         self.records = c.parse_view_json(records)
         c.fields(self.records, (), ('registrations', 'authorizations'))
         for rows in self.records.values():
@@ -175,6 +176,10 @@ class AuthorizationEvidence:
             checks['method'] = comparison(profile['verification_method'] == target['verification_method'])
             self.check_registry(payload['registry_snapshot'], imports, checks, result)
             self.check_map(imports, checks, result)
+            if self.publication is not None:
+                details = self.publication.inspect(target, self.assurance, imports)
+                result['map_publication'] = details
+                checks['map_publication'] = details['status']
             for name in ('schema_resolution', 'object_resolution'):
                 status = report.get(name, {}).get('status')
                 checks[name] = ('MATCH' if status in ('DECLARED_CHECKS_PASSED', 'EXACT_MATCH') else
