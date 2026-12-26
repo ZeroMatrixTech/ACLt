@@ -1,0 +1,26 @@
+batch checks
+independent copies 2 5 root 6 guard 61 search [('handoff', 6), ('hits', 4), ('inputs', 3), ('position', 2), ('score', 8), ('size', 2)] rewrite 6 plan 2
+rejected duplicate foreign or already consumed subtree
+rejected foreign foreign or already consumed subtree
+rejected forged foreign or already consumed subtree
+rejected orphan unconsumed subtree
+rejected reused foreign or already consumed subtree
+fallback leaf visits 1 search 39 rewrite 0 plan 0 reads 0 work 350
+fallback miss visits 7 search 307 rewrite 0 plan 0 reads 0 work 400
+fallback tie visits 7 search 237 rewrite 8 plan 2 reads 19 work 100
+fallback small_variant visits 15 search 525 rewrite 0 plan 0 reads 0 work 1000
+fallback variant visits 31 search 804 rewrite 18 plan 2 reads 200 work 1700
+reverse matched plus_a 128
+reverse matched single 128
+reverse matched deep 128
+reverse matched middle 128
+reverse matched full 128
+same totals for reversed and clustered hits 128
+all i 128 fixed=6820 minimum=5253 tagged=2984 closed=2990
+unchanged 1 plain-small 10
+unchanged 32 plain-small 10
+unchanged 64 whole 558
+unchanged 100 whole 558
+unchanged 113 whole 558
+prefix 600000 114 plain 99045 starts 18 free 804 fixed=-43 minimum=-466 tagged=-617 closed=-1079
+prefix 600000 512 plain 454484 starts 88 free 3556 fixed=-2902 minimum=-4296 tagged=-5384 closed=-7666
