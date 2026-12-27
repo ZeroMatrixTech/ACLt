@@ -4,6 +4,7 @@
 These packages were previously replayed by hand.  Keeping the procedure here means
 any request or journal format change that breaks an old retained run fails the
 local suite instead of slipping through as an unverified claim."""
+import json
 from pathlib import Path
 import tarfile
 from tempfile import TemporaryDirectory
@@ -14,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from baseline import PROBE, ROOT
 import general_vm
+from general_job import INT
 import sort_contract
 from test_baseline import build_executor
 from tools.verification_profile import codec as c
@@ -46,16 +48,44 @@ class GeneralEvidenceTests(unittest.TestCase):
             with tarfile.open(EVIDENCE / f"{name}-public-evidence.tar.gz") as archive:
                 archive.extractall(cls.base / name, filter="data")
 
+    def check_publication(self, journal):
+        """TG-9: check the value and charge actually delivered by the archived guest."""
+        root = journal.path.parent
+        self.assertEqual((root / "declaration.cbor").read_bytes(), journal.job.declaration)
+        self.assertEqual(json.loads((root / "guest.json").read_text())["general_status"], "PUBLISHED")
+        delivered = c.decode((root / "publication.cbor").read_bytes())
+        self.assertEqual(delivered["output"], journal.final["output"])
+        self.assertEqual(delivered["charged_gas"], journal.charged)
+        self.assertEqual(delivered["output"], [2, 3, 4, 11])
+
     def test_general_job_five_scenarios_still_replay(self):
         package = self.base / "MULTIVM-GENERAL-JOB"
-        expected = {"tree": 32938, "flat": 32938}
-        for name, charged in expected.items():
+        for name, order in (("tree", (0, 1, 2, 3)), ("flat", (3, 1, 0, 2))):
             with self.subTest(scenario=name):
-                journal = general_vm.replay(general_job(package / name), roots_of(package / name),
-                                            self.executor)
-                self.assertTrue(journal.final is not None)
-                self.assertEqual(journal.charged, charged)
-                self.assertEqual(sorted(journal.accepted), [0, 1, 2, 3])
+                job = general_job(package / name)
+                journal = general_vm.replay(job, roots_of(package / name), self.executor)
+                self.check_publication(journal)
+                self.assertEqual(journal.charged, 32938)
+                self.assertEqual(tuple(journal.accepted), order)
+                # Same tasks, plan, limits and order, fresh local execution.
+                local = general_vm.fixture(bytes(32), job.budget, flat=name == "flat")
+                self.assertEqual(local.declaration, job.declaration)
+                plan = c.decode((journal.path.parent / "plan.cbor").read_bytes())
+                for key in ("family", "tree", "dependencies", "caps"):
+                    self.assertEqual(c.decode(local.plan)[key], plan[key])
+                current, status = general_vm.run(
+                    local, tuple("ABC"), self.base / f"{name}.cbor",
+                    lambda role, raw: general_vm.handle(raw, self.executor), order=order)
+                self.assertEqual(status, "PUBLISHED")
+                self.assertEqual(current.charged, journal.charged)
+                self.assertEqual(tuple(current.accepted), order)
+                self.assertEqual(current.final["output"], journal.final["output"])
+                for key, attempt in current.attempts.items():
+                    self.assertEqual(attempt["outcome"], journal.attempts[key]["outcome"])
+                # Different whole program. Only the integer output is compared here.
+                single = general_vm.standalone_probe(job, job.budget)
+                self.assertEqual(single["outcome"], "OK")
+                self.assertEqual(single["output"], b"".join(INT.pack(i) for i in journal.final["output"]))
         # The drop scenarios keep the generated reply at the worker, like no_reply.
         for name, before, total in (("one", 16464, 41170), ("two", 24696, 41170)):
             with self.subTest(scenario=name):
@@ -64,13 +94,16 @@ class GeneralEvidenceTests(unittest.TestCase):
                                           suppressed_reply=True)
                 second = general_vm.replay(job, roots_of(package / name / "after"), self.executor,
                                            first.events, suppressed_reply=True)
-                self.assertTrue(second.final is not None)
+                self.check_publication(second)
                 self.assertEqual((first.charged, second.charged), (before, total))
         with self.subTest(scenario="budget"):
             journal = general_vm.replay(general_job(package / "budget"),
                                         roots_of(package / "budget"), self.executor,
                                         suppressed_reply=True)
             self.assertIsNone(journal.final)
+            self.assertFalse((journal.path.parent / "publication.cbor").exists())
+            self.assertEqual(json.loads((journal.path.parent / "guest.json").read_text())["general_status"],
+                             "BUDGET_BLOCKED")
             self.assertEqual(journal.charged, 8232)
 
     def test_contract_closure_phases_still_replay(self):
@@ -82,7 +115,10 @@ class GeneralEvidenceTests(unittest.TestCase):
         self.assertTrue(retained.final is not None)
         reuse = general_vm.replay(general_job(package / "reuse"), roots_of(package / "reuse"),
                                   self.executor, source=retained)
-        self.assertTrue(reuse.final is not None)
+        self.check_publication(source)
+        self.check_publication(reuse)
+        self.assertEqual(source.charged, 32938)
+        self.assertEqual([e["kind"] for e in reuse.events], ["START", *(["REUSE"] * 4), "PUBLISH"])
         self.assertEqual((reuse.charged, sorted(reuse.accepted)), (0, [0, 1, 2, 3]))
         for name, charged in (("handoff", 32938), ("overlap", 8232)):
             with self.subTest(scenario=name):
