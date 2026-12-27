@@ -17,7 +17,7 @@ from cases import encode
 from dualhost import fixture as five_values
 from general_vm import artifact_module, program
 from job import analyze_stats_root
-from meter_blocks import BLOCK
+from meter_blocks import BLOCK, DecodedBlockPool
 from recorded_resources import Prediction, from_trusted_host_report, from_trusted_outcome, record_execution
 from runtime import HostFault, Runner
 from test_baseline import VECTORS, build_executor, fixture
@@ -218,6 +218,11 @@ class RecordedOutcomes(unittest.TestCase):
                 queries = (caps(gas, size, 1) for gas, size in targets)
                 result = full.predict_many(artifact, data, queries, decoded_cache_bytes=budget)
                 self.assertEqual(list(result), batches["steps"], budget)
+            pool = DecodedBlockPool(2968)
+            streams = [records[name].predict_many(artifact, data, (caps(g, s, 1) for g, s in targets),
+                                                  block_pool=pool) for name in records]
+            self.assertEqual(list(zip(*streams, strict=True)), list(zip(*batches.values(), strict=True)))
+            self.assertEqual(pool.resident_bytes, 0)
             for position, (gas, size) in enumerate(targets):
                 with self.subTest(gas=gas, output=size):
                     args = artifact, data, caps(gas, size, 1)
@@ -370,6 +375,13 @@ class RecordedOutcomes(unittest.TestCase):
                 queries = (caps(*triple) for triple in targets)
                 result = full.predict_many(artifact, b"", queries, decoded_cache_bytes=budget)
                 self.assertEqual(list(result), batch, budget)
+        # Prefixes from four distinct stopping conditions share only readings.
+        for budget in (0, 16, 4096):
+            pool = DecodedBlockPool(budget)
+            streams = [full.predict_many(artifact, b"", (caps(*triple) for triple in targets),
+                                         block_pool=pool) for _, full, _, _, _ in records]
+            self.assertEqual(list(zip(*streams, strict=True)), list(zip(*batches, strict=True)))
+            self.assertEqual(pool.resident_bytes, 0)
         for position, (gas, size, depth) in enumerate(targets):
             target = caps(gas, size, depth)
             actual = self.reference(artifact, b"", target)

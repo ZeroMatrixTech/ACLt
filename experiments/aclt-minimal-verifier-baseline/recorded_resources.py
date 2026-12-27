@@ -10,8 +10,8 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, replace
 
 from baseline import RULE, SUPPORT, ask, query_limits, solve
-from meter_blocks import (BlockCache, BlockWindow, BlockWriter, compact_column, first_above,
-                          storage_bytes, value_at)
+from meter_blocks import (BlockCache, BlockWindow, BlockWriter, DecodedBlockPool, PoolBatch,
+                          compact_column, first_above, storage_bytes, value_at)
 from runtime import HostFault, abi_cost
 from tools.verification_profile import codec
 
@@ -166,13 +166,22 @@ class _Record:
         return self._predict(target)
 
     def predict_many(self, artifact: bytes, data: bytes, targets: Iterable[dict], *,
-                     rule: str = RULE, decoded_cache_bytes: int | None = None) -> Iterator[Prediction]:
+                     rule: str = RULE, decoded_cache_bytes: int | None = None,
+                     block_pool: DecodedBlockPool | PoolBatch | None = None) -> Iterator[Prediction]:
         """Stream one result per target, preserving order, duplicates and per-row errors.
 
-        None keeps the original last block per column. A byte budget shares
-        decoded values across columns in this iterator only. Zero retains none.
+        By default keep the last block per column. Supply either an iterator's
+        private byte limit (zero retains none) or an explicit shared pool.
         """
-        cache = None if decoded_cache_bytes is None else BlockCache(decoded_cache_bytes)
+        cache = None
+        if block_pool is not None:
+            if decoded_cache_bytes is not None:
+                raise ValueError("use either decoded_cache_bytes or block_pool")
+            if not isinstance(block_pool, (DecodedBlockPool, PoolBatch)):
+                raise TypeError("expected a DecodedBlockPool or pool.batch()")
+            cache = block_pool._reader()
+        elif decoded_cache_bytes is not None:
+            cache = BlockCache(decoded_cache_bytes)
         matches = None
         windows = None
         try:
