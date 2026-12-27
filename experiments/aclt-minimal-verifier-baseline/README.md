@@ -36,6 +36,8 @@ make test-minimal-verifier
 
 单次 `record.predict(artifact, data, limits)` 直接使用按 `ask` 规则检查过的额度快照。每次仍检查工件并比对原始材料，题目非法时抛出 `QuestionRejected`，材料不同或记录不足时返回 `None`。参见[单次查询对照与复跑](../../docs/testing/SINGLE-PREDICTION-TG5-20261227.md)。
 
+导入已有结果的 `from_trusted_outcome` 和导入成功宿主报告的 `from_trusted_host_report` 也直接使用已检查的原额度快照。调用方仍须掌握原执行对应的规则、工件、输入和额度。见[导入检查、查询对照与性能测量](../../docs/testing/RECORD-IMPORTS-TG5-20261227.md)。
+
 ## 本地双来宾运行
 
 物理双机暂停期间，用同一物理宿主上的两个 QEMU 来宾分别承担 A、B。两端有独立内核、根文件系统、证据磁盘和 TCP 栈，作业帧走来宾间的 QEMU socket 链路；宿主之外的网络不参与。这是来宾级证据，不是物理双机证据，也不是统计独立性证据。

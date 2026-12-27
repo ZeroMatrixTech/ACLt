@@ -234,8 +234,8 @@ class _Record:
         return self.outcome
 
 
-def _record(artifact, data, question, outcome, meter):
-    limits = codec.decode(question)["limits"]
+def _record(artifact, data, limits, outcome, meter):
+    """Build a record from the checked limits of the source execution."""
     result = _check_outcome(outcome, limits)
     # Successful writes only append. Traps discard all partial output.
     bound = len(result["output"]) if result["outcome"] == "OK" else limits["output_limit"]
@@ -245,13 +245,13 @@ def _record(artifact, data, question, outcome, meter):
 
 def from_trusted_outcome(artifact: bytes, data: bytes, limits: dict, outcome: bytes, *, rule: str) -> _Record:
     """The caller must already know this exact execution's bytes, rule, limits and result."""
-    question = ask(artifact, data, limits, rule=rule)
-    return _record(artifact, data, question, outcome, None)
+    checked = _checked_limits(artifact, data, limits, rule, require_gas=True)
+    return _record(artifact, data, checked, outcome, None)
 
 
 def from_trusted_host_report(artifact: bytes, data: bytes, limits: dict, report: dict, *, rule: str) -> _Record:
     """Import a successful execute.py report with independently known source conditions."""
-    question = ask(artifact, data, limits, rule=rule)
+    checked = _checked_limits(artifact, data, limits, rule, require_gas=True)
     codec.need(type(report) is dict and report.get("status") == "TASK_OUTCOME", "expected task report")
     result = report.get("result")
     codec.fields(result, ("outcome", "gas_used", "output_hex"), ("outcome_digest",))
@@ -261,7 +261,7 @@ def from_trusted_host_report(artifact: bytes, data: bytes, limits: dict, report:
     except ValueError as exc:
         raise codec.CodecError("invalid output hex") from exc
     outcome = codec.encode(dict(outcome="OK", gas_used=codec.uint(result["gas_used"]), output=output))
-    record = _record(artifact, data, question, outcome, None)
+    record = _record(artifact, data, checked, outcome, None)
 
     rows = report.get("host_trace")
     codec.need(type(rows) is list, "missing host trace")
@@ -302,4 +302,6 @@ def record_execution(artifact: bytes, data: bytes, limits: dict, *, rule: str = 
     question = ask(artifact, data, limits, rule=rule)
     meter = _Meter(compact=compact)
     answer = solve(question, artifact, data, meter=meter)
-    return _record(artifact, data, question, answer.outcome, meter.finish())
+    # The caller may have changed limits since ask. Use what solve received.
+    checked = codec.decode(question)["limits"]
+    return _record(artifact, data, checked, answer.outcome, meter.finish())

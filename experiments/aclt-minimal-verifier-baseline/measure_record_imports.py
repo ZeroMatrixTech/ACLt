@@ -1,0 +1,80 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Local cost of importing existing records, excluding their creation (#122)."""
+
+import json
+from statistics import median
+import sys
+from time import process_time_ns
+from unittest.mock import patch
+
+import baseline
+from dualhost import fixture
+from general_vm import artifact_module, program
+from measure_cbor_check import measure_peak
+from measure_function_parse import make_artifact
+import recorded_resources as records
+from runtime import Runner, load_candidate
+from tools.verification_profile import codec
+
+REPEATS = 9
+
+
+def measure(build, raw, data, limits, payload, expected, calls):
+    def read(source):
+        return build(raw, data, limits, source, rule=baseline.RULE)
+
+    def verify(record):
+        if record.outcome != expected or len(record._calls) != calls or record.meter_bytes() is not None:
+            raise ValueError("unexpected imported record")
+
+    # Count validation and serialization work outside the timed and traced runs.
+    with (patch.object(baseline, "check_artifact", wraps=baseline.check_artifact) as check,
+          patch.object(baseline, "_question", wraps=baseline._question) as question,
+          patch.object(codec, "domain_hash", wraps=codec.domain_hash) as field,
+          patch.object(codec, "decode", wraps=codec.decode) as decode,
+          patch.object(records, "abi_cost", wraps=records.abi_cost) as charge,
+          patch.object(Runner, "run", side_effect=AssertionError("unexpected solve"))):
+        verify(read(payload))
+        work = dict(checks=check.call_count, questions=question.call_count, fields=field.call_count,
+                    decodes=decode.call_count, host_checks=charge.call_count)
+
+    record, peak = measure_peak(read, payload)
+    verify(record)
+    times = []
+    for _ in range(REPEATS):
+        del record
+        start = process_time_ns()
+        record = read(payload)
+        times.append((process_time_ns() - start) / 1000)
+        verify(record)
+    return dict(cpu_us=round(median(times), 2), peak_bytes=peak, work=work)
+
+
+def compare(raw, data, limits):
+    # Prepare a real successful report and, separately, a metered reference.
+    runner = load_candidate(raw, [data], **limits)
+    result = runner.run()
+    if result["outcome"] != "OK":
+        raise ValueError("need a successful source")
+    report = dict(status="TASK_OUTCOME", result=result, host_trace=runner.host.trace)
+    expected = records.record_execution(raw, data, limits).outcome
+    return dict(artifact_bytes=len(raw), input_bytes=len(data), output_bytes=len(result["output_hex"]) // 2,
+                calls=len(runner.host.trace),
+                terminal=measure(records.from_trusted_outcome, raw, data, limits, expected, expected, 0),
+                host=measure(records.from_trusted_host_report, raw, data, limits, report, expected,
+                             len(runner.host.trace)))
+
+
+def main():
+    raw, data, limits = fixture()
+    small = make_artifact(b"\x01")
+    write = [(0x41, 0), (0x41, 131072), (0x10, 3)]
+    cases = dict(empty=compare(small, b"", limits),
+                 large_input=compare(small, b"x" * baseline.SUPPORT["input_bytes_max"], limits),
+                 stats=compare(raw, data, limits),
+                 large_output=compare(program(artifact_module(), write * 8), b"", limits))
+    print(json.dumps(dict(python=sys.version.split()[0], repeats=REPEATS, cases=cases), indent=2))
+
+
+if __name__ == "__main__":
+    main()
