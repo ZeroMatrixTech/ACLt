@@ -220,6 +220,11 @@ def persist(path, raw):
 class Journal:
     """One trusted writer, with a durable transition before dispatch."""
 
+    @staticmethod
+    def same_record(kind, left, right):
+        """Raw records by default. Campaign replay projects its typed digest fields."""
+        return left == right
+
     def __init__(self, job, path: Path, events=(), *, source=None):
         self.job = job
         self.path = path
@@ -271,7 +276,8 @@ class Journal:
         c.need(self.final is None, "execution already published")
         if kind == "START":
             c.fields(event, ("kind", "execution"))
-            c.need(not self.events and event["execution"] == self.job.execution, "wrong start binding")
+            c.need(not self.events and self.same_record("execution", event["execution"], self.job.execution),
+                   "wrong start binding")
             return
         c.need(self.events and self.events[0]["kind"] == "START", "missing execution start")
         if kind == "HANDOFF":
@@ -317,8 +323,8 @@ class Journal:
             required = cap if number == 1 else cap + future
             if not self.can_reserve(required):
                 raise BudgetError("insufficient solve budget")
-            c.need(event["request"] == self.frame(slot, number, "SOLVE", boot=event.get("boot")),
-                   "wrong frozen solve request")
+            expected = self.frame(slot, number, "SOLVE", boot=event.get("boot"))
+            c.need(self.same_record("request", event["request"], expected), "wrong frozen solve request")
             self.reserved += cap
             self.attempts[key] = dict(state="RESERVED", request=event["request"], worker=event["worker"])
         elif kind == "NO_REPLY":
@@ -343,9 +349,8 @@ class Journal:
             c.need(attempt and attempt["state"] == "ANSWER" and slot not in self.accepted,
                    "slot cannot accept this attempt")
             c.need(event["verifier"] != attempt["worker"], "verification must use a distinct role")
-            c.need(event["request"] == self.frame(slot, number, "VERIFY", attempt["answer"],
-                                                 boot=event.get("boot")),
-                   "wrong frozen verify request")
+            expected = self.frame(slot, number, "VERIFY", attempt["answer"], boot=event.get("boot"))
+            c.need(self.same_record("request", event["request"], expected), "wrong frozen verify request")
             verdict = response_for(event["request"], event["response"], "verdict")
             outcome = attempt["outcome"]
             used = self.job.check_verdict(slot, outcome, verdict)

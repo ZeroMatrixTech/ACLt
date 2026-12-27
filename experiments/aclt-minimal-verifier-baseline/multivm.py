@@ -451,9 +451,23 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="microseconds")
 
 
-def observe(record: dict, event: str, role: str | None = None, frame_sha256: str | None = None) -> None:
-    record.setdefault("observations", []).append(
-        {"event": event, "role": role, "frame_sha256": frame_sha256, "observed_at": utc_now()})
+def observe(record: dict, event: str, role: str | None = None, frame_sha256: str | None = None,
+            *, dispatch: dict | None = None) -> None:
+    row = {"event": event, "role": role, "frame_sha256": frame_sha256, "observed_at": utc_now()}
+    if dispatch is not None:
+        row.update(slot=dispatch["slot"], attempt=dispatch["attempt"])
+    record.setdefault("observations", []).append(row)
+
+
+def observe_faults(record: dict, guest: dict) -> None:
+    """Timestamp collected guest observations on A, preserving the actual attempt."""
+    for hit in guest.get("injection", ()):
+        observe(record, f"injected_{hit['mode']}", hit["role"], hit.get("request_sha256"), dispatch=hit)
+    for row in guest.get("worker_exits", ()):
+        if type(row) is dict:
+            # C1 restarts concern a whole serving process, without a dispatch.
+            dispatch = None if row.get("reason") == "restart" else row
+            observe(record, f"worker_exit_{row['exit_status']}", row["role"], dispatch=dispatch)
 
 
 def check_topology(guests: dict, record: dict, *, incomplete=False) -> None:
@@ -635,11 +649,7 @@ def run_general(job, args, boot, executor, image, output, record, successor_imag
         guests = {role: json.loads((root / "guest.json").read_bytes()) for role, root in roots.items()}
         check_topology(guests, record)
         for role in sorted(guests):
-            for hit in guests[role].get("injection", ()):
-                observe(record, f"injected_{hit['mode']}", hit["role"], hit["request_sha256"])
-            for row in guests[role].get("worker_exits", ()):
-                if type(row) is dict:
-                    observe(record, f"worker_exit_{row['exit_status']}", row["role"])
+            observe_faults(record, guests[role])
         for name in ("declaration", "plan", "execution"):
             if (roots["A"] / f"{name}.cbor").read_bytes() != getattr(phase_job, name):
                 raise RunError(f"guest changed frozen {name}")
