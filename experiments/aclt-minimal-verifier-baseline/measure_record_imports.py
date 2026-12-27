@@ -110,13 +110,18 @@ def hex_cases(raw, limits):
     leading = " " + text
     mixed = "00 00\t00\n00\r00\v00\f" * (size // 6) + "00" * (size % 6)
     lines = ("00 " * 15 + "00\r\n") * (size // 16) + "00" * (size % 16)
+    short_last = ("00\t" * 6 + "00\r\n") * (size // 7) + "\t".join(["00"] * (size % 7))
+    # Alternate full rows of different widths and endings, without a fixed column.
+    pattern = "00 " * 11 + "00\r\n" + "00 " * 19 + "00\n" + "00 " * 15 + "00\r\n"
+    varied = pattern * (size // 48) + "00" * (size % 48)
 
     def accepted(value):
         return measure(records.from_trusted_host_report, raw, b"", limits, report(value),
                        expected, len(runner.host.trace))
 
     good = dict(leading=accepted(leading), prefix=accepted(" \t\n" + text),
-                spaced=accepted(spaced), mixed=accepted(mixed), lines=accepted(lines))
+                spaced=accepted(spaced), mixed=accepted(mixed), lines=accepted(lines),
+                short_last=accepted(short_last), varied=accepted(varied))
     tight = dict(limits, output_limit=size - 1)
 
     def rejected(args):
@@ -130,12 +135,17 @@ def hex_cases(raw, limits):
     peaks, times = {}, {}
     bad = text[:-1] + "z"
     spaced_bad = spaced[:-1] + "z"
+    lines_bad = lines[:-3] + "z\r\n" if lines.endswith("\r\n") else lines[:-1] + "z"
     for label, value, cap, error in (
         ("dense_over", text, tight, "invalid output"),
         ("space_over", leading, tight, "invalid output"),
         ("spaced_over", spaced, tight, "invalid output"),
         ("mixed_over", mixed, tight, "invalid output"),
         ("lines_over", lines, tight, "invalid output"),
+        ("short_last_over", short_last, tight, "invalid output"),
+        ("varied_over", varied, tight, "invalid output"),
+        ("lines_bad_tail_over", lines_bad, tight, "invalid output hex"),
+        ("lines_bad_tail", lines_bad, limits, "invalid output hex"),
         ("spaced_bad_tail_over", spaced_bad, tight, "invalid output hex"),
         ("spaced_bad_tail", spaced_bad, limits, "invalid output hex"),
         ("bad_tail_over", bad, tight, "invalid output hex"),
@@ -154,7 +164,8 @@ def hex_cases(raw, limits):
                 raise ValueError(reason)
         times[label] = round(median(samples), 2)
     return dict(output_bytes=size, spaced_chars=len(spaced), mixed_chars=len(mixed), lines_chars=len(lines),
-                **good, reject_peak_bytes=peaks, reject_cpu_us=times)
+                short_last_chars=len(short_last), varied_chars=len(varied), **good,
+                reject_peak_bytes=peaks, reject_cpu_us=times)
 
 
 def main():

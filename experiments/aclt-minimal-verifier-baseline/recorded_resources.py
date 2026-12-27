@@ -296,9 +296,41 @@ def _hex_chunks(text, *, tail_first=False):
         yield tail
 
 
+def _line_marker_count(text, first, end):
+    """Count confirmed CR or LF positions in one block, independent of the other kind."""
+    marker = text[first]
+    second = text.find(marker, first + 1, end)
+    if second < 0:
+        return 1
+    step = second - first
+    last = text.rfind(marker, second, end)
+    if step > 1 and (last - first) % step == 0:
+        # Fixed-width lines put this marker in one column. Count only the
+        # positions we verify, even if extra breaks occur between them.
+        column = text[first:last + 1:step]
+        if column.count(marker) == len(column):
+            return len(column)
+    return text.count(marker, first, end)
+
+
+def _repeated_line_exceeds(text, marker, cap):
+    """Decide only whether to skip the shortcut, never whether to reject."""
+    width = text.find(marker, 0, _HEX_CHARS) + 1
+    if not width or text.find(marker, width, 2 * width) != 2 * width - 1:
+        return False
+    rows, tail = divmod(len(text), width)
+    digits = width - sum(text.count(c, 0, width) for c in _HEX_SPACE)
+    # A short last row can end in CRLF where the first row still has digits.
+    suffix = tail - sum(text.count(c, rows * width) for c in _HEX_SPACE)
+    return (digits * rows + suffix) // 2 > cap
+
+
 def _hex_fit_bound(text, cap):
     """Discount only confirmed separators. None leaves the size undecided."""
     if not text.isascii():
+        return None
+    marker = next((c for c in "\n\r" if c in text), None)
+    if marker and _repeated_line_exceeds(text, marker, cap):
         return None
     remaining = len(text)
     for start in range(0, len(text), _HEX_CHARS):
@@ -307,6 +339,17 @@ def _hex_fit_bound(text, cap):
         if not hits:
             continue
         # hits contains only the first occurrence of each kind.
+        if marker and sum(text[i] not in "\r\n" for i in hits) <= 1:
+            # Check CR and LF separately, even across a block boundary.
+            # Uncounted separators only make the upper bound looser.
+            for pos in hits:
+                if text[pos] in "\r\n":
+                    remaining -= _line_marker_count(text, pos, end)
+                else:
+                    remaining -= text.count(text[pos], pos, end)
+            if remaining // 2 <= cap:
+                return remaining // 2
+            continue
         first = hits[0]
         other = hits[1] if len(hits) > 1 else end
         repeat = text.find(text[first], first + 1, other)

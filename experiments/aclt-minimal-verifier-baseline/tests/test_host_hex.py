@@ -95,27 +95,79 @@ class HostHex(unittest.TestCase):
         with self.assertRaisesRegex(codec.CodecError, "^invalid output hex$"):
             records._reported_outcome(result, self.limits)
 
+    def assert_single_decode(self, text, data):
+        caps = dict(self.limits, output_limit=len(data))
+        expected = codec.encode(dict(outcome="OK", gas_used=8192, output=data))
+        decode = records._hex_chunk
+        consumed = 0
+
+        def observe(source, start, *args):
+            nonlocal consumed
+            end, chunk = decode(source, start, *args)
+            consumed += end - start
+            return end, chunk
+
+        value = dict(outcome="OK", gas_used=8192, output_hex=text)
+        with patch.object(records, "_hex_chunk", observe):
+            self.assertEqual(records._reported_outcome(value, caps), (expected, len(data)))
+        self.assertEqual(consumed, len(text))
+
     def test_dense_separators_decode_each_pair_only_once(self):
         group = bytes.fromhex("00 11 22 33 44 55")
         data = group * 21846
-        cap = dict(self.limits, output_limit=len(data))
-        expected = codec.encode(dict(outcome="OK", gas_used=8192, output=data))
-        decode = records._hex_chunk
         for label, text in (("single", data.hex(" ")), ("groups", data.hex("\t", 2)),
                             ("mixed", "00 11\t22\n33\r44\v55\f" * 21846)):
             with self.subTest(case=label):
-                consumed = 0
+                self.assert_single_decode(text, data)
 
-                def observe(source, start, *args):
-                    nonlocal consumed
-                    end, chunk = decode(source, start, *args)
-                    consumed += end - start
-                    return end, chunk
+    def test_line_layouts_decode_once_with_short_last_rows(self):
+        for width, sep, newline, suffix in (
+            (16, " ", "\r\n", True), (7, "\t", "\r\n", False),
+            (31, " ", "\n", True), (5, "", "\r\n", True), (13, "\t", "\r", False),
+        ):
+            with self.subTest(width=width, sep=sep, newline=newline, suffix=suffix):
+                data = self.data if width == 16 else self.data[:-1]
+                text = newline.join(data[i:i + width].hex(sep) if sep else data[i:i + width].hex()
+                                    for i in range(0, len(data), width))
+                self.assert_single_decode(text + (newline if suffix else ""), data)
 
-                value = dict(outcome="OK", gas_used=8192, output_hex=text)
-                with patch.object(records, "_hex_chunk", observe):
-                    self.assertEqual(records._reported_outcome(value, cap), (expected, len(data)))
-                self.assertEqual(consumed, len(text))
+    def test_line_endings_split_across_blocks(self):
+        unit = "00 11 22 33\r\n"
+        data = bytes.fromhex(unit) * 17
+        for width in range(1, 2 * len(unit) + 1):
+            with self.subTest(width=width), patch.object(records, "_HEX_CHARS", width):
+                self.assert_single_decode(unit * 17, data)
+                self.assertEqual(records._hex_size_bound(unit * 17, len(data) - 1), len(data))
+
+    def test_missing_interior_crlf_adds_a_byte_without_changing_text_length(self):
+        row = "00 11 22 33\r\n"
+        text = row * 8192
+        offset = len(row) * 4096 - 2
+        changed = text[:offset] + "ff" + text[offset + 2:]
+        cap = len(bytes.fromhex(text))
+        self.assertEqual(len(bytes.fromhex(changed)), cap + 1)
+        self.assertEqual(records._hex_size_bound(changed, cap), cap + 1)
+        caps = dict(self.limits, output_limit=cap)
+        with (patch.object(records, "BytesIO") as buffer,
+              self.assertRaisesRegex(codec.CodecError, "^invalid output$")):
+            records._reported_outcome(dict(self.result, output_hex=changed), caps)
+        buffer.return_value.__enter__.return_value.write.assert_not_called()
+        bad = dict(self.result, output_hex=changed[:-3] + "z\r\n", gas_used=True)
+        with self.assertRaisesRegex(codec.CodecError, "^invalid output hex$"):
+            records._reported_outcome(bad, caps)
+
+    def test_guessed_line_width_cannot_decide_fit_or_rejection(self):
+        prefix = "aa bb cc\r\n" * 3
+        # The same text length can hide fewer or more output bytes per line.
+        for suffix in ("0a    0b\r\n", "aabbccdd\r\n", "11 22\n33\t44\r\n"):
+            text = prefix + suffix * 100
+            data = bytes.fromhex(text)
+            caps = dict(self.limits, output_limit=len(data))
+            result = dict(self.result, output_hex=text)
+            expected = codec.encode(dict(outcome="OK", gas_used=self.result["gas_used"], output=data))
+            self.assertEqual(records._reported_outcome(result, caps), (expected, len(data)))
+            with self.assertRaisesRegex(codec.CodecError, "^invalid output$"):
+                records._reported_outcome(result, dict(caps, output_limit=len(data) - 1))
 
     def test_spaced_content_and_late_changes_are_still_checked(self):
         unit = "00 11\t22\n33\r44\v55\f"
@@ -169,6 +221,9 @@ class HostHex(unittest.TestCase):
         samples = [c + text for c in spaces]
         samples.extend((text + "\f", self.data.hex(" "), spaces * records._HEX_CHARS + text,
                         text[:2] + spaces + text[2:] + "\r\n"))
+        lines = [self.data[i:i + 16].hex(" ") for i in range(0, len(self.data), 16)]
+        samples.extend(("\r\n".join(lines) + "\r\n", "\n".join(lines),
+                        "\r\n".join(lines[:-1]) + "\n" + lines[-1]))
         for index, value in enumerate(samples):
             with self.subTest(sample=index):
                 report = dict(status="TASK_OUTCOME", result=dict(self.result, output_hex=value),
