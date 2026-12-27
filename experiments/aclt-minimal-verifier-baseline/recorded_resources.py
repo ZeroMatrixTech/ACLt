@@ -9,7 +9,7 @@ from array import array
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, replace
 
-from baseline import RULE, SUPPORT, ArtifactParseLimiter, ask, query_limits, solve
+from baseline import RULE, SUPPORT, ArtifactParseLimiter, _checked_limits, ask, query_limits, solve
 from meter_blocks import (BlockCache, BlockWindow, BlockWriter, DecodedBlockPool, PoolBatch,
                           compact_column, first_above, storage_bytes, value_at)
 from runtime import HostFault, abi_cost
@@ -160,7 +160,7 @@ class _Record:
 
     def predict(self, artifact: bytes, data: bytes, limits: dict, *, rule: str = RULE) -> bytes | None:
         """Return canonical candidate bytes or None. Invalid questions still raise."""
-        target = codec.decode(ask(artifact, data, limits, rule=rule))["limits"]
+        target = _checked_limits(artifact, data, limits, rule, require_gas=True)
         if artifact != self._artifact or data != self._data:
             return None
         return self._predict(target)

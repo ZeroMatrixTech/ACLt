@@ -57,8 +57,7 @@ class Verdict:
 
 def _check_limits(limits: dict) -> None:
     codec.fields(limits, LIMITS)
-    # The canonical encoder requires exact text keys here. Batch queries
-    # skip building a Question, so enforce this before the two paths diverge.
+    # Queries skip Question encoding. Enforce the encoder's exact key types here.
     codec.need(all(type(key) is str for key in limits), "expected text keys")
     for value in limits.values():
         codec.uint(value)
@@ -146,7 +145,8 @@ def query_limits(artifact: bytes, data: bytes, targets: Iterable[dict], *,
             yield limits
 
 
-def _question(artifact, data, limits, rule, *, require_gas):
+def _checked_limits(artifact, data, limits, rule, *, require_gas):
+    """Validate a single question and keep the caller-independent limits snapshot."""
     _check_material(artifact, data, rule)
     limits = _limit_snapshot(limits)
     try:
@@ -156,6 +156,11 @@ def _question(artifact, data, limits, rule, *, require_gas):
         raise QuestionRejected(exc.code) from exc
     except codec.CodecError as exc:
         raise QuestionRejected("INVALID_LIMITS") from exc
+    return limits
+
+
+def _question(artifact, data, limits, rule, *, require_gas):
+    limits = _checked_limits(artifact, data, limits, rule, require_gas=require_gas)
     return codec.encode({
         "rule": rule,
         "artifact_digest": codec.domain_hash(ARTIFACT_TAG, artifact),
