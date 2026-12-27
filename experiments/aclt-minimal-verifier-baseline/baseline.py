@@ -110,10 +110,12 @@ def _bind(question: bytes, artifact: bytes, data: bytes) -> tuple[bytes, dict, s
     return codec.domain_hash(QUESTION_TAG, question), value["limits"], value["artifact_digest"].hex()
 
 
-def solve(question: bytes, artifact: bytes, data: bytes) -> Answer:
+def solve(question: bytes, artifact: bytes, data: bytes, *, meter=None) -> Answer:
+    """Evaluate once, optionally observing attempted charges and resource checks."""
     question_id, limits, artifact_digest = _bind(question, artifact, data)
     # Every charged step costs at least one gas. Allow one extra attempted step.
-    result = execute(artifact, data, dict(limits, max_steps=limits["gas_limit"] + 1), artifact_digest)
+    result = execute(artifact, data, dict(limits, max_steps=limits["gas_limit"] + 1),
+                     artifact_digest, meter=meter)
     if result["status"] != "TASK_OUTCOME":
         raise ExecutionError(result["code"])
     return Answer(question_id, bytes.fromhex(result["canonical_outcome_hex"]))

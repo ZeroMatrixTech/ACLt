@@ -10,22 +10,28 @@ class Jump(Exception):
     def __init__(self,depth):self.depth=depth
 class Return(Exception):pass
 
+def abi_cost(name,args):
+    if name not in ABI or len(args)!=len(ABI[name][0]) or any(type(v) is not int or not 0<=v<2**(32 if t==0x7f else 64) for v,t in zip(args,ABI[name][0])):
+        raise HostFault('RPR_INTERNAL_ERROR: malformed typed ABI values')
+    return 4 if name in ('input_count','input_len') else 1 if name=='abort' else 16+(args[-1]+7)//8
+
 class Host:
-    def __init__(self,inputs,memory_bytes,gas_limit,output_limit,max_steps=20000000):
+    def __init__(self,inputs,memory_bytes,gas_limit,output_limit,max_steps=20000000,*,meter=None):
         need(1<=gas_limit<=2**63-1 and 0<=output_limit<2**64,'limits')
         need(len(inputs)<2**32,'input arity')
+        self.meter=meter
         self.inputs=tuple(bytes(x) for x in inputs)
         self.memory=bytearray(memory_bytes);self.gas_limit=gas_limit;self.gas_used=0
         self.output_limit=output_limit;self.output=bytearray();self.trace=[];self.steps=0;self.max_steps=max_steps
     def charge(self,cost):
         self.steps+=1
         if self.steps>self.max_steps:raise HostFault('HOST_RESOURCE_EXHAUSTED: local step ceiling')
+        # Record even the last unpaid attempt, but only after the local step guard.
+        if self.meter is not None:self.meter.charge(self.gas_used+cost)
         if self.gas_limit-self.gas_used<cost:raise Trap('TRAP_GAS_EXHAUSTED')
         self.gas_used+=cost
     def call(self,name,args):
-        if name not in ABI or len(args)!=len(ABI[name][0]) or any(type(v) is not int or not 0<=v<2**(32 if t==0x7f else 64) for v,t in zip(args,ABI[name][0])):
-            raise HostFault('RPR_INTERNAL_ERROR: malformed typed ABI values')
-        cost=4 if name in ('input_count','input_len') else 1 if name=='abort' else 16+(args[-1]+7)//8
+        cost=abi_cost(name,args)
         self.charge(cost)
         self.trace.append({'name':name,'args':list(args),'gas_used':self.gas_used})
         if name=='input_count':return len(self.inputs)
@@ -40,23 +46,25 @@ class Host:
         if name=='output_write':
             src,length=args
             if src+length>len(self.memory):raise Trap('TRAP_HOST_ARGUMENT')
+            if self.meter is not None:self.meter.write(self.gas_used,len(self.output)+length)
             if len(self.output)+length>self.output_limit:raise Trap('TRAP_OUTPUT_LIMIT')
             self.output.extend(self.memory[src:src+length]);return
         raise HostFault('RPR_INTERNAL_ERROR: unknown host import')
 
 class Runner:
-    def __init__(self,module,inputs,gas_limit=10000000,output_limit=4800000,memory_pages_limit=2,call_depth_limit=8,max_steps=20000000,input_arity=1):
+    def __init__(self,module,inputs,gas_limit=10000000,output_limit=4800000,memory_pages_limit=2,call_depth_limit=8,max_steps=20000000,input_arity=1,*,meter=None):
         need(module.canonical()==module.raw,'RIR_REJECT_ENCODING: canonical Wasm required')
         if input_arity is not None:need(len(inputs)==input_arity,'RIR_REJECT_INVALID: input count binding')
         need(module.initial<=memory_pages_limit<=module.maximum and 1<=call_depth_limit<=4096,'RIR_REJECT_LIMITS')
         self.instantiation_cost=4096*module.initial
         need(gas_limit>=self.instantiation_cost,'RIR_REJECT_LIMITS: instantiation gas')
-        self.module=module;self.host=Host(inputs,module.initial*65536,gas_limit,output_limit,max_steps)
+        self.module=module;self.host=Host(inputs,module.initial*65536,gas_limit,output_limit,max_steps,meter=meter)
         self.depth_limit=call_depth_limit
         self.globals=[v%(2**(32 if t==0x7f else 64)) for t,_,v in module.globals]
     def invoke(self,index,args,depth):
         m=self.module
         if index<len(m.imports):return self.host.call(m.imports[index][0],args)
+        if self.host.meter is not None:self.host.meter.enter(self.host.gas_used,depth)
         if depth>self.depth_limit:raise Trap('TRAP_CALL_DEPTH')
         locals_types,nodes=m.code[index-len(m.imports)]
         locals_=list(args)+[0]*len(locals_types);stack=[]

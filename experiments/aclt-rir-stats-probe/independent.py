@@ -61,13 +61,13 @@ def validate(raw,limits):
     if not 8192<=limits['gas_limit']<=50000000:raise CoreReject(LIM)
     return module
 
-def execute(raw,data,limits,expected=None,hook=''):
+def execute(raw,data,limits,expected=None,hook='',*,meter=None):
     try:module=validate(raw,limits)
     except CoreReject as e:return dict(status='REJECTED',code=e.code)
     digest=c.domain_hash('ACLt/RIR-0/Artifact/1',raw).hex()
     if expected is not None and not digest_consistency(not (expected!=digest)):return dict(status='HOST_FAULT',code='RPR_REVALIDATION_MISMATCH')
     if hook=='test-memory-fault':return dict(status='HOST_FAULT',code='HOST_RESOURCE_EXHAUSTED')
-    try:result=Runner(module,[data],**limits).run()
+    try:result=Runner(module,[data],meter=meter,**limits).run()
     except HostFault:return dict(status='HOST_FAULT',code='HOST_RESOURCE_OR_INTERNAL_FAILURE')
     given=result.pop('outcome_digest')
     value=dict(result)
