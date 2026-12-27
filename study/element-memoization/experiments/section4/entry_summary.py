@@ -18,7 +18,7 @@ def read(stem):
     return (HERE / f"entry-{stem}.log").read_text().splitlines()
 
 
-def load(name):
+def receipts(name, *, read=read, arms=("early", "span", "emit"), prefix="gate_"):
     rows, wins = {}, {}
     bills, groups = defaultdict(dict), defaultdict(list)
     *lines, last = read("compare-" + name)
@@ -42,8 +42,8 @@ def load(name):
             r = rows[label]
             assert r[arm] == r["body"] + int(total) and r[arm + "_fee"] == int(total)
             assert components.get("q_trace", 0) == 2 * (r["record"]//409) + r["calls"]
-            if arm == "span":
-                assert r["stored_span"] == r[arm] + 8 * (
+            if arm in ("span", "hybrid"):
+                assert r["stored_"+arm] == r[arm] + 8 * (
                     components.get("q_start", 0)//3 + components.get("q_advance", 0)//3)
         else:
             assert kind == "batch"
@@ -52,7 +52,7 @@ def load(name):
     assert last == f"{name} batches {count} items {items}"
     print(name, "streams", len(rows), "batches", count, "items", items, "calls", calls)
     for label, r in rows.items():
-        assert set(bills[label]) == {"early", "span", "emit"}
+        assert set(bills[label]) == set(arms)
         assert r["walk"] == r["body"] + r["walk_fee"]
         assert r["fused"] == r["body"] + r["fused_fee"]
         for m in ("unit", "wide", "stored"):
@@ -65,19 +65,23 @@ def load(name):
             if m in wins[label]:
                 assert sum(r[m]<0 for r in lines) == wins[label][m]
         for r in lines:
-            for arm in ("fused", "early", "span", "emit"):
+            for arm in ("fused", *arms):
                 assert r[arm] == r["body"] + r[arm+"_fee"]
-        if label.startswith("gate_new_forward"):
+        if label.startswith(prefix+"new_forward"):
             assert [r["hits"] for r in lines] == list(range(101))
             for n in sorted({r["calls"] for r in lines}):
                 group = [r for r in lines if r["calls"] == n]
                 print("calls", name, label, n, "batches", len(group),
                       *(f"{m}={sum(r[m] for r in group)}" for m in
-                        ("body", "fused", "early", "span", "emit")))
-        if label.startswith("gate_new_draws"):
+                        ("body", "fused", *arms)))
+        if label.startswith(prefix+"new_draws"):
             print("draws", name, label, "min", min(r["hits"] for r in lines),
                   "max", max(r["hits"] for r in lines))
-    return rows, wins, bills
+    return rows, wins, bills, groups
+
+
+def load(name):
+    return receipts(name)[:3]
 
 
 def verify(name):

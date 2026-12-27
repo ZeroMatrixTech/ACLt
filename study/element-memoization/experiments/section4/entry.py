@@ -204,7 +204,7 @@ class Early(Fused):
         slot = self.slot
         c["lookup"] += WORD + 1
         c["mode"] += 2
-        if mode == 1:
+        if mode != 2:
             if slot is not None:
                 left, right, low, high = slot
                 c["lookup"] += U.local_op(4)
@@ -223,7 +223,7 @@ class Early(Fused):
             sub = (leaves >> 1) - 1
             tail = (1 << outer) - 1
             c["limits"] += 4
-            values, low, high = actions(size, sub, tail, c, True)
+            values, low, high = mode(size, sub, tail, c, True)
             Minimum.__init__(self, summary, values[0])
             self.zero, self.one, self.two = values[1], values[2], values[3]
             c["deliver"] += INSTALL
@@ -276,7 +276,8 @@ class Early(Fused):
 class Span(Early):
     """Compare depth, outer and the interval in place before the first draw."""
 
-    mode = 1
+    # The already loaded selector names the builder. Only a miss calls it.
+    mode = staticmethod(actions)
 
 
 class Emit(Early):

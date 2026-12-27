@@ -60,9 +60,9 @@ def paired(jobs, batches, rows, edit):
         yield info, net, charges
 
 
-def short_sources(j, bank, blocks):
+def short_sources(j, bank, blocks, *, source=short_jobs):
     audit = Audit(Path(_tail_source.__file__).parent)
-    for label, jobs in short_jobs(j):
+    for label, jobs in source(j):
         for b in inputs.plain(jobs):
             ref = fresh(b.count, b.bits, b.shape)
             work = execute(bank, audit, b, ref, fresh(b.count, b.bits, b.shape))
@@ -80,20 +80,17 @@ def series(j, name, bank, blocks):
     yield from short_sources(j, bank, blocks)
 
 
-def compare(j):
-    name = "single" if j == 1 else "tall"
+def streams(j, name, *, extra=(), more=series, further=None):
+    """Replay the same controls before any optional additional comparisons."""
     blocks = {}
     for stem, groups in (("quotes", quote_inputs.sources), ("counts", inputs.sources),
-                         ("joint", joint.sources), ("handoff", prior.sources), ("entry", sources)):
+                         ("joint", joint.sources), ("handoff", prior.sources), ("entry", sources),
+                         *extra):
         data = old.read_blocks(old.HERE / f"{stem}-work-{name}.log", groups(j))
         assert blocks.keys().isdisjoint(data)
         blocks.update(data)
-    path = old.HERE / f"handoff-compare-{name}.log"
-    reference = {p[1]: (int(p[2]), dict(t.split("=") for t in p[3:]))
-                 for p in (line.split() for line in path.read_text().splitlines()) if p[0] == "net"}
-    count = items = 0
     bank = old.build()
-    for label, jobs, archive in series(j, name, bank, blocks):
+    for label, jobs, archive in more(j, name, bank, blocks):
         batches = list(inputs.plain(jobs))
         edit = label == "last_bit"
         if edit:
@@ -105,35 +102,55 @@ def compare(j):
         controls = old.paired(jobs, batches, joint.include_fees(before), edit)
         runs = joint.paired(jobs, batches, controls, edit)
         base = prior.paired(jobs, batches, runs, edit)
-        rows = list(paired(jobs, batches, base, edit))
+        rows = paired(jobs, batches, base, edit)
+        if further is not None:
+            rows = further(jobs, batches, rows, edit)
+        yield label, list(rows)
         assert archive is None or next(archive, None) is None
+
+
+def report(name, rows_by_label, reference_stem, prefix, arms, show, *,
+           extra_columns=(), detail_suffix=()):
+    details = tuple(prefix + part for part in (
+        "new_forward", "new_draws", "new_tiny", "short_", "next0_"))
+    reference = {}
+    if reference_stem is not None:
+        path = old.HERE / f"{reference_stem}-compare-{name}.log"
+        reference = {p[1]: (int(p[2]), dict(t.split("=") for t in p[3:]))
+                     for p in (line.split() for line in path.read_text().splitlines()) if p[0] == "net"}
+    count = items = 0
+    for label, rows in rows_by_label:
         count += len(rows)
-        items += sum(b.count for b in batches)
+        items += sum(v["n"] for v, _, _ in rows)
         totals = {k: sum(v[k] for v, _, _ in rows)
                   for k in ("n", "plain", "starts", "body", "record", "calls", "inline_fee",
                             "scalar", "record_fee", "walk_fee", "direct_fee", "fused_fee",
-                            "early_fee", "span_fee", "emit_fee")}
-        for m in SHOW:
+                            *(arm+"_fee" for arm in arms))}
+        for m in show:
             totals[m] = f"{sum(r[m]<0 for _, r, _ in rows)}/{sum(r[m] for _, r, _ in rows)}"
-        if not label.startswith("gate_"):
+        if not label.startswith(prefix):
             length, previous = reference.pop(label)
             assert len(rows) == length and all(str(totals[k]) == v for k, v in previous.items())
         print("net", label, len(rows), *(f"{k}={v}" for k, v in totals.items()), flush=True)
-        for arm in ARMS:
+        for arm in arms:
             fees = Counter()
             for _, _, account in rows:
                 fees.update(account[arm])
             print("fee", label, arm, fees.total(), *(f"{k}={v}" for k, v in sorted(fees.items())))
-        if label.startswith(("gate_new_forward", "gate_new_draws", "gate_new_tiny",
-                             "gate_short_", "gate_next0_")) or label == "budget":
+        if label.startswith(details) or label == "budget" or label.endswith(detail_suffix):
             for info, net, _ in rows:
                 print("batch", label, *(f"{k}={info[k]}" for k in (
                     "first", "n", "hits", "floor", "calls", "body", "fused_fee",
-                    "early_fee", "span_fee", "emit_fee")),
-                    *(f"{k}={net[k]}" for k in ("fresh", "walk", "fused", *ARMS,
-                                                "stored_span", "cold_span", "cold_emit")))
+                    *(arm+"_fee" for arm in arms))),
+                    *(f"{k}={net[k]}" for k in ("fresh", "walk", "fused", *arms,
+                                                "stored_span", "cold_span", "cold_emit", *extra_columns)))
     assert not reference
     print(name, "batches", count, "items", items)
+
+
+def compare(j):
+    name = "single" if j == 1 else "tall"
+    report(name, streams(j, name), "handoff", "gate_", ARMS, SHOW)
 
 
 if __name__ == "__main__":

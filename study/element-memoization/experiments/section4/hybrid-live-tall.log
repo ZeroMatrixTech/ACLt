@@ -1,0 +1,6 @@
+mix_next0_512 hybrid dispatched 8192 starts 1076 bill 3342
+mix_next1_512 hybrid dispatched 8192 starts 1106 bill 3342
+mix_next2_512 hybrid dispatched 8192 starts 1102 bill 3342
+mix_next3_512 hybrid dispatched 8192 starts 1140 bill 3342
+mix_new_shuffle256 hybrid dispatched 18432 starts 2309 bill 24332
+mix_new_draws256 hybrid dispatched 16384 starts 2169 bill 23697

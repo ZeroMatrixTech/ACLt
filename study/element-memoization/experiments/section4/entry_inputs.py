@@ -18,8 +18,8 @@ def samples(j):
         yield "gate_" + label, jobs
 
 
-def short_jobs(j):
-    first = inputs.start(j) + OFFSET + 100_000
+def short_jobs(j, *, offset=OFFSET):
+    first = inputs.start(j) + offset + 100_000
     for n in (58, 59, 114):
         for kind in ("runs", "draws"):
             jobs = []
