@@ -14,6 +14,20 @@ from runtime import load_candidate
 from tools.verification_profile import codec
 
 
+class ObservedText(str):
+    """Record which parts of the source receive bulk character counts."""
+
+    def __init__(self, value):
+        self.counts = []
+
+    def count(self, sub, start=0, end=None):
+        self.counts.append((sub, start, len(self) if end is None else end))
+        return super().count(sub, start, end)
+
+    def counts_at(self, position):
+        return [c for c, start, end in self.counts if start <= position < end]
+
+
 class HostHex(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -130,6 +144,62 @@ class HostHex(unittest.TestCase):
                 text = newline.join(data[i:i + width].hex(sep) if sep else data[i:i + width].hex()
                                     for i in range(0, len(data), width))
                 self.assert_single_decode(text + (newline if suffix else ""), data)
+
+    def test_alternating_rows_skip_interior_counts_when_over(self):
+        # The digits change from row to row. Only the separators repeat.
+        data = self.data
+        lines = []
+        for i in range(0, len(data) - 47, 48):
+            lines.extend((data[i:i + 12].hex(" ") + "\r\n",
+                          data[i + 12:i + 32].hex(" ") + "\n",
+                          data[i + 32:i + 48].hex(" ") + "\r\n"))
+        text = "".join(lines) + data[len(data) // 48 * 48:].hex(" ") + "\n"
+        self.assertEqual(bytes.fromhex(text), data)
+        self.assert_single_decode(text, data)
+        observed = ObservedText(text)
+        self.assertEqual(records._hex_size_bound(observed, len(data) - 1), len(data))
+        self.assertEqual(observed.counts_at(len(text) // 2), [])
+
+    def test_change_keeps_the_checked_prefix_and_counts_the_actual_tail(self):
+        group = "00 11\r\n22 33 44\n55\r\n"
+        prefix = group * 8192
+        tail = group * 4096
+        # Keep the number of spaces but move the CRLF. A mismatch in a
+        # later block must not trigger another count in the first block.
+        text = prefix + "00 11\n22 33 44\r\n55\r\n" + tail
+        data = bytes.fromhex(text)
+        observed = ObservedText(text)
+        self.assertEqual(records._hex_size_bound(observed, len(data)), len(data))
+        self.assertEqual(observed.counts_at(records._HEX_CHARS // 2).count(" "), 1)
+        self.assert_single_decode(text, data)
+        shorter = prefix + tail + group.replace("44", "  ")
+        self.assert_single_decode(shorter, bytes.fromhex(shorter))
+
+    def test_repeated_group_cannot_hide_a_late_change(self):
+        group = "00 11\r\n22 33 44\n55\r\n"
+        prefix = group * 8192
+        tail = group * 4096
+        cap = len(bytes.fromhex(prefix + group + tail))
+        limits = dict(self.limits, output_limit=cap)
+        for changed in ("00 11ff22 33 44\n55\r\n", "00 11\r\n22a33b44\n55\r\n"):
+            text = prefix + changed + tail
+            self.assertEqual(len(changed), len(group))
+            self.assertEqual(len(bytes.fromhex(text)), cap + 1)
+            with (patch.object(records, "BytesIO") as buffer,
+                  self.assertRaisesRegex(codec.CodecError, "^invalid output$")):
+                records._reported_outcome(dict(self.result, output_hex=text), limits)
+            buffer.return_value.__enter__.return_value.write.assert_not_called()
+        # The same estimate can also be too high. It cannot reject a fit.
+        less = prefix + group.replace("44", "  ") + tail
+        data = bytes.fromhex(less)
+        actual = records._reported_outcome(dict(self.result, output_hex=less),
+                                           dict(limits, output_limit=cap - 1))
+        expected = codec.encode(dict(outcome="OK", gas_used=self.result["gas_used"], output=data))
+        self.assertEqual(actual, (expected, cap - 1))
+        bad = prefix + group + tail[:-3] + "z\r\n"
+        with self.assertRaisesRegex(codec.CodecError, "^invalid output hex$"):
+            records._reported_outcome(dict(self.result, output_hex=bad, gas_used=True),
+                                      dict(limits, output_limit=cap - 1))
 
     def test_line_endings_split_across_blocks(self):
         unit = "00 11 22 33\r\n"

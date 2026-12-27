@@ -113,7 +113,12 @@ def hex_cases(raw, limits):
     short_last = ("00\t" * 6 + "00\r\n") * (size // 7) + "\t".join(["00"] * (size % 7))
     # Alternate full rows of different widths and endings, without a fixed column.
     pattern = "00 " * 11 + "00\r\n" + "00 " * 19 + "00\n" + "00 " * 15 + "00\r\n"
-    varied = pattern * (size // 48) + "00" * (size % 48)
+    groups, rest = divmod(size, 48)
+    varied = pattern * groups + "00" * rest
+    # Change one group halfway through without changing its length or byte count.
+    shifted = "00 " * 11 + "00\n" + "00 " * 19 + "00\r\n" + "00 " * 15 + "00\r\n"
+    cut = len(pattern) * (groups // 2)
+    changed = varied[:cut] + shifted + varied[cut + len(pattern):] if groups else varied
 
     def accepted(value):
         return measure(records.from_trusted_host_report, raw, b"", limits, report(value),
@@ -121,7 +126,7 @@ def hex_cases(raw, limits):
 
     good = dict(leading=accepted(leading), prefix=accepted(" \t\n" + text),
                 spaced=accepted(spaced), mixed=accepted(mixed), lines=accepted(lines),
-                short_last=accepted(short_last), varied=accepted(varied))
+                short_last=accepted(short_last), varied=accepted(varied), changed=accepted(changed))
     tight = dict(limits, output_limit=size - 1)
 
     def rejected(args):
@@ -136,6 +141,7 @@ def hex_cases(raw, limits):
     bad = text[:-1] + "z"
     spaced_bad = spaced[:-1] + "z"
     lines_bad = lines[:-3] + "z\r\n" if lines.endswith("\r\n") else lines[:-1] + "z"
+    varied_bad = varied[:-3] + "z\r\n" if varied.endswith("\r\n") else varied[:-1] + "z"
     for label, value, cap, error in (
         ("dense_over", text, tight, "invalid output"),
         ("space_over", leading, tight, "invalid output"),
@@ -144,6 +150,9 @@ def hex_cases(raw, limits):
         ("lines_over", lines, tight, "invalid output"),
         ("short_last_over", short_last, tight, "invalid output"),
         ("varied_over", varied, tight, "invalid output"),
+        ("changed_over", changed, tight, "invalid output"),
+        ("varied_bad_tail_over", varied_bad, tight, "invalid output hex"),
+        ("varied_bad_tail", varied_bad, limits, "invalid output hex"),
         ("lines_bad_tail_over", lines_bad, tight, "invalid output hex"),
         ("lines_bad_tail", lines_bad, limits, "invalid output hex"),
         ("spaced_bad_tail_over", spaced_bad, tight, "invalid output hex"),

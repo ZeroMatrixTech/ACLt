@@ -257,6 +257,7 @@ def from_trusted_outcome(artifact: bytes, data: bytes, limits: dict, outcome: by
 
 _HEX_CHARS = 64 * 1024
 _HEX_SPACE = " \t\n\r\v\f"
+_HEX_LAYOUT = str.maketrans(dict.fromkeys("0123456789abcdefABCDEF", "0"))
 
 
 def _hex_chunk(text, start, stop=None):
@@ -296,57 +297,71 @@ def _hex_chunks(text, *, tail_first=False):
         yield tail
 
 
-def _line_marker_count(text, first, end):
-    """Count confirmed CR or LF positions in one block, independent of the other kind."""
-    marker = text[first]
-    second = text.find(marker, first + 1, end)
-    if second < 0:
-        return 1
-    step = second - first
-    last = text.rfind(marker, second, end)
-    if step > 1 and (last - first) % step == 0:
-        # Fixed-width lines put this marker in one column. Count only the
-        # positions we verify, even if extra breaks occur between them.
-        column = text[first:last + 1:step]
-        if column.count(marker) == len(column):
-            return len(column)
-    return text.count(marker, first, end)
+def _line_pattern(text):
+    """Look for a repeating group of lines, ignoring the values of the digits."""
+    # Keep the slice and its translated copy within one block together.
+    sample = text[:_HEX_CHARS // 2].translate(_HEX_LAYOUT)
+    # A repeat of the first half suggests a period at most half the sample.
+    width = sample.find(sample[:(len(sample) + 1) // 2], 1)
+    if width <= 0:
+        return ""
+    pattern = sample[:width]
+    return pattern if "\n" in pattern or "\r" in pattern else ""
 
 
-def _repeated_line_exceeds(text, marker, cap):
-    """Decide only whether to skip the shortcut, never whether to reject."""
-    width = text.find(marker, 0, _HEX_CHARS) + 1
-    if not width or text.find(marker, width, 2 * width) != 2 * width - 1:
-        return False
-    rows, tail = divmod(len(text), width)
-    digits = width - sum(text.count(c, 0, width) for c in _HEX_SPACE)
-    # A short last row can end in CRLF where the first row still has digits.
-    suffix = tail - sum(text.count(c, rows * width) for c in _HEX_SPACE)
-    return (digits * rows + suffix) // 2 > cap
+def _checked_line_prefix(text, pattern, block, stop):
+    """Return the end of the blocks with enough confirmed separators."""
+    width = len(pattern)
+    groups = block // width
+    # A single inline separator is cheap to count in bulk. It is disjoint
+    # from CR and LF, so its exact position doesn't matter for this bound.
+    inline = [c for c in _HEX_SPACE if c not in "\r\n" and c in pattern]
+    sep = inline[0] if len(inline) == 1 else None
+    needed = pattern.count(sep) * groups if sep else 0
+    for start in range(0, stop, block):
+        end = start + block
+        if sep and text.count(sep, start, end) < needed:
+            return start
+        for offset, char in enumerate(pattern):
+            if char in _HEX_SPACE and char != sep:
+                if text[start + offset:end:width].count(char) != groups:
+                    return start
+    return stop
 
 
 def _hex_fit_bound(text, cap):
     """Discount only confirmed separators. None leaves the size undecided."""
     if not text.isascii():
         return None
-    marker = next((c for c in "\n\r" if c in text), None)
-    if marker and _repeated_line_exceeds(text, marker, cap):
-        return None
-    remaining = len(text)
-    for start in range(0, len(text), _HEX_CHARS):
-        end = min(start + _HEX_CHARS, len(text))
+    wrapped = "\n" in text or "\r" in text
+    pattern = _line_pattern(text) if wrapped else ""
+    remaining = stop = len(text)
+    checked = 0
+    if pattern:
+        width = len(pattern)
+        block = _HEX_CHARS - _HEX_CHARS % width
+        # Align whole groups and count the actual ending, including short rows.
+        stop = (len(text) - 1) // block * block
+        remaining -= sum(text.count(c, stop) for c in _HEX_SPACE)
+        blanks = sum(pattern.count(c) for c in _HEX_SPACE)
+        # A likely overflow only skips this shortcut. The original text
+        # must still be decoded, including any malformed tail.
+        if (remaining - stop // width * blanks) // 2 > cap:
+            return None
+        checked = _checked_line_prefix(text, pattern, block, stop)
+        remaining -= checked // width * blanks
+        if remaining // 2 <= cap:
+            return remaining // 2
+
+    # Resume at the first changed block, keeping the checked prefix and tail.
+    for start in range(checked, stop, _HEX_CHARS):
+        end = min(start + _HEX_CHARS, stop)
         hits = sorted(pos for c in _HEX_SPACE if (pos := text.find(c, start, end)) >= 0)
         if not hits:
             continue
         # hits contains only the first occurrence of each kind.
-        if marker and sum(text[i] not in "\r\n" for i in hits) <= 1:
-            # Check CR and LF separately, even across a block boundary.
-            # Uncounted separators only make the upper bound looser.
-            for pos in hits:
-                if text[pos] in "\r\n":
-                    remaining -= _line_marker_count(text, pos, end)
-                else:
-                    remaining -= text.count(text[pos], pos, end)
+        if wrapped and sum(text[i] not in "\r\n" for i in hits) <= 1:
+            remaining -= sum(text.count(text[i], i, end) for i in hits)
             if remaining // 2 <= cap:
                 return remaining // 2
             continue
@@ -360,7 +375,7 @@ def _hex_fit_bound(text, cap):
             # Try one separator per group of bytes. Skip this shortcut if
             # even continuing that spacing to the end would not prove a fit.
             step = second - first
-            if (remaining - len(range(first, len(text), step))) // 2 > cap:
+            if (remaining - len(range(first, stop, step))) // 2 > cap:
                 return None
             if len(hits) == 1:
                 remaining -= text.count(text[first], first, end)
