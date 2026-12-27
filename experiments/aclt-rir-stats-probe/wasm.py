@@ -31,7 +31,11 @@ class Reader:
     def take(self,n):
         need(0<=n<=len(self.raw)-self.pos,'truncated')
         out=self.raw[self.pos:self.pos+n];self.pos+=n;return out
-    def byte(self):return self.take(1)[0]
+    def byte(self):
+        need(self.pos<len(self.raw),'truncated')
+        value=self.raw[self.pos]
+        self.pos+=1
+        return value
     def num(self,signed=False,bits=32):
         n=0
         for i in range((bits+6)//7):
@@ -44,7 +48,7 @@ class Reader:
     def count(self, maximum):
         n=self.num();need(n<=maximum,'slice count limit');return n
     def text(self):
-        try:return self.take(self.count(1024)).decode('utf-8')
+        try:return bytes(self.take(self.count(1024))).decode('utf-8')
         except UnicodeDecodeError as exc:raise Reject('UTF8') from exc
     def done(self):need(self.pos==len(self.raw),'trailing bytes')
 
@@ -314,8 +318,11 @@ class ModuleCheck(_ModuleInfo):
     def __init__(self,raw):
         code=self._read_header(raw)
         prefix=self._canonical_header()+b'\x0a'+u(len(code.raw))
-        self.canonical=(len(raw)==len(prefix)+len(code.raw) and raw.startswith(prefix)
-                        and raw.endswith(code.raw) and code.raw[:code.pos]==u(len(self.functions)))
+        # Section and function slices can borrow the CBOR envelope. Never
+        # materialize the code section to check its position in that view.
+        wire=memoryview(raw)
+        self.canonical=(len(wire)==len(prefix)+len(code.raw) and wire[:len(prefix)]==prefix
+                        and wire[len(prefix):]==code.raw and code.raw[:code.pos]==u(len(self.functions)))
         self.type_error=None
         for index in range(len(self.functions)):
             self._check_body(code,index)

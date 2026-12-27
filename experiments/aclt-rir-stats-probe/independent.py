@@ -43,11 +43,16 @@ def check_artifact(raw):
     return _inspect_artifact(raw,executable=False)
 
 def _inspect_artifact(raw,*,executable):
-    try:v=c.decode(raw);c.need(c.encode(v)==raw)
+    # Checking borrows the body. An executable owns its bytes.
+    body_type=bytes if executable else memoryview
+    try:v=c.decode_checked(raw,view_key=None if executable else 'body')
     except c.CodecError as e:raise CoreReject(ENC) from e
     try:
         c.fields(v,['schema_version','encoding_profile_id','rir_version','entry','input_arity','body'])
-        c.need(type(v['schema_version']) is int and v['schema_version']==1 and v['encoding_profile_id']=='acl.enc.rir-0@1' and v['rir_version']==[0,1,0] and all(type(n) is int for n in v['rir_version']) and v['entry']=='run' and type(v['body']) is bytes)
+        c.need(type(v['schema_version']) is int and v['schema_version']==1
+               and v['encoding_profile_id']=='acl.enc.rir-0@1'
+               and v['rir_version']==[0,1,0] and all(type(n) is int for n in v['rir_version'])
+               and v['entry']=='run' and type(v['body']) is body_type)
         c.uint(v['input_arity'])
     except (c.CodecError,TypeError) as e:raise CoreReject(UNS) from e
     try:
