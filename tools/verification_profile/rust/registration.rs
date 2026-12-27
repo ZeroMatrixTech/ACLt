@@ -516,7 +516,7 @@ fn check_excluded(selection: &V, registry: &V, snapshot: &V, types: &V, imports:
     need(digest_consistency(bytes(get(header, "digest")?)? == exclusion_registry_digest(registry)?), "SV-89: exclusion registry digest")?;
     let reference = map(["id", "version", "digest"].iter()
         .map(|key| Ok((*key, get(header, key)?.clone()))).collect::<R<_>>()?);
-    need(same(get(selection, "registry_ref")?, &reference)?, "SV-08: exclusion registry identity mismatch")?;
+    need(same_reference(get(selection, "registry_ref")?, &reference)?, "SV-08: exclusion registry identity mismatch")?;
     let mut found = false;
     for row in arr(get(snapshot, "entries")?)? {
         if txt(get(row, "object_kind")?)? == "EXCLUDED_CLAIMS_REGISTRY"
