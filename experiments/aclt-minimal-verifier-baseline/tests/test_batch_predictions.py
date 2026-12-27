@@ -118,7 +118,7 @@ class BatchChecks(unittest.TestCase):
         valid = self.limits
         rows = [{}, dict(valid, output_limit=4800001), valid, valid]
         with (patch.object(Runner, "run", side_effect=AssertionError("unexpected solve")),
-              patch.object(baseline, "validate_artifact", wraps=baseline.validate_artifact) as checked,
+              patch.object(baseline, "check_artifact", wraps=baseline.check_artifact) as checked,
               patch.object(baseline, "validate_limits", wraps=baseline.validate_limits) as limits):
             for targets in ([], [{}], [None, dict(valid, gas_limit=False)]):
                 self.assertEqual(len(list(self.saved.predict_many(self.artifact, self.data, targets))),
@@ -148,7 +148,7 @@ class BatchChecks(unittest.TestCase):
         self.assertEqual(first, next(batch))
         with self.assertRaisesRegex(OSError, "source stopped"):
             next(batch)
-        with patch.object(baseline, "validate_artifact", side_effect=MemoryError):
+        with patch.object(baseline, "check_artifact", side_effect=MemoryError):
             with self.assertRaises(MemoryError):
                 list(self.saved.predict_many(self.artifact, self.data, [self.limits]))
 

@@ -105,7 +105,7 @@ class PooledQueries(ByteChecks):
     @unittest.skipUnless(sys.implementation.name == "cpython", "observes CPython reference release")
     def test_module_tree_does_not_wait_for_cyclic_gc_at_a_batch_yield(self):
         seen = []
-        validate = baseline.validate_artifact
+        validate = baseline.check_artifact
 
         def observe(artifact):
             parsed = validate(artifact)
@@ -116,7 +116,7 @@ class PooledQueries(ByteChecks):
         enabled = gc.isenabled()
         gc.disable()
         try:
-            with patch.object(baseline, "validate_artifact", observe):
+            with patch.object(baseline, "check_artifact", observe):
                 streams = [self.batch([self.gas(0)], pool) for _ in range(8)]
                 for stream in streams:
                     next(stream)
@@ -204,7 +204,7 @@ class PooledQueries(ByteChecks):
 
         with (ThreadPoolExecutor(max_workers=4) as threads,
               patch.object(Runner, "run", side_effect=AssertionError("unexpected solve")),
-              patch.object(baseline, "validate_artifact", wraps=baseline.validate_artifact) as checked,
+              patch.object(baseline, "check_artifact", wraps=baseline.check_artifact) as checked,
               patch.object(meter_blocks, "_deltas", wraps=meter_blocks._deltas) as inflate):
             runs = [threads.submit(consume, offset) for offset in range(4)]
             for i, run in enumerate(runs):

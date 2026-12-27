@@ -22,7 +22,8 @@ ROOT = Path(__file__).resolve().parents[2]
 PROBE = ROOT / "experiments/aclt-rir-stats-probe"
 sys.path[:0] = [str(ROOT), str(PROBE)]
 
-from independent import CoreReject, execute, validate, validate_artifact, validate_limits, validate_static
+from independent import (CoreReject, check_artifact, execute, validate, validate_artifact,
+                         validate_limits, validate_static)
 from tools.verification_profile import codec
 
 RULE = "aclt.exp.rir-stats-exact@1"
@@ -65,12 +66,12 @@ def _check_limits(limits: dict) -> None:
 
 def ask(artifact: bytes, data: bytes, limits: dict, *, rule: str = RULE) -> bytes:
     """Return the immutable, canonical CBOR question or raise QuestionRejected."""
-    return _question(artifact, data, limits, rule, validate)
+    return _question(artifact, data, limits, rule, require_gas=True)
 
 
 def describe_reuse(artifact: bytes, data: bytes, limits: dict) -> bytes:
     """Record the target's actual limits for M9 without requesting execution."""
-    return _question(artifact, data, limits, RULE, validate_static)
+    return _question(artifact, data, limits, RULE, require_gas=False)
 
 
 def _check_material(artifact, data, rule):
@@ -127,10 +128,10 @@ def query_limits(artifact: bytes, data: bytes, targets: Iterable[dict], *,
             continue
         if not inspected:
             # No slot while awaiting input, checking per-row limits or yielding.
-            # Discard both the module and handled rejection before releasing it.
+            # Release check metadata and any handled rejection before the slot.
             with parse_limiter._slots if parse_limiter is not None else nullcontext():
                 try:
-                    validate_artifact(artifact)
+                    check_artifact(artifact)
                 except CoreReject as exc:
                     artifact_error = exc.code
             inspected = True
@@ -145,11 +146,12 @@ def query_limits(artifact: bytes, data: bytes, targets: Iterable[dict], *,
             yield limits
 
 
-def _question(artifact, data, limits, rule, validator):
+def _question(artifact, data, limits, rule, *, require_gas):
     _check_material(artifact, data, rule)
     limits = _limit_snapshot(limits)
     try:
-        validator(artifact, limits)
+        check_artifact(artifact)
+        validate_limits(limits, require_gas=require_gas)
     except CoreReject as exc:
         raise QuestionRejected(exc.code) from exc
     except codec.CodecError as exc:

@@ -14,6 +14,7 @@ import baseline
 from baseline import query_limits
 from dualhost import fixture
 from general_vm import artifact_module, program
+from independent import validate_artifact
 from recorded_resources import ArtifactParseLimiter, DecodedBlockPool, record_execution
 from runtime import Runner
 from test_baseline import fixture as vector
@@ -99,7 +100,7 @@ class ParseLimitChecks(unittest.TestCase):
             yield dict(self.cap, gas_limit=0)
             raise OSError("input interrupted")
 
-        with (patch.object(baseline, "validate_artifact", wraps=baseline.validate_artifact) as parse,
+        with (patch.object(baseline, "check_artifact", wraps=baseline.check_artifact) as parse,
               patch.object(baseline, "validate_limits", check)):
             stream = self.batch(rows())
             self.assertEqual(next(stream).rejection, "INVALID_LIMITS")
@@ -130,7 +131,7 @@ class ParseLimitChecks(unittest.TestCase):
     def test_rejection_host_failure_and_early_close_release_slots(self):
         bad = vector("wrong-type")[0]
         rows = [self.cap, {}, self.cap]
-        with patch.object(baseline, "validate_artifact", wraps=baseline.validate_artifact) as checked:
+        with patch.object(baseline, "check_artifact", wraps=baseline.check_artifact) as checked:
             stream = query_limits(bad, self.data, rows, parse_limiter=self.limiter)
             self.assertEqual(next(stream), "RIR_REJECT_INVALID")
             self.assert_free()
@@ -138,7 +139,7 @@ class ParseLimitChecks(unittest.TestCase):
             self.assertEqual(checked.call_count, 1)
         handle = DecodedBlockPool(4096).batch()
         for error in (MemoryError, OSError):
-            with patch.object(baseline, "validate_artifact", side_effect=error):
+            with patch.object(baseline, "check_artifact", side_effect=error):
                 with self.assertRaises(error):
                     next(self.batch([self.cap], block_pool=handle))
             self.assert_free()
@@ -156,7 +157,7 @@ class ParseLimitChecks(unittest.TestCase):
         full, resume = Event(), Event()
         lock = Lock()
         visits = []
-        validate = baseline.validate_artifact
+        validate = baseline.check_artifact
 
         def controlled(raw):
             with lock:
@@ -173,7 +174,7 @@ class ParseLimitChecks(unittest.TestCase):
 
         with (ThreadPoolExecutor(max_workers=len(cases)) as threads,
               patch.object(limiter, "_slots", slots),
-              patch.object(baseline, "validate_artifact", controlled),
+              patch.object(baseline, "check_artifact", controlled),
               patch.object(Runner, "run", side_effect=AssertionError("unexpected solve"))):
             futures = [threads.submit(consume, *case) for case in cases]
             try:
@@ -191,13 +192,14 @@ class ParseLimitChecks(unittest.TestCase):
         self.assertCountEqual(visits, artifacts)
         self.assertEqual(pool.resident_bytes, 0)
 
-    def test_each_body_is_decoded_once_and_checked_on_the_same_tree(self):
+    def test_executable_body_is_decoded_once_and_checked_on_the_same_tree(self):
         decode, canonical, validate = wasm.decode_seq, wasm.Module.canonical, wasm.Module.validate_function
         bodies = []
         encoded = []
         typed = []
 
-        def observe_decode(reader, depth=0):
+        def observe_decode(reader, depth=0, *, visit=None):
+            self.assertIsNone(visit)
             nodes, end = decode(reader, depth)
             if depth == 0:
                 bodies.append(nodes)
@@ -215,7 +217,7 @@ class ParseLimitChecks(unittest.TestCase):
         with (patch.object(wasm, "decode_seq", observe_decode),
               patch.object(wasm.Module, "canonical", observe_encoding),
               patch.object(wasm.Module, "validate_function", observe_types)):
-            self.assertEqual(len(list(self.batch([self.cap] * 3))), 3)
+            validate_artifact(self.artifact)
         self.assertTrue(bodies)
         for original, normalized, checked in zip(bodies, encoded, typed, strict=True):
             self.assertIs(original, normalized)

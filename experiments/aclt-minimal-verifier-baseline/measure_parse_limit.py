@@ -62,7 +62,7 @@ def run(threads, work, limit, *, trace):
 
     ready = Barrier(WORKERS, timeout=60)
     lock = Lock()
-    validate = baseline.validate_artifact
+    validate = baseline.check_artifact
     active = high = calls = 0
 
     def measured(raw):
@@ -92,7 +92,7 @@ def run(threads, work, limit, *, trace):
             raise ValueError("different result from the uncompressed batch")
         return start, sent, end, clock.wait_ns
 
-    with patch.object(baseline, "validate_artifact", measured):
+    with patch.object(baseline, "check_artifact", measured):
         if trace:
             gc.collect()
             tracemalloc.start()

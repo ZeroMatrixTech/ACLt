@@ -32,7 +32,7 @@ def compare(saved, artifact, data, targets):
     # Count the actual parser and decompressor calls separately from the timed runs.
     counts = {}
     for method in (single, batch):
-        with (patch.object(independent, "Module", wraps=independent.Module) as parse,
+        with (patch.object(independent, "ModuleCheck", wraps=independent.ModuleCheck) as parse,
               patch.object(meter_blocks, "_deltas", wraps=meter_blocks._deltas) as inflate):
             observed = method()
             counts[method.__name__] = dict(parses=parse.call_count, inflations=inflate.call_count)

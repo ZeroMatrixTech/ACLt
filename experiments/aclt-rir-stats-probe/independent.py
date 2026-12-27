@@ -17,7 +17,7 @@ if not __debug__:
 
 import hashlib
 from tools.verification_profile import codec as c
-from wasm import Module,NonCanonical,Reject,cbor
+from wasm import Module,ModuleCheck,NonCanonical,Reject,cbor
 from runtime import Runner,HostFault
 
 ENC='RIR_REJECT_ENCODING';UNS='RIR_REJECT_UNSUPPORTED';INV='RIR_REJECT_INVALID';LIM='RIR_REJECT_LIMITS'
@@ -35,7 +35,14 @@ def classified(error):
     return UNS
 
 def validate_artifact(raw):
-    """Check the fixed artifact independently of any one set of resource limits."""
+    """Build the complete module for execution or rewriting."""
+    return _inspect_artifact(raw,executable=True)
+
+def check_artifact(raw):
+    """Check the same bytes without retaining any instruction trees."""
+    return _inspect_artifact(raw,executable=False)
+
+def _inspect_artifact(raw,*,executable):
     try:v=c.decode(raw);c.need(c.encode(v)==raw)
     except c.CodecError as e:raise CoreReject(ENC) from e
     try:
@@ -44,7 +51,7 @@ def validate_artifact(raw):
         c.uint(v['input_arity'])
     except (c.CodecError,TypeError) as e:raise CoreReject(UNS) from e
     try:
-        module=Module(v['body'],require_canonical=True)
+        module=Module(v['body'],require_canonical=True) if executable else ModuleCheck(v['body'])
     except NonCanonical as e:raise CoreReject(ENC) from e
     except Reject as e:raise CoreReject(classified(e)) from e
     if v['input_arity']>2**32-1:raise CoreReject(LIM)

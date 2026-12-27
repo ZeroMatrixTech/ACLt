@@ -125,6 +125,20 @@ class RecordedOutcomes(unittest.TestCase):
                         self.assertEqual(actual[index].outcome,
                                          self.reference(artifact, b"", TARGETS[index]))
 
+    def test_check_only_workloads_against_rust(self):
+        from measure_function_parse import CASES, workload
+
+        full = caps(50000000, 0, 1)
+        low = dict(full, gas_limit=8192)
+        for case in CASES:
+            with self.subTest(case=case):
+                raw = workload(case)
+                saved = record_execution(raw, b"", full)
+                results = list(saved.predict_many(raw, b"", [low, full]))
+                for row, limits, kind in zip(results, (low, full), (GAS, "OK"), strict=True):
+                    self.assertEqual(row.outcome, self.reference(raw, b"", limits))
+                    self.assertEqual(codec.decode(row.outcome)["outcome"], kind)
+
     def test_existing_terminal_records_under_different_limits(self):
         count = 0
         for name, row in VECTORS.items():

@@ -28,6 +28,8 @@ make test-minimal-verifier
 
 多批同时检查工件时，可以把同一个 `ArtifactParseLimiter(2)` 作为 `parse_limiter` 传给各批，最多同时检查两个工件。省略时不限制并发。解析名额与解码池互相独立，不能用名额数推断进程内存上限。参见[八线程解析、等待时间及进程峰值](../../docs/testing/CONCURRENT-ARTIFACT-PARSING-TG5-20261227.md)。
 
+提问、复用和批量查询检查工件时，按函数逐条检查指令，不保留完整指令树。实际求解仍需完整模块。参见[单件检查的内存测量、拒绝顺序和复跑方法](../../docs/testing/STREAMING-ARTIFACT-CHECK-TG5-20261227.md)。
+
 ## 本地双来宾运行
 
 物理双机暂停期间，用同一物理宿主上的两个 QEMU 来宾分别承担 A、B。两端有独立内核、根文件系统、证据磁盘和 TCP 栈，作业帧走来宾间的 QEMU socket 链路；宿主之外的网络不参与。这是来宾级证据，不是物理双机证据，也不是统计独立性证据。
