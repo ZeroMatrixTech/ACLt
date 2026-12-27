@@ -9,7 +9,7 @@ import time
 
 from baseline import Verdict, solve
 from dualhost import fixture
-from job import HEADER, JOB_TAG, VALUE, admit_stats_root, record_verdict
+from job import HEADER, JOB_TAG, VALUE, admit_stats_root, record_verdict, stats_success_candidate
 from lan import decode_answer, handle_request, request
 from tools.verification_profile import codec
 from tree import merge_tree, prepare_tree
@@ -176,12 +176,14 @@ def run_many(roles: tuple[str, ...], leaf_count: int, output: Path, exchange: Ex
     tree = merge_tree(plan, artifact, data, limits, submissions, solve_budget=solve_budget)
     merge_ns = time.monotonic_ns() - merge_started
     reverse = merge_tree(plan, artifact, data, limits, submissions[::-1], solve_budget=solve_budget)
+    candidate = stats_success_candidate(artifact, data, limits, tree.output)
     reference_started = time.monotonic_ns()
-    reference = codec.decode(solve(reference_question, artifact, data).outcome)
+    outcome = solve(reference_question, artifact, data).outcome
+    reference = codec.decode(outcome)
     reference_ns = time.monotonic_ns() - reference_started
-    codec.need(reference["outcome"] == "OK"
-               and tree.output == reverse.output == tree.flat_output == reverse.flat_output == reference["output"],
-               "composition differs from the successful whole-task reference")
+    codec.need(candidate is not None and candidate == outcome, "whole-task outcome mismatch")
+    codec.need(tree.output == reverse.output == tree.flat_output == reverse.flat_output,
+               "tree and flat compositions differ")
     (output / "reference-output.bin").write_bytes(reference["output"])
     (output / "merged-output.bin").write_bytes(tree.output)
     (output / "flat-output.bin").write_bytes(tree.flat_output)

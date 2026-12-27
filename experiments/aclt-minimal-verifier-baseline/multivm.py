@@ -33,14 +33,14 @@ import tarfile
 from tempfile import TemporaryDirectory
 import time
 
-from baseline import ROOT, ask, solve
+from baseline import ROOT, solve
 import coordination
 import crash_boundary
 import dualhost_multivm
 import general_vm
 import sort_contract
 from dualhost import fixture, snapshot
-from job import JOB_TAG, admit_stats_root, merge_job, prepare_job
+from job import JOB_TAG, admit_stats_root, merge_job, prepare_job, stats_success_candidate
 from lan import decode_answer, handle_request, operations, request
 from multivm_job import MAX_LEAVES, fault_target, guest_ip, guest_roles, job_fixture, peer_operations, replay_many
 from tools.verification_profile import codec
@@ -397,10 +397,8 @@ def check_run(a_root: Path, b_root: Path, *, leaf_count: int, recursive: bool,
         }
 
     ordered = [slices[i] for i in range(leaf_count)]
-    reference = codec.decode(solve(ask(artifact, data, limits), artifact, data).outcome)
     expected = {
         "job_id": job_id.hex(), "solve_budget": solve_budget, "slices": ordered,
-        "reference_gas_used": reference["gas_used"],
         "allocated_solve_gas": sum(entry["gas_limit"] for entry in ordered),
         "reverse_order_equal": True,
     }
@@ -420,8 +418,12 @@ def check_run(a_root: Path, b_root: Path, *, leaf_count: int, recursive: bool,
         output = merge_job(plan, artifact, data, limits, submissions, solve_budget=solve_budget, allocate_gas=True)
         reversed_output = merge_job(plan, artifact, data, limits, submissions[::-1],
                                     solve_budget=solve_budget, allocate_gas=True)
-    if (reference["outcome"] != "OK" or output != reversed_output or output != reference["output"]
-            or output != (a_root / "merged-output.bin").read_bytes()
+    candidate = stats_success_candidate(artifact, data, limits, output)
+    outcome = solve(admit_stats_root(artifact, data, limits), artifact, data).outcome
+    if candidate is None or candidate != outcome:
+        raise RunError("whole-task outcome mismatch")
+    expected["reference_gas_used"] = codec.decode(outcome)["gas_used"]
+    if (output != reversed_output or output != (a_root / "merged-output.bin").read_bytes()
             or output != (a_root / "reference-output.bin").read_bytes()):
         raise RunError("guest outputs differ from the host replay or reference")
     expected.update(output_sha256=hashlib.sha256(output).hexdigest(), output_bytes=len(output))
