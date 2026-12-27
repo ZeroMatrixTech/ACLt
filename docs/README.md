@@ -329,6 +329,7 @@ v0.5 是当前 ProtocolVersion 语义基线，V1 是建立在其上的首个 Con
 - [R15：创建时冻结非主网部署绑定](testing/PROFILE-PHASE-D-R15-20261111.md)。
 - [R16：非主网测试部署的签名撤销](testing/PROFILE-PHASE-D-R16-20261111.md)。
 - [B1：已冻结对象的规范编码与 Schema View](testing/PROFILE-ENCODING-B1-20261225.md)。
+- [ACLt 阶段进展与 #213 审阅指南](testing/SCHEMA-VIEW-TG8-REVIEW-20261227.md)。
 - [TG-8：Direct 接口声明与外部参数依据](testing/SCHEMA-VIEW-TG8-IMPORTS-20261226.md)。
 - [TG-8 资源上界的类型与计量依据](testing/SCHEMA-VIEW-TG8-BOUNDS-20261226.md)。
 - [TG-8 Proof 模板、静态引用与跨输入比较](testing/SCHEMA-VIEW-TG8-PROOF-20261226.md)。

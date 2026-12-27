@@ -9,7 +9,9 @@
 > 当前工作：对象与执行实现、有限总体研究、多机实验及仓库整肃并行推进
 > 记录范围：已有行为、适用条件、实际证据与下一步工作。
 
-## 当前实施入口（2026-12-22）
+## 当前实施入口（2026-12-27）
+
+[阶段进展与 #213 审阅指南](../testing/SCHEMA-VIEW-TG8-REVIEW-20261227.md)汇总了 Profile v2 的有限往返、外部对象与授权核对、隔离库重放及入口恢复。正式接入仍需独立的当前确认依据。主线的[要素记忆化实验](../../study/element-memoization/experiments/section4/README.md)已分列采用差额和计入搜索的全账。
 
 M9 整数向量按[结果复用约定](distributed-job-contract.md#m9-整数向量的结果复用)处理求解上限。目标可以在零求解预算下接纳全部符合要求的结果，部分命中时只为新求解预留。见[自动与显式复用回归](../../experiments/aclt-minimal-verifier-baseline/tests/test_m9_auto_reuse.py)。11 月的[四槽接纳报告](../testing/M9-REUSE-BINDINGS.md)与[计量报告](../../study/element-memoization/experiments/M9-accounting/m9-reuse-accounting-20261129.md)记录当时行为，修改上限后的自动命中情况已变化。
 
