@@ -18,6 +18,7 @@ from recorded_resources import ArtifactParseLimiter, DecodedBlockPool, record_ex
 from runtime import Runner
 from test_baseline import fixture as vector
 from tools.verification_profile import codec
+import wasm
 from wasm import artifact, section, text
 
 
@@ -189,6 +190,43 @@ class ParseLimitChecks(unittest.TestCase):
                 self.assertEqual(ok.outcome, record.outcome)
         self.assertCountEqual(visits, artifacts)
         self.assertEqual(pool.resident_bytes, 0)
+
+    def test_each_body_is_decoded_once_and_checked_on_the_same_tree(self):
+        decode, canonical, validate = wasm.decode_seq, wasm.Module.canonical, wasm.Module.validate_function
+        bodies = []
+        encoded = []
+        typed = []
+
+        def observe_decode(reader, depth=0):
+            nodes, end = decode(reader, depth)
+            if depth == 0:
+                bodies.append(nodes)
+            return nodes, end
+
+        def observe_encoding(module):
+            encoded.extend(nodes for _, nodes in module.code)
+            return canonical(module)
+
+        def observe_types(module, index):
+            self.assertTrue(encoded)
+            typed.append(module.code[index][1])
+            return validate(module, index)
+
+        with (patch.object(wasm, "decode_seq", observe_decode),
+              patch.object(wasm.Module, "canonical", observe_encoding),
+              patch.object(wasm.Module, "validate_function", observe_types)):
+            self.assertEqual(len(list(self.batch([self.cap] * 3))), 3)
+        self.assertTrue(bodies)
+        for original, normalized, checked in zip(bodies, encoded, typed, strict=True):
+            self.assertIs(original, normalized)
+            self.assertIs(original, checked)
+
+    def test_normalization_accepts_input_that_the_independent_entry_rejects(self):
+        raw = codec.decode(self.artifact)["body"]
+        extra = raw + section(0, text("name"))
+        self.assertEqual(wasm.normalize(extra)[0], raw)
+        self.assertEqual(list(query_limits(artifact(extra), self.data, [self.cap],
+                                           parse_limiter=self.limiter)), ["RIR_REJECT_ENCODING"])
 
     def test_canonicality_precedes_function_types(self):
         module = artifact_module()

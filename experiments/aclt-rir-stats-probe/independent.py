@@ -17,14 +17,12 @@ if not __debug__:
 
 import hashlib
 from tools.verification_profile import codec as c
-from wasm import Module,Reject,cbor
+from wasm import Module,NonCanonical,Reject,cbor
 from runtime import Runner,HostFault
 
 ENC='RIR_REJECT_ENCODING';UNS='RIR_REJECT_UNSUPPORTED';INV='RIR_REJECT_INVALID';LIM='RIR_REJECT_LIMITS'
 class CoreReject(ValueError):
     def __init__(self,code):self.code=code;super().__init__(code)
-class GrammarModule(Module):
-    def validate_function(self,i):pass
 
 def classified(error):
     message=str(error)
@@ -46,9 +44,8 @@ def validate_artifact(raw):
         c.uint(v['input_arity'])
     except (c.CodecError,TypeError) as e:raise CoreReject(UNS) from e
     try:
-        grammar=GrammarModule(v['body'])
-        if grammar.canonical()!=v['body']:raise CoreReject(ENC)
-        module=Module(v['body'])
+        module=Module(v['body'],require_canonical=True)
+    except NonCanonical as e:raise CoreReject(ENC) from e
     except Reject as e:raise CoreReject(classified(e)) from e
     if v['input_arity']>2**32-1:raise CoreReject(LIM)
     if v['input_arity']!=1:raise CoreReject(INV)

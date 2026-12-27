@@ -19,6 +19,9 @@ from recorded_resources import ArtifactParseLimiter, DecodedBlockPool, Predictio
 WORKERS = 8
 LIMITS = (None, 4, 2, 1)
 TRIALS = 5
+# Both encode to 4096 bytes before the individual suffix.
+DENSE = [(0x01,)] * 4096
+SPARSE = [(0x42, 1 << 35), (0x1a,)] * 512
 FULL = dict(gas_limit=50000000, output_limit=48000, call_depth_limit=1, memory_pages_limit=2)
 TARGETS = (dict(FULL, gas_limit=8192), {}, FULL, dict(FULL, gas_limit=8191))
 
@@ -131,10 +134,32 @@ def measure(prefix):
     return dict(artifact_bytes=len(artifacts[0]), instructions=len(prefix) + 2, results=result)
 
 
+def resident_peak(limit):
+    """Run one setting per fresh Linux process, without tracing allocations."""
+    from resource import getrusage, RUSAGE_SELF
+
+    work = list(cases(DENSE))
+    gc.collect()
+    prepared = getrusage(RUSAGE_SELF).ru_maxrss
+    with ThreadPoolExecutor(max_workers=WORKERS) as threads:
+        sample = run(threads, work, limit, trace=False)
+    peak = getrusage(RUSAGE_SELF).ru_maxrss
+    return dict(limit=limit, active=sample["active"], prepared_kib=prepared, peak_kib=peak)
+
+
 def main():
-    # 4096 one-byte nops vs 512 pairs of seven-byte i64.const and one-byte drop.
-    dense = measure([(0x01,)] * 4096)
-    sparse = measure([(0x42, 1 << 35), (0x1a,)] * 512)
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rss", choices=("unlimited", "4", "2", "1"),
+                        help="report Linux process high-water marks for the dense case")
+    args = parser.parse_args()
+    if args.rss is not None:
+        if not sys.platform.startswith("linux"):
+            parser.error("--rss reports Linux ru_maxrss in KiB")
+        print(json.dumps(resident_peak(None if args.rss == "unlimited" else int(args.rss))))
+        return
+    dense = measure(DENSE)
+    sparse = measure(SPARSE)
     if dense["artifact_bytes"] != sparse["artifact_bytes"]:
         raise ValueError("the two instruction mixes must have the same encoded length")
     print(json.dumps(dict(python=sys.version.split()[0], workers=WORKERS, trials=TRIALS,

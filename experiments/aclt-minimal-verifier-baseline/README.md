@@ -26,6 +26,8 @@ make test-minimal-verifier
 
 多个并发批次可显式共用 `pool = DecodedBlockPool(48000)`，分别向 `predict_many` 传 `block_pool=pool`。池仅复用解码读数，各批仍独立检查工件与输入。调用方知道某批将暂停时，可用 `pool.batch()` 的句柄主动让出空间。参见[并发示例、分配对照与内存测量](../../docs/testing/CONCURRENT-BLOCK-POOL-TG5-20261227.md)。
 
+多批同时检查工件时，可以把同一个 `ArtifactParseLimiter(2)` 作为 `parse_limiter` 传给各批，最多同时检查两个工件。省略时不限制并发。解析名额与解码池互相独立，不能用名额数推断进程内存上限。参见[八线程解析、等待时间及进程峰值](../../docs/testing/CONCURRENT-ARTIFACT-PARSING-TG5-20261227.md)。
+
 ## 本地双来宾运行
 
 物理双机暂停期间，用同一物理宿主上的两个 QEMU 来宾分别承担 A、B。两端有独立内核、根文件系统、证据磁盘和 TCP 栈，作业帧走来宾间的 QEMU socket 链路；宿主之外的网络不参与。这是来宾级证据，不是物理双机证据，也不是统计独立性证据。

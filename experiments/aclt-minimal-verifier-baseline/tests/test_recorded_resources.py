@@ -18,7 +18,8 @@ from dualhost import fixture as five_values
 from general_vm import artifact_module, program
 from job import analyze_stats_root
 from meter_blocks import BLOCK, DecodedBlockPool
-from recorded_resources import Prediction, from_trusted_host_report, from_trusted_outcome, record_execution
+from recorded_resources import (ArtifactParseLimiter, Prediction, from_trusted_host_report,
+                                from_trusted_outcome, record_execution)
 from runtime import HostFault, Runner
 from test_baseline import VECTORS, build_executor, fixture
 from test_resource_outcomes import GAS, OUTPUT, ROWS, order_sensitive
@@ -108,6 +109,21 @@ class RecordedOutcomes(unittest.TestCase):
         actual = solve(question, artifact, data)
         self.assertEqual(verify(question, artifact, data, actual, executor=self.executor), Verdict("ACCEPT"))
         return actual.outcome
+
+    def test_concurrent_parse_workloads_against_rust(self):
+        from measure_parse_limit import DENSE, SPARSE, TARGETS, cases
+
+        limiter = ArtifactParseLimiter(2)
+        for prefix in (DENSE, SPARSE):
+            for i, (artifact, saved, expected) in enumerate(cases(prefix)):
+                with self.subTest(instructions=len(prefix) + 2, variant=i):
+                    actual = list(saved.predict_many(artifact, b"", TARGETS, parse_limiter=limiter))
+                    self.assertEqual(actual, expected)
+                    self.assertEqual(actual[1].rejection, "INVALID_LIMITS")
+                    self.assertEqual(actual[3].rejection, "RIR_REJECT_LIMITS")
+                    for index in (0, 2):
+                        self.assertEqual(actual[index].outcome,
+                                         self.reference(artifact, b"", TARGETS[index]))
 
     def test_existing_terminal_records_under_different_limits(self):
         count = 0

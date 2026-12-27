@@ -5,6 +5,9 @@ import hashlib
 class Reject(ValueError):
     pass
 
+class NonCanonical(Reject):
+    """The module parses, but its original bytes are not canonical."""
+
 def need(ok, message):
     if not ok: raise Reject(message)
 
@@ -95,7 +98,7 @@ def encode_seq(nodes):
     return out
 
 class Module:
-    def __init__(self,raw):
+    def __init__(self,raw,*,require_canonical=False):
         self.raw=bytes(raw)
         need(len(raw)<=4*1024*1024 and raw[:8]==b'\0asm\x01\0\0\0','Wasm header/size')
         r=Reader(raw[8:]);parts={};last=0;self.removed=[]
@@ -144,6 +147,10 @@ class Module:
                 locals_.extend([typ]*count)
             nodes,end=decode_seq(body);need(end==0x0b,'function end');body.done();self.code.append((locals_,nodes))
         r.done();self.max_stack=0
+        # The independent entry rejects noncanonical bytes before type errors.
+        # Normalization still needs to read and type-check noncanonical input.
+        if require_canonical and self.canonical()!=self.raw:
+            raise NonCanonical('noncanonical module encoding')
         for i in range(len(self.functions)):self.validate_function(i)
 
     def signature(self,index):
