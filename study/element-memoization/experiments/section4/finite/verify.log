@@ -1,0 +1,40 @@
+fixed: root entry on skipped two-op fragment reads=0 fills=1 adoption=+11
+fixed: early=unknown, unknown cost=unknown, later witness=found lower -inf upper -30 checked 13
+fixed: missing input=unknown legality, reachable zero=invalid, empty inner fills=0
+exhaustive seed none differences 0
+absent 1754
+all_skipped 120
+empty_domain 488
+empty_inner 0
+empty_outer 0
+entry 2463
+first 2463
+idle_activations 4853
+invalid 47
+ledgers 4879
+mixed 409
+outputs 4879
+plans 4926
+samples 1794
+shared_check_plans 1323
+undetermined_cost 184
+unknown 40
+random seed 20261226 differences 0
+absent 1562
+all_skipped 852
+empty_domain 272
+empty_inner 567
+empty_outer 391
+entry 11851
+first 11851
+found 33
+idle_activations 36555
+invalid 1446
+ledgers 22256
+mixed 1415
+outputs 22256
+plans 23702
+samples 2000
+shared_check_plans 4614
+undetermined_cost 2438
+unknown 405

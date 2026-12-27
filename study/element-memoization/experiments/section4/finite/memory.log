@@ -1,0 +1,15 @@
+x initial trial accepted reusable order probes calls prefix remaining total direct difference
+3 False False True True probe-first [False] ['fresh'] 2 15 17 15 2
+3 False True False True probe-first [False, False] ['trial', 'fresh'] 21 15 36 15 21
+3 False True False True trial-first [False] ['trial', 'fresh'] 19 15 34 15 19
+3 False True True True probe-first [False, True] ['trial', 'read'] 23 2 25 15 10
+3 False True True True trial-first [True] ['trial', 'read'] 21 2 23 15 8
+3 True False True True probe-first [True] ['read'] 2 2 4 2 2
+memory cases 80 differences 0
+first initial trial admit path search trial_work prefix remaining total direct difference
+trial True True True direct-read 0 0 4 250 254 250 4
+trial False False True entry 568 0 570 277 847 900 -53
+trial False True True direct-read 0 15 23 250 273 900 -627
+search False True True direct-read 568 15 591 250 841 900 -59
+trial False True False entry 568 15 589 277 866 900 -34
+search False True False entry 568 15 589 277 866 900 -34

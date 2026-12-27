@@ -1,0 +1,15 @@
+new experiment #244 seed 20261226 indices range(0, 20000)
+samples 20000 mismatching_samples 0
+domains 20000
+empty_domain 2553
+entry_ledgers 105041
+entry_outputs 105041
+exhausted 17828
+first_idle 152720
+first_ledgers 105041
+first_multi 167352
+first_outputs 105041
+first_per_read 24959
+paid_back 0
+position_region 304954
+qualified 2172

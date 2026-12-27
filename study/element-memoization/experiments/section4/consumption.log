@@ -1,0 +1,51 @@
+rejected Guarded sibling 11 23 foreign or already consumed subtree
+rejected Guarded internal 49 87 foreign or already consumed subtree
+rejected Guarded foreign 11 23 foreign or already consumed subtree
+rejected Guarded foreign_root 11 16 foreign or already consumed subtree
+rejected Guarded stale_root 30 48 foreign or already consumed subtree
+rejected Guarded orphan 39 63 unconsumed subtree
+rejected Pending sibling 11 14 foreign or already consumed subtree
+rejected Pending internal 49 46 foreign or already consumed subtree
+rejected Pending foreign 11 14 foreign or already consumed subtree
+rejected Pending foreign_root 11 8 foreign or already consumed subtree
+rejected Pending stale_root 30 24 foreign or already consumed subtree
+rejected Pending orphan 39 31 unconsumed subtree
+rejected Pending plain_root 11 5 foreign or already consumed subtree
+matcher visits unique repeated 75 67 8
+mode guard no_search search rewrite plan run total vs_plain vs_same_guard fallback
+mixed N hits output common run total 0 0 0 638 0 638
+Plain 0 638 3198 0 0 0 3836 3198 3198 1
+Guarded 1077 1715 3198 0 0 0 4913 4275 3198 1
+Pending 541 1179 3198 0 0 0 4377 3739 3198 1
+mixed N hits output common run total 1 1 204 638 36 674
+Plain 0 674 3198 0 0 36 3872 3198 3198 1
+Guarded 1077 1751 3198 0 0 36 4949 4275 3198 1
+Pending 541 1215 3198 0 0 36 4413 3739 3198 1
+mixed N hits output common run total 97 97 2751308 638 3492 4130
+Plain 0 4130 841 34 2 2619 4134 4 4 0
+Guarded 1077 5207 841 34 2 2619 5211 1081 4 0
+Pending 541 4671 841 34 2 2619 4675 545 4 0
+mixed N hits output common run total 98 98 2833768 638 3528 4166
+Plain 0 4166 841 34 2 2646 4161 -5 -5 0
+Guarded 1077 5243 841 34 2 2646 5238 1072 -5 0
+Pending 541 4707 841 34 2 2646 4702 536 -5 0
+mixed N hits output common run total 100 100 3003600 638 3600 4238
+Plain 0 4238 841 34 2 2700 4215 -23 -23 0
+{}
+Guarded 1077 5315 841 34 2 2700 5292 1054 -23 0
+{'live_init': 2, 'guard_dispatch': 67, 'live_update': 402, 'guard_write': 201, 'guard_read': 268, 'guard_clear': 134, 'live_check': 3}
+Pending 541 4779 841 34 2 2700 4756 518 -23 0
+{'set_init': 2, 'insert': 134, 'type_test': 67, 'lookup_test': 201, 'erase': 134, 'empty_test': 3}
+mixed N hits output common run total 157 157 11135068 638 5652 6290
+Plain 0 6290 841 34 2 4239 5754 -536 -536 0
+Guarded 1077 7367 841 34 2 4239 6831 541 -536 0
+Pending 541 6831 841 34 2 4239 6295 5 -536 0
+mixed N hits output common run total 158 158 11343768 638 5688 6326
+Plain 0 6326 841 34 2 4266 5781 -545 -545 0
+Guarded 1077 7403 841 34 2 4266 6858 532 -545 0
+Pending 541 6867 841 34 2 4266 6322 -4 -545 0
+mixed N hits output common run total 100 50 1482750 638 2000 2638
+Plain 0 2638 853 34 4 1950 3479 841 841 0
+Guarded 1077 3715 853 34 4 1950 4556 1918 841 0
+Pending 541 3179 853 34 4 1950 4020 1382 841 0
+paired samples 20000 seed 20261226 {'chosen': 1649, 'fallback': 19575, 'cheaper_than_guarded': 20000, 'vs_plain': 19314816, 'vs_plain_paid': 0, 'vs_same_guard': 16615184, 'vs_same_guard_paid': 0}

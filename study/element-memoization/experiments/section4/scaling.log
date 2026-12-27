@@ -1,0 +1,93 @@
+nested left positions [30, 61, 93] reads 300
+nested right positions [30, 61, 93] reads 300
+mode guard pairs search rewrite plan run total vs_plain fallback
+case mixed 0 nodes 67 output 0 plain 638
+Siblings 541 35 3198 0 0 0 4377 3739 1
+Abort 541 35 3065 0 0 0 4244 3606 1
+Sized 541 33 3027 0 0 0 4206 3568 1
+Probe 541 33 3027 0 0 0 4206 3568 1
+case mixed 100 nodes 67 output 3003600 plain 4238
+Siblings 541 35 841 34 2 2700 4756 518 0
+{'walk': 12, 'pair_return': 8, 'pair_filter': 12, 'init': 8, 'decision': 6, 'pair_visit': 70, 'pair_read': 246, 'answer': 140, 'compare': 150, 'count_update': 80, 'input_update': 40, 'positions': 12, 'coverage': 16, 'group_read': 8, 'group': 7, 'node_count': 2, 'position_estimate': 4, 'estimate': 9, 'region': 4, 'score': 4, 'select': 3}
+Abort 541 35 708 34 2 2700 4623 385 0
+{'walk': 12, 'pair_return': 8, 'pair_filter': 12, 'init': 8, 'decision': 6, 'answer': 12, 'pair_visit': 70, 'pair_read': 246, 'compare': 133, 'count_update': 80, 'unwind': 2, 'failure': 10, 'input_update': 40, 'positions': 12, 'coverage': 16, 'group_read': 8, 'group': 7, 'node_count': 2, 'position_estimate': 4, 'estimate': 9, 'region': 4, 'score': 4, 'select': 3}
+Sized 541 33 670 34 2 2700 4585 347 0
+{'remember_size': 4, 'walk': 12, 'pair_return': 8, 'pair_filter': 12, 'init': 8, 'decision': 5, 'answer': 8, 'pair_visit': 66, 'pair_read': 231, 'compare': 129, 'count_update': 80, 'unwind': 1, 'failure': 5, 'input_update': 40, 'positions': 12, 'room': 8, 'group_read': 8, 'group': 7, 'node_count': 2, 'position_estimate': 4, 'estimate': 9, 'region': 4, 'score': 4, 'select': 3}
+Probe 541 33 670 34 2 2700 4585 347 0
+{'remember_size': 4, 'walk': 12, 'pair_return': 8, 'pair_filter': 12, 'init': 8, 'decision': 5, 'answer': 8, 'pair_visit': 66, 'pair_read': 231, 'compare': 129, 'count_update': 80, 'unwind': 1, 'failure': 5, 'input_update': 40, 'positions': 12, 'room': 8, 'group_read': 8, 'group': 7, 'node_count': 2, 'position_estimate': 4, 'estimate': 9, 'region': 4, 'score': 4, 'select': 3}
+case mixed 138 nodes 67 output 7640968 plain 5606
+Siblings 541 35 841 34 2 3726 5782 176 0
+Abort 541 35 708 34 2 3726 5649 43 0
+Sized 541 33 670 34 2 3726 5611 5 0
+Probe 541 33 670 34 2 3726 5611 5 0
+case mixed 139 nodes 67 output 7803460 plain 5642
+Siblings 541 35 841 34 2 3753 5809 167 0
+Abort 541 35 708 34 2 3753 5676 34 0
+Sized 541 33 670 34 2 3753 5638 -4 0
+Probe 541 33 670 34 2 3753 5638 -4 0
+case mixed 157 nodes 67 output 11135068 plain 6290
+Siblings 541 35 841 34 2 4239 6295 5 0
+Abort 541 35 708 34 2 4239 6162 -128 0
+Sized 541 33 670 34 2 4239 6124 -166 0
+Probe 541 33 670 34 2 4239 6124 -166 0
+case mixed 158 nodes 67 output 11343768 plain 6326
+Siblings 541 35 841 34 2 4266 6322 -4 0
+Abort 541 35 708 34 2 4266 6189 -137 0
+Sized 541 33 670 34 2 4266 6151 -175 0
+Probe 541 33 670 34 2 4266 6151 -175 0
+case alternate 100 nodes 67 output 1482750 plain 2638
+Siblings 541 35 853 34 4 1950 4020 1382 0
+Abort 541 35 720 34 4 1950 3887 1249 0
+Sized 541 33 682 34 4 1950 3849 1211 0
+Probe 541 33 682 34 4 1950 3849 1211 0
+case x 8 nodes 53 output 415050 plain 3405
+Siblings 429 98 1893 90 2 2700 5619 2214 0
+Abort 429 98 1578 90 2 2700 5304 1899 0
+Sized 429 35 828 90 2 2700 4554 1149 0
+Probe 429 35 817 90 2 2700 4543 1138 0
+case x 16 nodes 101 output 514250 plain 6261
+Siblings 813 322 5821 154 2 4300 12051 5790 0
+Abort 813 322 4674 154 2 4300 10904 4643 0
+Sized 813 67 1476 154 2 4300 7706 1445 0
+Probe 813 67 1465 154 2 4300 7695 1434 0
+case x 32 nodes 197 output 751050 plain 11973
+Siblings 1581 1154 20205 282 2 7500 31443 19470 0
+Abort 1581 1154 15858 282 2 7500 27096 15123 0
+Sized 1581 131 2772 282 2 7500 14010 2037 0
+Probe 1581 131 2761 282 2 7500 13999 2026 0
+case x 64 nodes 389 output 1378250 plain 23397
+Siblings 3117 4354 75085 538 2 13900 96339 72942 0
+Abort 3117 4354 58194 538 2 13900 79448 56051 0
+Sized 3117 259 5364 538 2 13900 26618 3221 0
+Probe 3117 259 5353 538 2 13900 26607 3210 0
+case x 128 nodes 773 output 3247050 plain 46245
+Siblings 6189 16898 289293 1050 2 26700 330579 284334 0
+Abort 6189 16898 222738 1050 2 26700 264024 217779 0
+Sized 6189 515 10548 1050 2 26700 51834 5589 0
+Probe 6189 515 10537 1050 2 26700 51823 5578 0
+case i 8 nodes 53 output 419700 plain 3405
+Siblings 429 35 759 28 2 2100 3823 418 0
+Abort 429 35 620 28 2 2100 3684 279 0
+Sized 429 35 825 28 2 2100 3889 484 0
+Probe 429 35 632 28 2 2100 3696 291 0
+case i 16 nodes 101 output 518900 plain 6261
+Siblings 813 67 1351 28 2 2900 6055 -206 0
+Abort 813 67 1068 28 2 2900 5772 -489 0
+Sized 813 67 1465 28 2 2900 6169 -92 0
+Probe 813 67 1080 28 2 2900 5784 -477 0
+case i 32 nodes 197 output 755700 plain 11973
+Siblings 1581 131 2535 28 2 4500 10519 -1454 0
+Abort 1581 131 1964 28 2 4500 9948 -2025 0
+Sized 1581 131 2745 28 2 4500 10729 -1244 0
+Probe 1581 131 1976 28 2 4500 9960 -2013 0
+case i 64 nodes 389 output 1382900 plain 23397
+Siblings 3117 259 4903 28 2 7700 19447 -3950 0
+Abort 3117 259 3756 28 2 7700 18300 -5097 0
+Sized 3117 259 5305 28 2 7700 19849 -3548 0
+Probe 3117 259 3768 28 2 7700 18312 -5085 0
+case i 128 nodes 773 output 3251700 plain 46245
+Siblings 6189 515 9639 28 2 14100 37303 -8942 0
+Abort 6189 515 7340 28 2 14100 35004 -11241 0
+Sized 6189 515 10425 28 2 14100 38089 -8156 0
+Probe 6189 515 7352 28 2 14100 35016 -11229 0
+samples 20000 seed 20261226 {'fallback': 19575, 'Siblings_delta': 19314816, 'Siblings_paid': 0, 'Siblings_cheaper': 0, 'Siblings_costlier': 0, 'Abort_delta': 18937807, 'Abort_paid': 0, 'Abort_cheaper': 10405, 'Abort_costlier': 4702, 'Sized_delta': 18770101, 'Sized_paid': 0, 'Sized_cheaper': 9810, 'Sized_costlier': 10160, 'Probe_delta': 18784784, 'Probe_paid': 0, 'Probe_cheaper': 9838, 'Probe_costlier': 10162}

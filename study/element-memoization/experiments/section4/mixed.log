@@ -1,0 +1,50 @@
+E2 single (x + 1) search 764
+strategy acc run_delta rw plan adopt
+hoist_unconditional 3003600 103 69 2 174 x+1
+lazy_on_demand 3003600 307 69 4 380 x+1
+lift_in_branch 3003600 400 69 2 471 x+1
+lift_in_branch 3003600 -900 13 2 -885 manual g(i)
+§4 exhaustive
+x 3 trace 1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111 body ((((((i + 1) * (i + 2)) + ((i + 3) * (i + 4))) + (((i + 5) * (i + 6)) + ((i + 7) * (i + 8)))) + ((((i + 1) * (i + 2)) + ((i + 3) * (i + 4))) + (((i + 5) * (i + 6)) + ((i + 7) * (i + 8))))) + (x + 1))
+baseline 3003600 3600 search 1476 {'visit': 67, 'metadata': 167, 'key': 234, 'insert': 130, 'positions': 201, 'groups': 138, 'estimate': 162, 'region': 73, 'score': 208, 'select': 96}
+sid positions sigma region timing reads checks acc run_delta rw plan adopt full
+2 2,33 1 loop entry 200 0 3003600 500 69 2 571 2047
+2 2,33 1 loop first 200 100 3003600 1100 69 4 1173 2649
+4 5,36 1 loop entry 200 0 3003600 500 69 2 571 2047
+4 5,36 1 loop first 200 100 3003600 1100 69 4 1173 2649
+5 6,37 3 loop entry 200 0 3003600 300 61 2 363 1839
+5 6,37 3 loop first 200 100 3003600 900 61 4 965 2441
+7 9,40 1 loop entry 200 0 3003600 500 69 2 571 2047
+7 9,40 1 loop first 200 100 3003600 1100 69 4 1173 2649
+9 12,43 1 loop entry 200 0 3003600 500 69 2 571 2047
+9 12,43 1 loop first 200 100 3003600 1100 69 4 1173 2649
+10 13,44 3 loop entry 200 0 3003600 300 61 2 363 1839
+10 13,44 3 loop first 200 100 3003600 900 61 4 965 2441
+11 28,59 7 loop entry 200 0 3003600 -100 45 2 -53 1423
+11 28,59 7 loop first 200 100 3003600 500 45 4 549 2025
+13 16,47 1 loop entry 200 0 3003600 500 69 2 571 2047
+13 16,47 1 loop first 200 100 3003600 1100 69 4 1173 2649
+15 19,50 1 loop entry 200 0 3003600 500 69 2 571 2047
+15 19,50 1 loop first 200 100 3003600 1100 69 4 1173 2649
+16 20,51 3 loop entry 200 0 3003600 300 61 2 363 1839
+16 20,51 3 loop first 200 100 3003600 900 61 4 965 2441
+18 23,54 1 loop entry 200 0 3003600 500 69 2 571 2047
+18 23,54 1 loop first 200 100 3003600 1100 69 4 1173 2649
+20 26,57 1 loop entry 200 0 3003600 500 69 2 571 2047
+20 26,57 1 loop first 200 100 3003600 1100 69 4 1173 2649
+21 27,58 3 loop entry 200 0 3003600 300 61 2 363 1839
+21 27,58 3 loop first 200 100 3003600 900 61 4 965 2441
+22 29,60 7 loop entry 200 0 3003600 -100 45 2 -53 1423
+22 29,60 7 loop first 200 100 3003600 500 45 4 549 2025
+23 30,61 15 loop entry 200 0 3003600 -900 13 2 -885 591
+23 30,61 15 loop first 200 100 3003600 -300 13 4 -283 1193
+26 65 1 root entry 100 0 3003600 103 69 2 174 1650
+26 65 1 root first 100 100 3003600 307 69 4 380 1856
+chosen Plan(sid=23, region='loop', timing='entry', reads=200, checks=0, run_delta=-900, rewrite=13, planning=2, adopt=-885) search 1476 full 591
+N 0 search 1476 adopt exhausted full 1476
+N 1 search 1476 adopt exhausted full 1476
+N 2 search 1476 adopt -3 full 1473
+N 165 search 1476 adopt -1470 full 6
+N 166 search 1476 adopt -1479 full -3
+N 1000 search 1476 adopt -8985 full -7509
+N 100 alternating Plan(sid=23, region='loop', timing='first', reads=100, checks=50, run_delta=-50, rewrite=13, planning=4, adopt=-33) full 1443

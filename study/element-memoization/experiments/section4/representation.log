@@ -1,0 +1,108 @@
+rejected reuse foreign or already consumed subtree
+rejected foreign foreign or already consumed subtree
+rejected discard unconsumed subtree
+outside pair left positions [30, 61, 93] reads 300
+outside pair right positions [30, 61, 93] reads 300
+no false pair order
+no false pair binding
+mode index_and_search rewrite plan run total delta fallback
+mixed N hits output common run total 0 0 0 638 0 638
+inline 2274 0 0 0 2912 2274 0
+checked 2612 0 0 0 3250 2612 0
+references 2189 0 0 0 2827 2189 0
+direct 3198 0 0 0 3836 3198 1
+guarded 4275 0 0 0 4913 4275 1
+mixed N hits output common run total 1 1 204 638 36 674
+inline 2274 0 0 36 2948 2274 0
+checked 2612 0 0 36 3286 2612 0
+references 2189 0 0 36 2863 2189 0
+direct 3198 0 0 36 3872 3198 1
+guarded 4275 0 0 36 4949 4275 1
+mixed N hits output common run total 97 97 2751308 638 3492 4130
+inline 1758 34 2 2619 5051 921 0
+checked 2096 34 2 2619 5389 1259 0
+references 1673 34 2 2619 4966 836 0
+direct 841 34 2 2619 4134 4 0
+guarded 1918 34 2 2619 5211 1081 0
+mixed N hits output common run total 98 98 2833768 638 3528 4166
+inline 1758 34 2 2646 5078 912 0
+checked 2096 34 2 2646 5416 1250 0
+references 1673 34 2 2646 4993 827 0
+direct 841 34 2 2646 4161 -5 0
+guarded 1918 34 2 2646 5238 1072 0
+mixed N hits output common run total 100 100 3003600 638 3600 4238
+inline 1758 34 2 2700 5132 894 0
+{'dispatch': 67, 'metadata': 167, 'key': 234, 'key_test': 67, 'class_number': 56, 'insert': 130, 'return_write': 335, 'return_read': 335, 'group_lookup': 99, 'groups': 171, 'node_count': 2, 'position_estimate': 16, 'estimate': 36, 'region': 17, 'score': 17, 'select': 9}
+checked 2096 34 2 2700 5470 1232 0
+{'dispatch': 67, 'metadata': 167, 'key': 234, 'key_test': 67, 'class_number': 56, 'insert': 130, 'return_write': 402, 'return_read': 402, 'owner_test': 67, 'owner_clear': 134, 'group_lookup': 99, 'groups': 171, 'node_count': 2, 'coverage': 3, 'position_estimate': 16, 'estimate': 36, 'region': 17, 'score': 17, 'select': 9}
+references 1673 34 2 2700 5047 809 0
+{'dispatch': 67, 'key': 234, 'key_test': 67, 'entry_kind': 28, 'metadata': 83, 'class_write': 138, 'insert': 130, 'position_kind': 67, 'return_write': 201, 'return_read': 201, 'child_metadata': 108, 'order_write': 54, 'position_refs': 99, 'positions': 99, 'node_count': 2, 'position_estimate': 16, 'estimate': 36, 'region': 17, 'score': 17, 'select': 9}
+direct 841 34 2 2700 4215 -23 0
+{'walk': 12, 'pair_return': 8, 'pair_filter': 12, 'init': 8, 'decision': 6, 'pair_visit': 70, 'pair_read': 246, 'answer': 140, 'compare': 150, 'count_update': 80, 'input_update': 40, 'positions': 12, 'coverage': 16, 'group_read': 8, 'group': 7, 'node_count': 2, 'position_estimate': 4, 'estimate': 9, 'region': 4, 'score': 4, 'select': 3}
+guarded 1918 34 2 2700 5292 1054 0
+{'live_init': 2, 'guard_dispatch': 67, 'live_update': 402, 'guard_write': 201, 'guard_read': 268, 'guard_clear': 134, 'live_check': 3, 'walk': 12, 'pair_return': 8, 'pair_filter': 12, 'init': 8, 'decision': 6, 'pair_visit': 70, 'pair_read': 246, 'answer': 140, 'compare': 150, 'count_update': 80, 'input_update': 40, 'positions': 12, 'coverage': 16, 'group_read': 8, 'group': 7, 'node_count': 2, 'position_estimate': 4, 'estimate': 9, 'region': 4, 'score': 4, 'select': 3}
+mixed N hits output common run total 189 189 19178460 638 6804 7442
+inline 1758 34 2 5103 7535 93 0
+checked 2096 34 2 5103 7873 431 0
+references 1673 34 2 5103 7450 8 0
+direct 841 34 2 5103 6618 -824 0
+guarded 1918 34 2 5103 7695 253 0
+mixed N hits output common run total 190 190 19478040 638 6840 7478
+inline 1758 34 2 5130 7562 84 0
+checked 2096 34 2 5130 7900 422 0
+references 1673 34 2 5130 7477 -1 0
+direct 841 34 2 5130 6645 -833 0
+guarded 1918 34 2 5130 7722 244 0
+mixed N hits output common run total 200 200 22647200 638 7200 7838
+inline 1758 34 2 5400 7832 -6 0
+checked 2096 34 2 5400 8170 332 0
+references 1673 34 2 5400 7747 -91 0
+direct 841 34 2 5400 6915 -923 0
+guarded 1918 34 2 5400 7992 154 0
+mixed N hits output common run total 100 50 1482750 638 2000 2638
+inline 1770 34 4 1950 4396 1758 0
+checked 2108 34 4 1950 4734 2096 0
+references 1685 34 4 1950 4311 1673 0
+direct 853 34 4 1950 3479 841 0
+guarded 1930 34 4 1950 4556 1918 0
+paired samples 20000 seed 20261226 cheaper/costlier relative to inline
+checked_cheaper 0
+checked_chosen 1649
+checked_costlier 20000
+checked_delta 13268700
+checked_different_choice 0
+checked_fallback 0
+checked_paid 0
+checked_search 13300913
+direct_cheaper 425
+direct_chosen 1649
+direct_costlier 19575
+direct_delta 16615184
+direct_different_choice 425
+direct_fallback 19575
+direct_paid 0
+direct_search 16637480
+guarded_cheaper 0
+guarded_chosen 1649
+guarded_costlier 20000
+guarded_delta 21914448
+guarded_different_choice 425
+guarded_fallback 19575
+guarded_paid 0
+guarded_search 21936744
+inline_cheaper 0
+inline_chosen 1649
+inline_costlier 0
+inline_delta 11583930
+inline_different_choice 0
+inline_fallback 0
+inline_paid 0
+inline_search 11616143
+references_cheaper 11106
+references_chosen 1649
+references_costlier 8845
+references_delta 11491755
+references_different_choice 0
+references_fallback 0
+references_paid 0
+references_search 11523968
