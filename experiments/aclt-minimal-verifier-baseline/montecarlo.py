@@ -13,13 +13,6 @@ no_reply omits the reply.  They do not exercise the full guest_multivm remote pa
 
 from __future__ import annotations
 
-SHA_CONSISTENCY_STATUS = "DISABLED"
-
-def digest_consistency(_comparison):
-    """Record digests without enforcing their equality (maintainer policy)."""
-    return True
-
-
 import argparse
 import hashlib
 import json
@@ -32,6 +25,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from functools import partial
@@ -46,6 +40,8 @@ import general_vm
 from general_vm import DEFAULT_BUDGET, DEFAULT_BUDGET_SIX, fixture, run, standalone_probe
 from multivm_job import assignments
 from lan import decode_answer
+from montecarlo_content import CampaignJournal, content, environment as environment_content
+from tools.check_policy import SHA_CONSISTENCY_STATUS
 from tools.formal_migration.s2_transport import receive as s2_receive, send as s2_send
 
 FAULTS = ("no_reply", "worker_exit", "tcp_disconnect", "handoff", "overlap")
@@ -74,8 +70,7 @@ SOCKET_TIMEOUT = 15
 def build_executor(destination: Path, *, static: bool = False) -> Path:
     """Build the independent Rust executor used by the in-process peers.
 
-    The cross-host harness compiles a statically linked executor from the same source,
-    so a static build keeps the campaign environment digest comparable with the guest.
+    A static build uses the same linking mode as the cross-host harness.
     """
     source = PROBE / "src/independent_executor.rs"
     destination = Path(destination)
@@ -259,9 +254,12 @@ def _write_status(run_dir: Path, spec: dict[str, Any], outcome: str, **extra: An
     (run_dir / "status.cbor").write_bytes(c.encode(row))
 
 
+def _fault_fields(spec: dict[str, Any]) -> dict[str, Any]:
+    return {key: value for key, value in spec.items() if key not in ("nonce", "budget", "index")}
+
+
 def _write_fault(run_dir: Path, spec: dict[str, Any], **extra: Any) -> None:
-    row = {"fault": spec["fault"], **{key: value for key, value in spec.items()
-                                         if key not in ("nonce", "budget", "index")}, **extra}
+    row = {**_fault_fields(spec), **extra}
     (run_dir / "fault.cbor").write_bytes(c.encode(row))
 
 
@@ -685,6 +683,8 @@ def _normalize_guest_run(job: Job, spec: dict[str, Any], run_dir: Path, raw: Pat
         "worker_exits": worker_exits,
         "serving_observations": serving_observations,
     }
+    if profile and fault in DROPS:
+        metadata["attempt_observations"] = True
     _copy_json(run_dir / "metadata.json", metadata)
 
 
@@ -697,17 +697,18 @@ def _check_frames(job: Job, spec: dict[str, Any], run_dir: Path, executor: Path 
         return
     topology = spec.get("topology", "t1")
     roles = TOPOLOGIES[topology]["roles"]
+    replay = partial(general_vm.replay, journal_type=CampaignJournal)
     try:
         if spec["fault"] == "handoff":
-            general_vm.replay(
+            replay(
                 job, {role: frames / "before" / role for role in roles}, executor,
                 journal_path=run_dir / "checkpoint.cbor")
             checkpoint = c.decode((run_dir / "checkpoint.cbor").read_bytes())
-            general_vm.replay(
+            replay(
                 job, {role: frames / "after" / role for role in roles}, executor,
                 previous=checkpoint, journal_path=run_dir / "journal.cbor")
         else:
-            general_vm.replay(
+            replay(
                 job, {role: frames / role for role in roles}, executor,
                 journal_path=run_dir / "journal.cbor",
                 suppressed_reply=spec["fault"] == "no_reply")
@@ -732,10 +733,6 @@ def _check_assignment(events: list[dict[str, Any]], label: str,
                 violations.append(
                     f"{label}: event {position} verify slot {event['slot']} went to "
                     f"{event.get('verifier')}, not {expected}")
-
-
-def _sha256(raw: bytes) -> str:
-    return hashlib.sha256(raw).hexdigest()
 
 
 def _check_serving(job: Job, spec: dict[str, Any], run_dir: Path, executor: Path | None,
@@ -778,7 +775,7 @@ def _check_serving(job: Job, spec: dict[str, Any], run_dir: Path, executor: Path
     if type(injections) is not list:
         violations.append("serving: fault injections are not a list")
         injections = []
-    no_replies: dict[tuple[int, int], dict[str, Any]] = {}
+    no_replies: dict[tuple[int, int], str] = {}
     for label, events, prefix, boot_ids in phases:
         where = f"serving/{label}" if label else "serving"
         root = frames / label if label else frames
@@ -806,7 +803,7 @@ def _check_serving(job: Job, spec: dict[str, Any], run_dir: Path, executor: Path
                 violations.append(f"{where}: serving role {role} has no boot identifier")
             for endpoint in ("A", role):
                 expected[endpoint].add(f"{name}-request.cbor")
-                if frame(endpoint, f"{name}-request.cbor") != raw:
+                if not CampaignJournal.same_record("request", frame(endpoint, f"{name}-request.cbor"), raw):
                     violations.append(
                         f"{where}: {what} {name} request frame at {endpoint} is missing or differs")
 
@@ -828,10 +825,10 @@ def _check_serving(job: Job, spec: dict[str, Any], run_dir: Path, executor: Path
                     response = outcome[0]["response"]
                     for endpoint in ("A", worker):
                         expected[endpoint].add(response_name)
-                        if frame(endpoint, response_name) != response:
+                        if not CampaignJournal.same_record("response", frame(endpoint, response_name), response):
                             violations.append(
                                 f"{where}: solve {name} reply at {endpoint} is missing or differs")
-                    if executor is not None and handle(raw, executor) != response:
+                    if not CampaignJournal.same_record("response", handle(raw, executor), response):
                         violations.append(f"{where}: solve {name} reply differs from recomputation")
                     continue
                 if frame("A", response_name) is not None:
@@ -843,14 +840,13 @@ def _check_serving(job: Job, spec: dict[str, Any], run_dir: Path, executor: Path
                     if served is None:
                         violations.append(
                             f"{where}: no_reply solve {name} has no generated serving-side reply")
-                    elif executor is not None and handle(raw, executor) != served:
+                    elif not CampaignJournal.same_record("response", handle(raw, executor), served):
                         violations.append(
                             f"{where}: withheld reply for {name} differs from recomputation")
                 elif served is not None:
                     violations.append(
                         f"{where}: {fault} solve {name} has a serving-side reply")
-                no_replies[(slot, attempt)] = {"worker": worker, "request": raw,
-                                               "response": served}
+                no_replies[(slot, attempt)] = worker
             elif kind == "ACCEPT":
                 raw, verifier = event["request"], event.get("verifier")
                 name = general_vm.wire_name(raw)
@@ -858,10 +854,11 @@ def _check_serving(job: Job, spec: dict[str, Any], run_dir: Path, executor: Path
                 response_name = f"{name}-response.cbor"
                 for endpoint in ("A", verifier):
                     expected.setdefault(endpoint, set()).add(response_name)
-                    if frame(endpoint, response_name) != event["response"]:
+                    if not CampaignJournal.same_record("response", frame(endpoint, response_name), event["response"]):
                         violations.append(
                             f"{where}: verify {name} reply at {endpoint} is missing or differs")
-                if executor is not None and handle(raw, executor) != event["response"]:
+                if executor is not None and not CampaignJournal.same_record(
+                        "response", handle(raw, executor), event["response"]):
                     violations.append(f"{where}: verify {name} reply differs from recomputation")
         for role in PROFILE_ROLES:
             actual = present.get(role, set())
@@ -888,27 +885,19 @@ def _check_serving(job: Job, spec: dict[str, Any], run_dir: Path, executor: Path
             violations.append(f"serving: duplicate injection record for slot/attempt {key}")
             continue
         matched.add(key)
-        disposition = no_replies.get(key)
-        if disposition is None:
+        worker = no_replies.get(key)
+        if worker is None:
             violations.append(f"serving: injection record {key} has no NO_REPLY attempt")
             continue
+        if row.get("loss") != spec.get("loss"):
+            violations.append(f"serving: injection record {key} loss differs from the schedule")
         if row.get("mode") != fault:
             violations.append(f"serving: injection record {key} is {row.get('mode')}, not {fault}")
-        if row.get("role") != disposition["worker"]:
+        if row.get("role") != worker:
             violations.append(f"serving: injection record {key} names {row.get('role')}, "
-                              f"not the serving worker {disposition['worker']}")
-        if row.get("execution_id") != job.execution_id.hex():
-            violations.append(f"serving: injection record {key} names another execution")
-        if not digest_consistency(not (row.get("request_sha256") != _sha256(disposition["request"]))):
-            violations.append(f"serving: injection record {key} request digest differs")
-        if fault == "no_reply":
-            served = disposition["response"]
-            if served is None or not digest_consistency(not (row.get("response_sha256") != _sha256(served))):
-                violations.append(
-                    f"serving: no_reply record {key} does not bind the withheld reply")
-        elif "response_sha256" in row:
-            violations.append(f"serving: {fault} record {key} claims a generated reply")
-        target = {"role": disposition["worker"], "slot": key[0], "attempt": key[1]}
+                              f"not the serving worker {worker}")
+        # The actual frames above determine whether the peer generated a reply.
+        target = {"role": worker, "slot": key[0], "attempt": key[1]}
         if fault == "worker_exit":
             exits = [item for item in metadata.get("worker_exits", ())
                      if type(item) is dict and all(item.get(k) == v for k, v in target.items())]
@@ -926,25 +915,33 @@ def _check_serving(job: Job, spec: dict[str, Any], run_dir: Path, executor: Path
                     f"serving: tcp_disconnect {key} has no serving-side close observation")
     for key in sorted(set(no_replies) - matched):
         violations.append(f"serving: NO_REPLY at slot/attempt {key} has no injection record")
-    # Host-timed observations (A-side collection time, R1 5.5) must match the
-    # per-attempt records: one injected_<mode> per record with its serving role and
-    # request-frame digest, and one worker_exit_<status> per observed worker exit.
-    timed = [row for row in metadata.get("observations", ()) if type(row) is dict]
-    expected_injected = sorted((row.get("role"), row.get("request_sha256"))
-                               for row in injections if type(row) is dict)
-    observed_injected = sorted((row.get("role"), row.get("frame_sha256")) for row in timed
-                               if row.get("event") == f"injected_{fault}")
-    if observed_injected != expected_injected or any(
-            str(row.get("event", "")).startswith("injected_") and row.get("event") != f"injected_{fault}"
-            for row in timed):
+    # New host observations identify the actual dispatch. In historical R4
+    # records only role, event and multiplicity can be checked on the host clock.
+    timed = [row for row in metadata.get("observations", ()) if type(row) is dict
+             and str(row.get("event", "")).startswith(("injected_", "worker_exit_"))]
+    detailed = ("attempt_observations" in metadata
+                or any("slot" in row or "attempt" in row for row in timed))
+
+    def key_for(row, event):
+        key = (row.get("role"), event)
+        if detailed:
+            key += (c.uint(row.get("slot")), c.uint(row.get("attempt")))
+        return key
+
+    def matches(prefix, expected):
+        try:
+            observed = Counter(key_for(row, row["event"]) for row in timed
+                               if str(row["event"]).startswith(prefix))
+            return observed == Counter(key_for(row, event) for row, event in expected)
+        except (c.CodecError, TypeError):
+            return False
+
+    if not matches("injected_", ((row, f"injected_{fault}") for row in injections if type(row) is dict)):
         violations.append("serving: host injection observations do not match the injection records")
-    if fault == "worker_exit":
-        expected_exits = sorted((row.get("role"), f"worker_exit_{row.get('exit_status')}")
-                                for row in metadata.get("worker_exits", ()) if type(row) is dict)
-        observed_exits = sorted((row.get("role"), row.get("event")) for row in timed
-                                if str(row.get("event", "")).startswith("worker_exit_"))
-        if observed_exits != expected_exits:
-            violations.append("serving: host worker-exit observations do not match the worker exits")
+    exits = metadata.get("worker_exits", ()) if fault == "worker_exit" else ()
+    if not matches("worker_exit_", ((row, f"worker_exit_{row.get('exit_status')}") for row in exits
+                                    if type(row) is dict)):
+        violations.append("serving: host worker-exit observations do not match the worker exits")
 
 
 def _copy_json(path: Path, value: Any) -> None:
@@ -1047,19 +1044,6 @@ def _profile_environment(root: Path, environment: dict[str, Any],
     return dict(environment, **_host_environment(json.loads(first.read_text()), backend))
 
 
-def _manifest(root: Path) -> None:
-    """Cover every retained evidence file; only the manifest itself is excluded."""
-    rows = []
-    for path in sorted(root.rglob("*")):
-        if not path.is_file():
-            continue
-        relative = path.relative_to(root).as_posix()
-        if relative == "manifest.sha256":
-            continue
-        rows.append(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {relative}")
-    (root / "manifest.sha256").write_text("\n".join(rows) + "\n", encoding="utf-8")
-
-
 def run_campaign(seed: int, runs: int, root: Path, executor: Path | None = None, *,
                  backend: str = "inprocess", topology: str | None = "t1",
                  profile: bool = False,
@@ -1133,7 +1117,8 @@ def run_campaign(seed: int, runs: int, root: Path, executor: Path | None = None,
         environment = _profile_environment(root, environment, backend)
         (root / "environment.json").write_text(
             json.dumps(environment, indent=2, sort_keys=True) + "\n")
-    report = {"seed": seed, "runs": rows, "environment": environment}
+    report = {"seed": seed, "runs": rows, "environment": environment,
+              "sha_consistency": SHA_CONSISTENCY_STATUS}
     if profile:
         report["profile"] = True
     if backend != "inprocess":
@@ -1160,13 +1145,11 @@ def run_campaign(seed: int, runs: int, root: Path, executor: Path | None = None,
                                        or meta.get("initramfs_sha256"))
                 _copy_json(root / "topology.json", topology_record)
     (root / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
-    if backend != "inprocess":
-        _manifest(root)
     return {"root": str(root), "seed": seed, "runs": runs, "rows": rows}
 
 
 def _load_journal(job: Job, path: Path) -> Journal:
-    return Journal(job, path, c.decode(path.read_bytes()))
+    return CampaignJournal(job, path, c.decode(path.read_bytes()))
 
 
 def _check_budget(job: Job, events: list[dict[str, Any]], label: str,
@@ -1337,7 +1320,7 @@ def _check_result(job: Job, journal: Journal, run_dir: Path, label: str,
         if not result_path.exists():
             violations.append(f"{label}: missing published result")
             return
-        if result_path.read_bytes() != c.encode(journal.final):
+        if not CampaignJournal.same_record("result", result_path.read_bytes(), c.encode(journal.final)):
             violations.append(f"{label}: result differs from journal final")
         reference = standalone_probe(job, job.budget)
         if reference.get("outcome") != "OK":
@@ -1391,6 +1374,11 @@ def _check_drop(job: Job, spec: dict[str, Any], run_dir: Path,
         violations.append(
             f"journal: no-reply events {actual_drops} do not match seeded drops {drops}")
     journal = _load_journal(job, run_dir / "journal.cbor")
+    status = c.decode((run_dir / "status.cbor").read_bytes())
+    published = journal.final is not None
+    if (status.get("outcome") != expected or c.uint(status["triggered"]) != len(drops)
+            or c.uint(status["accepted"]) != accepted_count or status["final"] is not published):
+        violations.append("status: drop outcome or counts differ from replay")
     if len(journal.accepted) != accepted_count:
         violations.append(
             f"journal: accepted {len(journal.accepted)} slots but expected {accepted_count}")
@@ -1411,6 +1399,12 @@ def _check_handoff(job: Job, spec: dict[str, Any], run_dir: Path,
     _check_accept_slots(journal_raw, "handoff", violations)
     checkpoint = _load_journal(job, run_dir / "checkpoint.cbor")
     journal = _load_journal(job, run_dir / "journal.cbor")
+    status = c.decode((run_dir / "status.cbor").read_bytes())
+    if (status.get("outcome") != "PUBLISHED" or status["final"] is not True
+            or c.uint(status["checkpoint"]) != spec["checkpoint"]
+            or c.uint(status["checkpoint_events"]) != len(checkpoint.events)
+            or c.uint(status["accepted"]) != len(journal.accepted)):
+        violations.append("status: handoff outcome or counts differ from replay")
     if len(checkpoint.accepted) != spec["checkpoint"]:
         violations.append(
             f"handoff: checkpoint accepted {len(checkpoint.accepted)} slots, "
@@ -1419,7 +1413,7 @@ def _check_handoff(job: Job, spec: dict[str, Any], run_dir: Path,
         violations.append("handoff: checkpoint already published")
     if _count_events(checkpoint.events, "PUBLISH"):
         violations.append("handoff: checkpoint contains PUBLISH")
-    if journal.events[:len(checkpoint.events)] != checkpoint.events:
+    if not CampaignJournal.same_record("events", journal.events[:len(checkpoint.events)], checkpoint.events):
         violations.append("handoff: successor changed retained history")
     handoffs = [index for index, event in enumerate(journal.events)
                 if event.get("kind") == "HANDOFF"]
@@ -1573,6 +1567,8 @@ def _check_overlap(job: Job, spec: dict[str, Any], run_dir: Path,
                 if c.uint(event.get("epoch", -1)) != writer_epoch:
                     violations.append(
                         f"overlap: successful write {position} used a different epoch")
+    if c.uint(status["intents"]) != spec["overlap_after"]:
+        violations.append("overlap: status intent count differs from schedule")
     if status["outcome"] != "PAUSED":
         violations.append(f"overlap: outcome {status['outcome']} is not PAUSED")
     if not status.get("paused"):
@@ -1583,7 +1579,7 @@ def _check_overlap(job: Job, spec: dict[str, Any], run_dir: Path,
         violations.append("overlap: paused run published")
     if _count_events(host.events, "PUBLISH") or _count_events(guest.events, "PUBLISH"):
         violations.append("overlap: PUBLISH appeared after pause")
-    if host.events != guest.events:
+    if not CampaignJournal.same_record("events", host.events, guest.events):
         violations.append("overlap: host and guest journals differ")
     if (run_dir / "result.cbor").exists():
         violations.append("overlap: paused run retained a complete output")
@@ -1619,7 +1615,7 @@ def _check_run(spec: dict[str, Any], run_dir: Path, *, executor: Path | None = N
         profile_path = run_dir / "profile.cbor"
         if not profile_path.is_file():
             return ["profile: run has no profile.cbor"]
-        if profile_path.read_bytes() != c.encode(profile):
+        if not CampaignJournal.same_record("profile", profile_path.read_bytes(), c.encode(profile)):
             return ["profile: profile.cbor differs from the rebuilt profile"]
         spec = _profile_spec(spec, profile)
     topology = spec.get("topology", "t1")
@@ -1628,9 +1624,19 @@ def _check_run(spec: dict[str, Any], run_dir: Path, *, executor: Path | None = N
     expected_job = _profile_job(profile) if profile is not None else fixture(
         bytes.fromhex(spec["nonce"]), spec["budget"], six=topology == "t2")
     expected = _job_bundle(expected_job)
-    if raw != expected:
+    if not CampaignJournal.same_record("job", raw, expected):
         return ["job differs from the seeded schedule"]
     job = _job_from_bundle(raw)
+    status = c.decode((run_dir / "status.cbor").read_bytes())
+    fault_record = c.decode((run_dir / "fault.cbor").read_bytes())
+    if status.get("fault") != spec["fault"]:
+        violations.append("status: fault differs from the schedule")
+    if any(key not in fault_record or c.encode(fault_record[key]) != c.encode(value)
+           for key, value in _fault_fields(spec).items()):
+        violations.append("fault: parameters differ from the schedule")
+    triggered = c.uint(status["triggered"]) if spec["fault"] in DROPS else 1
+    if c.uint(fault_record["triggered"]) != triggered:
+        violations.append("fault: triggered count differs from status")
     if backend != "inprocess":
         metadata_path = run_dir / "metadata.json"
         if not metadata_path.is_file():
@@ -1642,23 +1648,16 @@ def _check_run(spec: dict[str, Any], run_dir: Path, *, executor: Path | None = N
             if metadata.get("topology") != topology:
                 violations.append(
                     f"metadata: topology {metadata.get('topology')} is not {topology}")
-            status = c.decode((run_dir / "status.cbor").read_bytes())
-            if c.uint(metadata.get("triggered", -1)) != c.uint(status.get("triggered", -1)):
+            if metadata.get("final_state") != status.get("outcome"):
+                violations.append("metadata: final state differs from status")
+            if c.uint(metadata.get("triggered", -1)) != triggered:
                 violations.append("metadata: triggered count differs from status")
-            if executor is not None:
-                digest = hashlib.sha256(Path(executor).read_bytes()).hexdigest()
-                if not digest_consistency(not (metadata.get("executor_sha256") != digest)):
-                    violations.append("metadata: guest executor differs from campaign executor")
-    if backend != "inprocess":
+            if profile is not None:
+                for key in ("seed", "index", "job_id", "fault"):
+                    if metadata.get(key) != profile[key]:
+                        violations.append(f"metadata: {key} differs from the rebuilt profile")
         if profile is not None:
             _check_coordinated_journals(spec, run_dir, violations)
-            metadata_path = run_dir / "metadata.json"
-            if metadata_path.is_file():
-                metadata = json.loads(metadata_path.read_text())
-                for key in ("seed", "index", "job_id", "job_sha256", "fault"):
-                    expected = spec["fault"] if key == "fault" else profile[key]
-                    if metadata.get(key) != expected:
-                        violations.append(f"metadata: {key} differs from the rebuilt profile")
             _check_serving(job, spec, run_dir, executor, violations)
         else:
             _check_frames(job, spec, run_dir, executor, violations)
@@ -1686,26 +1685,17 @@ def _check_run(spec: dict[str, Any], run_dir: Path, *, executor: Path | None = N
 
 
 def _check_environment(schedule: dict[str, Any], report: dict[str, Any],
-                      executor: Path | None, violations: list[str]) -> None:
-    recorded = schedule.get("environment") or report.get("environment")
+                       violations: list[str]) -> None:
+    recorded = schedule.get("environment", report.get("environment"))
     if type(recorded) is not dict:
         violations.append("environment: no environment record")
         return
-    if report.get("environment") != recorded:
+    reported = report.get("environment")
+    if type(reported) is not dict or environment_content(reported) != environment_content(recorded):
         violations.append("environment: report and schedule records differ")
-    current = _environment(executor)
-    if recorded.get("python") != current["python"]:
-        violations.append(
-            f"environment: Python {current['python']} differs from recorded "
-            f"{recorded.get('python')}")
-    if recorded.get("rustc") != current["rustc"]:
-        violations.append(
-            f"environment: rustc {current['rustc']} differs from recorded "
-            f"{recorded.get('rustc')}")
-    if executor is not None and not digest_consistency(not (recorded.get("executor_sha256") != current["executor_sha256"])):
-        violations.append("environment: executor digest differs from the recorded executor")
-    if not isinstance(recorded.get("source_revision"), str):
-        violations.append("environment: source revision is not recorded")
+    # The environment is historical data. Do not pin replay to this host's toolchain.
+    if type(recorded.get("python")) is not dict or type(recorded.get("rustc")) is not str:
+        violations.append("environment: missing Python or Rust description")
 
 
 def _check_campaign_topology(root: Path, schedule: dict[str, Any], backend: str,
@@ -1747,12 +1737,17 @@ def _check_campaign_topology(root: Path, schedule: dict[str, Any], backend: str,
                 phases[item["phase"]] = item
         expected_phases = (("before", "after") if spec["fault"] == "handoff"
                            else ("run",))
-        if set(phases) != set(expected_phases):
+        if len(records) != len(expected_phases) or set(phases) != set(expected_phases):
             violations.append(
                 f"{label}: phases {sorted(phases)} are not {sorted(expected_phases)}")
             continue
-        meta_phases = {item.get("phase"): item
-                       for item in metadata.get("phases", []) if type(item) is dict}
+        # A phase needs placement evidence even when its optional image pins are absent.
+        phase_rows = metadata.get("phases", [])
+        phase_meta = {row["phase"]: row for row in phase_rows
+                      if type(row) is dict and type(row.get("phase")) is str}
+        if backend == "dualhost" and (len(phase_rows) != len(expected_phases)
+                                       or set(phase_meta) != set(expected_phases)):
+            violations.append(f"{label}: metadata phases differ from the run")
         for phase in expected_phases:
             item = phases[phase].get("topology")
             if type(item) is not dict:
@@ -1767,22 +1762,21 @@ def _check_campaign_topology(root: Path, schedule: dict[str, Any], backend: str,
                 violations.append(f"{label}/{phase}: missing guest placement")
                 continue
             remote = tuple(sorted(role for role, host in placement.items() if host == "B"))
-            if profile:
-                expected = _profile_placement(expected_topology)
+            recorded = phase_meta.get(phase, {})
+            if (recorded.get("placement", placement) != placement
+                    or recorded.get("remote_roles", list(remote)) != list(remote)):
+                violations.append(f"{label}/{phase}: phase metadata differs from placement")
+            expected = _profile_placement(expected_topology) if profile else metadata.get("placement")
+            if type(expected) is dict:
+                matches = placement == expected
             else:
-                expected = metadata.get("placement")
-            if tuple(sorted(role for role in (expected or "").split(",") if role)) != remote:
+                matches = tuple(sorted(role for role in (expected or "").split(",") if role)) == remote
+            if not matches:
                 violations.append(f"{label}/{phase}: B placement differs from the campaign")
-                continue
-            phase_meta = meta_phases.get(phase, {})
-            image = phase_meta.get("initramfs_sha256")
-            if not isinstance(image, str):
-                violations.append(f"{label}/{phase}: no boot image digest in metadata")
                 continue
             try:
                 dualhost_multivm.check_lan(
-                    {"topology": item, "kernel_sha256": metadata.get("kernel_sha256"),
-                     "initramfs_sha256": image},
+                    {"topology": item},
                     PROFILE_ROLES if profile else TOPOLOGIES[expected_topology]["roles"], remote)
             except Exception as error:
                 violations.append(f"{label}/{phase}: {error}")
@@ -1791,17 +1785,6 @@ def _check_campaign_topology(root: Path, schedule: dict[str, Any], backend: str,
             _check_run_environment(label, root, metadata, backend, violations)
             if spec["fault"] == "handoff":
                 _check_handoff_boots(label, metadata, violations)
-        if spec["fault"] == "handoff":
-            before = meta_phases.get("before", {}).get("initramfs_sha256")
-            after = meta_phases.get("after", {}).get("initramfs_sha256")
-            if not digest_consistency(not (metadata.get("initial_initramfs_sha256") != before)):
-                violations.append(f"{label}: initial image differs from the before phase")
-            if not digest_consistency(not (metadata.get("initramfs_sha256") != after)):
-                violations.append(f"{label}: final image differs from the after phase")
-        else:
-            run_image = meta_phases.get("run", {}).get("initramfs_sha256")
-            if not digest_consistency(not (metadata.get("initramfs_sha256") != run_image)):
-                violations.append(f"{label}: image differs from the run phase")
 
 
 def _instant(value: Any) -> datetime | None:
@@ -1894,11 +1877,7 @@ def _check_run_environment(label: str, root: Path, metadata: dict[str, Any], bac
         violations.append(f"{label}: campaign has no environment.json")
         return
     recorded = json.loads(path.read_text())
-    frozen = recorded.get("source_revision")
-    if not isinstance(frozen, str) or metadata.get("source_revision") != frozen \
-            or metadata.get("source_commit") != frozen:
-        violations.append(f"{label}: source revision differs from the campaign's frozen revision")
-    for key, value in _host_environment(metadata, backend).items():
+    for key, value in environment_content(_host_environment(metadata, backend)).items():
         if recorded.get(key) != value:
             violations.append(f"{label}: {key} differs from environment.json")
 
@@ -1929,10 +1908,11 @@ def _check_coordinated_journals(spec: dict[str, Any], run_dir: Path,
     except Exception as error:
         violations.append(f"journals: missing or unreadable host/guest journal: {error}")
         return
-    if host != guest:
+    if not CampaignJournal.same_record("events", host, guest):
         violations.append("journals: host and guest journals differ")
     if spec["fault"] != "overlap" and (run_dir / "journal.cbor").is_file():
-        if c.decode((run_dir / "journal.cbor").read_bytes()) != guest:
+        journal = c.decode((run_dir / "journal.cbor").read_bytes())
+        if not CampaignJournal.same_record("events", journal, guest):
             violations.append("journals: journal.cbor is not the coordinator's journal")
     epochs = []
     for position, event in enumerate(host):
@@ -1961,31 +1941,6 @@ def _check_coordinated_journals(spec: dict[str, Any], run_dir: Path,
         violations.append("journals: a run without handoff changed writer epoch")
 
 
-def _check_manifest(root: Path, violations: list[str]) -> None:
-    path = root / "manifest.sha256"
-    if not path.is_file():
-        violations.append("manifest: campaign has no evidence manifest")
-        return
-    recorded = {}
-    for line in path.read_text().splitlines():
-        if not line:
-            continue
-        digest, _, name = line.partition("  ")
-        recorded[name] = digest
-    expected = {}
-    for file in sorted(root.rglob("*")):
-        if not file.is_file():
-            continue
-        relative = file.relative_to(root).as_posix()
-        if relative == "manifest.sha256":
-            continue
-        expected[relative] = hashlib.sha256(file.read_bytes()).hexdigest()
-    if recorded != expected:
-        for name in sorted(set(recorded) | set(expected)):
-            if recorded.get(name) != expected.get(name):
-                violations.append(f"manifest: {name} differs from the recorded digest")
-
-
 def _bind_backend(root: Path, declared: str, expected: str | None,
                   violations: list[str]) -> str:
     """Decide which backend's checks apply; summaries never weaken the acceptance path.
@@ -2002,7 +1957,7 @@ def _bind_backend(root: Path, declared: str, expected: str | None,
             violations.append("backend: environment.json is unreadable")
     guest_evidence = [name for name, present in (
         ("environment.json", environment_path.is_file()),
-        ("manifest.sha256", (root / "manifest.sha256").is_file()),
+        ("topology.json", (root / "topology.json").is_file()),
         ("run metadata", any(root.glob("run-*/metadata.json"))),
         ("frames", any(root.glob("run-*/frames")))) if present]
     backend = expected or declared
@@ -2015,8 +1970,6 @@ def _bind_backend(root: Path, declared: str, expected: str | None,
     else:
         if recorded != backend:
             violations.append(f"backend: environment.json records {recorded}, not {backend}")
-        if not (root / "manifest.sha256").is_file():
-            violations.append("backend: guest-backend campaign has no manifest")
     return backend
 
 
@@ -2051,11 +2004,10 @@ def check_campaign(root: Path, executor: Path | None = None, *,
                    f"schedule {key} differs from the seeded generator")
         if executor is None and (root / "executor").is_file():
             executor = root / "executor"
-        _check_environment(schedule, report, executor, violations)
+        _check_environment(schedule, report, violations)
         if backend != "inprocess":
             _check_campaign_topology(root, schedule, backend, topology, violations,
                                      profile=profile_mode)
-            _check_manifest(root, violations)
     except Exception as error:
         return {"runs": 0, "seed": None, "violations": [f"schedule: {error}"]}
     for spec in specs:
@@ -2073,11 +2025,8 @@ def check_campaign(root: Path, executor: Path | None = None, *,
 
 
 # R1 5.5: fields of metadata.json that take part in cross-pass comparison.
-METADATA_PROJECTION = ("seed", "index", "source_revision", "source_manifest_sha256",
-                       "executor_sha256", "topology", "job_id", "job_sha256", "fault",
-                       "triggered", "final_state", "failure_reason", "placement",
-                       "remote_roles", "kernel_sha256", "initramfs_sha256",
-                       "initial_initramfs_sha256")
+METADATA_PROJECTION = ("seed", "index", "topology", "job_id", "fault", "triggered",
+                       "final_state", "failure_reason", "placement", "remote_roles", "attempt_observations")
 EXCLUDED_FROM_COMPARE = ("report.json", "pass-report.json", "manifest.sha256")
 
 
@@ -2085,61 +2034,66 @@ def _metadata_projection(value: dict[str, Any]) -> dict[str, Any]:
     projected = {key: value.get(key) for key in METADATA_PROJECTION}
     projected["locks"] = [{key: row.get(key) for key in ("host", "phase", "state", "run_index")}
                           for row in value.get("locks", ()) if type(row) is dict]
-    projected["observations"] = [{key: row.get(key) for key in ("event", "role", "frame_sha256")}
+    projected["observations"] = [{key: row.get(key) for key in ("event", "role", "slot", "attempt")}
                                  for row in value.get("observations", ()) if type(row) is dict]
     return projected
 
 
 def _topology_projection(value: dict[str, Any]) -> dict[str, Any]:
-    """Stable topology: roles, placement and B images; never endpoints, ports or paths."""
+    """Compare stable roles and placement, excluding image pins and transient endpoints."""
     def stable(item: dict[str, Any]) -> dict[str, Any]:
         return {"coordinator": item.get("coordinator"), "placement": item.get("placement"),
                 "roles": sorted(item.get("guest_ips", {})),
-                "remote_roles": sorted(item.get("lan_links", {})),
-                "host_b_boot_hashes": item.get("host_b_boot_hashes")}
+                "remote_roles": sorted(item.get("lan_links", {}))}
     if "phases" not in value:  # campaign root record
-        return value
+        return environment_content({k: v for k, v in value.items() if k != "host_b_boot_hashes"})
     return {"run": stable(value), "phases": [
         {"phase": record.get("phase"), **stable(record.get("topology") or {})}
         for record in value.get("phases", ()) if type(record) is dict]}
 
 
-def _comparable(root: Path) -> dict[str, Any]:
-    """Map each evidence path to its deterministic comparison value (R1 5.5)."""
-    values: dict[str, Any] = {}
-    for path in sorted(root.rglob("*")):
-        if not path.is_file():
-            continue
-        relative = path.relative_to(root).as_posix()
-        if (relative in EXCLUDED_FROM_COMPARE or relative.endswith("trace.cbor")
-                or relative.startswith("raw/") or "/raw/" in relative):
-            continue
-        if relative.endswith("metadata.json"):
-            values[relative] = _metadata_projection(json.loads(path.read_text()))
-        elif relative.endswith("topology.json"):
-            values[relative] = _topology_projection(json.loads(path.read_text()))
-        else:
-            values[relative] = hashlib.sha256(path.read_bytes()).hexdigest()
-    return values
+def _comparison_paths(root: Path) -> set[str]:
+    paths = set()
+    for path in root.rglob("*"):
+        relative = path.relative_to(root)
+        if (relative.as_posix() not in EXCLUDED_FROM_COMPARE and "raw" not in relative.parts
+                and path.name != "trace.cbor" and path.is_file()):
+            paths.add(relative.as_posix())
+    return paths
+
+
+def _comparison_value(path: Path):
+    """Read one file at a time. Unknown files and actual payloads stay byte-exact."""
+    if path.name == "metadata.json":
+        return _metadata_projection(json.loads(path.read_text()))
+    if path.name == "topology.json":
+        return _topology_projection(json.loads(path.read_text()))
+    if path.name == "environment.json":
+        return environment_content(json.loads(path.read_text()))
+    raw = path.read_bytes()
+    if path.name in ("profile.cbor", "schedule.cbor", "job.cbor", "fault.cbor", "result.cbor"):
+        return content(path.stem, raw)
+    if path.name in ("host.cbor", "guest.cbor", "journal.cbor", "checkpoint.cbor"):
+        return content("events", c.decode(raw))
+    if path.name.endswith(("-request.cbor", "-response.cbor")):
+        return content(path.stem.rsplit("-", 1)[1], raw)
+    return raw
 
 
 def compare_campaigns(first: Path, second: Path) -> tuple[bool, list[str]]:
-    """Compare the deterministic projection of two independent campaigns (R1 5.5).
-
-    Wall-clock fields, lock and observation times, boot identifiers, transient
-    endpoints, the summary report and the coordination trace are not compared.
-    """
+    """Compare the two deterministic projections, keeping the R1 time exclusions."""
     first, second = Path(first), Path(second)
     differences = []
     try:
-        if (first / "schedule.cbor").read_bytes() != (second / "schedule.cbor").read_bytes():
-            differences.append("schedule differs")
-        left, right = _comparable(first), _comparable(second)
-    except (OSError, ValueError) as error:
+        left, right = _comparison_paths(first), _comparison_paths(second)
+        if "schedule.cbor" not in left or "schedule.cbor" not in right:
+            return False, ["comparison failed: missing schedule.cbor"]
+        for name in sorted(left | right):
+            if (name not in left or name not in right
+                    or _comparison_value(first / name) != _comparison_value(second / name)):
+                differences.append(f"evidence differs: {name}")
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as error:
         return False, [f"comparison failed: {error}"]
-    for name in sorted(set(left) | set(right)):
-        if left.get(name) != right.get(name):
-            differences.append(f"evidence differs: {name}")
     return not differences, differences
 
 

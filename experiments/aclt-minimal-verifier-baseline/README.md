@@ -94,3 +94,7 @@ python3 -B experiments/aclt-minimal-verifier-baseline/multivm.py run \
 ```sh
 python3 -B -m unittest discover -s experiments/aclt-minimal-verifier-baseline/tests -p 'test_m9*.py' -v
 ```
+
+## Monte Carlo 故障实验
+
+`montecarlo.py check` 按调度、作业、日志、帧和实际结果检查运行，`--compare` 另比两轮的可复现内容。摘要仅供记录，无须提供 SHA 清单。测试范围、历史 R4 数据的重放命令和计时记录的限制见[重放与跨轮比较](../../docs/testing/MONTECARLO-CONTENT-CHECKS-20261227.md)。

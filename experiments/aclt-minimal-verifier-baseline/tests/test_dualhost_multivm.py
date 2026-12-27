@@ -75,9 +75,12 @@ class DualHostTests(unittest.TestCase):
     def test_staging_and_collection_errors_stop(self):
         remote = dual.Remote(self.settings, ("B",), self.root)
         file = self.make_config()
-        with patch.object(remote, "call", return_value="unrelated"):
-            remote.stage(file, file)  # boot image digest consistency DISABLED
+        with patch.object(dual, "sha", side_effect=AssertionError("unexpected local image hash")), \
+                patch.object(remote, "call", side_effect=["first", "second"]):
+            self.assertEqual(remote.stage(file, file), {"kernel": "first", "guest.cpio.gz": "second"})
         with patch.object(remote, "call", side_effect=DualFailure):
+            with self.assertRaises(DualFailure):
+                remote.stage(file, file)
             with self.assertRaises(DualFailure):
                 remote.collect("B", self.root / "disk", self.root / "log", float("inf"))
         self.assertFalse((self.root / "disk").exists())

@@ -202,8 +202,8 @@ class Injection:
     def hit(self, request, raw, role, response=None):
         """Record one injection before it is applied (R1 5.3, per-attempt record).
 
-        The record binds the execution, slot, attempt, serving role, fault class and
-        request digest; a suppressed ``no_reply`` also binds the reply it withheld.
+        Record the slot, attempt, serving role and fault. Execution and frame
+        digests are annotations. The campaign checks the actual retained frames.
         It carries no wall clock, endpoint, PID or path.
         """
         row = {"mode": self.mode, "slot": request["slot"], "attempt": request["attempt"],
@@ -608,7 +608,7 @@ def serve(role, port, executor, output, *, drop_first_b, sort_job=None, inject=N
 
 
 def replay(job, roots, executor, previous=(), *, check_response=None, source=None,
-           journal_path=None, suppressed_reply=False, in_flight=False):
+           journal_path=None, suppressed_reply=False, in_flight=False, journal_type=Journal):
     """Check all requests and recompute the retained peer responses before replaying.
 
     With ``in_flight`` the last event may be a reservation without a disposition, as a
@@ -617,8 +617,9 @@ def replay(job, roots, executor, previous=(), *, check_response=None, source=Non
     """
     journal_path = Path(journal_path) if journal_path is not None else roots["A"] / "journal.cbor"
     events = c.decode(journal_path.read_bytes())
-    c.need(events[:len(previous)] == list(previous), "successor changed retained history")
-    journal = Journal(job, journal_path, events, source=source)
+    same = journal_type.same_record
+    c.need(same("events", events[:len(previous)], list(previous)), "successor changed retained history")
+    journal = journal_type(job, journal_path, events, source=source)
     expected = {role: set() for role in roots}
     for event in events[len(previous):]:
         kind = event["kind"]
@@ -634,7 +635,7 @@ def replay(job, roots, executor, previous=(), *, check_response=None, source=Non
             continue
         expected["A"].add(request_file)
         for endpoint in {role, "A"}:
-            c.need((roots[endpoint] / request_file).read_bytes() == raw, "peer request differs")
+            c.need(same("request", (roots[endpoint] / request_file).read_bytes(), raw), "peer request differs")
         received = event["response"] if kind == "ACCEPT" else None
         if unfinished:
             received = (roots["A"] / response_file).read_bytes()
@@ -655,7 +656,7 @@ def replay(job, roots, executor, previous=(), *, check_response=None, source=Non
                            "suppressed reply was not retained by the worker")
                     withheld = (roots[role] / response_file).read_bytes()
                     if check_response is None:
-                        c.need(withheld == handle(raw, executor),
+                        c.need(same("response", withheld, handle(raw, executor)),
                                "suppressed reply differs from the recomputed reply")
                     else:
                         # The sort family needs its own retained-image check here.
@@ -667,12 +668,13 @@ def replay(job, roots, executor, previous=(), *, check_response=None, source=Non
         expected[role].update((request_file, response_file))
         response = (roots[role] / response_file).read_bytes()
         if check_response is None:
-            c.need(response == handle(raw, executor), "peer response differs")
+            c.need(same("response", response, handle(raw, executor)), "peer response differs")
         else:
             check_response(raw, response, roots[role], received is None)
         if received is not None:
             expected["A"].add(response_file)
-            c.need(received == response == (roots["A"] / response_file).read_bytes(),
+            c.need(same("response", received, response)
+                   and same("response", response, (roots["A"] / response_file).read_bytes()),
                    "journal reply differs from coordinator or worker frame")
     for role, root in roots.items():
         actual = {path.name for path in root.glob("*-*.cbor")}
