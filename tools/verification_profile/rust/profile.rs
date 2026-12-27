@@ -4,6 +4,17 @@
 use super::*;
 
 
+// §7.1 fixes a declaration, not the behavior of an external predicate.
+pub(super) const DIRECT_SIGNATURE: &[u8] = b"(InputRefs,Output,Certificate?)->{ACCEPT,REJECT,UNDECIDED}";
+
+pub(super) fn check_direct_signature(profile: &V) -> R<()> {
+    if integer(get(profile, "schema_version")?)? == 2 && txt(get(profile, "verification_method")?)? == "DIRECT_VERIFIED" {
+        let field = get(get(profile, "method_parameters")?, "predicate_signature");
+        need(matches!(field, Ok(V::X(raw)) if raw == DIRECT_SIGNATURE), "SV-04: Direct predicate_signature declaration")?;
+    }
+    Ok(())
+}
+
 const CONTENT: &[&str] = &[
     "schema_version", "encoding_profile_id", "supersedes", "task_type",
     "contract_tuple_constraints", "admission_predicate", "verified_claim_spec",
@@ -17,7 +28,7 @@ const OPTIONAL: &[&str] = &[
 const IDENTITY_ADVISORY: &[&str] = &[
     "profile_id", "profile_version", "profile_digest", "cost_parameters", "documentation",
 ];
-const METHODS: &[&str] = &["DIRECT_VERIFIED", "PROOF_VERIFIED", "REEXEC_BOUNDED", "REEXEC_AUDIT_ONLY"];
+pub(super) const METHODS: &[&str] = &["DIRECT_VERIFIED", "PROOF_VERIFIED", "REEXEC_BOUNDED", "REEXEC_AUDIT_ONLY"];
 const CONDITIONS: &[&str] = &[
     "VERIFICATION_INVALIDATING", "ACCEPT", "REJECT_COMPLETE", "REJECT_SOUND_ONLY",
     "EXECUTION_FAILED", "BUDGET_EXHAUSTED", "DEADLINE_REACHED", "EVIDENCE_EXHAUSTED",

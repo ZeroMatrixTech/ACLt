@@ -13,7 +13,8 @@ from tools.verification_profile import codec as c, profile as p, registration as
 
 RUST = Path(__file__).parent/'rust'
 TABLE = json.loads((RUST/'object_types.json').read_text())
-OBJECTS = TABLE['objects']
+B1_OBJECTS = TABLE['objects']
+OBJECTS = B1_OBJECTS | TABLE['additional_views']
 PAIR_ARRAYS = TABLE['pair_arrays']
 TYPES = {}
 for _source in [*(json.loads((RUST/(_name+'_types.json')).read_text()) for _name in
@@ -42,6 +43,13 @@ def check_pairs(owner, field, rows):
                        'SV-42: pair-array order or duplicate')
 
 
+def profile_import_check(alias, value):
+    """Minimum v2 requirements, independent of the selected external definition."""
+    check = TABLE['profile_v2_import_checks'].get(alias)
+    if check == 'NONEMPTY_BYTES':
+        c.need(type(value) is bytes and len(value) > 0, 'empty or invalid Profile v2 import: ' + alias)
+
+
 def canonical(value, schema, owner=''):
     """Check declared containers and scalar ranges of the fields that are present.
 
@@ -51,6 +59,8 @@ def canonical(value, schema, owner=''):
     if isinstance(schema, str):
         if schema in TYPES:
             canonical(value, TYPES[schema], schema)
+        elif schema == 'slot-value-type':
+            c.slot_value_type(value)
         elif schema not in ('native', 'external-object'):
             c.project(value, c.SCHEMAS[VIEW_KINDS.get(schema, schema)])
     elif 'fields' in schema:
@@ -61,7 +71,9 @@ def canonical(value, schema, owner=''):
                 check_pairs(owner, key, value[key])
     elif 'enum' in schema or 'identifier' in schema:
         c.text(value)
-    elif 'import_' not in schema:
+    elif 'import_' in schema:
+        profile_import_check(schema['import_'], value)
+    else:
         c.need(type(value) is list, 'SV-42: declared array')
         for item in value:
             canonical(item, schema.get('array', schema.get('set')))
@@ -69,27 +81,78 @@ def canonical(value, schema, owner=''):
             strictly_ascending([c.encode(item) for item in value], 'SV-42: set order or duplicate')
 
 
-def check_profile(profile):
+def check_profile_containers(profile):
     """L2 container and integer checks of a Profile v2; v1 stays a read-only legacy form."""
     if profile['schema_version'] == 2:
         canonical(profile, 'ProfileL2')
 
 
+def check_profile(profile):
+    check_profile_containers(profile)
+    p.check_direct_signature(profile)
+
+
 def inspect_profile(raw):
     """Raw Profile entry: identity projection plus the L2 container checks."""
     result = p.inspect('profile-digest', raw)
-    check_profile(c.decode(raw))
+    value = c.decode(raw)
+    check_profile_containers(value)
+    # This L2 entry also accepts historical partial profiles without method fields.
+    if type(value['method_parameters']) is dict and 'predicate_signature' in value['method_parameters']:
+        p.check_direct_signature(value)
     return result
+
+
+def profile_view_schema(value, reverse):
+    """Select a closed test representation before traversing any Profile field."""
+    c.need(type(value) is dict, 'Profile map')
+    method = c.text(value.get('verification_method'))
+    c.need(method in p.PARAM_TYPES, 'unknown verification method')
+    base = TYPES['ReferencesProfile']
+    if method == 'REEXEC_AUDIT_ONLY':
+        return base
+    version = c.project(value.get('schema_version'), 'uint', reverse) if reverse else c.uint(value.get('schema_version'))
+    if version != 2:
+        raise c.UnsupportedSchemaView('unsupported Schema View version')
+    fields = dict(base['fields'], verification_method='text', method_parameters=p.PARAM_TYPES[method],
+                  verified_claim_spec='ClaimSpecR8')
+    if method == 'REEXEC_BOUNDED':
+        fields.update(safety_parameters='SafetyR5', liveness_parameters='LivenessR5',
+                      failure_mapping='BoundedFailureMapping')
+    return {'fields': fields, 'optional': base['optional']}
 
 
 def project(value, schema, reverse=False, owner=''):
     if isinstance(schema, str):
+        if schema == 'slot-value-type':
+            return c.slot_value_type(value)
+        if schema == 'template':
+            result = c.project(value, c.TEMPLATE, reverse)
+            c.template(result if reverse else value, verify=False)
+            return result
+        if schema == 'Subject':
+            c.need(type(value) is dict, 'event subject map')
+            tag = c.text(value.get('tag'))
+            c.need(tag in TABLE['subject_ids'], 'unknown subject tag')
+            fields = {'tag': 'text', 'id': TABLE['subject_ids'][tag]}
+            if tag == 'OPAQUE_IMPORTED':
+                fields['schema_ref'] = {'import_': STRUCTURED_IMPORT}
+            return project(value, {'fields': fields, 'optional': {}}, reverse)
         if schema in TYPES:
-            return project(value, TYPES[schema], reverse, schema)
+            declared = profile_view_schema(value, reverse) if schema == 'ReferencesProfile' else TYPES[schema]
+            result = project(value, declared, reverse, schema)
+            if schema == 'ReferencesProfile':
+                check_profile(result if reverse else value)
+            if schema == 'Event':
+                c.need(r.SUBJECTS.get(result['event_kind']) == result['subject_ref']['tag'],
+                       'SV-120: event kind/subject tag')
+            return result
         if schema == 'external-object':
             return project(value, EXTERNAL_OBJECT, reverse)
-        c.need(schema != 'native', 'wire form not frozen')
-        return c.project(value, c.SCHEMAS[VIEW_KINDS.get(schema, schema)], reverse)
+        if schema == 'native':
+            raise c.UnsupportedSchemaView('wire form not frozen')
+        scalar = c.resolve_type(VIEW_KINDS.get(schema, schema), c.SCHEMAS, 'unknown kind')
+        return c.project(value, scalar, reverse)
     if 'fields' in schema:
         c.fields(value, schema['fields'], schema['optional'])
         children = schema['fields'] | schema['optional']
@@ -113,8 +176,7 @@ def project(value, schema, reverse=False, owner=''):
 
 
 def object_type(kind):
-    c.need(kind in OBJECTS, 'object has no frozen Schema View')
-    return OBJECTS[kind]
+    return c.resolve_type(kind, OBJECTS, 'object has no frozen Schema View')
 
 
 def inspect(kind, raw):
@@ -129,4 +191,5 @@ def from_view(kind, view):
 
 
 def from_view_json(kind, source):
+    object_type(kind)
     return from_view(kind, c.parse_view_json(source))

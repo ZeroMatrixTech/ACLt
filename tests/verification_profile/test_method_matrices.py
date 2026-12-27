@@ -115,6 +115,9 @@ class MethodMatrixTests(unittest.TestCase):
         value['profile']['method_parameters']['predicate_signature']=b'opaque changed signature';DRIVER['seal'](value)
         output=r.inspect(c.encode(value),pin)
         self.assertFalse(output['full_schema_valid']);self.assertFalse(output['source_authentication'])
+        imports=r.references.Imports(value['schema_lock'],value['schema_documents'],pin)
+        with self.assertRaisesRegex(c.CodecError, 'SV-04'):
+            r.check_parameters(value['profile'], imports)
         value['profile']['method_parameters']['predicate_signature']={};DRIVER['seal'](value)
         with self.assertRaises(c.CodecError):r.inspect(c.encode(value),pin)
 

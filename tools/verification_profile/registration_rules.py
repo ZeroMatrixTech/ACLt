@@ -79,7 +79,8 @@ def check_rules(profile,snapshot,imports):
         r.typed(profile['supersedes'],'ProfileRef',None)
         r.check_supersedes(profile,snapshot)
     if 'degradation' in profile:check_degradation(profile['degradation'])
-    object_codec.check_profile(profile)
+    # The common R4/R5 adapter does not validate full method declarations.
+    object_codec.check_profile_containers(profile)
     return dict(verification_method=method,assumptions=len(assumptions),
                 assumption_set_digest_hex=assumption_set_digest(assumptions).hex(),
                 full_schema_valid=False,source_authentication=False)

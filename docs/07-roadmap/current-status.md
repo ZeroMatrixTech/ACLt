@@ -9,7 +9,9 @@
 > 当前工作：对象与执行实现、有限总体研究、多机实验及仓库整肃并行推进
 > 记录范围：已有行为、适用条件、实际证据与下一步工作。
 
-## 当前实施入口（2026-12-22）
+## 当前实施入口（2026-12-27）
+
+[阶段进展与 #213 审阅指南](../testing/SCHEMA-VIEW-TG8-REVIEW-20261227.md)汇总了 Profile v2 的有限往返、外部对象与授权核对、隔离库重放及入口恢复。正式接入仍需独立的当前确认依据。主线的[要素记忆化实验](../../study/element-memoization/experiments/section4/README.md)已分列采用差额和计入搜索的全账。
 
 M9 整数向量按[结果复用约定](distributed-job-contract.md#m9-整数向量的结果复用)处理求解上限。目标可以在零求解预算下接纳全部符合要求的结果，部分命中时只为新求解预留。见[自动与显式复用回归](../../experiments/aclt-minimal-verifier-baseline/tests/test_m9_auto_reuse.py)。11 月的[四槽接纳报告](../testing/M9-REUSE-BINDINGS.md)与[计量报告](../../study/element-memoization/experiments/M9-accounting/m9-reuse-accounting-20261129.md)记录当时行为，修改上限后的自动命中情况已变化。
 
@@ -176,6 +178,25 @@ v0.5 和 V1 继续用于标识语义基线与实现目标；维护者可以按�
 
 | 日期 | 基线 | 变化 | 证据/文档 | 影响的 Gate |
 |---|---|---|---|---|
+| 2026-12-26 | v0.5 | TG-8（#213）单列快照与 MAP、组件注册和用途记录，核对调用方材料。九组命令行对照均未签发授权 | [只读核对与复跑](../testing/SCHEMA-VIEW-TG8-AUTHORIZATION-20261226.md) | 不变 |
+| 2026-12-26 | v0.5 | TG-8（#213）按注册时点核对 MAP 发布权，区分密钥轮换、密钥撤销和版本撤销。只读，未签发授权 | [发布权限与复跑](../testing/SCHEMA-VIEW-TG8-MAP-PUBLICATION-20261226.md) | 不变 |
+| 2026-12-26 | v0.5 | TG-8（#213）本地后端逐项核对 MAP 事件、早期前缀和撤销清单，测试覆盖时点。未核实主网最终性 | [日志对照与复跑](../testing/SCHEMA-VIEW-TG8-MAP-LOG-20261226.md) | 不变 |
+| 2026-12-26 | v0.5 | TG-8（#213）隔离测试库核对已确认事件、撤销入账、状态重放和中断恢复。SV-100 仍为 Type B，未切换 FM 与主网 | [写入约束与复跑](../testing/SCHEMA-VIEW-TG8-MAP-PROJECTION-20261226.md) | 不变 |
+| 2026-12-26 | v0.5 | EF-7、SV-100 正式入口设计。按实际效果区分读写，分开验证时点与确认时点，核对在途义务和恢复。未切换 FM 与主网 | [16 种操作与离线对照](../02-architecture/transition-entry.md) | 不变 |
+| 2026-12-26 | v0.5 | 协议 §14.2。单一有序测试日志核对最终排除、跨写入者覆盖与终态、结算提交。SV-100 仍为 Type B | [在途记录对照](../testing/SCHEMA-VIEW-TG8-ORDERED-ENTRY-20261226.md) | 不变 |
+| 2026-12-26 | v0.5 | 协议 §14.3。入口进程中断后核对登记、排除、生效、投影与回执。单 Receipt 离线试验，未切换 FM 与主网 | [重启对账](../testing/SCHEMA-VIEW-TG8-ENTRY-RECOVERY-20261226.md) | 不变 |
+| 2026-12-26 | v0.5 | 协议 §14.4。单一测试后端重建损坏或丢失的入口库，复核未登记提案与新旧入口切换。SV-100 仍为 Type B | [重建与接管对照](../testing/SCHEMA-VIEW-TG8-ENTRY-REBUILD-20261226.md) | 不变 |
+| 2026-12-26 | v0.5 | 协议 §14.5。双位置留存对照暂存失败、内容冲突、共同回退与接管复核 | [留存与覆盖](../testing/SCHEMA-VIEW-TG8-ENTRY-RETENTION-20261226.md) | 不变 |
+| 2026-12-26 | v0.5 | 协议 §14.6。核对恢复操作的来源、用途、评估时点与独立最新确认。正式信任来源仍待接入 | [认可依据对照](../testing/SCHEMA-VIEW-TG8-ENTRY-RECOGNITION-20261226.md) | 不变 |
+| 2026-12-26 | v0.5 | TG-8（#213）外部规则可声明对象定位，独立预期与观测分列。四份样例的 76 个直接引用位置用人工材料核对，来源与授权未核实 | [对象核对与复跑](../testing/SCHEMA-VIEW-TG8-OBJECTS-20261226.md) | 不变 |
+| 2026-12-26 | v0.5 | TG-8（#213）15 种不透明引用与标识符要求非空，支持显式风险记录和同条件单项用量比较。349 个跨语言请求通过 | [19 个导入别名与检查范围](../testing/SCHEMA-VIEW-TG8-TYPES-20261226.md) | 不变 |
+| 2026-12-26 | v0.5 | TG-8（#213）外部规则按 ID 和完整版本选择，12 种显式内层类型已有对照。原样输入共 99 处导入，仅核对载体。149 个跨语言请求通过 | [解析与复跑](../testing/SCHEMA-VIEW-TG8-EXTERNAL-20261226.md) | 不变 |
+| 2026-12-26 | v0.5 | TG-8（#213）按 §5.2 核对 Proof 六个槽位及四项静态引用。176 个新增请求通过。两份输入可对照 Schema 声明和引用字节，外部身份仍未核实 | [Proof 对照](../testing/SCHEMA-VIEW-TG8-PROOF-20261226.md) | 不变 |
+| 2026-12-26 | v0.5 | TG-8（#213）按 §3.2.1 区分四种资源用途，R7 至 R9 补查合约与等价规则。新增 80 个资源对照通过。测试载体未提供计量依据，超限状态未核实 | [资源上界](../testing/SCHEMA-VIEW-TG8-BOUNDS-20261226.md) | 不变 |
+| 2026-12-26 | v0.5 | TG-8（#213）按 §7.1 核对 Direct v2 的固定接口声明，保留 R5 载体实验。13 处外部参数逐项登记，88 个对照请求通过。未确认函数行为或外部载荷语义 | [声明与导入依据](../testing/SCHEMA-VIEW-TG8-IMPORTS-20261226.md) | 不变 |
+| 2026-12-26 | v0.5 | TG-8（#213）按方法选择 Profile v2 的参数声明，四种方法的完整注册样例均可往返。新增 73 个输入分开核对编码与注册，外部参数语义仍未核实 | [方法对照及单份输入报告](../testing/SCHEMA-VIEW-TG8-METHODS-20261226.md) | 不变 |
+| 2026-12-26 | v0.5 | TG-8（#213）落实事件主体、Manifest 路径和槽位类型裁定。新增六种对象入口，1,754 个组合请求通过。完整带 claim 的 Profile 仍未支持 | [组合与边界](../testing/SCHEMA-VIEW-TG8-COMPOSITES-20261226.md) | 不变 |
+| 2026-12-26 | v0.5 | TG-8（#213）按类型解释和 JSON 数据值核对 Schema View，按字节核对规范 CBOR。Python 与 Rust 区分类型依据不足、未支持及非法输入。875 个跨语言请求通过，SV-118 仍为 partial | [适用范围与复跑](../testing/SCHEMA-VIEW-TG8-20261226.md) | 不变 |
 | 2026-12-25 | v0.5 | B1（#206）：L2 编码规则接入全部 CBOR 入口，Profile v2 的容器与整数区间统一检查；11 类已冻结对象有 Python 与 Rust 两份 Schema View 投影和逆投影；注册路径的 `TimeRange` 只接受 2 元数组，旧 map 向量保留为历史。SV-25、SV-42、SV-52 提升为 implemented，SV-118 仍为 partial；119 项 Type A 现为 65 implemented / 32 partial / 2 not implemented，另 20 项按 2026-11-19 决定停用。未冻结的线上形式已列出，没有自拟 | [B1 报告](../testing/PROFILE-ENCODING-B1-20261225.md)、#206 | 不变 |
 | 2026-12-25 | v0.5 | C2：协调进程在 RESERVE 已持久化、已求解未记账、ANSWER 已记录、ACCEPT 已提交、PUBLISH 已提交未交付 5 个边界被杀死后，重启的进程说明所停边界并停止，不派发、不改账、不交付；结果记为 `SAFE_STOP`，不是恢复成功，没有自动续跑。5 个边界有来宾级证据，其中 2 个另有物理双机证据 | [C2 报告](../testing/C2-COORDINATOR-CRASH-20261225.md)、#209 | 不变 |
 | 2026-11-30 | v0.5 | 新增白皮书小剧场 `docs/00-overview/whitepaper-theater.html`：沿用 `aclt-theater.html` 的像素引擎和导游，用 13 关演示要素记忆化白皮书的求解过程。剧场字体按两页用字重新子集化 ZCOOL KuaiLe 与 Noto Sans SC 400 档，5 个 WOFF2 合计 386,792 字节，其余三档保持原文件 | [白皮书小剧场](../00-overview/whitepaper-theater.html)、[第三方材料](../08-governance/third-party-materials.md)、`study/element-memoization/README.md` | 不变 |
