@@ -120,6 +120,13 @@ def decide(count, bits, shape, *, base_only, builder=build_dispatch, pricer=None
                       pricer=pricer)
 
 
+class BatchSearch:
+    """Optional strategy that owns the full quote and ordered candidate loop."""
+
+    def search(self, ops, leaves, depth, outer, summary, budget, scan, builder, c):
+        raise NotImplementedError
+
+
 def after_scan(shape, summary, budget, scan, c, *, base_only, builder, pricer=None):
     """Resume with the common record already scanned and charged once."""
     depth, outer, single = shape
@@ -131,6 +138,8 @@ def after_scan(shape, summary, budget, scan, c, *, base_only, builder, pricer=No
         suffix = 1 << outer
         leaves += suffix
         ops = 2 * ops + 2 + suffix - 1
+    if isinstance(pricer, BatchSearch):
+        return pricer.search(ops, leaves, depth, outer, summary, budget, scan, builder, c)
     price_of = quote if pricer is None else pricer
     price = price_of(ops, summary, c)
     c["compare"] += 1

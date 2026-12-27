@@ -87,10 +87,10 @@ def paired(jobs, inputs, rows, edit):
         yield info, net, receipts
 
 
-def short(j, bank, blocks):
+def short(j, bank, blocks, *, offset=0):
     audit = Audit(Path(_tail_source.__file__).parent)
     for k, n in enumerate((1, 58, 59, 100, 113, 114)):
-        jobs = [Job(start(j)+33_000+128*(8*k+i), n, SHAPES[j]) for i in range(8)]
+        jobs = [Job(start(j)+offset+33_000+128*(8*k+i), n, SHAPES[j]) for i in range(8)]
         for b in plain(jobs):
             ref = fresh(n, b.bits, b.shape)
             work = execute(bank, audit, b, ref, fresh(n, b.bits, b.shape))

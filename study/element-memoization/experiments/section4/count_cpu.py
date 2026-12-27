@@ -26,12 +26,12 @@ class Setup:
         pass
 
 
-def run(jobs, arm, module, setup):
+def run(jobs, arm, module, setup, *, pricer_type=Scalar):
     from action_bound import Inline
     if arm in ("recursive", "raw", "fresh"):
         return timed(plain(jobs), arm, module)
     state = Setup() if setup else Inline()
-    q = Scalar()
+    q = pricer_type()
     producer = None if arm == "scan" else Producer(reread=arm == "once")
     values = []
     for item in plain(jobs) if producer is None else jobs:
