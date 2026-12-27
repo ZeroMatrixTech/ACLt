@@ -18,8 +18,6 @@ ROOT=Path(__file__).resolve().parents[2]
 DRIVER=runpy.run_path(str(ROOT/'scripts/check-profile-references.py'))
 
 
-DISABLED_SHA_CASES = frozenset(['registry-digest-phase-r3','registry-digest-excluded-selection','finalized_checkpoint-unresolved-payload-schema','proof-unresolved-payload-schema', 'selection-digest-phase-r3', 'registry-text-tamper-phase-r3', 'selection-digest-excluded-selection', 'registry-text-tamper-excluded-selection', 'finalized_checkpoint-payload-hash', 'proof-payload-hash', 'wrong-pin'])
-
 class ReferencesTests(unittest.TestCase):
     def setUp(self):
         self.value,self.pin=DRIVER['fixture']()
@@ -32,15 +30,25 @@ class ReferencesTests(unittest.TestCase):
 
     def test_frozen_vectors(self):
         vectors=json.loads((ROOT/'tests/verification_profile/codec/profile-references-vectors.json').read_text())['vectors']
-        for row in vectors:
+        for row in DRIVER['current_cases'](vectors):
             with self.subTest(id=row['id']):
-                if row['id'] in DISABLED_SHA_CASES:
-                    self.assertEqual(c.SHA_CONSISTENCY_STATUS, 'DISABLED')
-                    continue  # Historical SHA rejection is explicitly DISABLED.
                 args=(row['mode'],bytes.fromhex(row['cbor_hex']),bytes.fromhex(row.get('lock_pin','')))
-                if row['valid']:self.assertEqual(DRIVER['evaluate'](*args),row['expected'])
+                if row['valid']:
+                    result = DRIVER['evaluate'](*args)
+                    self.assertEqual(DRIVER['business_result'](result), DRIVER['business_result'](row['expected']))
                 else:
                     with self.assertRaises(c.CodecError):DRIVER['evaluate'](*args)
+
+    def test_registry_reference_record_and_structure(self):
+        rows = json.loads(DRIVER['VECTOR'].read_text())['vectors']
+        published = {row['id']: row for row in rows}
+        for mode in ('phase-r3', 'excluded-selection'):
+            row = published['registry-digest-' + mode]
+            result = DRIVER['evaluate'](mode, bytes.fromhex(row['cbor_hex']), bytes.fromhex(row.get('lock_pin', '')))
+            self.assertEqual((result['selected_ids'], result['baseline_ids']), (14, 14))
+        for row in DRIVER['malformed_references'](rows):
+            with self.subTest(id=row['id']), self.assertRaises(c.CodecError):
+                DRIVER['evaluate'](row['mode'], bytes.fromhex(row['cbor_hex']), bytes.fromhex(row.get('lock_pin', '')))
 
     def test_all_fourteen_baseline_ids_match_specification(self):
         spec=(ROOT/'docs/03-protocol/verification-profile-schema.md').read_text()

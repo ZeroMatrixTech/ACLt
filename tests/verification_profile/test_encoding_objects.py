@@ -151,6 +151,9 @@ class EncodingObjectTests(unittest.TestCase):
         self.assertEqual(counts['profile-only/SV-81'], 3)
         self.assertEqual(counts['bytes/SV-04'], 1)
         self.assertEqual(counts['direct-runtime/SV-04'], 1)
+        self.assertEqual(counts['exclusion-ref-digest/PASS'], 4)
+        self.assertEqual(counts['exclusion-ref-id/SV-08'], 4)
+        self.assertEqual(counts['exclusion-ref-version/SV-08'], 4)
         self.assertEqual(counts['bounds-distinct/PASS'], 16)
         for case in ('contract', 'decider', 'unresolved'):
             self.assertEqual(counts['bounds-' + case + '/REJECT'], 16)
