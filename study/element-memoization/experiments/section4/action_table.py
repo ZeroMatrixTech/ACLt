@@ -166,10 +166,10 @@ class Actions:
         g.zero, g.one, g.two = values[1], values[2], values[3]
         return Route("dispatch", c, g)
 
-    def prepare(self, count, bits, shape):
+    def prepare(self, count, bits, shape, *, pricer=None):
         if not shape[2]:
             raise ValueError("the single-tree builder is required")
-        p = decide(count, bits, shape, base_only=False, builder=self)
+        p = decide(count, bits, shape, base_only=False, builder=self, pricer=pricer)
         p.costs["init"] += self.opening
         p.costs["form"] += WORD + 1
         self.opening = 0

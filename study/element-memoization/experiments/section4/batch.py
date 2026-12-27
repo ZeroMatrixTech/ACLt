@@ -28,10 +28,18 @@ def quote(ops, summary, c):
     # Same single-position entry as parent.singleton. Bill scoring and the
     # counters that supply the quote, not an imaginary execution or rewrite.
     c["describe"] += 2 * U.local_op(3) + 2 + U.local_op(3) + U.local_op(2)
-    meter = Receipt({})
-    result = _score(None, {0: Size(ops)}, n, *summary, meter, "generated",
+    result = score_literal({0: Size(ops)}, n, summary, Receipt({}), c)
+    return bill_literal(n, result, c)
+
+
+def score_literal(groups, n, summary, meter, c):
+    result = _score(None, groups, n, *summary, meter, "generated",
                     stop_on_first=True, reverse=True)
     c["score"] += result.search + meter.work + (WORD + 2) * len(meter) + 1
+    return result
+
+
+def bill_literal(n, result, c):
     c["test"] += WORD + 1 + 2 * WORD
     if result.chosen is None:
         return None
@@ -39,9 +47,13 @@ def quote(ops, summary, c):
     # Observe: empty input set, no var calls. Common node allocation cancels.
     guard = WORD + n * (WORD + 1 + WORD + 1 + WORD) + WORD + 1
     # Fixed receipt fields from Whole.prepare_root and singleton outside _score.
-    prefix = 2 * WORD + 2 + 4 + WORD + U.local_op(2) + WORD + U.local_op(4) + U.local_op(2) + 1
+    prefix = singleton_prefix()
     c["bill"] += 4 + 2 * WORD + 4
     return guard + WORD + prefix + result.search + result.chosen.adopt
+
+
+def singleton_prefix():
+    return 2 * WORD + 2 + 4 + WORD + U.local_op(2) + WORD + U.local_op(4) + U.local_op(2) + 1
 
 
 def full_fee(leaves):
@@ -86,7 +98,7 @@ def previous(bits, shape):
     return build_dispatch(floor, sub, tail, summary, costs)
 
 
-def decide(count, bits, shape, *, base_only, builder=build_dispatch):
+def decide(count, bits, shape, *, base_only, builder=build_dispatch, pricer=None):
     """Two fixed policies. No samples, seed, observed win rate or search results."""
     depth, outer, single = shape
     assert depth >= 2 and outer >= 0
@@ -99,10 +111,11 @@ def decide(count, bits, shape, *, base_only, builder=build_dispatch):
         return Route("plain-small", c, None)
     c["record"] += scan
     summary = len(bits), sum(bits)
-    return after_scan(shape, summary, budget, scan, c, base_only=base_only, builder=builder)
+    return after_scan(shape, summary, budget, scan, c, base_only=base_only, builder=builder,
+                      pricer=pricer)
 
 
-def after_scan(shape, summary, budget, scan, c, *, base_only, builder):
+def after_scan(shape, summary, budget, scan, c, *, base_only, builder, pricer=None):
     """Resume with the common record already scanned and charged once."""
     depth, outer, single = shape
     c["shape"] += 2 * WORD + 2 + 2
@@ -113,7 +126,8 @@ def after_scan(shape, summary, budget, scan, c, *, base_only, builder):
         suffix = 1 << outer
         leaves += suffix
         ops = 2 * ops + 2 + suffix - 1
-    price = quote(ops, summary, c)
+    price_of = quote if pricer is None else pricer
+    price = price_of(ops, summary, c)
     c["compare"] += 1
     if price is None:
         return Route("plain-entry", c, None)
@@ -130,7 +144,7 @@ def after_scan(shape, summary, budget, scan, c, *, base_only, builder):
     tail = (1 << outer) - 1
     for size in range(WORD + 1, ops + 1):
         c["next"] += 2 + 1
-        candidate = price if size == ops else quote(size, summary, c)
+        candidate = price if size == ops else price_of(size, summary, c)
         c["select"] += 2
         if candidate is not None and candidate < 0:
             c["publish"] += WORD + 2 * U.local_op(2)

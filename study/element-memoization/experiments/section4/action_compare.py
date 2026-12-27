@@ -42,10 +42,14 @@ def quote(b):
 
 def data(j, name, extra):
     stem = "reserve" if extra else "work"
-    lines = (HERE / f"actions-{stem}-{name}.log").read_text().splitlines()
+    return read_blocks(HERE / f"actions-{stem}-{name}.log", sources(j, extra))
+
+
+def read_blocks(path, inputs):
+    lines = path.read_text().splitlines()
     assert lines[0].split()[5:] == FIELDS
     blocks = {}
-    raw = chain.from_iterable(sources(j, extra))
+    raw = chain.from_iterable(inputs)
     expected = ((b, i) for b in raw for i in range(b.first, b.first + b.count, 128))
     for line, (b, i) in zip(lines[1:], expected, strict=True):
         first, n, depth, hits, path, *values = line.split()

@@ -12,11 +12,11 @@ from prep_compare import Audit, build, execute, fresh, outcome
 FIELDS = "plain starts after other control wide replace unit static early".split()
 
 
-def work(j, extra):
+def replay(groups):
     compiled = build()
     audit = Audit(Path(_tail_source.__file__).parent)
     print("first n depth hits path", *FIELDS)
-    for inputs in sources(j, extra):
+    for inputs in groups:
         shared = Actions("span")
         for b in inputs:
             ref = fresh(b.count, b.bits, b.shape)
@@ -33,6 +33,10 @@ def work(j, extra):
                 print(i, part.count, b.shape[0], sum(b.bits), ref.path,
                       *(c[k] for k in FIELDS), flush=True)
         shared.close()
+
+
+def work(j, extra):
+    replay(sources(j, extra))
 
 
 if __name__ == "__main__":
