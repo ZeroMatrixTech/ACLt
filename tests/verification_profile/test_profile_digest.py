@@ -21,6 +21,13 @@ def fixture():
     return c.decode(bytes.fromhex(row['cbor_hex']))
 
 
+def validator_fixture():
+    """Use the R3 Audit Profile for entries that also enforce v2 import types."""
+    path = ROOT / 'tests/verification_profile/codec/profile-references-vectors.json'
+    row = next(r for r in json.loads(path.read_text())['vectors'] if r['id'] == 'baseline-phase-r3')
+    return c.decode(bytes.fromhex(row['cbor_hex']))['envelope']['object']
+
+
 class ProfileDigestTests(unittest.TestCase):
     def test_fixed_positive_and_negative_vectors(self):
         for row in VECTORS:
@@ -110,14 +117,26 @@ class ProfileDigestTests(unittest.TestCase):
                 p.decision_fields(changed)
 
     def test_audit_accept_is_rejected_before_terminal_evaluation(self):
-        value = fixture()
+        value = validator_fixture()
         value['decision_mapping']['rules'].insert(1,'ACCEPT')
         value['profile_digest'] = p.profile_digest(value)
         issues = validate_profile_cbor(c.encode(value))
         self.assertEqual(issues[0].sv_id,'SV-17')
 
+    def test_validator_rejects_text_and_empty_retention_refs(self):
+        historical = fixture()
+        text = historical['method_parameters']['evidence_retention']
+        self.assertIsInstance(text, str)
+        for ref in (text, b''):
+            with self.subTest(ref=ref):
+                value = validator_fixture()
+                value['method_parameters']['evidence_retention'] = ref
+                issues = validate_profile_cbor(c.encode(value))
+                self.assertEqual([issue.sv_id for issue in issues], ['PROFILE_INPUT'])
+                self.assertIn('RetentionPolicyRef', issues[0].message)
+
     def test_validator_entry_checks_digest_and_audit_fields(self):
-        value = fixture()
+        value = validator_fixture()
         self.assertEqual(validate_profile_cbor(c.encode(value)),[])
         value['task_type'] = 'acl.tt.other'
         self.assertEqual(validate_profile_cbor(c.encode(value)),[])  # DISABLED SHA consistency
@@ -140,7 +159,7 @@ class ProfileDigestTests(unittest.TestCase):
     def test_raw_cli_with_compatibility_flag(self):
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/'profile.cbor'
-            path.write_bytes(c.encode(fixture()))
+            path.write_bytes(c.encode(validator_fixture()))
             command=[sys.executable,'-B','-m','tools.verification_profile.validator',str(path),'--profile-cbor']
             result=subprocess.run(command,cwd=ROOT,capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stderr)

@@ -431,12 +431,16 @@ def published():
         if not row['error']:
             rows.append((f"runtime-bindings:{row['lock_pin']}:{row['contract_pin']}", row['cbor_hex']))
     for kind, value in object_fixtures().items():
-        rows.append(('object-' + kind, c.encode(value).hex()))
+        raw = c.encode(value).hex()
+        rows.append(('object-' + kind, raw))
+        if kind == 'VerificationProfile':
+            # Historical digest examples use text for RetentionPolicyRef.
+            # Exercise L2 on the published R3 Profile with a nonempty bstr.
+            rows.append(('profile-l2', raw))
     for row in rows_of_plain():
         if row['valid'] and row['kind'] in ('template', 'claim', 'chain'):
             rows.append((row['kind'], row['cbor_hex']))
-    smallest = min((raw for mode, raw in rows if mode == 'profile-digest'), key=len)
-    return rows + [('profile-l2', smallest)]
+    return rows
 
 
 def entries(wanted=lambda value: True):
