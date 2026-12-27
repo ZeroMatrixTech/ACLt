@@ -1,0 +1,37 @@
+hops storage plan answer data_packets compute_plus_delivery
+1 0 base 30 AB:add_fh,AB:t,BA:f,BA:h,BA:z 41
+1 0 batch 30 AB:add_fh,AB:t,BA:fh,BA:z 36
+1 0 move 30 AB:t,BA:z 23
+1 0 both 30 AB:t,BA:z 23
+separate joint overcount 23 18 5
+1 1 base 30 AB:add_fh,AB:t,BA:f,BA:h,BA:z 75
+1 1 batch 30 AB:add_fh,AB:t,BA:fh,BA:z 68
+1 1 move 30 AB:t,BA:z 45
+1 1 both 30 AB:t,BA:z 45
+separate joint overcount 37 30 7
+3 0 base 30 AB:add_fh,AB:t,BA:f,BA:h,BA:z 115
+3 0 batch 30 AB:add_fh,AB:t,BA:fh,BA:z 100
+3 0 move 30 AB:t,BA:z 61
+3 0 both 30 AB:t,BA:z 61
+separate joint overcount 69 54 15
+3 1 base 30 AB:add_fh,AB:t,BA:f,BA:h,BA:z 149
+3 1 batch 30 AB:add_fh,AB:t,BA:fh,BA:z 132
+3 1 move 30 AB:t,BA:z 83
+3 1 both 30 AB:t,BA:z 83
+separate joint overcount 83 66 17
+case chosen visits answer data_packets baseline work test notice rw plan delta search full
+roundtrip35 local -1 4 - 37 1 0 0 33 2 -1 31 30
+roundtrip36 original 0 4 AB:t,BA:f 37 37 0 0 0 0 0 31 31
+roundtrip37 original 1 4 AB:t,BA:f 37 37 0 0 0 0 0 31 31
+double_count original 2 30 AB:add_fh,AB:t,BA:f,BA:h,BA:z 41 41 0 0 0 0 0 79 79
+first batch -5 30 AB:add_fh,AB:t,BA:fh,BA:z 41 36 0 0 0 0 -5 87 82
+reverse moved -18 30 AB:t,BA:z 41 23 0 0 0 0 -18 79 61
+pinned batch pinned,-5 30 AB:add_fh,AB:t,BA:fh,BA:z 41 36 0 0 0 0 -5 94 89
+route local no_route 4 - 1 1 0 0 0 0 0 18 18
+batch_wait chain cycle 14 AB:g,AB:t,BA:f,BA:h 27 27 0 0 0 0 0 64 64
+serial_wait serial cycle 7 AB:h,BA:f 14 14 0 0 0 0 0 41 41
+late_test local cycle,-36 4 - 37 1 0 0 0 0 -36 48 12
+true local -17 4 - 37 1 1 18 0 0 -17 37 20
+false original -17,false -2 AB:t,BA:f 37 37 1 18 0 0 19 37 56
+empty original - 4 AB:t,BA:f 37 37 0 0 0 0 0 0 0
+full_gain local -36 4 - 37 1 0 0 0 0 -36 31 -5
