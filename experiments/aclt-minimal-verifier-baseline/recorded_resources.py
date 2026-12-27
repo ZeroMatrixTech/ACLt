@@ -9,7 +9,7 @@ from array import array
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, replace
 
-from baseline import RULE, SUPPORT, ask, query_limits, solve
+from baseline import RULE, SUPPORT, ArtifactParseLimiter, ask, query_limits, solve
 from meter_blocks import (BlockCache, BlockWindow, BlockWriter, DecodedBlockPool, PoolBatch,
                           compact_column, first_above, storage_bytes, value_at)
 from runtime import HostFault, abi_cost
@@ -167,11 +167,13 @@ class _Record:
 
     def predict_many(self, artifact: bytes, data: bytes, targets: Iterable[dict], *,
                      rule: str = RULE, decoded_cache_bytes: int | None = None,
-                     block_pool: DecodedBlockPool | PoolBatch | None = None) -> Iterator[Prediction]:
+                     block_pool: DecodedBlockPool | PoolBatch | None = None,
+                     parse_limiter: ArtifactParseLimiter | None = None) -> Iterator[Prediction]:
         """Stream one result per target, preserving order, duplicates and per-row errors.
 
         By default keep the last block per column. Supply either an iterator's
         private byte limit (zero retains none) or an explicit shared pool.
+        An independent parse limiter covers only the initial artifact check.
         """
         cache = None
         if block_pool is not None:
@@ -185,7 +187,7 @@ class _Record:
         matches = None
         windows = None
         try:
-            for checked in query_limits(artifact, data, targets, rule=rule):
+            for checked in query_limits(artifact, data, targets, rule=rule, parse_limiter=parse_limiter):
                 if isinstance(checked, str):
                     yield Prediction(rejection=checked)
                     continue

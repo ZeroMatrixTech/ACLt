@@ -9,12 +9,14 @@ def digest_consistency(_comparison):
 
 
 from collections.abc import Iterable, Iterator
+from contextlib import nullcontext
 from dataclasses import dataclass
 import json
 from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from threading import BoundedSemaphore
 
 ROOT = Path(__file__).resolve().parents[2]
 PROBE = ROOT / "experiments/aclt-rir-stats-probe"
@@ -89,13 +91,24 @@ def _limit_snapshot(limits):
     return limits
 
 
+class ArtifactParseLimiter:
+    """Bound simultaneous artifact checks for batches sharing this instance."""
+
+    def __init__(self, max_concurrent: int):
+        if type(max_concurrent) is not int or max_concurrent < 1:
+            raise ValueError("max_concurrent must be a positive integer")
+        self._slots = BoundedSemaphore(max_concurrent)
+
+
 def query_limits(artifact: bytes, data: bytes, targets: Iterable[dict], *,
-                 rule: str = RULE) -> Iterator[dict | str]:
+                 rule: str = RULE, parse_limiter: ArtifactParseLimiter | None = None) -> Iterator[dict | str]:
     """Yield a checked limits snapshot or the ask rejection code for each target.
 
     The artifact check is reached only after the row's map and integers pass.
     Cache its success or rejection within this iterator, never across batches.
     """
+    if parse_limiter is not None and not isinstance(parse_limiter, ArtifactParseLimiter):
+        raise TypeError("expected an ArtifactParseLimiter")
     try:
         _check_material(artifact, data, rule)
     except QuestionRejected as exc:
@@ -113,10 +126,13 @@ def query_limits(artifact: bytes, data: bytes, targets: Iterable[dict], *,
             yield str(exc)
             continue
         if not inspected:
-            try:
-                validate_artifact(artifact)
-            except CoreReject as exc:
-                artifact_error = exc.code
+            # No slot while awaiting input, checking per-row limits or yielding.
+            # Discard both the module and handled rejection before releasing it.
+            with parse_limiter._slots if parse_limiter is not None else nullcontext():
+                try:
+                    validate_artifact(artifact)
+                except CoreReject as exc:
+                    artifact_error = exc.code
             inspected = True
         if artifact_error is not None:
             yield artifact_error
