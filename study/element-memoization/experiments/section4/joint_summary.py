@@ -103,7 +103,7 @@ def verify(name):
                   *(f"{m}={wins[label][m]}/{r[m]}" for m in SHOW))
 
 
-def timing(name, mode, *, read=read, new_arms=("joint", "walk")):
+def timing(name, mode, *, read=read, new_arms=("joint", "walk"), group_count=4):
     first, *lines = read(mode+"-"+name)
     cc, = [float(s.split()[-1]) for s in read("build") if s.startswith("_tail_source ")]
     once = cc + int(first.split()[-1])/1e6
@@ -111,7 +111,7 @@ def timing(name, mode, *, read=read, new_arms=("joint", "walk")):
     for line in lines:
         label, count, tasks, repeats, *parts = line.split()
         groups[label, count, tasks, int(repeats)].append(numbers(parts))
-    assert len(groups) == 4
+    assert len(groups) == group_count
     for (label, count, tasks, repeats), trials in groups.items():
         a, b, c, d = trials
         assert list(a) == list(b)[::-1] and list(c) == list(d)[::-1]

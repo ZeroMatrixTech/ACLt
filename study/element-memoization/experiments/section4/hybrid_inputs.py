@@ -24,12 +24,12 @@ def short_jobs(j):
         yield "mix_" + label.removeprefix("gate_"), jobs
 
 
-def changing(j, order):
+def changing(j, order, *, offset=OFFSET):
     # Reuse the h=0..100 records and their permutations, not the programs.
     # A 512-wide interval at each old 256 stride would overlap its neighbor.
-    first = start(j) + OFFSET + 120_000
+    first = start(j) + offset + 120_000
     return [job._replace(first=first+512*job.source.yes, count=512)
-            for job in varied(j, 256, order, offset=OFFSET)]
+            for job in varied(j, 256, order, offset=offset)]
 
 
 def change_sources(j):

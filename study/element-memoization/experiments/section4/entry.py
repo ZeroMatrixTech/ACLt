@@ -24,6 +24,7 @@ class Early(Fused):
     """Use only the original emitter's lengths. Keep Walk and the old action slot."""
 
     mode = 0
+    keep_binding = False
 
     def __init__(self):
         Walk.__init__(self)
@@ -219,17 +220,40 @@ class Early(Fused):
                                 self.summary = summary
                                 c["refresh"] += 2 * WORD
                                 return b, "dispatch", self, c
+                # Unpack once for both comparison and assignment. Keeping this
+                # in the stale arm avoids retesting slot on the cold path.
+                # Only a stale slot reaches the experimental policy switch.
+                # Preserve the archived Span/Hybrid bills. retain_compare also
+                # reports their shared-runner cost including this switch.
+                sub = (leaves >> 1) - 1
+                tail = (1 << outer) - 1
+                c["limits"] += 4
+                (possible, zero, one, two), low, high = mode(size, sub, tail, c, True)
+                if self.keep_binding:
+                    c["policy"] += WORD + 1
+                    # direct checks top and returns one in {0, 1}. These
+                    # values select Single and Both respectively. Reuse
+                    # the old live operand, never a previous quote.
+                    c["kind_check"] += WORD + 2
+                    if self.one == one:
+                        self.summary, self.possible = summary, possible
+                        self.zero, self.one, self.two = zero, one, two
+                        self.slot = depth, outer, low, high
+                        c["rewrite_actions"] += 5 * (2 * WORD)
+                        c["replace_range"] += U.local_op(4) + 2 * WORD + U.local_op(4)
+                        return b, "dispatch", self, c
                 self._drop(c, "invalidate")
-            sub = (leaves >> 1) - 1
-            tail = (1 << outer) - 1
-            c["limits"] += 4
-            values, low, high = mode(size, sub, tail, c, True)
-            Minimum.__init__(self, summary, values[0])
-            self.zero, self.one, self.two = values[1], values[2], values[3]
+            else:
+                sub = (leaves >> 1) - 1
+                tail = (1 << outer) - 1
+                c["limits"] += 4
+                (possible, zero, one, two), low, high = mode(size, sub, tail, c, True)
+            Minimum.__init__(self, summary, possible)
+            self.zero, self.one, self.two = zero, one, two
             c["deliver"] += INSTALL
             self.slot = depth, outer, low, high
             c["save"] += U.local_op(4) + WORD
-            kind = Both if self.one else Single
+            kind = Both if one else Single
         else:
             # Emit the four original minimum values directly. Preserve
             # even the actions not used by the single-tree native exit.

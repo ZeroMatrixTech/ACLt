@@ -1,0 +1,302 @@
+single streams 279 batches 9057 items 2588023 calls 32278
+live single keep_next0_512 tasks=8192 starts=996 fee=3341 cold=1 hit=15 keep=0 rebind=0 skip=0
+live single keep_next1_512 tasks=8192 starts=991 fee=3341 cold=1 hit=15 keep=0 rebind=0 skip=0
+live single keep_next2_512 tasks=8192 starts=979 fee=3341 cold=1 hit=15 keep=0 rebind=0 skip=0
+live single keep_next3_512 tasks=8192 starts=1057 fee=3341 cold=1 hit=15 keep=0 rebind=0 skip=0
+live single keep_new_shuffle256 tasks=14336 starts=2466 fee=22268 cold=1 hit=15 keep=5 rebind=35 skip=45
+live single keep_new_draws256 tasks=13312 starts=1566 fee=18562 cold=1 hit=35 keep=16 rebind=0 skip=12
+live single keep_new_shuffle512 tasks=28672 starts=5044 fee=22268 cold=1 hit=15 keep=5 rebind=35 skip=45
+alt single prior 128 batches 1536 plain 119302605 body -84161 profitable_streams/batches/net fresh=0/0/2004799 span=0/333/202903 emit=0/225/266623 hybrid=0/333/201079 retain=0/333/201079 cold_retain=0/1/946495 stored_retain=0/230/262519 wide_retain=0/265/237900 runner_span=0/333/202903 runner_hybrid=0/333/201079
+alt single new 128 batches 256 plain 19931573 body -19675 profitable_streams/batches/net fresh=0/0/328485 span=0/69/28169 emit=0/46/38789 hybrid=0/69/27865 retain=0/69/27865 cold_retain=0/0/152101 stored_retain=0/47/38105 wide_retain=0/56/33999 runner_span=0/69/28169 runner_hybrid=0/69/27865
+alt single all 128 batches 1792 plain 139234178 body -103836 profitable_streams/batches/net fresh=0/0/2333284 span=0/402/231072 emit=0/271/305412 hybrid=0/402/228944 retain=0/402/228944 cold_retain=0/1/1098596 stored_retain=0/277/300624 wide_retain=0/321/271899 runner_span=0/402/231072 runner_hybrid=0/402/228944
+alt single prior 256 batches 768 plain 119302605 body -84161 profitable_streams/batches/net fresh=0/0/960319 span=0/261/66199 emit=0/215/96127 hybrid=0/263/64375 retain=0/263/64375 cold_retain=0/8/431167 stored_retain=0/217/95095 wide_retain=0/210/101196 runner_span=0/261/66199 runner_hybrid=0/263/64375
+alt single new 256 batches 128 plain 19931573 body -19675 profitable_streams/batches/net fresh=0/0/154405 span=0/59/5385 emit=0/46/10373 hybrid=0/59/5081 retain=0/59/5081 cold_retain=0/3/66213 stored_retain=0/48/10201 wide_retain=0/44/11215 runner_span=0/59/5385 runner_hybrid=0/59/5081
+alt single all 256 batches 896 plain 139234178 body -103836 profitable_streams/batches/net fresh=0/0/1114724 span=0/320/71584 emit=0/261/106500 hybrid=0/322/69456 retain=0/322/69456 cold_retain=0/11/497380 stored_retain=0/265/105296 wide_retain=0/254/112411 runner_span=0/320/71584 runner_hybrid=0/322/69456
+alt single prior 512 batches 384 plain 119302605 body -84161 profitable_streams/batches/net fresh=0/0/438079 span=11/190/-2153 emit=9/165/10879 hybrid=11/190/-3977 retain=11/190/-3977 cold_retain=0/31/173503 stored_retain=9/169/11383 wide_retain=4/143/32844 runner_span=11/190/-2153 runner_hybrid=11/190/-3977
+alt single new 512 batches 64 plain 19931573 body -19675 profitable_streams/batches/net fresh=0/0/67365 span=4/40/-6007 emit=3/40/-3835 hybrid=4/40/-6311 retain=4/40/-6311 cold_retain=0/6/23269 stored_retain=3/39/-3751 wide_retain=2/38/-177 runner_span=4/40/-6007 runner_hybrid=4/40/-6311
+alt single all 512 batches 448 plain 139234178 body -103836 profitable_streams/batches/net fresh=0/0/505444 span=15/230/-8160 emit=12/205/7044 hybrid=15/230/-10288 retain=15/230/-10288 cold_retain=0/37/196772 stored_retain=12/208/7632 wide_retain=6/181/32667 runner_span=15/230/-8160 runner_hybrid=15/230/-10288
+alt single prior 1024 batches 192 plain 119302605 body -84161 profitable_streams/batches/net fresh=0/6/176959 span=23/126/-36329 emit=20/121/-31745 hybrid=23/127/-38153 retain=23/127/-38153 cold_retain=2/52/44671 stored_retain=19/122/-30473 wide_retain=11/93/-1332 runner_span=23/126/-36329 runner_hybrid=23/127/-38153
+alt single new 1024 batches 32 plain 19931573 body -19675 profitable_streams/batches/net fresh=0/0/23845 span=4/27/-11703 emit=4/26/-10939 hybrid=4/27/-12007 retain=4/27/-12007 cold_retain=2/15/1797 stored_retain=4/26/-10727 wide_retain=4/18/-5873 runner_span=4/27/-11703 runner_hybrid=4/27/-12007
+alt single all 1024 batches 224 plain 139234178 body -103836 profitable_streams/batches/net fresh=0/6/200804 span=27/153/-48032 emit=24/147/-42684 hybrid=27/154/-50160 retain=27/154/-50160 cold_retain=4/67/46468 stored_retain=23/148/-41200 wide_retain=15/111/-7205 runner_span=27/153/-48032 runner_hybrid=27/154/-50160
+alt single prior 2048 batches 96 plain 119302605 body -84161 profitable_streams/batches/net fresh=2/16/46399 span=23/83/-53417 emit=23/82/-53057 hybrid=23/83/-55241 retain=23/83/-55241 cold_retain=18/61/-19745 stored_retain=23/82/-51401 wide_retain=17/59/-18420 runner_span=23/83/-53417 runner_hybrid=23/83/-55241
+alt single new 2048 batches 16 plain 19931573 body -19675 profitable_streams/batches/net fresh=2/6/2085 span=4/16/-14551 emit=4/16/-14491 hybrid=4/16/-14855 retain=4/16/-14855 cold_retain=4/16/-8939 stored_retain=4/16/-14215 wide_retain=4/15/-8721 runner_span=4/16/-14551 runner_hybrid=4/16/-14855
+alt single all 2048 batches 112 plain 139234178 body -103836 profitable_streams/batches/net fresh=4/22/48484 span=27/99/-67968 emit=27/98/-67548 hybrid=27/99/-70096 retain=27/99/-70096 cold_retain=22/77/-28684 stored_retain=27/98/-65616 wide_retain=21/74/-27141 runner_span=27/99/-67968 runner_hybrid=27/99/-70096
+alt single prior 8192 batches 24 plain 119302605 body -84161 profitable_streams/batches/net fresh=23/23/-51521 span=23/23/-66233 emit=23/23/-69041 hybrid=23/23/-68057 retain=23/23/-68057 cold_retain=23/23/-68057 stored_retain=23/23/-67097 wide_retain=20/20/-31236 runner_span=23/23/-66233 runner_hybrid=23/23/-68057
+alt single new 8192 batches 4 plain 19931573 body -19675 profitable_streams/batches/net fresh=4/4/-14235 span=4/4/-16687 emit=4/4/-17155 hybrid=4/4/-16991 retain=4/4/-16991 cold_retain=4/4/-16991 stored_retain=4/4/-16831 wide_retain=4/4/-10857 runner_span=4/4/-16687 runner_hybrid=4/4/-16991
+alt single all 8192 batches 28 plain 139234178 body -103836 profitable_streams/batches/net fresh=27/27/-65756 span=27/27/-82920 emit=27/27/-86196 hybrid=27/27/-85048 retain=27/27/-85048 cold_retain=27/27/-85048 stored_retain=27/27/-83928 wide_retain=24/24/-42093 runner_span=27/27/-82920 runner_hybrid=27/27/-85048
+stream single last_bit calls=320 batches=64 skip=0 cold=1 hit=63 keep=0 rebind=0 fresh=0/78623 span=3/29697 emit=1/32352 hybrid=3/29621 retain=3/29621 cold_retain=0/59231 stored_retain=1/32181 wide_retain=1/32730 runner_span=3/29697 runner_hybrid=3/29621
+stream single shape calls=80 batches=16 skip=0 cold=1 hit=0 keep=0 rebind=15 fresh=4/10390 span=8/-3630 emit=10/-6345 hybrid=8/-4766 retain=8/-4661 cold_retain=7/-626 stored_retain=8/-4021 wide_retain=5/3424 runner_span=8/-3585 runner_hybrid=8/-4721
+stream single budget calls=23 batches=8 skip=4 cold=1 hit=3 keep=0 rebind=0 fresh=0/13208 span=0/7678 emit=0/7693 hybrid=0/7602 retain=0/7602 cold_retain=0/9974 stored_retain=0/7762 wide_retain=0/7737 runner_span=0/7678 runner_hybrid=0/7602
+stream single mix_new_tiny1 calls=0 batches=8 skip=8 cold=0 hit=0 keep=0 rebind=0 fresh=0/80 span=0/340 emit=0/340 hybrid=0/340 retain=0/340 cold_retain=0/648 stored_retain=0/340 wide_retain=0/340 runner_span=0/340 runner_hybrid=0/340
+stream single mix_new_tiny58 calls=0 batches=8 skip=8 cold=0 hit=0 keep=0 rebind=0 fresh=0/80 span=0/340 emit=0/340 hybrid=0/340 retain=0/340 cold_retain=0/648 stored_retain=0/340 wide_retain=0/340 runner_span=0/340 runner_hybrid=0/340
+stream single mix_new_tiny59 calls=8 batches=8 skip=8 cold=0 hit=0 keep=0 rebind=0 fresh=0/13688 span=0/10243 emit=0/10243 hybrid=0/10243 retain=0/10243 cold_retain=0/12224 stored_retain=0/10243 wide_retain=0/10243 runner_span=0/10243 runner_hybrid=0/10243
+stream single mix_new_tiny100 calls=8 batches=8 skip=8 cold=0 hit=0 keep=0 rebind=0 fresh=0/22159 span=0/18714 emit=0/18714 hybrid=0/18714 retain=0/18714 cold_retain=0/20695 stored_retain=0/18714 wide_retain=0/18714 runner_span=0/18714 runner_hybrid=0/18714
+stream single mix_new_tiny113 calls=8 batches=8 skip=8 cold=0 hit=0 keep=0 rebind=0 fresh=0/24117 span=0/20672 emit=0/20672 hybrid=0/20672 retain=0/20672 cold_retain=0/22653 stored_retain=0/20672 wide_retain=0/20672 runner_span=0/20672 runner_hybrid=0/20672
+stream single mix_new_tiny114 calls=40 batches=8 skip=0 cold=1 hit=7 keep=0 rebind=0 fresh=0/10805 span=1/1918 emit=0/2109 hybrid=1/1842 retain=1/1842 cold_retain=0/5293 stored_retain=1/2162 wide_retain=1/2029 runner_span=1/1918 runner_hybrid=1/1842
+stream single mix_new_forward128 calls=250 batches=101 skip=45 cold=1 hit=53 keep=1 rebind=1 fresh=32/4183 span=47/-73398 emit=47/-71722 hybrid=47/-73612 retain=47/-73722 cold_retain=42/-37085 stored_retain=47/-72082 wide_retain=47/-60789 runner_span=47/-73392 runner_hybrid=47/-73606
+stream single mix_new_reverse128 calls=250 batches=101 skip=45 cold=1 hit=53 keep=1 rebind=1 fresh=32/4183 span=46/-73392 emit=47/-71720 hybrid=47/-73606 retain=47/-73716 cold_retain=42/-37085 stored_retain=47/-72076 wide_retain=47/-60783 runner_span=46/-73386 runner_hybrid=47/-73600
+stream single mix_new_shuffle128 calls=250 batches=101 skip=45 cold=1 hit=19 keep=5 rebind=31 fresh=32/4183 span=45/-63334 emit=47/-69530 hybrid=47/-65930 retain=47/-66298 cold_retain=42/-37085 stored_retain=46/-64658 wide_retain=46/-53365 runner_span=45/-63226 runner_hybrid=47/-65822
+stream single mix_new_draws128 calls=288 batches=64 skip=5 cold=1 hit=37 keep=21 rebind=0 fresh=0/74643 span=9/16973 emit=11/13116 hybrid=10/15323 retain=12/12866 cold_retain=2/38721 stored_retain=10/15130 wide_retain=11/14248 runner_span=9/17036 runner_hybrid=9/15386
+stream single mix_new_forward256 calls=250 batches=101 skip=45 cold=1 hit=53 keep=1 rebind=1 fresh=39/-77207 span=50/-154788 emit=49/-153112 hybrid=50/-155002 retain=50/-155112 cold_retain=46/-118475 stored_retain=49/-153472 wide_retain=49/-129372 runner_span=50/-154782 runner_hybrid=50/-154996
+stream single mix_new_reverse256 calls=250 batches=101 skip=45 cold=1 hit=53 keep=1 rebind=1 fresh=39/-77207 span=49/-154782 emit=49/-153110 hybrid=49/-154996 retain=50/-155106 cold_retain=46/-118475 stored_retain=49/-153466 wide_retain=49/-129366 runner_span=49/-154776 runner_hybrid=49/-154990
+stream single mix_new_shuffle256 calls=250 batches=101 skip=45 cold=1 hit=19 keep=5 rebind=31 fresh=39/-77207 span=46/-144724 emit=49/-150920 hybrid=47/-147320 retain=48/-147688 cold_retain=46/-118475 stored_retain=48/-146048 wide_retain=46/-121948 runner_span=46/-144616 runner_hybrid=47/-147212
+stream single mix_new_draws256 calls=288 batches=64 skip=5 cold=1 hit=37 keep=21 rebind=0 fresh=3/70500 span=19/12830 emit=18/8973 hybrid=19/11180 retain=19/8723 cold_retain=8/34578 stored_retain=18/10987 wide_retain=18/11474 runner_span=19/12893 runner_hybrid=19/11243
+stream single mix_new_forward512 calls=250 batches=101 skip=45 cold=1 hit=53 keep=1 rebind=1 fresh=45/-220620 span=51/-298201 emit=50/-296525 hybrid=51/-298415 retain=51/-298525 cold_retain=46/-261888 stored_retain=50/-296885 wide_retain=49/-247021 runner_span=51/-298195 runner_hybrid=51/-298409
+stream single mix_new_reverse512 calls=250 batches=101 skip=45 cold=1 hit=53 keep=1 rebind=1 fresh=45/-220620 span=51/-298195 emit=50/-296523 hybrid=51/-298409 retain=51/-298519 cold_retain=46/-261888 stored_retain=50/-296879 wide_retain=49/-247015 runner_span=51/-298189 runner_hybrid=51/-298403
+stream single mix_new_shuffle512 calls=250 batches=101 skip=45 cold=1 hit=19 keep=5 rebind=31 fresh=45/-220620 span=48/-288137 emit=49/-294333 hybrid=48/-290733 retain=48/-291101 cold_retain=46/-261888 stored_retain=48/-289461 wide_retain=48/-239597 runner_span=48/-288029 runner_hybrid=48/-290625
+stream single keep_new_tiny1 calls=0 batches=8 skip=8 cold=0 hit=0 keep=0 rebind=0 fresh=0/80 span=0/340 emit=0/340 hybrid=0/340 retain=0/340 cold_retain=0/648 stored_retain=0/340 wide_retain=0/340 runner_span=0/340 runner_hybrid=0/340
+stream single keep_new_tiny58 calls=0 batches=8 skip=8 cold=0 hit=0 keep=0 rebind=0 fresh=0/80 span=0/340 emit=0/340 hybrid=0/340 retain=0/340 cold_retain=0/648 stored_retain=0/340 wide_retain=0/340 runner_span=0/340 runner_hybrid=0/340
+stream single keep_new_tiny59 calls=8 batches=8 skip=8 cold=0 hit=0 keep=0 rebind=0 fresh=0/15143 span=0/11698 emit=0/11698 hybrid=0/11698 retain=0/11698 cold_retain=0/13679 stored_retain=0/11698 wide_retain=0/11698 runner_span=0/11698 runner_hybrid=0/11698
+stream single keep_new_tiny100 calls=8 batches=8 skip=8 cold=0 hit=0 keep=0 rebind=0 fresh=0/21777 span=0/18332 emit=0/18332 hybrid=0/18332 retain=0/18332 cold_retain=0/20313 stored_retain=0/18332 wide_retain=0/18332 runner_span=0/18332 runner_hybrid=0/18332
+stream single keep_new_tiny113 calls=8 batches=8 skip=8 cold=0 hit=0 keep=0 rebind=0 fresh=0/22505 span=0/19060 emit=0/19060 hybrid=0/19060 retain=0/19060 cold_retain=0/21041 stored_retain=0/19060 wide_retain=0/19060 runner_span=0/19060 runner_hybrid=0/19060
+stream single keep_new_tiny114 calls=40 batches=8 skip=0 cold=1 hit=7 keep=0 rebind=0 fresh=0/11419 span=1/2532 emit=1/2723 hybrid=1/2456 retain=1/2456 cold_retain=0/5907 stored_retain=1/2776 wide_retain=1/2630 runner_span=1/2532 runner_hybrid=1/2456
+stream single keep_new_forward128 calls=250 batches=101 skip=45 cold=1 hit=53 keep=1 rebind=1 fresh=23/18183 span=46/-59398 emit=46/-57722 hybrid=46/-59612 retain=46/-59722 cold_retain=36/-23085 stored_retain=46/-58082 wide_retain=44/-46867 runner_span=46/-59392 runner_hybrid=46/-59606
+stream single keep_new_reverse128 calls=250 batches=101 skip=45 cold=1 hit=53 keep=1 rebind=1 fresh=23/18183 span=46/-59392 emit=46/-57720 hybrid=46/-59606 retain=46/-59716 cold_retain=36/-23085 stored_retain=46/-58076 wide_retain=44/-46861 runner_span=46/-59386 runner_hybrid=46/-59600
+stream single keep_new_shuffle128 calls=250 batches=101 skip=45 cold=1 hit=15 keep=5 rebind=35 fresh=23/18183 span=43/-48145 emit=45/-55238 hybrid=44/-51015 retain=44/-51355 cold_retain=36/-23085 stored_retain=44/-49715 wide_retain=41/-38500 runner_span=43/-48025 runner_hybrid=44/-50895
+stream single keep_new_draws128 calls=263 batches=64 skip=12 cold=1 hit=35 keep=16 rebind=0 fresh=0/70891 span=9/16409 emit=11/13744 hybrid=9/15133 retain=10/13261 cold_retain=2/38172 stored_retain=10/15269 wide_retain=10/14543 runner_span=9/16457 runner_hybrid=9/15181
+stream single keep_new_forward256 calls=250 batches=101 skip=45 cold=1 hit=53 keep=1 rebind=1 fresh=38/-62590 span=48/-140171 emit=47/-138495 hybrid=48/-140385 retain=48/-140495 cold_retain=45/-103858 stored_retain=47/-138855 wide_retain=46/-114673 runner_span=48/-140165 runner_hybrid=48/-140379
+stream single keep_new_reverse256 calls=250 batches=101 skip=45 cold=1 hit=53 keep=1 rebind=1 fresh=38/-62590 span=47/-140165 emit=47/-138493 hybrid=47/-140379 retain=47/-140489 cold_retain=45/-103858 stored_retain=47/-138849 wide_retain=46/-114667 runner_span=47/-140159 runner_hybrid=47/-140373
+stream single keep_new_shuffle256 calls=250 batches=101 skip=45 cold=1 hit=15 keep=5 rebind=35 fresh=38/-62590 span=46/-128918 emit=47/-136011 hybrid=46/-131788 retain=47/-132128 cold_retain=45/-103858 stored_retain=47/-130488 wide_retain=46/-106306 runner_span=46/-128798 runner_hybrid=46/-131668
+stream single keep_new_draws256 calls=263 batches=64 skip=12 cold=1 hit=35 keep=16 rebind=0 fresh=2/64953 span=18/10471 emit=21/7806 hybrid=19/9195 retain=20/7323 cold_retain=5/32234 stored_retain=18/9331 wide_retain=18/9854 runner_span=18/10519 runner_hybrid=19/9243
+stream single keep_short_runs58 calls=0 batches=11 skip=11 cold=0 hit=0 keep=0 rebind=0 fresh=0/110 span=0/465 emit=0/465 hybrid=0/465 retain=0/465 cold_retain=0/825 stored_retain=0/465 wide_retain=0/465 runner_span=0/465 runner_hybrid=0/465
+stream single keep_short_draws58 calls=0 batches=8 skip=8 cold=0 hit=0 keep=0 rebind=0 fresh=0/80 span=0/332 emit=0/332 hybrid=0/332 retain=0/332 cold_retain=0/584 stored_retain=0/332 wide_retain=0/332 runner_span=0/332 runner_hybrid=0/332
+stream single keep_short_runs59 calls=11 batches=11 skip=11 cold=0 hit=0 keep=0 rebind=0 fresh=1/8281 span=1/3451 emit=1/3451 hybrid=1/3451 retain=1/3451 cold_retain=1/5971 stored_retain=1/3451 wide_retain=1/3451 runner_span=1/3451 runner_hybrid=1/3451
+stream single keep_short_draws59 calls=8 batches=8 skip=8 cold=0 hit=0 keep=0 rebind=0 fresh=0/16043 span=0/13351 emit=0/13351 hybrid=0/13351 retain=0/13351 cold_retain=0/15115 stored_retain=0/13351 wide_retain=0/13351 runner_span=0/13351 runner_hybrid=0/13351
+stream single keep_short_runs114 calls=27 batches=11 skip=5 cold=1 hit=3 keep=1 rebind=1 fresh=4/1461 span=4/-5925 emit=5/-6349 hybrid=5/-6139 retain=5/-6249 cold_retain=4/-2996 stored_retain=5/-6073 wide_retain=5/-4973 runner_span=4/-5919 runner_hybrid=5/-6133
+stream single keep_short_draws114 calls=35 batches=8 skip=0 cold=1 hit=2 keep=5 rebind=0 fresh=0/6822 span=3/728 emit=3/-581 hybrid=3/278 retain=3/-307 cold_retain=2/2411 stored_retain=3/-27 wide_retain=3/-150 runner_span=3/743 runner_hybrid=3/293
+stream single keep_new_forward512 calls=250 batches=101 skip=45 cold=1 hit=53 keep=1 rebind=1 fresh=44/-209918 span=51/-287499 emit=51/-285823 hybrid=51/-287713 retain=51/-287823 cold_retain=48/-251186 stored_retain=51/-286183 wide_retain=51/-235884 runner_span=51/-287493 runner_hybrid=51/-287707
+stream single keep_new_reverse512 calls=250 batches=101 skip=45 cold=1 hit=53 keep=1 rebind=1 fresh=44/-209918 span=51/-287493 emit=51/-285821 hybrid=51/-287707 retain=51/-287817 cold_retain=48/-251186 stored_retain=51/-286177 wide_retain=51/-235878 runner_span=51/-287487 runner_hybrid=51/-287701
+stream single keep_new_shuffle512 calls=250 batches=101 skip=45 cold=1 hit=15 keep=5 rebind=35 fresh=44/-209918 span=51/-276246 emit=51/-283339 hybrid=51/-279116 retain=51/-279456 cold_retain=48/-251186 stored_retain=51/-277816 wide_retain=51/-227517 runner_span=50/-276126 runner_hybrid=51/-278996
+cause single 128 forward skip 45 saved_vs_hybrid 0
+cause single 128 forward cold 1 saved_vs_hybrid 0
+cause single 128 forward hit 53 saved_vs_hybrid 0
+cause single 128 forward keep 1 saved_vs_hybrid 117
+cause single 128 forward rebind 1 saved_vs_hybrid -7
+cause single 128 reverse skip 45 saved_vs_hybrid 0
+cause single 128 reverse cold 1 saved_vs_hybrid 0
+cause single 128 reverse hit 53 saved_vs_hybrid 0
+cause single 128 reverse keep 1 saved_vs_hybrid 117
+cause single 128 reverse rebind 1 saved_vs_hybrid -7
+cause single 128 shuffle skip 45 saved_vs_hybrid 0
+cause single 128 shuffle cold 1 saved_vs_hybrid 0
+cause single 128 shuffle hit 15 saved_vs_hybrid 0
+cause single 128 shuffle keep 5 saved_vs_hybrid 585
+cause single 128 shuffle rebind 35 saved_vs_hybrid -245
+cause single 256 forward skip 45 saved_vs_hybrid 0
+cause single 256 forward cold 1 saved_vs_hybrid 0
+cause single 256 forward hit 53 saved_vs_hybrid 0
+cause single 256 forward keep 1 saved_vs_hybrid 117
+cause single 256 forward rebind 1 saved_vs_hybrid -7
+cause single 256 reverse skip 45 saved_vs_hybrid 0
+cause single 256 reverse cold 1 saved_vs_hybrid 0
+cause single 256 reverse hit 53 saved_vs_hybrid 0
+cause single 256 reverse keep 1 saved_vs_hybrid 117
+cause single 256 reverse rebind 1 saved_vs_hybrid -7
+cause single 256 shuffle skip 45 saved_vs_hybrid 0
+cause single 256 shuffle cold 1 saved_vs_hybrid 0
+cause single 256 shuffle hit 15 saved_vs_hybrid 0
+cause single 256 shuffle keep 5 saved_vs_hybrid 585
+cause single 256 shuffle rebind 35 saved_vs_hybrid -245
+cause single 512 forward skip 45 saved_vs_hybrid 0
+cause single 512 forward cold 1 saved_vs_hybrid 0
+cause single 512 forward hit 53 saved_vs_hybrid 0
+cause single 512 forward keep 1 saved_vs_hybrid 117
+cause single 512 forward rebind 1 saved_vs_hybrid -7
+cause single 512 reverse skip 45 saved_vs_hybrid 0
+cause single 512 reverse cold 1 saved_vs_hybrid 0
+cause single 512 reverse hit 53 saved_vs_hybrid 0
+cause single 512 reverse keep 1 saved_vs_hybrid 117
+cause single 512 reverse rebind 1 saved_vs_hybrid -7
+cause single 512 shuffle skip 45 saved_vs_hybrid 0
+cause single 512 shuffle cold 1 saved_vs_hybrid 0
+cause single 512 shuffle hit 15 saved_vs_hybrid 0
+cause single 512 shuffle keep 5 saved_vs_hybrid 585
+cause single 512 shuffle rebind 35 saved_vs_hybrid -245
+orders single hit count min 15 max 27 positive 32
+orders single keep count min 3 max 9 positive 32
+orders single rebind count min 22 max 36 positive 32
+orders single span saved_by_retain min 2385 max 3421 positive 32
+orders single emit saved_by_retain min -3928 max -1904 positive 0
+orders single hybrid saved_by_retain min 134 max 885 positive 32
+first single alt512 16 16 median_ms span=8.938 emit=8.871 hybrid=8.780 retain=8.880
+retain_faster first single alt512 span=2/4 emit=3/4 hybrid=2/4
+first single alt128 64 64 median_ms span=33.010 emit=34.368 hybrid=32.613 retain=31.928
+retain_faster first single alt128 span=2/4 emit=2/4 hybrid=2/4
+first single shuffle 101 101 median_ms span=55.642 emit=54.261 hybrid=55.379 retain=54.152
+retain_faster first single shuffle span=4/4 emit=2/4 hybrid=3/4
+first single draws 64 64 median_ms span=40.314 emit=41.428 hybrid=40.453 retain=39.596
+retain_faster first single draws span=2/4 emit=3/4 hybrid=2/4
+boundary single runs58 11 638 median_ms recursive=271.088 raw=272.084 span=263.430 emit=274.773 hybrid=287.605 retain=284.907
+retain_faster boundary single runs58 recursive=1/4 raw=2/4 span=0/4 emit=2/4 hybrid=3/4
+boundary single draws58 8 464 median_ms recursive=206.347 raw=210.592 span=195.180 emit=205.776 hybrid=203.796 retain=210.848
+retain_faster boundary single draws58 recursive=2/4 raw=2/4 span=1/4 emit=1/4 hybrid=1/4
+boundary single draws114 8 912 median_ms recursive=427.347 raw=431.013 span=432.573 emit=417.980 hybrid=399.625 retain=376.630
+retain_faster boundary single draws114 recursive=4/4 raw=4/4 span=4/4 emit=4/4 hybrid=4/4
+boundary single shuffle512 8 4096 median_ms recursive=2040.049 raw=2041.578 span=1932.449 emit=1911.717 hybrid=1880.958 retain=1867.479
+retain_faster boundary single shuffle512 recursive=4/4 raw=4/4 span=4/4 emit=3/4 hybrid=3/4
+cpu single alt512 8 4096 median_ms recursive=1771.646 raw=1769.250 span=1751.538 emit=1810.437 hybrid=1741.666 retain=1750.744
+retain_faster cpu single alt512 recursive=3/4 raw=3/4 span=1/4 emit=4/4 hybrid=3/4
+with_build_ms single alt512 recursive=1771.646 raw=2305.176 span=2287.464 emit=2346.363 hybrid=2277.592 retain=2286.670
+cpu single alt128 8 1024 median_ms recursive=443.764 raw=431.710 span=429.313 emit=405.656 hybrid=412.504 retain=410.593
+retain_faster cpu single alt128 recursive=3/4 raw=3/4 span=3/4 emit=3/4 hybrid=3/4
+with_build_ms single alt128 recursive=443.764 raw=967.635 span=965.239 emit=941.582 hybrid=948.430 retain=946.519
+cpu single shuffle 101 12928 median_ms recursive=5768.069 raw=5997.305 span=5590.503 emit=5498.225 hybrid=5381.889 retain=5395.599
+retain_faster cpu single shuffle recursive=4/4 raw=4/4 span=4/4 emit=2/4 hybrid=2/4
+with_build_ms single shuffle recursive=5768.069 raw=6533.230 span=6126.429 emit=6034.150 hybrid=5917.815 retain=5931.524
+cpu single draws 64 8192 median_ms recursive=3610.379 raw=3758.654 span=3553.286 emit=3676.886 hybrid=3597.932 retain=3613.581
+retain_faster cpu single draws recursive=2/4 raw=3/4 span=1/4 emit=2/4 hybrid=1/4
+with_build_ms single draws recursive=3610.379 raw=4294.580 span=4089.212 emit=4212.812 hybrid=4133.858 retain=4149.507
+draws single draws 64 8192 median_ms recursive=3737.075 raw=3753.441 span=3563.337 emit=3496.076 hybrid=3646.714 retain=3631.433
+retain_faster draws single draws recursive=2/4 raw=3/4 span=2/4 emit=1/4 hybrid=2/4
+tall streams 279 batches 9057 items 2588023 calls 37257
+live tall keep_next0_512 tasks=8192 starts=1052 fee=3342 cold=1 hit=15 keep=0 rebind=0 skip=0
+live tall keep_next1_512 tasks=8192 starts=1056 fee=3342 cold=1 hit=15 keep=0 rebind=0 skip=0
+live tall keep_next2_512 tasks=8192 starts=1087 fee=3342 cold=1 hit=15 keep=0 rebind=0 skip=0
+live tall keep_next3_512 tasks=8192 starts=1130 fee=3342 cold=1 hit=15 keep=0 rebind=0 skip=0
+live tall keep_new_shuffle256 tasks=18432 starts=2370 fee=21066 cold=1 hit=34 keep=24 rebind=13 skip=29
+live tall keep_new_draws256 tasks=16384 starts=2206 fee=20662 cold=1 hit=37 keep=26 rebind=0 skip=0
+live tall keep_new_shuffle512 tasks=36864 starts=4578 fee=21066 cold=1 hit=34 keep=24 rebind=13 skip=29
+alt tall prior 128 batches 1536 plain 153548064 body -904551 profitable_streams/batches/net fresh=0/85/1184409 span=24/1220/-617703 emit=24/1184/-559815 hybrid=24/1222/-619287 retain=24/1222/-619287 cold_retain=0/627/127641 stored_retain=24/1182/-557847 wide_retain=1/634/124519 runner_span=24/1220/-617703 runner_hybrid=24/1222/-619287
+alt tall new 128 batches 256 plain 25552520 body -137806 profitable_streams/batches/net fresh=0/16/210354 span=4/199/-89998 emit=4/192/-80350 hybrid=4/199/-90262 retain=4/199/-90262 cold_retain=0/93/34226 stored_retain=4/192/-80022 wide_retain=0/97/33131 runner_span=4/199/-89998 runner_hybrid=4/199/-90262
+alt tall all 128 batches 1792 plain 179100584 body -1042357 profitable_streams/batches/net fresh=0/101/1394763 span=28/1419/-707701 emit=28/1376/-640165 hybrid=28/1421/-709549 retain=28/1421/-709549 cold_retain=0/720/161867 stored_retain=28/1374/-637869 wide_retain=1/731/157650 runner_span=28/1419/-707701 runner_hybrid=28/1421/-709549
+alt tall prior 256 batches 768 plain 153548064 body -904551 profitable_streams/batches/net fresh=0/282/139929 span=24/723/-754407 emit=24/719/-727239 hybrid=24/725/-755991 retain=24/725/-755991 cold_retain=24/597/-388455 stored_retain=24/716/-725271 wide_retain=12/375/-12185 runner_span=24/723/-754407 runner_hybrid=24/725/-755991
+alt tall new 256 batches 128 plain 25552520 body -137806 profitable_streams/batches/net fresh=0/44/36274 span=4/117/-112782 emit=4/116/-108254 hybrid=4/117/-113046 retain=4/117/-113046 cold_retain=4/97/-51790 stored_retain=4/116/-107926 wide_retain=1/55/10347 runner_span=4/117/-112782 runner_hybrid=4/117/-113046
+alt tall all 256 batches 896 plain 179100584 body -1042357 profitable_streams/batches/net fresh=0/326/176203 span=28/840/-867189 emit=28/835/-835493 hybrid=28/842/-869037 retain=28/842/-869037 cold_retain=28/694/-440245 stored_retain=28/832/-833197 wide_retain=13/430/-1838 runner_span=28/840/-867189 runner_hybrid=28/842/-869037
+alt tall prior 512 batches 384 plain 153548064 body -904551 profitable_streams/batches/net fresh=24/329/-382311 span=24/380/-822759 emit=24/380/-810951 hybrid=24/381/-824343 retain=24/381/-824343 cold_retain=24/373/-646503 stored_retain=24/380/-808983 wide_retain=21/226/-80537 runner_span=24/380/-822759 runner_hybrid=24/381/-824343
+alt tall new 512 batches 64 plain 25552520 body -137806 profitable_streams/batches/net fresh=4/53/-50766 span=4/64/-124174 emit=4/64/-122206 hybrid=4/64/-124438 retain=4/64/-124438 cold_retain=4/62/-94798 stored_retain=4/64/-121878 wide_retain=3/34/-1045 runner_span=4/64/-124174 runner_hybrid=4/64/-124438
+alt tall all 512 batches 448 plain 179100584 body -1042357 profitable_streams/batches/net fresh=28/382/-433077 span=28/444/-946933 emit=28/444/-933157 hybrid=28/445/-948781 retain=28/445/-948781 cold_retain=28/435/-741301 stored_retain=28/444/-930861 wide_retain=24/260/-81582 runner_span=28/444/-946933 runner_hybrid=28/445/-948781
+alt tall prior 1024 batches 192 plain 153548064 body -904551 profitable_streams/batches/net fresh=24/192/-643431 span=24/192/-856935 emit=24/192/-852807 hybrid=24/192/-858519 retain=24/192/-858519 cold_retain=24/192/-775527 stored_retain=24/192/-850839 wide_retain=21/130/-114713 runner_span=24/192/-856935 runner_hybrid=24/192/-858519
+alt tall new 1024 batches 32 plain 25552520 body -137806 profitable_streams/batches/net fresh=4/32/-94286 span=4/32/-129870 emit=4/32/-129182 hybrid=4/32/-130134 retain=4/32/-130134 cold_retain=4/32/-116302 stored_retain=4/32/-128854 wide_retain=3/18/-6741 runner_span=4/32/-129870 runner_hybrid=4/32/-130134
+alt tall all 1024 batches 224 plain 179100584 body -1042357 profitable_streams/batches/net fresh=28/224/-737717 span=28/224/-986805 emit=28/224/-981989 hybrid=28/224/-988653 retain=28/224/-988653 cold_retain=28/224/-891829 stored_retain=28/224/-979693 wide_retain=24/148/-121454 runner_span=28/224/-986805 runner_hybrid=28/224/-988653
+alt tall prior 2048 batches 96 plain 153548064 body -904551 profitable_streams/batches/net fresh=24/96/-773991 span=24/96/-874023 emit=24/96/-873735 hybrid=24/96/-875607 retain=24/96/-875607 cold_retain=24/96/-840039 stored_retain=24/96/-871767 wide_retain=22/76/-131801 runner_span=24/96/-874023 runner_hybrid=24/96/-875607
+alt tall new 2048 batches 16 plain 25552520 body -137806 profitable_streams/batches/net fresh=4/16/-116046 span=4/16/-132718 emit=4/16/-132670 hybrid=4/16/-132982 retain=4/16/-132982 cold_retain=4/16/-127054 stored_retain=4/16/-132342 wide_retain=3/11/-9589 runner_span=4/16/-132718 runner_hybrid=4/16/-132982
+alt tall all 2048 batches 112 plain 179100584 body -1042357 profitable_streams/batches/net fresh=28/112/-890037 span=28/112/-1006741 emit=28/112/-1006405 hybrid=28/112/-1008589 retain=28/112/-1008589 cold_retain=28/112/-967093 stored_retain=28/112/-1004109 wide_retain=25/87/-141390 runner_span=28/112/-1006741 runner_hybrid=28/112/-1008589
+alt tall prior 8192 batches 24 plain 153548064 body -904551 profitable_streams/batches/net fresh=24/24/-871911 span=24/24/-886839 emit=24/24/-889431 hybrid=24/24/-888423 retain=24/24/-888423 cold_retain=24/24/-888423 stored_retain=24/24/-887463 wide_retain=23/23/-144617 runner_span=24/24/-886839 runner_hybrid=24/24/-888423
+alt tall new 8192 batches 4 plain 25552520 body -137806 profitable_streams/batches/net fresh=4/4/-132366 span=4/4/-134854 emit=4/4/-135286 hybrid=4/4/-135118 retain=4/4/-135118 cold_retain=4/4/-135118 stored_retain=4/4/-134958 wide_retain=3/3/-11725 runner_span=4/4/-134854 runner_hybrid=4/4/-135118
+alt tall all 8192 batches 28 plain 179100584 body -1042357 profitable_streams/batches/net fresh=28/28/-1004277 span=28/28/-1021693 emit=28/28/-1024717 hybrid=28/28/-1023541 retain=28/28/-1023541 cold_retain=28/28/-1023541 stored_retain=28/28/-1022421 wide_retain=26/26/-156342 runner_span=28/28/-1021693 runner_hybrid=28/28/-1023541
+stream tall last_bit calls=320 batches=64 skip=0 cold=1 hit=63 keep=0 rebind=0 fresh=29/11465 span=53/-37470 emit=52/-35058 hybrid=53/-37536 retain=53/-37536 cold_retain=37/-7863 stored_retain=52/-34976 wide_retain=21/25143 runner_span=53/-37470 runner_hybrid=53/-37536
+stream tall shape calls=80 batches=16 skip=0 cold=1 hit=0 keep=0 rebind=15 fresh=2/14302 span=6/282 emit=7/-2433 hybrid=6/-854 retain=6/-749 cold_retain=6/3286 stored_retain=6/-109 wide_retain=2/7589 runner_span=6/327 runner_hybrid=6/-809
+stream tall budget calls=23 batches=8 skip=4 cold=1 hit=3 keep=0 rebind=0 fresh=0/8428 span=2/2889 emit=2/2901 hybrid=2/2823 retain=2/2823 cold_retain=1/5198 stored_retain=2/2983 wide_retain=1/5169 runner_span=2/2889 runner_hybrid=2/2823
+stream tall mix_new_tiny1 calls=0 batches=8 skip=8 cold=0 hit=0 keep=0 rebind=0 fresh=0/80 span=0/340 emit=0/340 hybrid=0/340 retain=0/340 cold_retain=0/648 stored_retain=0/340 wide_retain=0/340 runner_span=0/340 runner_hybrid=0/340
+stream tall mix_new_tiny58 calls=0 batches=8 skip=8 cold=0 hit=0 keep=0 rebind=0 fresh=0/80 span=0/340 emit=0/340 hybrid=0/340 retain=0/340 cold_retain=0/648 stored_retain=0/340 wide_retain=0/340 runner_span=0/340 runner_hybrid=0/340
+stream tall mix_new_tiny59 calls=8 batches=8 skip=8 cold=0 hit=0 keep=0 rebind=0 fresh=0/8956 span=0/5511 emit=0/5511 hybrid=0/5511 retain=0/5511 cold_retain=0/7492 stored_retain=0/5511 wide_retain=0/5511 runner_span=0/5511 runner_hybrid=0/5511
+stream tall mix_new_tiny100 calls=8 batches=8 skip=8 cold=0 hit=0 keep=0 rebind=0 fresh=0/12650 span=0/9205 emit=0/9205 hybrid=0/9205 retain=0/9205 cold_retain=0/11186 stored_retain=0/9205 wide_retain=0/9205 runner_span=0/9205 runner_hybrid=0/9205
+stream tall mix_new_tiny113 calls=8 batches=8 skip=8 cold=0 hit=0 keep=0 rebind=0 fresh=0/13122 span=0/9677 emit=0/9677 hybrid=0/9677 retain=0/9677 cold_retain=0/11658 stored_retain=0/9677 wide_retain=0/9677 runner_span=0/9677 runner_hybrid=0/9677
+stream tall mix_new_tiny114 calls=40 batches=8 skip=0 cold=1 hit=7 keep=0 rebind=0 fresh=1/5721 span=4/-3175 emit=4/-3003 hybrid=4/-3241 retain=4/-3241 cold_retain=3/217 stored_retain=4/-2921 wide_retain=3/219 runner_span=4/-3175 runner_hybrid=4/-3241
+stream tall mix_new_forward128 calls=355 batches=101 skip=29 cold=1 hit=68 keep=2 rebind=1 fresh=37/-31168 span=55/-124368 emit=55/-122414 hybrid=55/-124644 retain=55/-124879 cold_retain=48/-85004 stored_retain=55/-122271 wide_retain=48/-93321 runner_span=55/-124359 runner_hybrid=55/-124635
+stream tall mix_new_reverse128 calls=355 batches=101 skip=29 cold=1 hit=68 keep=2 rebind=1 fresh=37/-31168 span=55/-124360 emit=55/-122412 hybrid=55/-124636 retain=55/-124871 cold_retain=48/-85004 stored_retain=55/-122263 wide_retain=48/-93313 runner_span=55/-124351 runner_hybrid=55/-124627
+stream tall mix_new_shuffle128 calls=355 batches=101 skip=29 cold=1 hit=32 keep=27 rebind=12 fresh=37/-31168 span=51/-113883 emit=55/-121607 hybrid=55/-116567 retain=55/-119750 cold_retain=48/-85004 stored_retain=55/-117142 wide_retain=48/-88192 runner_span=51/-113766 runner_hybrid=55/-116450
+stream tall mix_new_draws128 calls=317 batches=64 skip=0 cold=1 hit=38 keep=25 rebind=0 fresh=9/53871 span=36/-7412 emit=40/-12240 hybrid=39/-9112 retain=40/-12137 cold_retain=20/14496 stored_retain=38/-9601 wide_retain=19/18902 runner_span=36/-7337 runner_hybrid=39/-9037
+stream tall mix_new_forward256 calls=355 batches=101 skip=29 cold=1 hit=68 keep=2 rebind=1 fresh=47/-167881 span=57/-261081 emit=57/-259127 hybrid=57/-261357 retain=57/-261592 cold_retain=55/-221717 stored_retain=57/-258984 wide_retain=51/-197970 runner_span=57/-261072 runner_hybrid=57/-261348
+stream tall mix_new_reverse256 calls=355 batches=101 skip=29 cold=1 hit=68 keep=2 rebind=1 fresh=47/-167881 span=57/-261073 emit=57/-259125 hybrid=57/-261349 retain=57/-261584 cold_retain=55/-221717 stored_retain=57/-258976 wide_retain=50/-197962 runner_span=57/-261064 runner_hybrid=57/-261340
+stream tall mix_new_shuffle256 calls=355 batches=101 skip=29 cold=1 hit=32 keep=27 rebind=12 fresh=47/-167881 span=57/-250596 emit=57/-258320 hybrid=57/-253280 retain=57/-256463 cold_retain=55/-221717 stored_retain=57/-253855 wide_retain=49/-192841 runner_span=57/-250479 runner_hybrid=57/-253163
+stream tall mix_new_draws256 calls=317 batches=64 skip=0 cold=1 hit=38 keep=25 rebind=0 fresh=24/17968 span=46/-43315 emit=47/-48143 hybrid=46/-45015 retain=48/-48040 cold_retain=37/-21407 stored_retain=46/-45504 wide_retain=26/13805 runner_span=46/-43240 runner_hybrid=46/-44940
+stream tall mix_new_forward512 calls=355 batches=101 skip=29 cold=1 hit=68 keep=2 rebind=1 fresh=54/-457847 span=56/-551047 emit=56/-549093 hybrid=56/-551323 retain=56/-551558 cold_retain=55/-511683 stored_retain=56/-548950 wide_retain=51/-425391 runner_span=56/-551038 runner_hybrid=56/-551314
+stream tall mix_new_reverse512 calls=355 batches=101 skip=29 cold=1 hit=68 keep=2 rebind=1 fresh=54/-457847 span=56/-551039 emit=56/-549091 hybrid=56/-551315 retain=56/-551550 cold_retain=55/-511683 stored_retain=56/-548942 wide_retain=51/-425383 runner_span=56/-551030 runner_hybrid=56/-551306
+stream tall mix_new_shuffle512 calls=355 batches=101 skip=29 cold=1 hit=32 keep=27 rebind=12 fresh=54/-457847 span=56/-540562 emit=56/-548286 hybrid=56/-543246 retain=56/-546429 cold_retain=55/-511683 stored_retain=56/-543821 wide_retain=51/-420262 runner_span=56/-540445 runner_hybrid=56/-543129
+stream tall keep_new_tiny1 calls=0 batches=8 skip=8 cold=0 hit=0 keep=0 rebind=0 fresh=0/80 span=0/340 emit=0/340 hybrid=0/340 retain=0/340 cold_retain=0/648 stored_retain=0/340 wide_retain=0/340 runner_span=0/340 runner_hybrid=0/340
+stream tall keep_new_tiny58 calls=0 batches=8 skip=8 cold=0 hit=0 keep=0 rebind=0 fresh=0/80 span=0/340 emit=0/340 hybrid=0/340 retain=0/340 cold_retain=0/648 stored_retain=0/340 wide_retain=0/340 runner_span=0/340 runner_hybrid=0/340
+stream tall keep_new_tiny59 calls=8 batches=8 skip=8 cold=0 hit=0 keep=0 rebind=0 fresh=0/10224 span=0/6779 emit=0/6779 hybrid=0/6779 retain=0/6779 cold_retain=0/8760 stored_retain=0/6779 wide_retain=0/6779 runner_span=0/6779 runner_hybrid=0/6779
+stream tall keep_new_tiny100 calls=8 batches=8 skip=8 cold=0 hit=0 keep=0 rebind=0 fresh=0/14016 span=0/10571 emit=0/10571 hybrid=0/10571 retain=0/10571 cold_retain=0/12552 stored_retain=0/10571 wide_retain=0/10571 runner_span=0/10571 runner_hybrid=0/10571
+stream tall keep_new_tiny113 calls=8 batches=8 skip=8 cold=0 hit=0 keep=0 rebind=0 fresh=0/15042 span=0/11597 emit=0/11597 hybrid=0/11597 retain=0/11597 cold_retain=0/13578 stored_retain=0/11597 wide_retain=0/11597 runner_span=0/11597 runner_hybrid=0/11597
+stream tall keep_new_tiny114 calls=40 batches=8 skip=0 cold=1 hit=7 keep=0 rebind=0 fresh=0/6101 span=6/-2795 emit=6/-2623 hybrid=6/-2861 retain=6/-2861 cold_retain=4/597 stored_retain=6/-2541 wide_retain=4/507 runner_span=6/-2795 runner_hybrid=6/-2861
+stream tall keep_new_forward128 calls=355 batches=101 skip=29 cold=1 hit=68 keep=2 rebind=1 fresh=40/-25681 span=55/-118881 emit=54/-116927 hybrid=55/-119157 retain=55/-119392 cold_retain=49/-79517 stored_retain=54/-116784 wide_retain=49/-87702 runner_span=55/-118872 runner_hybrid=55/-119148
+stream tall keep_new_reverse128 calls=355 batches=101 skip=29 cold=1 hit=68 keep=2 rebind=1 fresh=40/-25681 span=55/-118873 emit=54/-116925 hybrid=55/-119149 retain=55/-119384 cold_retain=49/-79517 stored_retain=54/-116776 wide_retain=49/-87694 runner_span=55/-118864 runner_hybrid=55/-119140
+stream tall keep_new_shuffle128 calls=355 batches=101 skip=29 cold=1 hit=34 keep=24 rebind=13 fresh=40/-25681 span=54/-108965 emit=53/-116049 hybrid=54/-111533 retain=54/-114346 cold_retain=49/-79517 stored_retain=53/-111738 wide_retain=48/-82656 runner_span=54/-108854 runner_hybrid=54/-111422
+stream tall keep_new_draws128 calls=307 batches=64 skip=0 cold=1 hit=37 keep=26 rebind=0 fresh=7/48628 span=38/-11288 emit=38/-16403 hybrid=39/-13044 retain=39/-16190 cold_retain=24/10342 stored_retain=37/-13734 wide_retain=22/14464 runner_span=38/-11210 runner_hybrid=39/-12966
+stream tall keep_new_forward256 calls=355 batches=101 skip=29 cold=1 hit=68 keep=2 rebind=1 fresh=50/-170713 span=56/-263913 emit=56/-261959 hybrid=56/-264189 retain=56/-264424 cold_retain=55/-224549 stored_retain=56/-261816 wide_retain=51/-201599 runner_span=56/-263904 runner_hybrid=56/-264180
+stream tall keep_new_reverse256 calls=355 batches=101 skip=29 cold=1 hit=68 keep=2 rebind=1 fresh=50/-170713 span=56/-263905 emit=56/-261957 hybrid=56/-264181 retain=56/-264416 cold_retain=55/-224549 stored_retain=56/-261808 wide_retain=51/-201591 runner_span=56/-263896 runner_hybrid=56/-264172
+stream tall keep_new_shuffle256 calls=355 batches=101 skip=29 cold=1 hit=34 keep=24 rebind=13 fresh=50/-170713 span=56/-253997 emit=56/-261081 hybrid=56/-256565 retain=56/-259378 cold_retain=55/-224549 stored_retain=56/-256770 wide_retain=51/-196553 runner_span=56/-253886 runner_hybrid=56/-256454
+stream tall keep_new_draws256 calls=307 batches=64 skip=0 cold=1 hit=37 keep=26 rebind=0 fresh=27/6330 span=50/-53586 emit=51/-58701 hybrid=50/-55342 retain=50/-58488 cold_retain=41/-31956 stored_retain=50/-56032 wide_retain=29/3574 runner_span=50/-53508 runner_hybrid=50/-55264
+stream tall keep_short_runs58 calls=0 batches=11 skip=11 cold=0 hit=0 keep=0 rebind=0 fresh=0/110 span=0/465 emit=0/465 hybrid=0/465 retain=0/465 cold_retain=0/825 stored_retain=0/465 wide_retain=0/465 runner_span=0/465 runner_hybrid=0/465
+stream tall keep_short_draws58 calls=0 batches=8 skip=8 cold=0 hit=0 keep=0 rebind=0 fresh=0/80 span=0/332 emit=0/332 hybrid=0/332 retain=0/332 cold_retain=0/584 stored_retain=0/332 wide_retain=0/332 runner_span=0/332 runner_hybrid=0/332
+stream tall keep_short_runs59 calls=11 batches=11 skip=11 cold=0 hit=0 keep=0 rebind=0 fresh=2/5165 span=4/335 emit=4/335 hybrid=4/335 retain=4/335 cold_retain=4/2855 stored_retain=4/335 wide_retain=4/335 runner_span=4/335 runner_hybrid=4/335
+stream tall keep_short_draws59 calls=8 batches=8 skip=8 cold=0 hit=0 keep=0 rebind=0 fresh=0/9055 span=0/6363 emit=0/6363 hybrid=0/6363 retain=0/6363 cold_retain=0/8127 stored_retain=0/6363 wide_retain=0/6363 runner_span=0/6363 runner_hybrid=0/6363
+stream tall keep_short_runs114 calls=41 batches=11 skip=3 cold=1 hit=5 keep=1 rebind=1 fresh=5/-4151 span=6/-13628 emit=6/-13969 hybrid=6/-13836 retain=6/-13950 cold_retain=6/-10271 stored_retain=6/-13646 wide_retain=6/-10821 runner_span=6/-13622 runner_hybrid=6/-13830
+stream tall keep_short_draws114 calls=39 batches=8 skip=0 cold=1 hit=3 keep=4 rebind=0 fresh=1/5325 span=7/-1552 emit=6/-2538 hybrid=7/-1878 retain=7/-2362 cold_retain=3/471 stored_retain=6/-2050 wide_retain=2/1043 runner_span=7/-1540 runner_hybrid=7/-1866
+stream tall keep_new_forward512 calls=355 batches=101 skip=29 cold=1 hit=68 keep=2 rebind=1 fresh=53/-436305 span=56/-529505 emit=56/-527551 hybrid=56/-529781 retain=56/-530016 cold_retain=55/-490141 stored_retain=56/-527408 wide_retain=53/-403199 runner_span=56/-529496 runner_hybrid=56/-529772
+stream tall keep_new_reverse512 calls=355 batches=101 skip=29 cold=1 hit=68 keep=2 rebind=1 fresh=53/-436305 span=56/-529497 emit=56/-527549 hybrid=56/-529773 retain=56/-530008 cold_retain=55/-490141 stored_retain=56/-527400 wide_retain=53/-403191 runner_span=56/-529488 runner_hybrid=56/-529764
+stream tall keep_new_shuffle512 calls=355 batches=101 skip=29 cold=1 hit=34 keep=24 rebind=13 fresh=53/-436305 span=55/-519589 emit=56/-526673 hybrid=55/-522157 retain=56/-524970 cold_retain=55/-490141 stored_retain=55/-522362 wide_retain=53/-398153 runner_span=55/-519478 runner_hybrid=55/-522046
+cause tall 128 forward skip 29 saved_vs_hybrid 0
+cause tall 128 forward cold 1 saved_vs_hybrid 0
+cause tall 128 forward hit 68 saved_vs_hybrid 0
+cause tall 128 forward keep 2 saved_vs_hybrid 242
+cause tall 128 forward rebind 1 saved_vs_hybrid -7
+cause tall 128 reverse skip 29 saved_vs_hybrid 0
+cause tall 128 reverse cold 1 saved_vs_hybrid 0
+cause tall 128 reverse hit 68 saved_vs_hybrid 0
+cause tall 128 reverse keep 2 saved_vs_hybrid 242
+cause tall 128 reverse rebind 1 saved_vs_hybrid -7
+cause tall 128 shuffle skip 29 saved_vs_hybrid 0
+cause tall 128 shuffle cold 1 saved_vs_hybrid 0
+cause tall 128 shuffle hit 34 saved_vs_hybrid 0
+cause tall 128 shuffle keep 24 saved_vs_hybrid 2904
+cause tall 128 shuffle rebind 13 saved_vs_hybrid -91
+cause tall 256 forward skip 29 saved_vs_hybrid 0
+cause tall 256 forward cold 1 saved_vs_hybrid 0
+cause tall 256 forward hit 68 saved_vs_hybrid 0
+cause tall 256 forward keep 2 saved_vs_hybrid 242
+cause tall 256 forward rebind 1 saved_vs_hybrid -7
+cause tall 256 reverse skip 29 saved_vs_hybrid 0
+cause tall 256 reverse cold 1 saved_vs_hybrid 0
+cause tall 256 reverse hit 68 saved_vs_hybrid 0
+cause tall 256 reverse keep 2 saved_vs_hybrid 242
+cause tall 256 reverse rebind 1 saved_vs_hybrid -7
+cause tall 256 shuffle skip 29 saved_vs_hybrid 0
+cause tall 256 shuffle cold 1 saved_vs_hybrid 0
+cause tall 256 shuffle hit 34 saved_vs_hybrid 0
+cause tall 256 shuffle keep 24 saved_vs_hybrid 2904
+cause tall 256 shuffle rebind 13 saved_vs_hybrid -91
+cause tall 512 forward skip 29 saved_vs_hybrid 0
+cause tall 512 forward cold 1 saved_vs_hybrid 0
+cause tall 512 forward hit 68 saved_vs_hybrid 0
+cause tall 512 forward keep 2 saved_vs_hybrid 242
+cause tall 512 forward rebind 1 saved_vs_hybrid -7
+cause tall 512 reverse skip 29 saved_vs_hybrid 0
+cause tall 512 reverse cold 1 saved_vs_hybrid 0
+cause tall 512 reverse hit 68 saved_vs_hybrid 0
+cause tall 512 reverse keep 2 saved_vs_hybrid 242
+cause tall 512 reverse rebind 1 saved_vs_hybrid -7
+cause tall 512 shuffle skip 29 saved_vs_hybrid 0
+cause tall 512 shuffle cold 1 saved_vs_hybrid 0
+cause tall 512 shuffle hit 34 saved_vs_hybrid 0
+cause tall 512 shuffle keep 24 saved_vs_hybrid 2904
+cause tall 512 shuffle rebind 13 saved_vs_hybrid -91
+orders tall hit count min 27 max 43 positive 32
+orders tall keep count min 16 max 32 positive 32
+orders tall rebind count min 10 max 14 positive 32
+orders tall span saved_by_retain min 3824 max 6796 positive 32
+orders tall emit saved_by_retain min -2371 max -713 positive 0
+orders tall hybrid saved_by_retain min 1852 max 3788 positive 32
+first tall alt512 16 16 median_ms span=12.293 emit=12.296 hybrid=12.615 retain=11.788
+retain_faster first tall alt512 span=3/4 emit=3/4 hybrid=3/4
+first tall alt128 64 64 median_ms span=46.897 emit=47.450 hybrid=48.500 retain=46.893
+retain_faster first tall alt128 span=3/4 emit=2/4 hybrid=4/4
+first tall shuffle 101 101 median_ms span=89.621 emit=90.604 hybrid=85.727 retain=83.562
+retain_faster first tall shuffle span=3/4 emit=3/4 hybrid=3/4
+first tall draws 64 64 median_ms span=44.740 emit=43.051 hybrid=44.291 retain=44.300
+retain_faster first tall draws span=3/4 emit=1/4 hybrid=2/4
+boundary tall runs58 11 638 median_ms recursive=406.316 raw=425.402 span=410.551 emit=404.207 hybrid=401.850 retain=411.569
+retain_faster boundary tall runs58 recursive=0/4 raw=3/4 span=1/4 emit=1/4 hybrid=1/4
+boundary tall draws58 8 464 median_ms recursive=317.368 raw=322.532 span=327.796 emit=307.080 hybrid=308.880 retain=313.546
+retain_faster boundary tall draws58 recursive=3/4 raw=3/4 span=4/4 emit=2/4 hybrid=1/4
+boundary tall draws114 8 912 median_ms recursive=624.577 raw=611.533 span=593.008 emit=592.460 hybrid=582.534 retain=598.851
+retain_faster boundary tall draws114 recursive=4/4 raw=2/4 span=2/4 emit=1/4 hybrid=0/4
+boundary tall shuffle512 8 4096 median_ms recursive=2265.525 raw=2342.815 span=2154.101 emit=2215.124 hybrid=2135.029 retain=2259.826
+retain_faster boundary tall shuffle512 recursive=2/4 raw=3/4 span=1/4 emit=1/4 hybrid=1/4
+cpu tall alt512 8 4096 median_ms recursive=2599.185 raw=2630.479 span=2458.381 emit=2475.410 hybrid=2450.694 retain=2504.457
+retain_faster cpu tall alt512 recursive=4/4 raw=3/4 span=2/4 emit=0/4 hybrid=1/4
+with_build_ms tall alt512 recursive=2599.185 raw=3166.450 span=2994.352 emit=3011.381 hybrid=2986.665 retain=3040.428
+cpu tall alt128 8 1024 median_ms recursive=612.797 raw=631.944 span=616.798 emit=605.650 hybrid=604.376 retain=579.718
+retain_faster cpu tall alt128 recursive=4/4 raw=4/4 span=4/4 emit=3/4 hybrid=4/4
+with_build_ms tall alt128 recursive=612.797 raw=1167.915 span=1152.769 emit=1141.621 hybrid=1140.347 retain=1115.689
+cpu tall shuffle 101 12928 median_ms recursive=8193.602 raw=8498.692 span=8043.075 emit=8186.472 hybrid=8267.127 retain=8108.087
+retain_faster cpu tall shuffle recursive=2/4 raw=2/4 span=2/4 emit=2/4 hybrid=3/4
+with_build_ms tall shuffle recursive=8193.602 raw=9034.663 span=8579.046 emit=8722.443 hybrid=8803.098 retain=8644.058
+cpu tall draws 64 8192 median_ms recursive=5145.117 raw=5445.375 span=5212.149 emit=5255.242 hybrid=5232.063 retain=5158.723
+retain_faster cpu tall draws recursive=2/4 raw=4/4 span=2/4 emit=4/4 hybrid=3/4
+with_build_ms tall draws recursive=5145.117 raw=5981.346 span=5748.120 emit=5791.213 hybrid=5768.034 retain=5694.694
+draws tall draws 64 8192 median_ms recursive=5253.527 raw=5403.099 span=5094.065 emit=5103.976 hybrid=5093.492 retain=5144.762
+retain_faster draws tall draws recursive=3/4 raw=3/4 span=2/4 emit=0/4 hybrid=2/4
+shuffle tall shuffle 101 12928 median_ms recursive=8256.610 raw=8616.304 span=7948.746 emit=8057.405 hybrid=8001.722 retain=7901.073
+retain_faster shuffle tall shuffle recursive=3/4 raw=3/4 span=3/4 emit=3/4 hybrid=2/4
