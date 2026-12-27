@@ -10,7 +10,8 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, replace
 
 from baseline import RULE, SUPPORT, ask, query_limits, solve
-from meter_blocks import BlockWindow, BlockWriter, compact_column, first_above, storage_bytes, value_at
+from meter_blocks import (BlockCache, BlockWindow, BlockWriter, compact_column, first_above,
+                          storage_bytes, value_at)
 from runtime import HostFault, abi_cost
 from tools.verification_profile import codec
 
@@ -165,19 +166,31 @@ class _Record:
         return self._predict(target)
 
     def predict_many(self, artifact: bytes, data: bytes, targets: Iterable[dict], *,
-                     rule: str = RULE) -> Iterator[Prediction]:
-        """Stream one result per target, preserving order, duplicates and per-row errors."""
+                     rule: str = RULE, decoded_cache_bytes: int | None = None) -> Iterator[Prediction]:
+        """Stream one result per target, preserving order, duplicates and per-row errors.
+
+        None keeps the original last block per column. A byte budget shares
+        decoded values across columns in this iterator only. Zero retains none.
+        """
+        cache = None if decoded_cache_bytes is None else BlockCache(decoded_cache_bytes)
         matches = None
         windows = None
-        for checked in query_limits(artifact, data, targets, rule=rule):
-            if isinstance(checked, str):
-                yield Prediction(rejection=checked)
-                continue
-            if matches is None:
-                matches = artifact == self._artifact and data == self._data
-                if matches and self._meter is not None and self._meter.compact:
-                    windows = BlockWindow(), BlockWindow(), BlockWindow()
-            yield Prediction(self._predict(checked, windows) if matches else None)
+        try:
+            for checked in query_limits(artifact, data, targets, rule=rule):
+                if isinstance(checked, str):
+                    yield Prediction(rejection=checked)
+                    continue
+                if matches is None:
+                    matches = artifact == self._artifact and data == self._data
+                    if matches and self._meter is not None and self._meter.compact:
+                        if cache is None:
+                            windows = BlockWindow(), BlockWindow(), BlockWindow()
+                        else:
+                            windows = (cache,) * 3
+                yield Prediction(self._predict(checked, windows) if matches else None)
+        finally:
+            if cache is not None:
+                cache.clear()
 
     def _predict(self, target, windows=None):
         kind = self._kind

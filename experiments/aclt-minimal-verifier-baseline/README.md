@@ -22,6 +22,8 @@ make test-minimal-verifier
 
 同一工件和输入有多组额度时，`record.predict_many(artifact, data, targets)` 按原顺序逐项返回候选、未知或拒绝。工件只在本批内复查一次，额度仍逐项检查。参见[批量查询示例与耗时](../../docs/testing/BATCH-RESOURCE-QUERIES-TG5-20261227.md)。
 
+需要跨块反复读取时，可给 `predict_many` 传入 `decoded_cache_bytes`，让三列在本批内共用指定字节数的解码数值缓存。省略时仍按列保留最近一块，设为零时用完即释放。临时解压空间和 Python 对象另计。参见[容量边界与复跑数据](../../docs/testing/BOUNDED-BLOCK-REUSE-TG5-20261227.md)。
+
 ## 本地双来宾运行
 
 物理双机暂停期间，用同一物理宿主上的两个 QEMU 来宾分别承担 A、B。两端有独立内核、根文件系统、证据磁盘和 TCP 栈，作业帧走来宾间的 QEMU socket 链路；宿主之外的网络不参与。这是来宾级证据，不是物理双机证据，也不是统计独立性证据。

@@ -213,6 +213,11 @@ class RecordedOutcomes(unittest.TestCase):
                 queries = (caps(gas, size, 1) for gas, size in targets)
                 batches[name] = list(saved.predict_many(artifact, data, queries))
                 self.assertEqual(len(batches[name]), len(targets))
+            # These three columns use 2824, 72 and 72 raw bytes, respectively.
+            for budget in (0, 71, 72, 2824, 2967, 2968):
+                queries = (caps(gas, size, 1) for gas, size in targets)
+                result = full.predict_many(artifact, data, queries, decoded_cache_bytes=budget)
+                self.assertEqual(list(result), batches["steps"], budget)
             for position, (gas, size) in enumerate(targets):
                 with self.subTest(gas=gas, output=size):
                     args = artifact, data, caps(gas, size, 1)
@@ -361,6 +366,10 @@ class RecordedOutcomes(unittest.TestCase):
             batch = list(full.predict_many(artifact, b"", (caps(*triple) for triple in targets)))
             self.assertEqual(len(batch), len(targets))
             batches.append(batch)
+            for budget in (0, 16, 4096):
+                queries = (caps(*triple) for triple in targets)
+                result = full.predict_many(artifact, b"", queries, decoded_cache_bytes=budget)
+                self.assertEqual(list(result), batch, budget)
         for position, (gas, size, depth) in enumerate(targets):
             target = caps(gas, size, depth)
             actual = self.reference(artifact, b"", target)
