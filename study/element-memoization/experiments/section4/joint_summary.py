@@ -103,7 +103,7 @@ def verify(name):
                   *(f"{m}={wins[label][m]}/{r[m]}" for m in SHOW))
 
 
-def timing(name, mode):
+def timing(name, mode, *, read=read, new_arms=("joint", "walk")):
     first, *lines = read(mode+"-"+name)
     cc, = [float(s.split()[-1]) for s in read("build") if s.startswith("_tail_source ")]
     once = cc + int(first.split()[-1])/1e6
@@ -118,7 +118,7 @@ def timing(name, mode):
         assert list(c) == list(a)[len(a)//2:] + list(a)[:len(a)//2]
         ms = {m: median(r[m] for r in trials)/repeats/1e6 for m in a}
         print(mode, name, label, count, tasks, "median_ms", *(f"{k}={v:.3f}" for k, v in ms.items()))
-        for new in ("joint", "walk"):
+        for new in new_arms:
             print(new+"_faster", mode, name, label,
                   *(f"{m}={sum(r[new]<r[m] for r in trials)}/4" for m in a if m != new))
         if mode == "cpu":

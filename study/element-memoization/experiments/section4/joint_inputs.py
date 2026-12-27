@@ -9,37 +9,37 @@ from count_inputs import SEED, changing, draws, fixed, plain, start
 OFFSET = 500_000
 
 
-def move(jobs):
-    return [j._replace(first=j.first+OFFSET, source=None if j.source is None else
-                       j.source._replace(seed=j.source.seed+OFFSET)) for j in jobs]
+def move(jobs, *, offset=OFFSET):
+    return [j._replace(first=j.first+offset, source=None if j.source is None else
+                       j.source._replace(seed=j.source.seed+offset)) for j in jobs]
 
 
-def varied(j, n, order):
-    jobs = move(changing(j, n, "forward"))
+def varied(j, n, order, *, offset=OFFSET):
+    jobs = move(changing(j, n, "forward"), offset=offset)
     if order == "reverse":
         jobs.reverse()
     elif order == "shuffle":
-        random.Random(SEED+start(j)+OFFSET+50_000).shuffle(jobs)
+        random.Random(SEED+start(j)+offset+50_000).shuffle(jobs)
     else:
         assert order == "forward"
     return jobs
 
 
-def sources(j):
+def sources(j, *, offset=OFFSET):
     for k in range(4):
-        yield plain(move(fixed(j, k, 128)))
-    yield plain(varied(j, 256, "forward"))
-    yield plain(move(draws(j, 256)))
+        yield plain(move(fixed(j, k, 128), offset=offset))
+    yield plain(varied(j, 256, "forward", offset=offset))
+    yield plain(move(draws(j, 256), offset=offset))
 
 
-def samples(j):
+def samples(j, *, offset=OFFSET):
     for n in (128, 256, 512, 1024, 2048, 8192):
         for k in range(4):
-            yield f"next{k}_{n}", move(fixed(j, k, n))
+            yield f"next{k}_{n}", move(fixed(j, k, n), offset=offset)
     for n in (128, 256):
         for order in ("forward", "reverse", "shuffle"):
-            yield "new_" + order + str(n), varied(j, n, order)
-        yield "new_draws" + str(n), move(draws(j, n))
+            yield "new_" + order + str(n), varied(j, n, order, offset=offset)
+        yield "new_draws" + str(n), move(draws(j, n), offset=offset)
 
 
 if __name__ == "__main__":
