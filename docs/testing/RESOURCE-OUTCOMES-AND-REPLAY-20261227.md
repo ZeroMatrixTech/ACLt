@@ -30,9 +30,10 @@
 ## 跨实现和历史记录
 
 - [#246 注册表引用](PROFILE-REFERENCES-SV08-20261227.md)统一两个实现对 SV-08 的业务身份判定。按注册表 ID 和完整版本核对，保留结构、快照和成员检查。覆盖两个引用入口及 Direct、Proof、Bounded、Audit 四类导入样例。[#213](https://github.com/ZeroMatrixTech/ACLt/issues/213) 的一般往返性质仍需单独验证。
+- [固定统计作业的重放报告](../../experiments/aclt-minimal-verifier-baseline/DISTRIBUTED.md#固定统计作业的重放报告)清除了 JSON 汇总中残留的摘要相等判定。改前只改摘要记录值会被拒绝。现在[双来宾](../../experiments/aclt-minimal-verifier-baseline/tests/test_multivm.py)和[多来宾](../../experiments/aclt-minimal-verifier-baseline/tests/test_multivm_job.py)允许只改符合格式的记录值，改实际输出、输出长度、整题费用或[中断位置](../../experiments/aclt-minimal-verifier-baseline/tests/test_multivm_faults.py)仍会被拒绝。
 - [Monte Carlo](MONTECARLO-CONTENT-CHECKS-20261227.md)由实际工件、输入、请求、响应、预算、状态和部署记录重放。新故障观测增加槽位与尝试编号。旧记录缺失这些字段时不能追溯相同角色的每次同类故障。R4 公开数据为两个种子、各两轮、每轮 16 次，合计 64 次历史运行。
 - 依[当前政策](../development-policy.md)，摘要只作记录。本次未验证摘要绑定、来源真实性或历史记录完整性。新执行限于本地进程与回环网络，其他拓扑来自历史材料。没有新增双物理机或虚拟机验收。
 
 ## 复核入口
 
-从仓库根目录运行 `make test-minimal-verifier`、`make test-rir-independent`、`make test-profile-references` 和 `python3 -B scripts/check-profile-imports.py`。R4 历史重放见 [Monte Carlo 复跑](MONTECARLO-CONTENT-CHECKS-20261227.md#复跑)。性能数据须结合各报告的对照输入和计量范围阅读。
+从仓库根目录运行 `make test-minimal-verifier`、`make test-rir-independent`、`make test-profile-references` 和 `python3 -B scripts/check-profile-imports.py`。从最小验证器目录运行 `python3 -B -m unittest discover -s tests -v -k test_multivm -k test_dualhost_baseline` 可单独复核固定统计作业的重放和来宾辅助逻辑。R4 历史重放见 [Monte Carlo 复跑](MONTECARLO-CONTENT-CHECKS-20261227.md#复跑)。性能数据须结合各报告的对照输入和计量范围阅读。

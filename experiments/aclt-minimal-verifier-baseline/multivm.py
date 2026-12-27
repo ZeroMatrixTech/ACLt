@@ -42,7 +42,8 @@ import sort_contract
 from dualhost import fixture, snapshot
 from job import JOB_TAG, admit_stats_root, merge_job, prepare_job, stats_success_candidate
 from lan import decode_answer, handle_request, operations, request
-from multivm_job import MAX_LEAVES, fault_target, guest_ip, guest_roles, job_fixture, peer_operations, replay_many
+from multivm_job import (MAX_LEAVES, fault_target, guest_ip, guest_roles, job_fixture, peer_operations,
+                          replay_many, with_recorded_digests)
 from tools.verification_profile import codec
 from tree import merge_tree, prepare_tree
 
@@ -428,7 +429,11 @@ def check_run(a_root: Path, b_root: Path, *, leaf_count: int, recursive: bool,
         raise RunError("guest outputs differ from the host replay or reference")
     expected.update(output_sha256=hashlib.sha256(output).hexdigest(), output_bytes=len(output))
     summary = json.loads((a_root / "result.json").read_text(encoding="utf-8"))
-    for key, value in expected.items():
+    try:
+        comparable = with_recorded_digests(expected, summary)
+    except codec.CodecError as error:
+        raise RunError(str(error)) from error
+    for key, value in comparable.items():
         if key not in summary or summary[key] != value:
             raise RunError(f"guest summary {key} differs from the host replay")
     return {

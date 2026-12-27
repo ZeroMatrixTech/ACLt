@@ -9,7 +9,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import multivm
 from multivm_job import fault_target, guest_roles
-from test_baseline import build_executor
+from test_baseline import assert_replay_fields, build_executor
 from tools.verification_profile import codec
 
 
@@ -36,7 +36,7 @@ class InterruptionTests(unittest.TestCase):
         with TemporaryDirectory() as scratch:
             failure = multivm.check_interruption(roots, logs, self.executor, Path(scratch),
                                                  record["planned_leaves"], record["solve_budget"], mode, operation)
-        self.assertEqual(failure, {key: record[key] for key in failure})
+        assert_replay_fields(self, failure, record)
         return failure
 
     def test_worker_exit_and_disconnect_preserve_only_the_accepted_prefix(self):
@@ -48,6 +48,19 @@ class InterruptionTests(unittest.TestCase):
                 self.assertEqual(failure["accepted_leaf_indices"], [0])
                 self.assertEqual(failure["unaccepted_leaf_indices"], [1, 2])
                 self.assertIs(failure["output_published"], False)
+
+    def test_failure_report_preserves_the_failed_leaf(self):
+        path = self.base / "worker-exit" / "A" / "A" / "failure.json"
+        original = path.read_bytes()
+        self.addCleanup(path.write_bytes, original)
+        report = json.loads(original)
+        report["job_id"] = "00" * 32
+        path.write_text(json.dumps(report, indent=2) + "\n")
+        self.assertFalse(self.replay("worker-exit", "SOLVE-1")["output_published"])
+        report["leaf_index"] += 1
+        path.write_text(json.dumps(report, indent=2) + "\n")
+        with self.assertRaisesRegex(codec.CodecError, "failure.json"):
+            self.replay("worker-exit", "SOLVE-1")
 
     def test_wrong_fault_marker_does_not_count_as_evidence(self):
         def alter(roots, logs):
