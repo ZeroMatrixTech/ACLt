@@ -268,7 +268,7 @@ G0 架构退出至少要求：
 - 所有对象和函数有 Schema、输入、输出和责任主体；
 - 每条状态转换映射到不变量与 Threat ID；
 - 原子边界、失败响应和安全终态明确；
-- 单机与未来分布式部署保持相同可观察语义；
+- 单机与分布式部署须满足整题声明和协议规定的可观察要求。按[部署间的比较与验收](../07-roadmap/distributed-job-contract.md#部署间的比较与验收)分别核对交付内容、执行约束和完成义务。一般等价或精化关系仍待 [#214](https://github.com/ZeroMatrixTech/ACLt/issues/214) 明确，单机成功不能单独替代分布式验收。
 - 不存在隐藏 Rank、固定 Verifier、Foundation 个案裁决或未经声明的区块链依赖；
 - active Lease 是唯一执行范围权威；Dispatch 与 RPR 对同一 ExecutionCapability 的校验可对拍；
 - 假设失效保留规范化 `CauseSet`，终态兼容枚举由版本化 reducer 唯一派生；
