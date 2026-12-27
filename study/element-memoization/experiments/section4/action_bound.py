@@ -70,12 +70,13 @@ class Inline:
         self.bank = bank
         self.opening = 3 * WORD
 
-    def begin(self, batch, *, pricer=None):
+    def begin(self, batch, *, pricer=None, _record=None):
         _, count, shape, bits = batch
         if not shape[2]:
             raise ValueError("the single-tree builder is required")
         self.shape = shape
-        plan = decide(count, bits, shape, base_only=False, builder=self, pricer=pricer)
+        plan = decide(count, bits, shape, base_only=False, builder=self, pricer=pricer,
+                      _record=_record)
         self.shape = None
         plan.costs["init"] += self.opening
         self.opening = 0

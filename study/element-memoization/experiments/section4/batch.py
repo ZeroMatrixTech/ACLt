@@ -98,7 +98,7 @@ def previous(bits, shape):
     return build_dispatch(floor, sub, tail, summary, costs)
 
 
-def decide(count, bits, shape, *, base_only, builder=build_dispatch, pricer=None):
+def decide(count, bits, shape, *, base_only, builder=build_dispatch, pricer=None, _record=None):
     """Two fixed policies. No samples, seed, observed win rate or search results."""
     depth, outer, single = shape
     assert depth >= 2 and outer >= 0
@@ -109,8 +109,13 @@ def decide(count, bits, shape, *, base_only, builder=build_dispatch, pricer=None
     scan = WORD + len(bits) * (WORD + 2) + 1 + 2 * U.local_op(2)
     if budget < scan:
         return Route("plain-small", c, None)
-    c["record"] += scan
-    summary = len(bits), sum(bits)
+    if _record is None:
+        c["record"] += scan
+        summary = len(bits), sum(bits)
+    else:
+        # Keep the old scan allowance in both policy checks, irrespective of
+        # how this batch obtained its summary. Only charge work actually done.
+        summary = _record._summary(bits, c, scan)
     return after_scan(shape, summary, budget, scan, c, base_only=base_only, builder=builder,
                       pricer=pricer)
 
