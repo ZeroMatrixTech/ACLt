@@ -1,0 +1,5 @@
+compact exits
+batch deep
+first 1340000 count 20000 hits 50 plain=24349526 starts=2744 setup=1347 emit=1099 fee=275105 reject=223628 after=-577294 slots=472404 copies=69709 prefix=-1715 jump=-18327 hit=11507 kind_exit=0 legacy=0 pair=-357177 folded=-398457 direct=-300842 copy=-231133 traffic=-251175 guarded=-300795 wide=-300794 calls=19739
+batch tall
+first 1360000 count 20000 hits 50 plain=15544781 starts=2658 setup=1342 emit=1099 fee=218321 reject=176559 after=-211299 slots=464028 copies=68395 prefix=-1515 jump=-18250 hit=11396 kind_exit=0 legacy=20000 pair=-27651 folded=-88396 direct=8364 copy=76759 traffic=56994 guarded=460 wide=8410 calls=19568

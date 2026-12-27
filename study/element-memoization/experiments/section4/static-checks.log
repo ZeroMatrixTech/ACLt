@@ -1,0 +1,28 @@
+compact False functions 20 source_bytes 1029723 code_bytes 698690
+depth 2 code_bytes 1980 2114 2088 frame_slots 8 8 8
+depth 3 code_bytes 8942 9076 9046 frame_slots 10 10 10
+depth 4 code_bytes 39970 40104 40074 frame_slots 12 12 12
+depth 5 code_bytes 174054 174188 174158 frame_slots 14 14 14
+shape (3, 2, False) leaves 12 cuts 7
+shape (3, 2, True) leaves 8 cuts 7
+shape (4, 3, False) leaves 24 cuts 15
+shape (4, 2, True) leaves 16 cuts 15
+shape (2, 1, False) leaves 6 cuts 3
+shape (5, 4, False) leaves 48 cuts 31
+first 972000 count 64 hits 50 plain=74785 starts=0 setup=0 emit=0 fee=0 reject=0 after=0 slots=0 copies=0 prefix=0 jump=0 hit=0 kind_exit=0 legacy=0 pair=-1 folded=-1 direct=-1 copy=-1 traffic=-1 guarded=14 wide=14
+first 1002000 count 1024 hits 100 plain=747102 starts=220 setup=1102 emit=523 fee=5708 reject=2932 after=-28003 slots=21612 copies=2749 prefix=3658 jump=-105 hit=493 kind_exit=0 legacy=1024 pair=-18357 folded=-20689 direct=-21193 copy=-18444 traffic=-14891 guarded=41 wide=-21147
+first 1006000 count 1024 hits 50 plain=775453 starts=129 setup=1342 emit=1099 fee=6053 reject=4008 after=-9520 slots=35286 copies=3406 prefix=6545 jump=-187 hit=561 kind_exit=0 legacy=1024 pair=928 folded=-1045 direct=-2125 copy=1281 traffic=7639 guarded=460 wide=-2079
+compact True functions 20 source_bytes 140973 code_bytes 125050
+depth 2 code_bytes 1396 1530 1506 frame_slots 8 8 8
+depth 3 code_bytes 3642 3776 3748 frame_slots 10 10 10
+depth 4 code_bytes 8706 8840 8812 frame_slots 12 12 12
+depth 5 code_bytes 19986 20120 20092 frame_slots 14 14 14
+shape (3, 2, False) leaves 12 cuts 7
+shape (3, 2, True) leaves 8 cuts 7
+shape (4, 3, False) leaves 24 cuts 15
+shape (4, 2, True) leaves 16 cuts 15
+shape (2, 1, False) leaves 6 cuts 3
+shape (5, 4, False) leaves 48 cuts 31
+first 972000 count 64 hits 50 plain=74785 starts=0 setup=0 emit=0 fee=0 reject=0 after=0 slots=0 copies=0 prefix=0 jump=0 hit=0 kind_exit=0 legacy=0 pair=-1 folded=-1 direct=-1 copy=-1 traffic=-1 guarded=14 wide=14 calls=0
+first 1002000 count 1024 hits 100 plain=747102 starts=220 setup=1102 emit=523 fee=8628 reject=5852 after=-28003 slots=16734 copies=2749 prefix=140 jump=-368 hit=493 kind_exit=0 legacy=1024 pair=-18357 folded=-20689 direct=-18273 copy=-15524 traffic=-15752 guarded=41 wide=-18227 calls=584
+first 1006000 count 1024 hits 50 plain=775453 starts=129 setup=1342 emit=1099 fee=10813 reject=8768 after=-9520 slots=22956 copies=3406 prefix=-91 jump=-940 hit=561 kind_exit=0 legacy=1024 pair=928 folded=-1045 direct=2635 copy=6041 traffic=5010 guarded=460 wide=2681 calls=952

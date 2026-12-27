@@ -1,0 +1,7 @@
+compact exits
+batch sparse
+first 1300000 count 20000 hits 30 plain=15029829 starts=1763 setup=1959 emit=523 fee=207768 reject=178996 after=-76904 slots=339804 copies=56866 prefix=2925 jump=-7259 hit=9521 kind_exit=0 legacy=0 pair=114358 folded=78922 direct=132823 copy=189689 traffic=185355 guarded=462 wide=132871 calls=10881
+batch single_full
+first 1320000 count 20000 hits 100 plain=14754799 starts=4681 setup=1102 emit=523 fee=171883 reject=112654 after=-640511 slots=341502 copies=57164 prefix=2892 jump=-7233 hit=9512 kind_exit=0 legacy=20000 pair=-465570 folded=-521257 direct=-467526 copy=-410362 traffic=-414703 guarded=41 wide=-467480 calls=10847
+batch full
+first 1300000 count 20000 hits 100 plain=24215299 starts=4860 setup=1107 emit=523 fee=227629 reject=150561 after=-2049042 slots=339804 copies=56866 prefix=2925 jump=-7259 hit=9521 kind_exit=0 legacy=0 pair=-1838771 folded=-1874207 direct=-1820306 copy=-1763440 traffic=-1767774 guarded=-1820259 wide=-1820258 calls=10881
