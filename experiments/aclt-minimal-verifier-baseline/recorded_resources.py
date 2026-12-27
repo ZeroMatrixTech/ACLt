@@ -259,10 +259,12 @@ _HEX_CHARS = 64 * 1024
 _HEX_SPACE = " \t\n\r\v\f"
 
 
-def _hex_chunk(text, start):
+def _hex_chunk(text, start, stop=None):
     """Return the next aligned position and its decoded bytes, keeping whitespace intact."""
-    end = min(start + _HEX_CHARS, len(text))
-    if end < len(text):
+    if stop is None:
+        stop = len(text)
+    end = min(start + _HEX_CHARS, stop)
+    if end < stop:
         # A valid run after the last space starts at a high nibble.
         # Include the next character if the cut splits that run's pair.
         last = max(text.rfind(c, start, end) for c in _HEX_SPACE)
@@ -274,18 +276,69 @@ def _hex_chunk(text, start):
         raise codec.CodecError("invalid output hex") from exc
 
 
-def _hex_chunks(text):
+def _hex_chunks(text, *, tail_first=False):
     start = 0
-    while start < len(text):
-        start, chunk = _hex_chunk(text, start)
+    stop = len(text)
+    tail = None
+    if tail_first and stop > _HEX_CHARS:
+        # A fit inferred from separators can hide a malformed tail until
+        # after almost all the output is buffered. Check and keep one block.
+        cut = stop - _HEX_CHARS
+        first = min((i for c in _HEX_SPACE if (i := text.find(c, cut)) >= 0), default=stop)
+        # Work backwards from the first separator (or end) to a byte boundary.
+        stop = cut + (first - cut) % 2
+        _, tail = _hex_chunk(text, stop)
+    while start < stop:
+        start, chunk = _hex_chunk(text, start, stop)
         yield chunk
         del chunk
+    if tail is not None:
+        yield tail
+
+
+def _hex_fit_bound(text, cap):
+    """Discount only confirmed separators. None leaves the size undecided."""
+    if not text.isascii():
+        return None
+    remaining = len(text)
+    for start in range(0, len(text), _HEX_CHARS):
+        end = min(start + _HEX_CHARS, len(text))
+        hits = sorted(pos for c in _HEX_SPACE if (pos := text.find(c, start, end)) >= 0)
+        if not hits:
+            continue
+        # hits contains only the first occurrence of each kind.
+        first = hits[0]
+        other = hits[1] if len(hits) > 1 else end
+        repeat = text.find(text[first], first + 1, other)
+        second = repeat if repeat >= 0 else other
+        if second == end:
+            remaining -= 1
+        else:
+            # Try one separator per group of bytes. Skip this shortcut if
+            # even continuing that spacing to the end would not prove a fit.
+            step = second - first
+            if (remaining - len(range(first, len(text), step))) // 2 > cap:
+                return None
+            if len(hits) == 1:
+                remaining -= text.count(text[first], first, end)
+            else:
+                # Check every proposed position against the six ASCII spaces.
+                if step == 1 or not text[first:end:step].encode("ascii").isspace():
+                    return None
+                remaining -= len(range(first, end, step))
+        if remaining // 2 <= cap:
+            return remaining // 2
+    return None
 
 
 def _hex_size_bound(text, cap):
     """Stop when even a dense suffix fits, or return the exact oversized length."""
     start = size = 0
     upper = len(text) // 2
+    if upper > cap:
+        bound = _hex_fit_bound(text, cap)
+        if bound is not None:
+            return bound
     while upper > cap and start < len(text):
         start, chunk = _hex_chunk(text, start)
         size += len(chunk)
@@ -309,7 +362,8 @@ def _reported_outcome(result, limits):
         wire.seek(offset)
         size = upper
         if upper <= cap:
-            size = sum(map(wire.write, _hex_chunks(text)))
+            chunks = _hex_chunks(text, tail_first=len(text) // 2 > cap)
+            size = sum(map(wire.write, chunks))
         used = _recorded_gas(result["gas_used"], limits)
         codec.need(size <= cap, "invalid output")
 

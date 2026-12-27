@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Local cost of importing existing records, excluding their creation (#122)."""
 
+from contextlib import nullcontext
 import json
 from statistics import median
 import sys
@@ -27,6 +28,19 @@ def measure(build, raw, data, limits, payload, expected, calls):
         if record.outcome != expected or len(record._calls) != calls or record.meter_bytes() is not None:
             raise ValueError("unexpected imported record")
 
+    # Count characters passed to the actual hex decoder, including any
+    # repeated prefix, separately from searches for separators.
+    decoded_chars = 0
+    decode_chunk = getattr(records, "_hex_chunk", None)
+
+    def track_hex(text, start, *args):
+        nonlocal decoded_chars
+        end, block = decode_chunk(text, start, *args)
+        decoded_chars += end - start
+        return end, block
+
+    # The same script can be run on earlier revisions without a chunk hook.
+    track = patch.object(records, "_hex_chunk", track_hex) if decode_chunk else nullcontext()
     # Count validation and serialization work outside the timed and traced runs.
     with (patch.object(baseline, "check_artifact", wraps=baseline.check_artifact) as check,
           patch.object(baseline, "_question", wraps=baseline._question) as question,
@@ -34,10 +48,12 @@ def measure(build, raw, data, limits, payload, expected, calls):
           patch.object(codec, "decode", wraps=codec.decode) as decode,
           patch.object(codec, "decode_checked", wraps=codec.decode_checked) as views,
           patch.object(records, "abi_cost", wraps=records.abi_cost) as charge,
+          track,
           patch.object(Runner, "run", side_effect=AssertionError("unexpected solve"))):
         verify(read(payload))
         work = dict(checks=check.call_count, questions=question.call_count, fields=field.call_count,
                     decodes=decode.call_count, host_checks=charge.call_count,
+                    hex_chars_decoded=decoded_chars if decode_chunk else None,
                     output_views=sum(c.kwargs.get("view_key") == "output" for c in views.call_args_list))
 
     record, peak = measure_peak(read, payload)
@@ -93,13 +109,14 @@ def hex_cases(raw, limits):
     spaced = " " + text[:65536] + bytes.fromhex(text[65536:]).hex(" ")
     leading = " " + text
     mixed = "00 00\t00\n00\r00\v00\f" * (size // 6) + "00" * (size % 6)
+    lines = ("00 " * 15 + "00\r\n") * (size // 16) + "00" * (size % 16)
 
     def accepted(value):
         return measure(records.from_trusted_host_report, raw, b"", limits, report(value),
                        expected, len(runner.host.trace))
 
     good = dict(leading=accepted(leading), prefix=accepted(" \t\n" + text),
-                spaced=accepted(spaced), mixed=accepted(mixed))
+                spaced=accepted(spaced), mixed=accepted(mixed), lines=accepted(lines))
     tight = dict(limits, output_limit=size - 1)
 
     def rejected(args):
@@ -112,12 +129,15 @@ def hex_cases(raw, limits):
 
     peaks, times = {}, {}
     bad = text[:-1] + "z"
+    spaced_bad = spaced[:-1] + "z"
     for label, value, cap, error in (
         ("dense_over", text, tight, "invalid output"),
         ("space_over", leading, tight, "invalid output"),
         ("spaced_over", spaced, tight, "invalid output"),
         ("mixed_over", mixed, tight, "invalid output"),
-        ("spaced_bad_tail_over", spaced[:-1] + "z", tight, "invalid output hex"),
+        ("lines_over", lines, tight, "invalid output"),
+        ("spaced_bad_tail_over", spaced_bad, tight, "invalid output hex"),
+        ("spaced_bad_tail", spaced_bad, limits, "invalid output hex"),
         ("bad_tail_over", bad, tight, "invalid output hex"),
         ("bad_tail", bad, limits, "invalid output hex"),
     ):
@@ -133,8 +153,8 @@ def hex_cases(raw, limits):
             if reason != error:
                 raise ValueError(reason)
         times[label] = round(median(samples), 2)
-    return dict(output_bytes=size, spaced_chars=len(spaced), mixed_chars=len(mixed), **good,
-                reject_peak_bytes=peaks, reject_cpu_us=times)
+    return dict(output_bytes=size, spaced_chars=len(spaced), mixed_chars=len(mixed), lines_chars=len(lines),
+                **good, reject_peak_bytes=peaks, reject_cpu_us=times)
 
 
 def main():

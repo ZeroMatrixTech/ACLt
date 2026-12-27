@@ -39,10 +39,13 @@ class HostHex(unittest.TestCase):
                     try:
                         expected = bytes.fromhex(text)
                     except ValueError:
-                        with self.assertRaisesRegex(codec.CodecError, "^invalid output hex$", msg=(width, text)):
-                            list(records._hex_chunks(text))
+                        for tail_first in (False, True):
+                            with self.assertRaisesRegex(codec.CodecError, "^invalid output hex$", msg=(width, text)):
+                                list(records._hex_chunks(text, tail_first=tail_first))
                     else:
-                        self.assertEqual(b"".join(records._hex_chunks(text)), expected, (width, text))
+                        for tail_first in (False, True):
+                            actual = b"".join(records._hex_chunks(text, tail_first=tail_first))
+                            self.assertEqual(actual, expected, (width, text))
                         size = len(expected)
                         for cap in {0, max(0, size - 1), size, size + 1}:
                             upper = records._hex_size_bound(text, cap)
@@ -91,6 +94,67 @@ class HostHex(unittest.TestCase):
         result = dict(self.result, output_hex=padded[:-1] + "z", gas_used=True)
         with self.assertRaisesRegex(codec.CodecError, "^invalid output hex$"):
             records._reported_outcome(result, self.limits)
+
+    def test_dense_separators_decode_each_pair_only_once(self):
+        group = bytes.fromhex("00 11 22 33 44 55")
+        data = group * 21846
+        cap = dict(self.limits, output_limit=len(data))
+        expected = codec.encode(dict(outcome="OK", gas_used=8192, output=data))
+        decode = records._hex_chunk
+        for label, text in (("single", data.hex(" ")), ("groups", data.hex("\t", 2)),
+                            ("mixed", "00 11\t22\n33\r44\v55\f" * 21846)):
+            with self.subTest(case=label):
+                consumed = 0
+
+                def observe(source, start, *args):
+                    nonlocal consumed
+                    end, chunk = decode(source, start, *args)
+                    consumed += end - start
+                    return end, chunk
+
+                value = dict(outcome="OK", gas_used=8192, output_hex=text)
+                with patch.object(records, "_hex_chunk", observe):
+                    self.assertEqual(records._reported_outcome(value, cap), (expected, len(data)))
+                self.assertEqual(consumed, len(text))
+
+    def test_spaced_content_and_late_changes_are_still_checked(self):
+        unit = "00 11\t22\n33\r44\v55\f"
+        text = unit * 8192
+        cap = dict(self.limits, output_limit=len(bytes.fromhex(text)))
+        # Two expected gaps disappear in the final group, adding one byte.
+        changed = text[:-len(unit)] + "00aa11" + unit[6:]
+        self.assertEqual(len(bytes.fromhex(changed)), cap["output_limit"] + 1)
+        self.assertEqual(records._hex_size_bound(changed, cap["output_limit"]), cap["output_limit"] + 1)
+        with self.assertRaisesRegex(codec.CodecError, "^invalid output$"):
+            records._reported_outcome(dict(self.result, output_hex=changed), cap)
+        for bad in (text[:-1] + "\x1c", text[:-1] + "\u2003", text[:-2] + "z\f",
+                    text[:-2] + " \f", text[:-1] + "\ud800"):
+            value = dict(self.result, output_hex=bad, gas_used=True)
+            with self.assertRaisesRegex(codec.CodecError, "^invalid output hex$"):
+                records._reported_outcome(value, cap)
+
+    def test_fit_does_not_buffer_the_prefix_before_checking_the_last_block(self):
+        value = self.data.hex(" ")
+        for distance in (1, 2, records._HEX_CHARS // 2):
+            pos = len(value) - distance
+            bad = value[:pos] + "z" + value[pos + 1:]
+            result = dict(self.result, output_hex=bad)
+            with (self.subTest(pos=pos), patch.object(records, "BytesIO") as buffer,
+                  self.assertRaisesRegex(codec.CodecError, "^invalid output hex$")):
+                records._reported_outcome(result, self.limits)
+            buffer.return_value.__enter__.return_value.write.assert_not_called()
+
+    def test_irregular_gaps_can_still_fit_the_exact_budget(self):
+        text = self.result["output_hex"]
+        # The first gap is much wider than later gaps. A fixed-spacing
+        # shortcut cannot establish a fit, but the complete text is valid.
+        lines = [text[i:i + 32] for i in range(0, len(text), 32)]
+        for spaced in (text[:2] + " " + text[2:66] + " " + self.data[33:].hex(" "),
+                       "\r\n".join(lines), " \t".join(lines)):
+            report = dict(status="TASK_OUTCOME", result=dict(self.result, output_hex=spaced),
+                          host_trace=self.trace)
+            saved = records.from_trusted_host_report(self.raw, self.data, self.limits, report, rule=RULE)
+            self.assertEqual(saved.outcome, self.outcome)
 
     def test_over_limit_never_buffers_a_spaced_prefix(self):
         class NoOutput(records.BytesIO):
