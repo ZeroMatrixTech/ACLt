@@ -4,7 +4,8 @@
 from pathlib import Path
 import sys
 import unittest
-from unittest.mock import patch
+import weakref
+from unittest.mock import call, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import baseline
@@ -37,11 +38,13 @@ class RecordImports(unittest.TestCase):
                   patch.object(baseline, "_question", unexpected),
                   patch.object(codec, "domain_hash", unexpected),
                   patch.object(Runner, "run", unexpected),
-                  patch.object(codec, "decode", wraps=codec.decode) as decode,
+                  patch.object(codec, "decode", unexpected),
+                  patch.object(codec, "decode_checked", wraps=codec.decode_checked) as decode,
                   patch.object(baseline, "check_artifact", wraps=baseline.check_artifact) as check):
                 record = build(self.raw, self.data, self.limits, payload, rule=RULE)
                 check.assert_called_once_with(self.raw)
-                decode.assert_called_once_with(self.outcome)
+                self.assertEqual(decode.call_args_list, [call(self.raw, view_key="body"),
+                                                         call(self.outcome, view_key="output")])
                 self.assertEqual(record.outcome, self.outcome)
                 self.assertIsNone(record.meter_bytes())
                 saved.append(record)
@@ -53,6 +56,72 @@ class RecordImports(unittest.TestCase):
             self.assertEqual(host.predict(self.raw, self.data, target),
                              codec.encode(dict(outcome=kind, gas_used=used)))
         self.assertIsNone(host.predict(self.raw, self.data, dict(self.limits, gas_limit=9424)))
+
+    def test_fragment_encoding_and_output_views_at_cbor_boundaries(self):
+        for size in (0, 1, 23, 24, 255, 256, 65535, 65536, 65537):
+            data = (bytes(range(256)) * (size // 256 + 1))[:size]
+            for used in (8192, 65535, 65536, baseline.SUPPORT["gas_max"]):
+                with self.subTest(size=size, gas=used):
+                    result = dict(outcome="OK", gas_used=used, output_hex=data.hex(" ").upper())
+                    raw, count = records._reported_outcome(result)
+                    self.assertEqual(count, size)
+                    self.assertEqual(raw, codec.encode(dict(outcome="OK", gas_used=used, output=data)))
+                    limits = dict(self.limits, gas_limit=used, output_limit=size)
+                    view = records._check_outcome(raw, limits)["output"]
+                    self.assertIsInstance(view, memoryview)
+                    self.assertTrue(view.readonly)
+                    self.assertIs(view.obj, raw)
+                    self.assertEqual(view, data)
+                    if size:
+                        with self.assertRaisesRegex(codec.CodecError, "invalid output"):
+                            records._check_outcome(raw, dict(limits, output_limit=size - 1))
+
+    def test_views_are_temporary_and_records_keep_immutable_bytes(self):
+        read = records._check_outcome
+        views = []
+
+        def observe(raw, limits):
+            value = read(raw, limits)
+            self.assertIs(value["output"].obj, raw)
+            views.append(weakref.ref(value["output"]))
+            return value
+
+        with patch.object(records, "_check_outcome", observe):
+            saved = [build(self.raw, self.data, self.limits, payload, rule=RULE)
+                     for build, payload in self.sources]
+        self.assertIs(saved[0].outcome, self.outcome)
+        self.assertEqual(len(views), 2)
+        for record, ref in zip(saved, views, strict=True):
+            self.assertIsNone(ref())
+            self.assertIs(type(record.outcome), bytes)
+            self.assertIs(record.predict(self.raw, self.data, self.limits), record.outcome)
+
+    def test_output_must_be_a_canonical_byte_string(self):
+        value = dict(outcome="OK", gas_used=9425, output=b"x")
+        valid = codec.encode(value)
+        # Replace the one-byte output length by its non-minimal encoding.
+        invalid = valid.replace(b"\x41x", b"\x58\x01x")
+        for raw, message in (
+            (invalid, "non-shortest argument"),
+            (valid[:-1], "truncated CBOR"),
+            (valid + b"x", "trailing bytes"),
+            (bytearray(valid), "expected canonical Outcome bytes"),
+            (memoryview(valid), "expected canonical Outcome bytes"),
+            (codec.encode(dict(value, output="x")), "invalid output"),
+            (codec.encode(dict(value, output=[b"x"])), "invalid output"),
+            (codec.encode(dict(value, output={"output": b"x"})), "invalid output"),
+        ):
+            with self.subTest(message=message), self.assertRaisesRegex(codec.CodecError, message):
+                records.from_trusted_outcome(self.raw, self.data, self.limits, raw, rule=RULE)
+
+    def test_report_hex_and_gas_errors_precede_trace_validation(self):
+        for text, gas, message in (("x", True, "invalid output hex"), ("0 0", True, "invalid output hex"),
+                                   ("00", True, "uint64"), ("00", 9426, "invalid recorded gas"),
+                                   ("00" * 145, 9425, "invalid output")):
+            result = dict(outcome="OK", gas_used=gas, output_hex=text)
+            report = dict(self.report, result=result, host_trace=None)
+            with self.subTest(message=message), self.assertRaisesRegex(codec.CodecError, message):
+                records.from_trusted_host_report(self.raw, self.data, self.limits, report, rule=RULE)
 
     def test_caller_cannot_change_caps_during_import(self):
         check = baseline.check_artifact

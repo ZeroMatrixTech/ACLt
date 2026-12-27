@@ -26,7 +26,7 @@ OTHER_TRAPS = ("TRAP_HOST_ARGUMENT", "TRAP_MEMORY_OOB", "TRAP_UNREACHABLE",
 def _check_outcome(raw, limits):
     """Check shape and source caps only. The caller supplies the actual binding."""
     codec.need(type(raw) is bytes, "expected canonical Outcome bytes")
-    result = codec.decode(raw)
+    result = codec.decode_checked(raw, view_key="output")
     codec.fields(result, ("outcome", "gas_used"), ("output", "abort_code"))
     kind = result["outcome"]
     used = codec.uint(result["gas_used"])
@@ -34,7 +34,7 @@ def _check_outcome(raw, limits):
     if kind == "OK":
         codec.fields(result, ("outcome", "gas_used", "output"))
         output = result["output"]
-        codec.need(type(output) is bytes and len(output) <= limits["output_limit"], "invalid output")
+        codec.need(type(output) is memoryview and len(output) <= limits["output_limit"], "invalid output")
     elif kind == "ABORT":
         codec.fields(result, ("outcome", "gas_used", "abort_code"))
         codec.need(codec.uint(result["abort_code"]) < 2**32, "invalid abort code")
@@ -249,18 +249,27 @@ def from_trusted_outcome(artifact: bytes, data: bytes, limits: dict, outcome: by
     return _record(artifact, data, checked, outcome, None)
 
 
-def from_trusted_host_report(artifact: bytes, data: bytes, limits: dict, report: dict, *, rule: str) -> _Record:
-    """Import a successful execute.py report with independently known source conditions."""
-    checked = _checked_limits(artifact, data, limits, rule, require_gas=True)
-    codec.need(type(report) is dict and report.get("status") == "TASK_OUTCOME", "expected task report")
-    result = report.get("result")
+def _reported_outcome(result):
+    """Pack a successful host result and retain its original size for the trace check."""
     codec.fields(result, ("outcome", "gas_used", "output_hex"), ("outcome_digest",))
     codec.need(result["outcome"] == "OK" and type(result["output_hex"]) is str, "expected success")
     try:
         output = bytes.fromhex(result["output_hex"])
     except ValueError as exc:
         raise codec.CodecError("invalid output hex") from exc
-    outcome = codec.encode(dict(outcome="OK", gas_used=codec.uint(result["gas_used"]), output=output))
+    used = codec.uint(result["gas_used"])
+    # These three fields are already in canonical key order. The fragment
+    # emitter checks that order and passes output separately from its header.
+    parts = []
+    codec._emit_decoded({"output": output, "outcome": "OK", "gas_used": used}, parts.append)
+    return b"".join(parts), len(output)
+
+
+def from_trusted_host_report(artifact: bytes, data: bytes, limits: dict, report: dict, *, rule: str) -> _Record:
+    """Import a successful execute.py report with independently known source conditions."""
+    checked = _checked_limits(artifact, data, limits, rule, require_gas=True)
+    codec.need(type(report) is dict and report.get("status") == "TASK_OUTCOME", "expected task report")
+    outcome, output_size = _reported_outcome(report.get("result"))
     record = _record(artifact, data, checked, outcome, None)
 
     rows = report.get("host_trace")
@@ -292,7 +301,7 @@ def from_trusted_host_report(artifact: bytes, data: bytes, limits: dict, report:
                        "invalid input range")
         calls.append((before, paid, size))
         last = paid
-    codec.need(size == len(output), "trace and output sizes disagree")
+    codec.need(size == output_size, "trace and output sizes disagree")
     return replace(record, _calls=tuple(calls))
 
 

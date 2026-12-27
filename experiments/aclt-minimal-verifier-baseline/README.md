@@ -38,6 +38,8 @@ make test-minimal-verifier
 
 导入已有结果的 `from_trusted_outcome` 和导入成功宿主报告的 `from_trusted_host_report` 也直接使用已检查的原额度快照。调用方仍须掌握原执行对应的规则、工件、输入和额度。见[导入检查、查询对照与性能测量](../../docs/testing/RECORD-IMPORTS-TG5-20261227.md)。
 
+核对规范结果时只借用顶层 `output` 的只读视图，记录仍保存完整的不可变结果字节。宿主报告还原输出后，将正文和 CBOR 头等片段一次拼合。见[输出上限内的内存测量及结果对照](../../docs/testing/OUTCOME-OUTPUT-TG5-20261227.md)。
+
 ## 本地双来宾运行
 
 物理双机暂停期间，用同一物理宿主上的两个 QEMU 来宾分别承担 A、B。两端有独立内核、根文件系统、证据磁盘和 TCP 栈，作业帧走来宾间的 QEMU socket 链路；宿主之外的网络不参与。这是来宾级证据，不是物理双机证据，也不是统计独立性证据。

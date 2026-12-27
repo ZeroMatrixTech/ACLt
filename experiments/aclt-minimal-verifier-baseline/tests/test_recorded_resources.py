@@ -139,6 +139,26 @@ class RecordedOutcomes(unittest.TestCase):
                     self.assertEqual(row.outcome, self.reference(raw, b"", limits))
                     self.assertEqual(codec.decode(row.outcome)["outcome"], kind)
 
+    def test_large_imports_and_final_write_against_rust(self):
+        from baseline import SUPPORT
+        from measure_record_imports import write_artifact
+
+        for size in (1 << 20, SUPPORT["output_bytes_max"]):
+            with self.subTest(output=size):
+                raw = write_artifact(size)
+                full = caps(SUPPORT["gas_max"], size, 1)
+                tight = dict(full, output_limit=size - 1)
+                success = self.reference(raw, b"", full)
+                failure = self.reference(raw, b"", tight)
+                report = self.host_report(raw, b"", full)
+                brief = from_trusted_outcome(raw, b"", full, success, rule=RULE)
+                host = from_trusted_host_report(raw, b"", full, report, rule=RULE)
+                self.assertIs(brief.outcome, success)
+                self.assertEqual(host.outcome, success)
+                self.assertEqual(codec.decode(failure)["outcome"], OUTPUT)
+                self.assertIsNone(brief.predict(raw, b"", tight))
+                self.assertEqual(host.predict(raw, b"", tight), failure)
+
     def test_existing_terminal_records_under_different_limits(self):
         count = 0
         for name, row in VECTORS.items():

@@ -32,11 +32,13 @@ def measure(build, raw, data, limits, payload, expected, calls):
           patch.object(baseline, "_question", wraps=baseline._question) as question,
           patch.object(codec, "domain_hash", wraps=codec.domain_hash) as field,
           patch.object(codec, "decode", wraps=codec.decode) as decode,
+          patch.object(codec, "decode_checked", wraps=codec.decode_checked) as views,
           patch.object(records, "abi_cost", wraps=records.abi_cost) as charge,
           patch.object(Runner, "run", side_effect=AssertionError("unexpected solve"))):
         verify(read(payload))
         work = dict(checks=check.call_count, questions=question.call_count, fields=field.call_count,
-                    decodes=decode.call_count, host_checks=charge.call_count)
+                    decodes=decode.call_count, host_checks=charge.call_count,
+                    output_views=sum(c.kwargs.get("view_key") == "output" for c in views.call_args_list))
 
     record, peak = measure_peak(read, payload)
     verify(record)
@@ -65,14 +67,24 @@ def compare(raw, data, limits):
                              len(runner.host.trace)))
 
 
+def write_artifact(size):
+    """Fill the requested output by writing at most two memory pages per call."""
+    memory = baseline.SUPPORT["memory_pages"] * 65536
+    instructions = []
+    for offset in range(0, size, memory):
+        length = min(memory, size - offset)
+        instructions.extend([(0x41, 0), (0x41, length), (0x10, 3)])
+    return program(artifact_module(), instructions)
+
+
 def main():
     raw, data, limits = fixture()
     small = make_artifact(b"\x01")
-    write = [(0x41, 0), (0x41, 131072), (0x10, 3)]
     cases = dict(empty=compare(small, b"", limits),
                  large_input=compare(small, b"x" * baseline.SUPPORT["input_bytes_max"], limits),
                  stats=compare(raw, data, limits),
-                 large_output=compare(program(artifact_module(), write * 8), b"", limits))
+                 large_output=compare(write_artifact(1 << 20), b"", limits),
+                 output_limit=compare(write_artifact(baseline.SUPPORT["output_bytes_max"]), b"", limits))
     print(json.dumps(dict(python=sys.version.split()[0], repeats=REPEATS, cases=cases), indent=2))
 
 
