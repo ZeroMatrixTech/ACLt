@@ -6,10 +6,11 @@ solve. Never turn a prediction into acceptance, delivery or a new solve charge.
 """
 
 from array import array
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, replace
 
-from baseline import RULE, SUPPORT, ask, solve
-from meter_blocks import BlockWriter, compact_column, first_above, storage_bytes, value_at
+from baseline import RULE, SUPPORT, ask, query_limits, solve
+from meter_blocks import BlockWindow, BlockWriter, compact_column, first_above, storage_bytes, value_at
 from runtime import HostFault, abi_cost
 from tools.verification_profile import codec
 
@@ -89,13 +90,14 @@ class _Meter:
         if depth > len(self.depth_gas):
             self.depth_gas.append(used)
 
-    def predict(self, limits, kind, outcome):
+    def predict(self, limits, kind, outcome, windows=None):
+        charges, sizes, writes = windows or (None, None, None)
         gas = limits["gas_limit"]
         depth = limits["call_depth_limit"]
-        write = first_above(self.output_sizes, limits["output_limit"])
+        write = first_above(self.output_sizes, limits["output_limit"], sizes)
         checks = []
         if write is not None:
-            checks.append((value_at(self.output_gas, write[0]), OUTPUT))
+            checks.append((value_at(self.output_gas, write[0], writes), OUTPUT))
         if depth < len(self.depth_gas):
             checks.append((self.depth_gas[depth], DEPTH))
         if checks:
@@ -103,7 +105,7 @@ class _Meter:
             if used <= gas:
                 return _trap(reason, used)
 
-        unpaid = first_above(self.charges, gas)
+        unpaid = first_above(self.charges, gas, charges)
         if unpaid is not None:
             # Admitted questions always cover instantiation. An instruction
             # that fails to charge consumes none of the remaining balance.
@@ -112,6 +114,20 @@ class _Meter:
         # Crossing the original stop would need an unobserved instruction
         # effect or continuation. Do not extrapolate success or another trap.
         return None if kind in RESOURCE_TRAPS else outcome
+
+
+@dataclass(frozen=True, slots=True)
+class Prediction:
+    """One local query result. A task trap is also a candidate Outcome."""
+
+    outcome: bytes | None = None
+    rejection: str | None = None
+
+    @property
+    def status(self) -> str:
+        if self.rejection is not None:
+            return "REJECTED"
+        return "UNKNOWN" if self.outcome is None else "CANDIDATE"
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -146,9 +162,27 @@ class _Record:
         target = codec.decode(ask(artifact, data, limits, rule=rule))["limits"]
         if artifact != self._artifact or data != self._data:
             return None
+        return self._predict(target)
+
+    def predict_many(self, artifact: bytes, data: bytes, targets: Iterable[dict], *,
+                     rule: str = RULE) -> Iterator[Prediction]:
+        """Stream one result per target, preserving order, duplicates and per-row errors."""
+        matches = None
+        windows = None
+        for checked in query_limits(artifact, data, targets, rule=rule):
+            if isinstance(checked, str):
+                yield Prediction(rejection=checked)
+                continue
+            if matches is None:
+                matches = artifact == self._artifact and data == self._data
+                if matches and self._meter is not None and self._meter.compact:
+                    windows = BlockWindow(), BlockWindow(), BlockWindow()
+            yield Prediction(self._predict(checked, windows) if matches else None)
+
+    def _predict(self, target, windows=None):
         kind = self._kind
         if self._meter is not None:
-            return self._meter.predict(target, kind, self.outcome)
+            return self._meter.predict(target, kind, self.outcome, windows)
 
         # With only the terminal result, keep every earlier check covered.
         gas = target["gas_limit"]

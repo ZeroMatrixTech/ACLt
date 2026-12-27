@@ -20,6 +20,8 @@ make test-minimal-verifier
 
 [双机作业切片](DISTRIBUTED.md)说明拆分、跨机交叉验证、归并、资源边界和验收命令。
 
+同一工件和输入有多组额度时，`record.predict_many(artifact, data, targets)` 按原顺序逐项返回候选、未知或拒绝。工件只在本批内复查一次，额度仍逐项检查。参见[批量查询示例与耗时](../../docs/testing/BATCH-RESOURCE-QUERIES-TG5-20261227.md)。
+
 ## 本地双来宾运行
 
 物理双机暂停期间，用同一物理宿主上的两个 QEMU 来宾分别承担 A、B。两端有独立内核、根文件系统、证据磁盘和 TCP 栈，作业帧走来宾间的 QEMU socket 链路；宿主之外的网络不参与。这是来宾级证据，不是物理双机证据，也不是统计独立性证据。

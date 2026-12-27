@@ -3,7 +3,7 @@
 
 from array import array
 from bisect import bisect_right
-from itertools import chain
+from itertools import accumulate, chain
 from operator import sub
 from struct import Struct
 import zlib
@@ -71,7 +71,28 @@ def _deltas(page):
     return memoryview(zlib.decompress(memoryview(page)[_END.size:])).cast("I")
 
 
-def first_above(column, limit):
+class BlockWindow:
+    """One batch-local column. A later visit to an evicted block decodes it again."""
+
+    __slots__ = ("_page", "_base", "_values")
+
+    def __init__(self):
+        self._page = None
+
+    def read(self, page, base):
+        if isinstance(page, array):
+            return page
+        if self._page is not page or self._base != base:
+            totals = accumulate(_deltas(page), initial=base)
+            next(totals)  # The previous block's end is not a reading in this block.
+            values = array("I", totals)
+            if values[-1] != _end(page):
+                raise ValueError("meter block does not reach its recorded end")
+            self._page, self._base, self._values = page, base, values
+        return self._values
+
+
+def first_above(column, limit, window=None):
     """Return (index of first reading > limit, preceding reading) or None."""
     if isinstance(column, array):
         index = bisect_right(column, limit)
@@ -87,6 +108,8 @@ def first_above(column, limit):
         return None
     page = column[block]
     before = _base(column, block)
+    if window is not None:
+        page = window.read(page, before)
     if isinstance(page, array):
         index = bisect_right(page, limit)
         return block * BLOCK + index, page[index - 1] if index else before
@@ -97,7 +120,7 @@ def first_above(column, limit):
     raise ValueError("meter block does not reach its recorded end")
 
 
-def value_at(column, index):
+def value_at(column, index, window=None):
     """Look up the gas charged at a known output attempt."""
     if isinstance(column, array):
         return column[index]
@@ -105,6 +128,8 @@ def value_at(column, index):
         column = (column,)
     block, offset = divmod(index, BLOCK)
     page = column[block]
+    if window is not None:
+        page = window.read(page, _base(column, block))
     if isinstance(page, array):
         return page[offset]
     return _base(column, block) + sum(_deltas(page)[:offset + 1])

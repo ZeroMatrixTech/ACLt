@@ -18,7 +18,7 @@ from dualhost import fixture as five_values
 from general_vm import artifact_module, program
 from job import analyze_stats_root
 from meter_blocks import BLOCK
-from recorded_resources import from_trusted_host_report, from_trusted_outcome, record_execution
+from recorded_resources import Prediction, from_trusted_host_report, from_trusted_outcome, record_execution
 from runtime import HostFault, Runner
 from test_baseline import VECTORS, build_executor, fixture
 from test_resource_outcomes import GAS, OUTPUT, ROWS, order_sensitive
@@ -207,15 +207,22 @@ class RecordedOutcomes(unittest.TestCase):
         targets = [(g, 144) for g in range(8192, 9426)] + [(9425, s) for s in range(144)]
         with patch.object(Runner, "run", side_effect=AssertionError("unexpected solve")):
             converted = raw.compact()
-            for gas, size in targets:
+            records = {"terminal": brief, "imports": imports, "steps": full, "raw": raw, "converted": converted}
+            batches = {}
+            for name, saved in records.items():
+                queries = (caps(gas, size, 1) for gas, size in targets)
+                batches[name] = list(saved.predict_many(artifact, data, queries))
+                self.assertEqual(len(batches[name]), len(targets))
+            for position, (gas, size) in enumerate(targets):
                 with self.subTest(gas=gas, output=size):
                     args = artifact, data, caps(gas, size, 1)
                     expected = analyze_stats_root(*args).candidate(ROWS)
-                    self.assertEqual(raw.predict(*args), expected)
-                    self.assertEqual(converted.predict(*args), expected)
-                    for name, saved in (("terminal", brief), ("imports", imports), ("steps", full)):
+                    for name, saved in records.items():
                         candidate = saved.predict(*args)
-                        if candidate is not None:
+                        self.assertEqual(batches[name][position], Prediction(candidate), name)
+                        if name in ("raw", "converted"):
+                            self.assertEqual(candidate, expected)
+                        elif candidate is not None:
                             self.assertEqual(candidate, expected)
                             counts[name] += 1
         self.assertEqual(counts["steps"], len(targets))
@@ -348,13 +355,20 @@ class RecordedOutcomes(unittest.TestCase):
         gas_caps = [8192, 8194, 8210, 8211, 8214, 8215, 8233, 8234, 8237, 8238,
                     8256, 8257, 8260, 8261, 8284]
         counts = Counter()
-        for gas, size, depth in product(gas_caps, range(5), range(1, 5)):
+        targets = list(product(gas_caps, range(5), range(1, 5)))
+        batches = []
+        for _, full, _, _, _ in records:
+            batch = list(full.predict_many(artifact, b"", (caps(*triple) for triple in targets)))
+            self.assertEqual(len(batch), len(targets))
+            batches.append(batch)
+        for position, (gas, size, depth) in enumerate(targets):
             target = caps(gas, size, depth)
             actual = self.reference(artifact, b"", target)
             for index, (brief, full, raw, converted, covered) in enumerate(records):
                 with self.subTest(source=index, gas=gas, size=size, depth=depth):
                     candidate = full.predict(artifact, b"", target)
                     self.assertEqual(candidate, actual if covered(gas, size, depth) else None)
+                    self.assertEqual(batches[index][position], Prediction(candidate))
                     self.assertEqual(raw.predict(artifact, b"", target), candidate)
                     self.assertEqual(converted.predict(artifact, b"", target), candidate)
                     counts["step_known" if candidate is not None else "step_unknown"] += 1

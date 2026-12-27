@@ -8,6 +8,7 @@ def digest_consistency(_comparison):
     return True
 
 
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 import json
 from pathlib import Path
@@ -19,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PROBE = ROOT / "experiments/aclt-rir-stats-probe"
 sys.path[:0] = [str(ROOT), str(PROBE)]
 
-from independent import CoreReject, execute, validate, validate_static
+from independent import CoreReject, execute, validate, validate_artifact, validate_limits, validate_static
 from tools.verification_profile import codec
 
 RULE = "aclt.exp.rir-stats-exact@1"
@@ -53,6 +54,9 @@ class Verdict:
 
 def _check_limits(limits: dict) -> None:
     codec.fields(limits, LIMITS)
+    # The canonical encoder requires exact text keys here. Batch queries
+    # skip building a Question, so enforce this before the two paths diverge.
+    codec.need(all(type(key) is str for key in limits), "expected text keys")
     for value in limits.values():
         codec.uint(value)
 
@@ -67,16 +71,68 @@ def describe_reuse(artifact: bytes, data: bytes, limits: dict) -> bytes:
     return _question(artifact, data, limits, RULE, validate_static)
 
 
-def _question(artifact, data, limits, rule, validator):
-    if rule != RULE:
+def _check_material(artifact, data, rule):
+    if not isinstance(rule, str) or rule != RULE:
         raise QuestionRejected("UNSUPPORTED_RULE")
     if (type(artifact) is not bytes or len(artifact) > SUPPORT["artifact_bytes_max"]
             or type(data) is not bytes or len(data) > SUPPORT["input_bytes_max"]):
         raise QuestionRejected("RIR_REJECT_LIMITS")
+
+
+def _limit_snapshot(limits):
     try:
         codec.need(type(limits) is dict, "expected limits map")
         limits = limits.copy()
         _check_limits(limits)
+    except codec.CodecError as exc:
+        raise QuestionRejected("INVALID_LIMITS") from exc
+    return limits
+
+
+def query_limits(artifact: bytes, data: bytes, targets: Iterable[dict], *,
+                 rule: str = RULE) -> Iterator[dict | str]:
+    """Yield a checked limits snapshot or the ask rejection code for each target.
+
+    The artifact check is reached only after the row's map and integers pass.
+    Cache its success or rejection within this iterator, never across batches.
+    """
+    try:
+        _check_material(artifact, data, rule)
+    except QuestionRejected as exc:
+        reason = str(exc)
+        for _ in targets:
+            yield reason
+        return
+
+    inspected = False
+    artifact_error = None
+    for target in targets:
+        try:
+            limits = _limit_snapshot(target)
+        except QuestionRejected as exc:
+            yield str(exc)
+            continue
+        if not inspected:
+            try:
+                validate_artifact(artifact)
+            except CoreReject as exc:
+                artifact_error = exc.code
+            inspected = True
+        if artifact_error is not None:
+            yield artifact_error
+            continue
+        try:
+            validate_limits(limits)
+        except CoreReject as exc:
+            yield exc.code
+        else:
+            yield limits
+
+
+def _question(artifact, data, limits, rule, validator):
+    _check_material(artifact, data, rule)
+    limits = _limit_snapshot(limits)
+    try:
         validator(artifact, limits)
     except CoreReject as exc:
         raise QuestionRejected(exc.code) from exc
