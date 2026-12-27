@@ -2,7 +2,10 @@
 """Finite resource boundaries for the experimental stats core (#122)."""
 
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import redirect_stdout
 from dataclasses import replace
+import io
+import json
 from pathlib import Path
 import runpy
 import socket
@@ -12,14 +15,15 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from baseline import PROBE, ROOT, QuestionRejected, Verdict, ask, solve, verify
+from baseline import PROBE, QUESTION_TAG, ROOT, Answer, QuestionRejected, Verdict, ask, solve, verify
 from cases import encode
+import inspect_stats
 from dualhost import fixture
 from general_vm import artifact_module, program
 from independent import execute, validate
 from job import (
-    HEADER, ROW, VALUE, admit_stats_root, compose_rows, freeze_slice, merge_job, prepare_job,
-    record_verdict, stats_success_candidate,
+    HEADER, ROW, VALUE, admit_stats_root, analyze_stats_root, compose_rows, freeze_slice, merge_job, prepare_job,
+    record_verdict, stats_gas_bound, stats_success_candidate,
 )
 from lan import handle_request, operations, request, run_job
 from multivm_job import run_many
@@ -59,6 +63,42 @@ def order_sensitive(artifact, limits):
     ])
 
 
+class ResourceCommand(unittest.TestCase):
+    def inspect(self, *args):
+        output = io.StringIO()
+        with redirect_stdout(output):
+            code = inspect_stats.main(list(args))
+        return code, json.loads(output.getvalue())
+
+    def test_prediction_is_separate_from_dispatch_and_delivery(self):
+        with patch.object(Runner, "run", side_effect=AssertionError("unexpected execution")):
+            code, failure = self.inspect("--gas-limit", "9424", "--output-limit", "143")
+            self.assertEqual((code, failure["status"]), (0, "PREDICTION"))
+            self.assertEqual((failure["failed_node"], failure["written"]), (233, 136))
+            self.assertEqual(bytes.fromhex(failure["candidate_hex"]),
+                             codec.encode(dict(outcome=OUTPUT, gas_used=9409)))
+            code, success = self.inspect("--gas-limit", "9425", "--output-limit", "144")
+            self.assertEqual((code, success["outcome"], success["gas_used"]), (0, "OK", 9425))
+            self.assertIsNone(success["candidate_hex"])
+
+    def test_files_and_failures(self):
+        with TemporaryDirectory() as tmp:
+            data = Path(tmp) / "input.bin"
+            data.write_bytes(encode(1, [3, -1]))
+            opts = ["--gas-limit", "8517", "--output-limit", "7"]
+            code, prediction = self.inspect(*opts, "--input", str(data))
+            self.assertEqual((code, prediction["outcome"], prediction["gas_used"]), (0, GAS, 8501))
+            for extra, expected in (
+                (["--input", str(data.with_name("missing"))], (3, "HOST_FAULT")),
+                (["--artifact", str(data)], (2, "OUT_OF_SCOPE")),
+                (["--memory-pages-limit", "1"], (2, "REJECTED")),
+            ):
+                code, result = self.inspect(*opts, *extra)
+                self.assertEqual((code, result["status"]), expected)
+                self.assertNotIn("outcome", result)
+                self.assertNotIn("candidate_hex", result)
+
+
 class ResourceOutcomes(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -80,6 +120,9 @@ class ResourceOutcomes(unittest.TestCase):
         else:
             expected = dict(outcome=trap_or_bytes, gas_used=used)
         self.assertEqual(answer.outcome, codec.encode(expected))
+        if artifact == self.artifact:
+            prediction = analyze_stats_root(artifact, data, limits)
+            self.assertEqual(prediction.candidate(expected.get("output")), answer.outcome)
         self.assertEqual(verify(question, artifact, data, answer, executor=self.executor), Verdict("ACCEPT"))
         return answer
 
@@ -149,6 +192,124 @@ class ResourceOutcomes(unittest.TestCase):
             self.assertEqual(verify(question, self.artifact, self.data, bad, executor=self.executor),
                              Verdict("REJECT", "OUTCOME_MISMATCH"))
 
+    def test_sweep_whole_gas_and_output_limits_separately(self):
+        # Exhaust each axis on the five-value fixture, including the last return.
+        # The 18 paired write boundaries are checked separately below.
+        for gas, size in ([(g, 144) for g in range(8192, 9426)]
+                          + [(9425, s) for s in range(144)]):
+            with self.subTest(gas=gas, output=size):
+                limits = dict(self.limits, gas_limit=gas, output_limit=size)
+                ticket = self.artifact, self.data, limits
+                prediction = analyze_stats_root(*ticket)
+                question = ask(*ticket)
+                answer = solve(question, self.artifact, self.data)
+                self.assertEqual(prediction.candidate(ROWS), answer.outcome)
+                self.assertEqual(verify(question, self.artifact, self.data, answer,
+                                        executor=self.executor), Verdict("ACCEPT"))
+                if prediction.outcome == "OK":
+                    self.assertIsNone(prediction.failed_node)
+                    self.assertIsNone(prediction.candidate())
+                else:
+                    self.assertIsNotNone(prediction.failed_node)
+                    self.assertEqual(prediction.candidate(), answer.outcome)
+
+    def test_failure_does_not_execute_or_return_a_prefix(self):
+        for gas, size, code, used, written, node_index in (
+            (8192, 0, GAS, 8192, 0, 1),
+            (9018, 144, GAS, 9016, 48, 193),
+            (9408, 143, GAS, 9392, 136, 233),
+            (9409, 143, OUTPUT, 9409, 136, 233),
+            (9424, 144, GAS, 9424, 144, 249),
+        ):
+            with self.subTest(gas=gas, output=size), patch.object(
+                    Runner, "run", side_effect=AssertionError("unexpected execution")):
+                limits = dict(self.limits, gas_limit=gas, output_limit=size)
+                prediction = analyze_stats_root(self.artifact, self.data, limits)
+                self.assertEqual((prediction.failed_node, prediction.written), (node_index, written))
+                expected = codec.encode(dict(outcome=code, gas_used=used))
+                self.assertEqual(prediction.candidate(), expected)
+                self.assertEqual(prediction.candidate(ROWS[:written]), expected)
+
+    def test_split_traps_do_not_choose_the_whole_failure(self):
+        # Same caps for the two ordinary slice questions and the root. These
+        # counterfactual questions never go through successful dispatch admission.
+        pairs = []
+        for count, chunk, gas, left, right, whole in (
+            (2, 1, 8517, (OUTPUT, 8470), (OUTPUT, 8470), (GAS, 8501)),
+            (2, 1, 8518, (OUTPUT, 8470), (OUTPUT, 8470), (OUTPUT, 8518)),
+            (5, 2, 8569, (GAS, 8561), (GAS, 8569), (GAS, 8569)),
+            (6, 2, 8569, (GAS, 8561), (GAS, 8569), (GAS, 8554)),
+            (5, 2, 8625, (OUTPUT, 8578), (GAS, 8609), (GAS, 8625)),
+            (3, 2, 8550, (GAS, 8550), (OUTPUT, 8470), (GAS, 8550)),
+        ):
+            with self.subTest(count=count, chunk=chunk, gas=gas):
+                data = encode(chunk, [3, -1, 5, 8, -2, 7][:count])
+                limits = dict(self.limits, gas_limit=gas, output_limit=7)
+                plan, slices = prepare_job(self.artifact, data, limits)
+                submissions = []
+                for shard, expected in zip(slices, (left, right), strict=True):
+                    answer = self.checked(self.artifact, shard.data, gas, 7, *expected)
+                    receipt = record_verdict(plan, shard.start, answer, Verdict("ACCEPT"))
+                    submissions.append((answer, receipt))
+                for order in (submissions, submissions[::-1]):
+                    with self.assertRaisesRegex(codec.CodecError, "slice needs OK output"):
+                        merge_job(plan, self.artifact, data, limits, order)
+                root = self.checked(self.artifact, data, gas, 7, *whole)
+                pairs.append(([answer.outcome for answer, _ in submissions], root.outcome))
+        for first, second in ((0, 1), (2, 3)):
+            self.assertEqual(pairs[first][0], pairs[second][0])
+            self.assertNotEqual(pairs[first][1], pairs[second][1])
+
+    def test_other_block_shapes_and_legal_extremes(self):
+        for chunk, count in ((1, 1), (1, 8), (3, 6), (7, 15), (100000, 11)):
+            values = [(-10**9, 0, 10**9)[i % 3] for i in range(count)]
+            data = encode(chunk, values)
+            runner = Runner(validate(self.artifact, self.limits), [data],
+                            **dict(self.limits, gas_limit=50000000, output_limit=4800000))
+            control = runner.run()
+            writes = [r["gas_used"] for r in runner.host.trace if r["name"] == "output_write"]
+            self.assertEqual(control["outcome"], "OK")
+            for i in {1, len(writes)}:
+                gas = writes[i - 1]
+                with self.subTest(chunk=chunk, count=count, write=i):
+                    self.checked(self.artifact, data, gas - 1, i * 8 - 1, GAS, gas - 17)
+                    self.checked(self.artifact, data, gas, i * 8 - 1, OUTPUT, gas)
+            self.checked(self.artifact, data, control["gas_used"] - 1, len(writes) * 8,
+                         GAS, control["gas_used"] - 1)
+
+    def test_maximum_count_last_write_and_return_against_rust(self):
+        # Exercise 100,000 short blocks and one maximal block. Only Rust
+        # executes the full program here. Both outcomes must discard all rows.
+        for chunk, size in ((1, 4800000), (100000, 48)):
+            data = HEADER.pack(chunk, 100000) + VALUE.pack(0) * 100000
+            gas = stats_gas_bound(100000, chunk)
+            for cap, output, trap, written, node_index in (
+                (gas, size - 1, OUTPUT, size - 8, 233),
+                (gas - 1, size, GAS, size, 249),
+            ):
+                with self.subTest(chunk=chunk, cap=cap, output=output):
+                    limits = dict(self.limits, gas_limit=cap, output_limit=output)
+                    question = ask(self.artifact, data, limits)
+                    prediction = analyze_stats_root(self.artifact, data, limits)
+                    self.assertEqual((prediction.outcome, prediction.written, prediction.failed_node),
+                                     (trap, written, node_index))
+                    answer = Answer(codec.domain_hash(QUESTION_TAG, question), prediction.candidate())
+                    self.assertEqual(verify(question, self.artifact, data, answer, executor=self.executor),
+                                     Verdict("ACCEPT"))
+
+    def test_domain_errors_and_unavailable_analysis_are_not_task_traps(self):
+        variant = prefixed(self.artifact, self.limits, [node(1)])
+        self.assertIsNone(analyze_stats_root(variant, self.data, self.limits))
+        for data in (b"", self.data[:-1], self.data[:-8] + VALUE.pack(10**9 + 1)):
+            with self.assertRaises(codec.CodecError):
+                analyze_stats_root(self.artifact, data, self.limits)
+        for changes in (dict(gas_limit=8191), dict(output_limit=4800001),
+                        dict(call_depth_limit=0), dict(memory_pages_limit=1), dict(gas_limit=True)):
+            with self.assertRaises(QuestionRejected):
+                analyze_stats_root(self.artifact, self.data, self.limits | changes)
+        with patch("job.ask", side_effect=MemoryError), self.assertRaises(MemoryError):
+            analyze_stats_root(self.artifact, self.data, self.limits)
+
     def test_all_eighteen_output_writes(self):
         # Recorded cumulative charges from the unmodified successful control.
         charged = (8722, 8747, 8772, 8797, 8822, 8847, 9033, 9058, 9083,
@@ -203,21 +364,27 @@ class ResourceOutcomes(unittest.TestCase):
                                          codec.encode(dict(outcome=GAS, gas_used=8192)))
 
     def test_merge_and_root_result_have_different_resource_requirements(self):
-        plan, slices = prepare_job(self.artifact, self.data, self.limits, allocate_gas=True)
-        submissions = []
-        for shard in slices:
-            answer = solve(shard.question, self.artifact, shard.data)
-            verdict = verify(shard.question, self.artifact, shard.data, answer, executor=self.executor)
-            self.assertEqual(verdict, Verdict("ACCEPT"))
-            submissions.append((answer, record_verdict(plan, shard.start, answer, verdict)))
-        for gas, size, result, used in ((9425, 144, ROWS, 9425), (9018, 144, GAS, 9016)):
-            # Changing just the root's gas does not change the two allocated questions.
-            ticket = (self.artifact, self.data, dict(self.limits, gas_limit=gas, output_limit=size))
-            merged = merge_job(plan, *ticket, submissions, allocate_gas=True)
-            self.assertEqual(merged, ROWS)
-            candidate = stats_success_candidate(*ticket, merged)
-            actual = self.checked(self.artifact, self.data, gas, size, result, used)
-            self.assertEqual(candidate, actual.outcome if result == ROWS else None)
+        for size, cases in (
+            (144, ((9425, ROWS, 9425), (9018, GAS, 9016))),
+            (96, ((9283, GAS, 9267), (9284, OUTPUT, 9284))),
+        ):
+            limits = dict(self.limits, output_limit=size)
+            plan, slices = prepare_job(self.artifact, self.data, limits, allocate_gas=True)
+            submissions = []
+            for shard in slices:
+                answer = solve(shard.question, self.artifact, shard.data)
+                verdict = verify(shard.question, self.artifact, shard.data, answer, executor=self.executor)
+                self.assertEqual(verdict, Verdict("ACCEPT"))
+                submissions.append((answer, record_verdict(plan, shard.start, answer, verdict)))
+            for gas, result, used in cases:
+                # The two allocated questions stay fixed when only the root gas changes.
+                ticket = self.artifact, self.data, dict(limits, gas_limit=gas)
+                merged = merge_job(plan, *ticket, submissions, allocate_gas=True)
+                self.assertEqual(merged, ROWS)
+                candidate = stats_success_candidate(*ticket, merged)
+                actual = self.checked(self.artifact, self.data, gas, size, result, used)
+                self.assertEqual(candidate, actual.outcome if result == ROWS else None)
+                self.assertEqual(analyze_stats_root(*ticket).candidate(merged), actual.outcome)
         with self.assertRaisesRegex(codec.CodecError, "merged output size"):
             stats_success_candidate(self.artifact, self.data, self.limits, ROWS[:-1])
 

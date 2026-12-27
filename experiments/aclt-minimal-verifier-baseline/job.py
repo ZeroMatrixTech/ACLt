@@ -9,6 +9,7 @@ from struct import Struct
 from types import MappingProxyType
 
 from baseline import INPUT_TAG, LIMITS, PROBE, QUESTION_TAG, Answer, Verdict, ask
+from independent import validate
 from tools.verification_profile import codec
 
 SHA_CONSISTENCY_STATUS = "DISABLED"
@@ -79,19 +80,118 @@ def admit_stats_root(artifact: bytes, data: bytes, limits: dict) -> bytes:
     return question
 
 
-def stats_success_candidate(artifact: bytes, data: bytes, limits: dict, merged: bytes) -> bytes | None:
-    """Combine the accepted rows with the fixed whole-task OK cost (#122).
+@dataclass(frozen=True)
+class StatsResources:
+    """Whole-input prediction, independent of dispatch and of actual shard charges."""
 
-    The caller must supply the merge for this input. None means this rule cannot
-    predict a complete outcome. Existing coordinators also compare against replay.
+    outcome: str
+    gas_used: int
+    written: int  # Bytes appended before stopping. A trap discards all of them.
+    failed_node: int | None = None  # One-based preorder in GAS-ALLOCATION.md.
+
+    def candidate(self, merged: bytes | None = None) -> bytes | None:
+        """A trap needs no rows. OK needs the accepted merge for this input."""
+        result = {"outcome": self.outcome, "gas_used": self.gas_used}
+        if self.outcome == "OK":
+            if merged is None:
+                return None
+            codec.need(type(merged) is bytes and len(merged) == self.written, "unexpected merged output size")
+            result["output"] = merged
+        return codec.encode(result)
+
+
+@cache
+def _stats_segments():
+    """Instruction order and atomic charges of the published valid-input path only."""
+    module = validate(*stats_vector())
+
+    def preorder(nodes):
+        for node in nodes:
+            yield node
+            yield from preorder(node.get("body", ()))
+            yield from preorder(node.get("else", ()))
+
+    nodes = list(preorder(module.code[module.run - len(module.imports)][1]))
+
+    def step(index):
+        node = nodes[index - 1]
+        op = node["op"]
+        if op != 0x10:
+            # The only non-unit non-call instructions here are i64.load/store.
+            return index, 2 if op in (0x29, 0x37) else 1, 0
+        name = module.imports[node["args"][0]][0]
+        if name in ("input_count", "input_len"):
+            return index, 4, 0
+        codec.need(name in ("input_read", "output_write")
+                   and nodes[index - 2] == {"op": 0x41, "args": [8]}, "unexpected stats transfer")
+        return index, 17, 8 if name == "output_write" else 0
+
+    def segment(*ranges):
+        steps = tuple(step(i) for first, last in ranges for i in range(first, last + 1))
+        return steps, sum(cost for _, cost, _ in steps), sum(size for _, _, size in steps)
+
+    # GAS-ALLOCATION.md. Each repeated segment includes its charged loop entry.
+    return (segment((1, 69)), segment((70, 88), (92, 102)), segment((103, 106)),
+            segment((107, 122), (130, 143)), segment((144, 185)), segment((186, 244)),
+            segment((245, 249)))
+
+
+def _stats_runs(chunk: int, count: int):
+    header, check, init, begin, reduce_value, emit, finish = _stats_segments()
+    yield header, 1
+    yield check, count
+    yield init, 1
+    for start in range(0, count, chunk):
+        yield begin, 1
+        yield reduce_value, min(chunk, count - start)
+        yield emit, 1
+    yield finish, 1
+
+
+def analyze_stats_root(artifact: bytes, data: bytes, limits: dict) -> StatsResources | None:
+    """Predict the first resource failure for a valid stats-int-v1 question (#122).
+
+    Unsupported artifacts have no prediction. Input and static errors still
+    raise. No task is dispatched, executed, accepted or billed by this analysis.
     """
     if type(artifact) is not bytes or artifact != stats_vector()[0]:
         return None
     _, gas, size = _stats_root(artifact, data, limits)
-    if limits["gas_limit"] < gas or limits["output_limit"] < size:
+    if limits["gas_limit"] >= gas and limits["output_limit"] >= size:
+        return StatsResources("OK", gas, size)
+
+    # ask has checked instantiation, memory and call depth. Valid inputs never
+    # take the abort branches. Every transfer on this path is in bounds.
+    gas_limit, output_limit = limits["gas_limit"], limits["output_limit"]
+    used, written = 8192, 0
+    for (steps, cost, size), repeats in _stats_runs(*HEADER.unpack_from(data)):
+        # Skip only complete repetitions covered by both limits. Neither the
+        # segment totals nor the admission diagnostic can choose the first trap.
+        covered = min(repeats, (gas_limit - used) // cost)
+        if size:
+            covered = min(covered, (output_limit - written) // size)
+        used += covered * cost
+        written += covered * size
+        if covered == repeats:
+            continue
+        for index, charge, write in steps:
+            if used + charge > gas_limit:
+                return StatsResources("TRAP_GAS_EXHAUSTED", used, written, index)
+            used += charge
+            if written + write > output_limit:
+                return StatsResources("TRAP_OUTPUT_LIMIT", used, written, index)
+            written += write
+        raise RuntimeError("stats segment totals disagree with instruction charges")
+    raise RuntimeError("stats instruction path disagrees with the successful resource bound")
+
+
+def stats_success_candidate(artifact: bytes, data: bytes, limits: dict, merged: bytes) -> bytes | None:
+    """Existing OK-only merge API. Admission and the independent replay stay separate."""
+    resources = analyze_stats_root(artifact, data, limits)
+    if resources is None or resources.outcome != "OK":
         return None
-    codec.need(type(merged) is bytes and len(merged) == size, "unexpected merged output size")
-    return codec.encode({"outcome": "OK", "gas_used": gas, "output": merged})
+    codec.need(type(merged) is bytes, "unexpected merged output size")
+    return resources.candidate(merged)
 
 
 def freeze_slice(artifact: bytes, values: memoryview, chunk: int, start: int, stop: int,

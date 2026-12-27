@@ -38,6 +38,8 @@ make test-minimal-verifier-multivm \
 
 派发前检查固定统计工件的[整题资源下限](../../docs/testing/MULTIVM-ROOT-LIMITS-20261113.md)。三来宾及以上可用 `--root-gas-limit` 和 `--root-output-limit` 指定整题上限，分片求解预算仍用 `--solve-budget`。
 
+可在仓库根目录执行 `python3 -B experiments/aclt-minimal-verifier-baseline/inspect_stats.py --gas-limit 9424 --output-limit 143`，只读推导整题首个失败和已用 gas。默认五元素样例会在第 18 次写出时触发输出超限，实耗 9,409 gas。查询不启动来宾或派发作业，适用条件及自定义输入见[失败路径报告](../../docs/testing/STATS-FAILURE-PATHS-TG5-20261227.md)。
+
 三来宾三叶作业可使用 `--handoff` 测试由宿主串行化的[协调器交接](../../docs/testing/MULTIVM-HANDOFF-20261113.md)，需要显式分片求解预算。
 
 
