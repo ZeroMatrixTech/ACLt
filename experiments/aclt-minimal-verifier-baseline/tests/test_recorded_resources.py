@@ -17,6 +17,7 @@ from cases import encode
 from dualhost import fixture as five_values
 from general_vm import artifact_module, program
 from job import analyze_stats_root
+from meter_blocks import BLOCK
 from recorded_resources import from_trusted_host_report, from_trusted_outcome, record_execution
 from runtime import HostFault, Runner
 from test_baseline import VECTORS, build_executor, fixture
@@ -197,6 +198,7 @@ class RecordedOutcomes(unittest.TestCase):
         artifact, data, _ = five_values()
         old = caps(9425, 144, 1)
         full = record_execution(artifact, data, old)
+        raw = record_execution(artifact, data, old, compact=False)
         brief = from_trusted_outcome(artifact, data, old, full.outcome, rule=RULE)
         report = self.host_report(artifact, data, old)
         imports = from_trusted_host_report(artifact, data, old, report, rule=RULE)
@@ -204,10 +206,13 @@ class RecordedOutcomes(unittest.TestCase):
         counts = Counter()
         targets = [(g, 144) for g in range(8192, 9426)] + [(9425, s) for s in range(144)]
         with patch.object(Runner, "run", side_effect=AssertionError("unexpected solve")):
+            converted = raw.compact()
             for gas, size in targets:
                 with self.subTest(gas=gas, output=size):
                     args = artifact, data, caps(gas, size, 1)
                     expected = analyze_stats_root(*args).candidate(ROWS)
+                    self.assertEqual(raw.predict(*args), expected)
+                    self.assertEqual(converted.predict(*args), expected)
                     for name, saved in (("terminal", brief), ("imports", imports), ("steps", full)):
                         candidate = saved.predict(*args)
                         if candidate is not None:
@@ -288,6 +293,39 @@ class RecordedOutcomes(unittest.TestCase):
                 self.assertEqual(candidate, codec.encode(expected))
                 self.assertEqual(candidate, self.reference(artifact, b"", target))
 
+    def test_first_unpaid_call_in_a_new_block(self):
+        # The two constants finish block one. Only the second block contains
+        # the attempted output charge, and its effect has never been observed.
+        artifact = program(artifact_module(), [(1,)] * (BLOCK - 3)
+                           + [(0x41, 0), (0x41, 1), (0x10, 3)])
+        before = 8192 + BLOCK - 1
+        source = record_execution(artifact, b"", caps(before, 0, 1))
+        for gas, size, known, kind in ((before - 1, 0, True, GAS), (before, 0, True, GAS),
+                                       (before + 16, 0, True, GAS), (before + 17, 0, False, OUTPUT),
+                                       (before + 17, 1, False, "OK")):
+            with self.subTest(gas=gas, size=size):
+                args = artifact, b"", caps(gas, size, 1)
+                actual = self.reference(*args)
+                self.assertEqual(codec.decode(actual)["outcome"], kind)
+                self.assertEqual(source.predict(*args), actual if known else None)
+
+    def test_zero_length_writes_cross_output_block_boundary(self):
+        # Equal cumulative sizes can span a whole block. Write number
+        # BLOCK+1 is the first nonempty write and must be charged in full.
+        empty = [(0x41, 0), (0x41, 0), (0x10, 3)]
+        artifact = program(artifact_module(), empty * BLOCK + [(0x41, 0), (0x41, 1), (0x10, 3)])
+        old = caps(50000000, 1, 1)
+        full = record_execution(artifact, b"", old)
+        raw = record_execution(artifact, b"", old, compact=False)
+        last = codec.decode(raw.outcome)["gas_used"]
+        for gas, size, kind in ((last - 1, 0, GAS), (last, 0, OUTPUT), (last, 1, "OK")):
+            with self.subTest(gas=gas, size=size):
+                args = artifact, b"", caps(gas, size, 1)
+                actual = self.reference(*args)
+                self.assertEqual(codec.decode(actual)["outcome"], kind)
+                for record in full, raw, raw.compact():
+                    self.assertEqual(record.predict(*args), actual)
+
     def test_depth_output_gas_matrix(self):
         # Each frame writes one byte, then calls itself. The first three
         # writes cost through 8211, 8234, 8257. Calls charge four more each.
@@ -305,17 +343,20 @@ class RecordedOutcomes(unittest.TestCase):
             self.assertEqual(full.outcome, codec.encode(dict(outcome=kind, gas_used=used)))
             self.assertEqual(full.outcome, self.reference(artifact, b"", old))
             brief = from_trusted_outcome(artifact, b"", old, full.outcome, rule=RULE)
-            records.append((brief, full, covered))
+            raw = record_execution(artifact, b"", old, compact=False)
+            records.append((brief, full, raw, raw.compact(), covered))
         gas_caps = [8192, 8194, 8210, 8211, 8214, 8215, 8233, 8234, 8237, 8238,
                     8256, 8257, 8260, 8261, 8284]
         counts = Counter()
         for gas, size, depth in product(gas_caps, range(5), range(1, 5)):
             target = caps(gas, size, depth)
             actual = self.reference(artifact, b"", target)
-            for index, (brief, full, covered) in enumerate(records):
+            for index, (brief, full, raw, converted, covered) in enumerate(records):
                 with self.subTest(source=index, gas=gas, size=size, depth=depth):
                     candidate = full.predict(artifact, b"", target)
                     self.assertEqual(candidate, actual if covered(gas, size, depth) else None)
+                    self.assertEqual(raw.predict(artifact, b"", target), candidate)
+                    self.assertEqual(converted.predict(artifact, b"", target), candidate)
                     counts["step_known" if candidate is not None else "step_unknown"] += 1
                     terminal_only = brief.predict(artifact, b"", target)
                     if terminal_only is not None:

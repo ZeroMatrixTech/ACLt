@@ -16,13 +16,13 @@ def abi_cost(name,args):
     return 4 if name in ('input_count','input_len') else 1 if name=='abort' else 16+(args[-1]+7)//8
 
 class Host:
-    def __init__(self,inputs,memory_bytes,gas_limit,output_limit,max_steps=20000000,*,meter=None):
+    def __init__(self,inputs,memory_bytes,gas_limit,output_limit,max_steps=20000000,*,meter=None,trace_calls=True):
         need(1<=gas_limit<=2**63-1 and 0<=output_limit<2**64,'limits')
         need(len(inputs)<2**32,'input arity')
         self.meter=meter
         self.inputs=tuple(bytes(x) for x in inputs)
         self.memory=bytearray(memory_bytes);self.gas_limit=gas_limit;self.gas_used=0
-        self.output_limit=output_limit;self.output=bytearray();self.trace=[];self.steps=0;self.max_steps=max_steps
+        self.output_limit=output_limit;self.output=bytearray();self.trace=[] if trace_calls else None;self.steps=0;self.max_steps=max_steps
     def charge(self,cost):
         self.steps+=1
         if self.steps>self.max_steps:raise HostFault('HOST_RESOURCE_EXHAUSTED: local step ceiling')
@@ -33,7 +33,8 @@ class Host:
     def call(self,name,args):
         cost=abi_cost(name,args)
         self.charge(cost)
-        self.trace.append({'name':name,'args':list(args),'gas_used':self.gas_used})
+        if self.trace is not None:
+            self.trace.append({'name':name,'args':list(args),'gas_used':self.gas_used})
         if name=='input_count':return len(self.inputs)
         if name=='abort':raise Trap('ABORT',args[0]&0xffffffff)
         if name=='input_len':
@@ -52,13 +53,13 @@ class Host:
         raise HostFault('RPR_INTERNAL_ERROR: unknown host import')
 
 class Runner:
-    def __init__(self,module,inputs,gas_limit=10000000,output_limit=4800000,memory_pages_limit=2,call_depth_limit=8,max_steps=20000000,input_arity=1,*,meter=None):
+    def __init__(self,module,inputs,gas_limit=10000000,output_limit=4800000,memory_pages_limit=2,call_depth_limit=8,max_steps=20000000,input_arity=1,*,meter=None,trace_calls=True):
         need(module.canonical()==module.raw,'RIR_REJECT_ENCODING: canonical Wasm required')
         if input_arity is not None:need(len(inputs)==input_arity,'RIR_REJECT_INVALID: input count binding')
         need(module.initial<=memory_pages_limit<=module.maximum and 1<=call_depth_limit<=4096,'RIR_REJECT_LIMITS')
         self.instantiation_cost=4096*module.initial
         need(gas_limit>=self.instantiation_cost,'RIR_REJECT_LIMITS: instantiation gas')
-        self.module=module;self.host=Host(inputs,module.initial*65536,gas_limit,output_limit,max_steps,meter=meter)
+        self.module=module;self.host=Host(inputs,module.initial*65536,gas_limit,output_limit,max_steps,meter=meter,trace_calls=trace_calls)
         self.depth_limit=call_depth_limit
         self.globals=[v%(2**(32 if t==0x7f else 64)) for t,_,v in module.globals]
     def invoke(self,index,args,depth):

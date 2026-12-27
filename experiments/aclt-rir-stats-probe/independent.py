@@ -67,7 +67,8 @@ def execute(raw,data,limits,expected=None,hook='',*,meter=None):
     digest=c.domain_hash('ACLt/RIR-0/Artifact/1',raw).hex()
     if expected is not None and not digest_consistency(not (expected!=digest)):return dict(status='HOST_FAULT',code='RPR_REVALIDATION_MISMATCH')
     if hook=='test-memory-fault':return dict(status='HOST_FAULT',code='HOST_RESOURCE_EXHAUSTED')
-    try:result=Runner(module,[data],meter=meter,**limits).run()
+    # Metered solves keep the query data, without a second per-import report.
+    try:result=Runner(module,[data],meter=meter,trace_calls=meter is None,**limits).run()
     except HostFault:return dict(status='HOST_FAULT',code='HOST_RESOURCE_OR_INTERNAL_FAILURE')
     given=result.pop('outcome_digest')
     value=dict(result)

@@ -6,10 +6,10 @@ solve. Never turn a prediction into acceptance, delivery or a new solve charge.
 """
 
 from array import array
-from bisect import bisect_right
 from dataclasses import dataclass, replace
 
 from baseline import RULE, SUPPORT, ask, solve
+from meter_blocks import BlockWriter, compact_column, first_above, storage_bytes, value_at
 from runtime import HostFault, abi_cost
 from tools.verification_profile import codec
 
@@ -49,13 +49,32 @@ def _trap(kind, used):
 class _Meter:
     """One local solve only. No import of caller-constructed step histories."""
 
-    def __init__(self):
-        # Cumulative gas, including the first unaffordable attempt if any.
+    __slots__ = ("charges", "output_sizes", "output_gas", "depth_gas", "compact")
+
+    def __init__(self, *, compact=False):
         # Even the largest u32-length ABI attempt plus prior gas fits u32.
-        self.charges = array("I")
-        self.output_sizes = array("I")
-        self.output_gas = array("I")
-        self.depth_gas = []
+        self.compact = compact
+        self.charges = BlockWriter() if compact else array("I")
+        self.output_sizes = BlockWriter() if compact else array("I")
+        self.output_gas = BlockWriter() if compact else array("I")
+        # At most the admitted depths and the first rejected depth.
+        self.depth_gas = array("I")
+
+    def finish(self):
+        if self.compact:
+            self.charges = self.charges.finish()
+            self.output_sizes = self.output_sizes.finish()
+            self.output_gas = self.output_gas.finish()
+        return self
+
+    def compressed_copy(self):
+        saved = _Meter()
+        saved.charges = compact_column(self.charges)
+        saved.output_sizes = compact_column(self.output_sizes)
+        saved.output_gas = compact_column(self.output_gas)
+        saved.depth_gas = self.depth_gas[:]
+        saved.compact = True
+        return saved
 
     def charge(self, required):
         self.charges.append(required)
@@ -73,10 +92,10 @@ class _Meter:
     def predict(self, limits, kind, outcome):
         gas = limits["gas_limit"]
         depth = limits["call_depth_limit"]
-        write = bisect_right(self.output_sizes, limits["output_limit"])
+        write = first_above(self.output_sizes, limits["output_limit"])
         checks = []
-        if write < len(self.output_sizes):
-            checks.append((self.output_gas[write], OUTPUT))
+        if write is not None:
+            checks.append((value_at(self.output_gas, write[0]), OUTPUT))
         if depth < len(self.depth_gas):
             checks.append((self.depth_gas[depth], DEPTH))
         if checks:
@@ -84,11 +103,11 @@ class _Meter:
             if used <= gas:
                 return _trap(reason, used)
 
-        paid = bisect_right(self.charges, gas)
-        if paid < len(self.charges):
+        unpaid = first_above(self.charges, gas)
+        if unpaid is not None:
             # Admitted questions always cover instantiation. An instruction
             # that fails to charge consumes none of the remaining balance.
-            return _trap(GAS, self.charges[paid - 1])
+            return _trap(GAS, unpaid[1])
 
         # Crossing the original stop would need an unobserved instruction
         # effect or continuation. Do not extrapolate success or another trap.
@@ -107,6 +126,20 @@ class _Record:
     _depth_cap: int
     _meter: _Meter | None
     _calls: tuple[tuple[int, int, int], ...] = ()
+
+    def compact(self):
+        """Compress an existing local step record without evaluating it again."""
+        if self._meter is None or self._meter.compact:
+            return self
+        return replace(self, _meter=self._meter.compressed_copy())
+
+    def meter_bytes(self) -> int | None:
+        """Stored step data and indexes, excluding Python objects and shared inputs/results."""
+        meter = self._meter
+        if meter is None:
+            return None
+        return sum(storage_bytes(c) for c in
+                   (meter.charges, meter.output_sizes, meter.output_gas, meter.depth_gas))
 
     def predict(self, artifact: bytes, data: bytes, limits: dict, *, rule: str = RULE) -> bytes | None:
         """Return canonical candidate bytes or None. Invalid questions still raise."""
@@ -205,9 +238,10 @@ def from_trusted_host_report(artifact: bytes, data: bytes, limits: dict, report:
     return replace(record, _calls=tuple(calls))
 
 
-def record_execution(artifact: bytes, data: bytes, limits: dict, *, rule: str = RULE) -> _Record:
-    """Run once with an in-memory meter. Rejections and host errors produce no record."""
+def record_execution(artifact: bytes, data: bytes, limits: dict, *, rule: str = RULE,
+                     compact: bool = True) -> _Record:
+    """Run once with an in-memory meter. Use compact=False for the raw control."""
     question = ask(artifact, data, limits, rule=rule)
-    meter = _Meter()
+    meter = _Meter(compact=compact)
     answer = solve(question, artifact, data, meter=meter)
-    return _record(artifact, data, question, answer.outcome, meter)
+    return _record(artifact, data, question, answer.outcome, meter.finish())

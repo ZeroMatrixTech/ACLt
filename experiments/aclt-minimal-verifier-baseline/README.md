@@ -16,6 +16,8 @@ make test-minimal-verifier
 
 [改变上限时复用执行记录](../../docs/testing/RECORDED-RESOURCES-TG5-20261227.md)给出旧结果、旧宿主调用报告与逐步记录的复跑示例。查询返回规范结果候选或未确定，保留原有验证和交付入口。
 
+逐步记录默认在内存中分块压缩，可用 `compact=False` 保留原始数组，也可对已有数组调用 `record.compact()`。见[空间、查询耗时和边界验证](../../docs/testing/METER-COMPRESSION-TG5-20261227.md)。
+
 [双机作业切片](DISTRIBUTED.md)说明拆分、跨机交叉验证、归并、资源边界和验收命令。
 
 ## 本地双来宾运行
