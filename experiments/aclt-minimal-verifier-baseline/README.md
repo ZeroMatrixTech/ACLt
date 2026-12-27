@@ -32,6 +32,8 @@ make test-minimal-verifier
 
 检查外层 CBOR 时按规范编码逐段比较。只检查工件时，直接从原始字节读取 Wasm 正文。参见[外层回写、工件检查、批查和提问的分项内存测量](../../docs/testing/STREAMING-CBOR-CHECK-TG5-20261227.md)。
 
+`ask` 和 `describe_reuse` 生成题目记录时，分别传入标签前缀和原始正文，省去工件和输入的临时拼接。见[单次与八线程提问的分配测量](../../docs/testing/QUESTION-RECORDING-TG5-20261227.md)。
+
 ## 本地双来宾运行
 
 物理双机暂停期间，用同一物理宿主上的两个 QEMU 来宾分别承担 A、B。两端有独立内核、根文件系统、证据磁盘和 TCP 栈，作业帧走来宾间的 QEMU socket 链路；宿主之外的网络不参与。这是来宾级证据，不是物理双机证据，也不是统计独立性证据。

@@ -277,7 +277,14 @@ def template(v, verify=True):
 def domain_hash(tag, raw):
     tag = tag.encode('ascii')
     need(len(tag) <= 255, 'tag length')
-    return hashlib.sha256(bytes([len(tag)]) + tag + raw).digest()
+    prefix = bytes([len(tag)]) + tag
+    if type(raw) is not bytes:
+        # Keep the existing snapshot behavior for mutable buffers.
+        return hashlib.sha256(prefix + raw).digest()
+    # Immutable payloads can be supplied directly, without a tagged copy.
+    record = hashlib.sha256(prefix)
+    record.update(raw)
+    return record.digest()
 
 def content_map(v):
     template(v, verify=False)
