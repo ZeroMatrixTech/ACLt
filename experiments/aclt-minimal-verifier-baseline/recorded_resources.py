@@ -259,22 +259,41 @@ _HEX_CHARS = 64 * 1024
 _HEX_SPACE = " \t\n\r\v\f"
 
 
+def _hex_chunk(text, start):
+    """Return the next aligned position and its decoded bytes, keeping whitespace intact."""
+    end = min(start + _HEX_CHARS, len(text))
+    if end < len(text):
+        # A valid run after the last space starts at a high nibble.
+        # Include the next character if the cut splits that run's pair.
+        last = max(text.rfind(c, start, end) for c in _HEX_SPACE)
+        digits = end - max(start, last + 1)
+        end += digits % 2
+    try:
+        return end, bytes.fromhex(text[start:end])
+    except ValueError as exc:
+        raise codec.CodecError("invalid output hex") from exc
+
+
 def _hex_chunks(text):
-    """Align each cut to a byte pair without stripping whitespace."""
     start = 0
     while start < len(text):
-        end = start + _HEX_CHARS
-        if end < len(text):
-            # A valid run after the last space starts at a high nibble.
-            # Include the next character if the cut splits that run's pair.
-            last = max(text.rfind(c, start, end) for c in _HEX_SPACE)
-            digits = end - max(start, last + 1)
-            end += digits % 2
-        try:
-            yield bytes.fromhex(text[start:end])
-        except ValueError as exc:
-            raise codec.CodecError("invalid output hex") from exc
-        start = end
+        start, chunk = _hex_chunk(text, start)
+        yield chunk
+        del chunk
+
+
+def _hex_size_bound(text, cap):
+    """Stop when even a dense suffix fits, or return the exact oversized length."""
+    start = size = 0
+    upper = len(text) // 2
+    while upper > cap and start < len(text):
+        start, chunk = _hex_chunk(text, start)
+        size += len(chunk)
+        del chunk
+        # The cut is between bytes. Even after crossing the cap, finish
+        # decoding so a malformed tail still takes precedence over gas and size.
+        upper = size + (len(text) - start) // 2
+    return upper
 
 
 def _reported_outcome(result, limits):
@@ -283,19 +302,14 @@ def _reported_outcome(result, limits):
     codec.need(result["outcome"] == "OK" and type(result["output_hex"]) is str, "expected success")
     text = result["output_hex"]
     cap = limits["output_limit"]
-    upper = len(text) // 2
-    # A dense report this long cannot fit. Still parse it to give malformed
-    # hex priority over gas and output errors, without retaining its bytes.
-    discard = upper > cap and not any(c in text for c in _HEX_SPACE)
+    upper = _hex_size_bound(text, cap)
     prefix = codec.head(5, 3) + codec.encode("output")
     offset = len(prefix) + len(codec.head(2, min(upper, cap)))
     with BytesIO() as wire:
         wire.seek(offset)
-        size = 0
-        for chunk in _hex_chunks(text):
-            size += len(chunk)
-            if not discard and size <= cap:
-                wire.write(chunk)
+        size = upper
+        if upper <= cap:
+            size = sum(map(wire.write, _hex_chunks(text)))
         used = _recorded_gas(result["gas_used"], limits)
         codec.need(size <= cap, "invalid output")
 

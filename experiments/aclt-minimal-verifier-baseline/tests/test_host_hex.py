@@ -43,6 +43,11 @@ class HostHex(unittest.TestCase):
                             list(records._hex_chunks(text))
                     else:
                         self.assertEqual(b"".join(records._hex_chunks(text)), expected, (width, text))
+                        size = len(expected)
+                        for cap in {0, max(0, size - 1), size, size + 1}:
+                            upper = records._hex_size_bound(text, cap)
+                            self.assertLessEqual(size, upper)
+                            self.assertLessEqual(upper, max(size, cap))
 
     def test_actual_report_with_offset_pairs_and_long_whitespace(self):
         text = self.result["output_hex"]
@@ -72,6 +77,59 @@ class HostHex(unittest.TestCase):
             report = dict(status="TASK_OUTCOME", result=dict(self.result, gas_used=used), host_trace=None)
             with self.assertRaisesRegex(codec.CodecError, reason):
                 records.from_trusted_host_report(self.raw, self.data, caps, report, rule=RULE)
+
+    def test_preflight_stops_when_the_remaining_text_must_fit(self):
+        text = self.result["output_hex"]
+        cap = len(self.data)
+        padded = " \t\n" + text
+        with patch.object(records, "_hex_chunk", wraps=records._hex_chunk) as decode:
+            self.assertEqual(records._hex_size_bound(text, cap), cap)
+            decode.assert_not_called()
+            self.assertEqual(records._hex_size_bound(padded, cap), cap)
+            decode.assert_called_once_with(padded, 0)
+        # A suffix skipped by the preflight is still checked during the write.
+        result = dict(self.result, output_hex=padded[:-1] + "z", gas_used=True)
+        with self.assertRaisesRegex(codec.CodecError, "^invalid output hex$"):
+            records._reported_outcome(result, self.limits)
+
+    def test_over_limit_never_buffers_a_spaced_prefix(self):
+        class NoOutput(records.BytesIO):
+            def write(self, data):
+                if data:
+                    raise AssertionError("buffered bytes from an oversized report")
+                return super().write(data)
+
+        text = self.result["output_hex"]
+        tight = dict(self.limits, output_limit=len(self.data) - 1)
+        spaces = " \t\n\r\v\f"
+        samples = [c + text for c in spaces]
+        samples.extend((text + "\f", self.data.hex(" "), spaces * records._HEX_CHARS + text,
+                        text[:2] + spaces + text[2:] + "\r\n"))
+        for index, value in enumerate(samples):
+            with self.subTest(sample=index):
+                report = dict(status="TASK_OUTCOME", result=dict(self.result, output_hex=value),
+                              host_trace=self.trace)
+                saved = records.from_trusted_host_report(self.raw, self.data, self.limits, report, rule=RULE)
+                self.assertEqual(saved.outcome, self.outcome)
+                with patch.object(records, "BytesIO", NoOutput), self.assertRaisesRegex(
+                        codec.CodecError, "^invalid output$"):
+                    records.from_trusted_host_report(self.raw, self.data, tight, report, rule=RULE)
+
+    def test_spaced_overflow_still_checks_the_tail_and_gas_before_output(self):
+        text = " \t" + self.data.hex(" ") + "\r\n"
+        tight = dict(self.limits, output_limit=len(self.data) - 1)
+        for value, gas, reason in (
+            (text + "0", True, "invalid output hex"),
+            (text + "0 f", True, "invalid output hex"),
+            (text + "\xa0", True, "invalid output hex"),
+            (text, True, "uint64"),
+            (text, 8191, "invalid recorded gas"),
+            (text, self.result["gas_used"], "invalid output"),
+        ):
+            result = dict(self.result, output_hex=value, gas_used=gas)
+            report = dict(status="TASK_OUTCOME", result=result, host_trace=None)
+            with self.assertRaisesRegex(codec.CodecError, reason):
+                records.from_trusted_host_report(self.raw, self.data, tight, report, rule=RULE)
 
     def test_whitespace_shortens_the_reserved_cbor_header(self):
         for size in (0, 23, 255, 65535):

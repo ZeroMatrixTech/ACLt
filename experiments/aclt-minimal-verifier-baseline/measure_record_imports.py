@@ -91,8 +91,15 @@ def hex_cases(raw, limits):
     # A leading space splits a pair at the first 64 KiB cut. Include gaps
     # after that pair, too. Prepare all source material before tracing.
     spaced = " " + text[:65536] + bytes.fromhex(text[65536:]).hex(" ")
-    accepted = measure(records.from_trusted_host_report, raw, b"", limits, report(spaced),
+    leading = " " + text
+    mixed = "00 00\t00\n00\r00\v00\f" * (size // 6) + "00" * (size % 6)
+
+    def accepted(value):
+        return measure(records.from_trusted_host_report, raw, b"", limits, report(value),
                        expected, len(runner.host.trace))
+
+    good = dict(leading=accepted(leading), prefix=accepted(" \t\n" + text),
+                spaced=accepted(spaced), mixed=accepted(mixed))
     tight = dict(limits, output_limit=size - 1)
 
     def rejected(args):
@@ -103,18 +110,31 @@ def hex_cases(raw, limits):
             return str(exc)
         raise ValueError("unexpected import")
 
-    peaks = {}
+    peaks, times = {}, {}
     bad = text[:-1] + "z"
     for label, value, cap, error in (
         ("dense_over", text, tight, "invalid output"),
-        ("space_over", " " + text, tight, "invalid output"),
+        ("space_over", leading, tight, "invalid output"),
+        ("spaced_over", spaced, tight, "invalid output"),
+        ("mixed_over", mixed, tight, "invalid output"),
+        ("spaced_bad_tail_over", spaced[:-1] + "z", tight, "invalid output hex"),
         ("bad_tail_over", bad, tight, "invalid output hex"),
         ("bad_tail", bad, limits, "invalid output hex"),
     ):
-        reason, peaks[label] = measure_peak(rejected, (cap, report(value)))
+        source = (cap, report(value))
+        reason, peaks[label] = measure_peak(rejected, source)
         if reason != error:
             raise ValueError(reason)
-    return dict(output_bytes=size, spaced_chars=len(spaced), spaced=accepted, reject_peak_bytes=peaks)
+        samples = []
+        for _ in range(REPEATS):
+            start = process_time_ns()
+            reason = rejected(source)
+            samples.append((process_time_ns() - start) / 1000)
+            if reason != error:
+                raise ValueError(reason)
+        times[label] = round(median(samples), 2)
+    return dict(output_bytes=size, spaced_chars=len(spaced), mixed_chars=len(mixed), **good,
+                reject_peak_bytes=peaks, reject_cpu_us=times)
 
 
 def main():
