@@ -309,24 +309,75 @@ def _line_pattern(text):
     return pattern if "\n" in pattern or "\r" in pattern else ""
 
 
-def _checked_line_prefix(text, pattern, block, stop):
-    """Return the end of the blocks with enough confirmed separators."""
+def _writes_suggest_overflow(trace, cap, chars):
+    """Choose preflight only. Never accept, reject or allocate from a trace hint."""
+    # Limit speculative work to one plain row per full text block. Other
+    # traces still get the normal validation after decoding and gas checks.
+    if type(trace) is not list or len(trace) > chars // _HEX_CHARS:
+        return False
+    for row in trace:
+        if type(row) is not dict or len(row) != 3 or any(type(k) is not str for k in row):
+            return False
+        name = row.get("name")
+        if type(name) is not str or name != "output_write":
+            continue
+        args = row.get("args")
+        if type(args) is not list or len(args) != 2:
+            return False
+        length = args[1]
+        if type(length) is not int or length < 0:
+            return False
+        if length > cap:
+            return True
+        cap -= length
+    return False
+
+
+def _line_fit_bound(text, cap, pattern):
+    """Count a common inline separator once, revisiting only changed blocks."""
     width = len(pattern)
-    groups = block // width
-    # A single inline separator is cheap to count in bulk. It is disjoint
-    # from CR and LF, so its exact position doesn't matter for this bound.
+    groups = _HEX_CHARS // width
+    block = groups * width
+    stop = (len(text) - 1) // block * block
+    # The last block may have a short row or an extra line ending.
+    remaining = len(text) - sum(text.count(c, stop) for c in _HEX_SPACE)
     inline = [c for c in _HEX_SPACE if c not in "\r\n" and c in pattern]
     sep = inline[0] if len(inline) == 1 else None
-    needed = pattern.count(sep) * groups if sep else 0
+    if sep:
+        # Count actual occurrences, including any extra spaces in the middle.
+        remaining -= text.count(sep, 0, stop)
+    others = _HEX_SPACE.replace(sep, "") if sep else _HEX_SPACE
+    per_block = groups * sum(pattern.count(c) for c in others)
+    if (remaining - stop // block * per_block) // 2 > cap:
+        # Even matching all columns would leave too many digits. Look for
+        # extra gaps of the uncounted kinds instead of decoding twice.
+        for char in others:
+            first = text.find(char, 0, stop)
+            if first >= 0:
+                remaining -= text.count(char, first, stop)
+                if remaining // 2 <= cap:
+                    return remaining // 2
+        return None
+
     for start in range(0, stop, block):
         end = start + block
-        if sep and text.count(sep, start, end) < needed:
-            return start
         for offset, char in enumerate(pattern):
-            if char in _HEX_SPACE and char != sep:
-                if text[start + offset:end:width].count(char) != groups:
-                    return start
-    return stop
+            if char in others and text[start + offset:end:width].count(char) != groups:
+                # Discard this block's guesses, not its neighbours' counts.
+                remaining -= sum(text.count(c, start, end) for c in others)
+                # Insertions can shift every subsequent column. Try the new
+                # alignment only if it preserves the group counts, and still
+                # check each of its proposed separators in the next block.
+                if end < stop:
+                    candidate = text[end:end + width].translate(_HEX_LAYOUT)
+                    if candidate in pattern + pattern:
+                        pattern = candidate
+                break
+        else:
+            remaining -= per_block
+        if remaining // 2 <= cap:
+            return remaining // 2
+    return remaining // 2 if remaining // 2 <= cap else None
 
 
 def _hex_fit_bound(text, cap):
@@ -335,26 +386,11 @@ def _hex_fit_bound(text, cap):
         return None
     wrapped = "\n" in text or "\r" in text
     pattern = _line_pattern(text) if wrapped else ""
-    remaining = stop = len(text)
-    checked = 0
     if pattern:
-        width = len(pattern)
-        block = _HEX_CHARS - _HEX_CHARS % width
-        # Align whole groups and count the actual ending, including short rows.
-        stop = (len(text) - 1) // block * block
-        remaining -= sum(text.count(c, stop) for c in _HEX_SPACE)
-        blanks = sum(pattern.count(c) for c in _HEX_SPACE)
-        # A likely overflow only skips this shortcut. The original text
-        # must still be decoded, including any malformed tail.
-        if (remaining - stop // width * blanks) // 2 > cap:
-            return None
-        checked = _checked_line_prefix(text, pattern, block, stop)
-        remaining -= checked // width * blanks
-        if remaining // 2 <= cap:
-            return remaining // 2
+        return _line_fit_bound(text, cap, pattern)
 
-    # Resume at the first changed block, keeping the checked prefix and tail.
-    for start in range(checked, stop, _HEX_CHARS):
+    remaining = stop = len(text)
+    for start in range(0, stop, _HEX_CHARS):
         end = min(start + _HEX_CHARS, stop)
         hits = sorted(pos for c in _HEX_SPACE if (pos := text.find(c, start, end)) >= 0)
         if not hits:
@@ -389,11 +425,11 @@ def _hex_fit_bound(text, cap):
     return None
 
 
-def _hex_size_bound(text, cap):
+def _hex_size_bound(text, cap, *, trace=None):
     """Stop when even a dense suffix fits, or return the exact oversized length."""
     start = size = 0
     upper = len(text) // 2
-    if upper > cap:
+    if upper > cap and not _writes_suggest_overflow(trace, cap, len(text)):
         bound = _hex_fit_bound(text, cap)
         if bound is not None:
             return bound
@@ -407,13 +443,13 @@ def _hex_size_bound(text, cap):
     return upper
 
 
-def _reported_outcome(result, limits):
+def _reported_outcome(result, limits, *, trace=None):
     """Decode straight into the canonical success record, retaining the trace size."""
     codec.fields(result, ("outcome", "gas_used", "output_hex"), ("outcome_digest",))
     codec.need(result["outcome"] == "OK" and type(result["output_hex"]) is str, "expected success")
     text = result["output_hex"]
     cap = limits["output_limit"]
-    upper = _hex_size_bound(text, cap)
+    upper = _hex_size_bound(text, cap, trace=trace)
     prefix = codec.head(5, 3) + codec.encode("output")
     offset = len(prefix) + len(codec.head(2, min(upper, cap)))
     with BytesIO() as wire:
@@ -443,7 +479,7 @@ def from_trusted_host_report(artifact: bytes, data: bytes, limits: dict, report:
     """Import a successful execute.py report with independently known source conditions."""
     checked = _checked_limits(artifact, data, limits, rule, require_gas=True)
     codec.need(type(report) is dict and report.get("status") == "TASK_OUTCOME", "expected task report")
-    outcome, output_size = _reported_outcome(report.get("result"), checked)
+    outcome, output_size = _reported_outcome(report.get("result"), checked, trace=report.get("host_trace"))
     record = _record(artifact, data, checked, outcome, None)
 
     rows = report.get("host_trace")

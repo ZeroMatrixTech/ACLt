@@ -55,6 +55,7 @@
 ### 工程证据与维护
 
 - [ACLt 最简验证机](07-roadmap/minimal-verifier-baseline.md)：当前开发重心、切片验证内核与可信多机验收。
+- [资源推导、部署对照和执行记录重放](testing/RESOURCE-OUTCOMES-AND-REPLAY-20261227.md)，汇总 #122、#214、#246 与 Monte Carlo 的实现范围和复跑入口。
 - [TG-9 单机、分片和交付记录的有限对照](testing/DEPLOYMENT-OBSERVATIONS-TG9-20261227.md)，含七组本机 TCP 实验和历史来宾记录重放。
 - [通用分布式作业契约](07-roadmap/distributed-job-contract.md)：整题声明、分片计划和执行实例的绑定，以及通用验收规则。
 - [首次公开阶段安全层与 R4 验收规格](07-roadmap/first-public-release-safety-plan.md)：S1–S7、五类跨主机故障、固定种子与证据要求，是 R4 的唯一验收依据。

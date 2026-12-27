@@ -42,7 +42,7 @@ make test-minimal-verifier
 
 导入成功宿主报告时，调用方仍提供完整报告。若按文本长度估计可能超限，先尝试逐段核对空白。能确认输出未超限时只解码一次，依据不足时沿用分段预检。实际超限时检查到末尾，不缓存正文。允许写入时按原顺序生成结果，补写规范 CBOR 长度。见[分段边界与错误优先级](../../docs/testing/HOST-HEX-TG5-20261227.md)、[超限峰值](../../docs/testing/HOST-HEX-LIMIT-TG5-20261227.md)和[密集空白的解码量](../../docs/testing/HOST-HEX-SEPARATORS-TG5-20261227.md)。
 
-[按行排版](../../docs/testing/HOST-HEX-LINES-TG5-20261227.md)时，可以从开头识别行宽交替的重复排版。推测超限时直接分段预检，推测能装下时仍须核对实际分隔符。中途改变排版时会保留已核对的前缀。见[交替行宽的实测和中途多出空白的反例](../../docs/testing/HOST-HEX-LINE-GROUPS-TG5-20261227.md)。
+[按行排版](../../docs/testing/HOST-HEX-LINES-TG5-20261227.md)时，可以从开头识别行宽交替的重复排版。正文中途多出空白时，先计入实际的行内分隔符。列错位时可在失配块补查，从下一块尝试重新对齐。调用记录中的写入长度只用来选择是否直接分段预检。见[交替行宽和中途多出空白的反例](../../docs/testing/HOST-HEX-LINE-GROUPS-TG5-20261227.md)和[局部补查、超限峰值与错误顺序](../../docs/testing/HOST-HEX-LOCAL-GAPS-TG5-20261227.md)。
 
 ## 本地双来宾运行
 

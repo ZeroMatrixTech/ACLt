@@ -157,8 +157,12 @@ class HostHex(unittest.TestCase):
         self.assertEqual(bytes.fromhex(text), data)
         self.assert_single_decode(text, data)
         observed = ObservedText(text)
-        self.assertEqual(records._hex_size_bound(observed, len(data) - 1), len(data))
+        self.assertEqual(records._hex_size_bound(observed, len(data) - 1, trace=self.trace), len(data))
         self.assertEqual(observed.counts_at(len(text) // 2), [])
+        self.assertEqual(records._hex_size_bound(observed, len(data) - 1), len(data))
+        counts = observed.counts_at(len(text) // 2)
+        self.assertEqual(counts.count(" "), 1)
+        self.assertEqual(len(counts), len(set(counts)))
 
     def test_change_keeps_the_checked_prefix_and_counts_the_actual_tail(self):
         group = "00 11\r\n22 33 44\n55\r\n"
@@ -200,6 +204,80 @@ class HostHex(unittest.TestCase):
         with self.assertRaisesRegex(codec.CodecError, "^invalid output hex$"):
             records._reported_outcome(dict(self.result, output_hex=bad, gas_used=True),
                                       dict(limits, output_limit=cap - 1))
+
+    def test_extra_inline_spaces_count_once_and_resume_after_a_changed_block(self):
+        for sep in (" ", "\t"):
+            group = f"00{sep}11\r\n22{sep}33{sep}44\n55\r\n"
+            prefix, tail = group * 8192, group * 8192
+            # The middle has more separators than either end, without any
+            # change in text length. Include a separate change to the CRLF.
+            gap = group.replace("44", sep * 2)
+            moved = group.replace("\r\n22", "\n22").replace("\n55", "\r\n55")
+            for mid in (gap, gap + moved, gap + moved + gap):
+                with self.subTest(sep=sep, mid=mid):
+                    text = prefix + mid + tail
+                    data = bytes.fromhex(text)
+                    self.assert_single_decode(text, data)
+                    observed = ObservedText(text)
+                    self.assertEqual(records._hex_size_bound(observed, len(data)), len(data))
+                    for pos in (records._HEX_CHARS // 2, len(text) - 2 * records._HEX_CHARS):
+                        self.assertEqual(observed.counts_at(pos), [sep])
+                    self.assertEqual(observed.counts_at(len(prefix)).count(sep), 1)
+                    if moved in mid:
+                        self.assertIn("\r", observed.counts_at(len(prefix)))
+
+    def test_inserted_spaces_move_later_columns_without_rescanning_the_suffix(self):
+        group = "00 11\r\n22 33 44\n55\r\n"
+        prefix, suffix = group * 8192, group * 12288
+        for n in (1, 2, 7, len(group) + 1):
+            with self.subTest(extra=n):
+                text = prefix + " " * n + suffix
+                data = bytes.fromhex(text)
+                self.assert_single_decode(text, data)
+                observed = ObservedText(text)
+                self.assertEqual(records._hex_size_bound(observed, len(data)), len(data))
+                self.assertIn("\n", observed.counts_at(len(prefix)))
+                self.assertEqual(observed.counts_at(len(text) - 2 * records._HEX_CHARS), [" "])
+
+    def test_new_kinds_of_space_do_not_repeat_already_counted_gaps(self):
+        for sep in (" ", "\t"):
+            group = f"00{sep}11\r\n22{sep}33{sep}44\n55\r\n"
+            for extra in ("  ", "\t\t", "\r\n", " \t", "\v\f"):
+                for mid in (group.replace("44", extra), extra + group):
+                    with self.subTest(sep=sep, mid=mid):
+                        text = group * 8192 + mid + group * 12288
+                        data = bytes.fromhex(text)
+                        self.assert_single_decode(text, data)
+                        seen = ObservedText(text)
+                        self.assertEqual(records._hex_size_bound(seen, len(data)), len(data))
+                        self.assertEqual(seen.counts_at(len(text) // 2).count(sep), 1)
+                        self.assertEqual(records._hex_size_bound(text, len(data) - 1), len(data))
+
+    def test_trace_lengths_only_select_preflight(self):
+        group = "00 11\r\n22 33 44\n55\r\n"
+        text = group * 8192 + group.replace("44", "  ") + group * 8192
+        data = bytes.fromhex(text)
+        limits = dict(self.limits, output_limit=len(data))
+        value = dict(self.result, output_hex=text)
+        expected = codec.encode(dict(outcome="OK", gas_used=value["gas_used"], output=data))
+        # A trace claiming a larger write cannot reject a valid result early.
+        self.assertEqual(records._reported_outcome(value, limits, trace=self.trace),
+                         (expected, len(data)))
+        report = dict(status="TASK_OUTCOME", result=value, host_trace=self.trace)
+        with self.assertRaisesRegex(codec.CodecError, "^trace and output sizes disagree$"):
+            records.from_trusted_host_report(self.raw, self.data, limits, report, rule=RULE)
+        # A smaller write, missing trace or malformed row cannot let an
+        # oversized body enter the buffer or change error precedence.
+        tight = dict(limits, output_limit=len(data) - 1)
+        small = [dict(name="output_write", args=[0, 1], gas_used=8211)]
+        for trace in (small, None, [None], [dict(name="output_write", args=[0, True])], self.trace):
+            with (self.subTest(trace=trace), patch.object(records, "BytesIO") as buffer,
+                  self.assertRaisesRegex(codec.CodecError, "^invalid output$")):
+                records._reported_outcome(value, tight, trace=trace)
+            buffer.return_value.__enter__.return_value.write.assert_not_called()
+            for body, error in ((text, "uint64"), (text + "z", "invalid output hex")):
+                with self.assertRaisesRegex(codec.CodecError, f"^{error}$"):
+                    records._reported_outcome(dict(value, output_hex=body, gas_used=True), tight, trace=trace)
 
     def test_line_endings_split_across_blocks(self):
         unit = "00 11 22 33\r\n"

@@ -119,6 +119,10 @@ def hex_cases(raw, limits):
     shifted = "00 " * 11 + "00\n" + "00 " * 19 + "00\r\n" + "00 " * 15 + "00\r\n"
     cut = len(pattern) * (groups // 2)
     changed = varied[:cut] + shifted + varied[cut + len(pattern):] if groups else varied
+    # Leave a gap in one group and put its zero byte at the end. Separately
+    # insert one space, which shifts the columns of the entire suffix.
+    gap = varied[:cut] + "  " + varied[cut + 2:] + "00"
+    inserted = varied[:cut] + " " + varied[cut:]
 
     def accepted(value):
         return measure(records.from_trusted_host_report, raw, b"", limits, report(value),
@@ -126,7 +130,8 @@ def hex_cases(raw, limits):
 
     good = dict(leading=accepted(leading), prefix=accepted(" \t\n" + text),
                 spaced=accepted(spaced), mixed=accepted(mixed), lines=accepted(lines),
-                short_last=accepted(short_last), varied=accepted(varied), changed=accepted(changed))
+                short_last=accepted(short_last), varied=accepted(varied), changed=accepted(changed),
+                gap=accepted(gap), inserted=accepted(inserted))
     tight = dict(limits, output_limit=size - 1)
 
     def rejected(args):
@@ -151,6 +156,10 @@ def hex_cases(raw, limits):
         ("short_last_over", short_last, tight, "invalid output"),
         ("varied_over", varied, tight, "invalid output"),
         ("changed_over", changed, tight, "invalid output"),
+        ("gap_over", gap, tight, "invalid output"),
+        ("inserted_over", inserted, tight, "invalid output"),
+        ("gap_bad_tail_over", gap[:-1] + "z", tight, "invalid output hex"),
+        ("gap_bad_tail", gap[:-1] + "z", limits, "invalid output hex"),
         ("varied_bad_tail_over", varied_bad, tight, "invalid output hex"),
         ("varied_bad_tail", varied_bad, limits, "invalid output hex"),
         ("lines_bad_tail_over", lines_bad, tight, "invalid output hex"),
@@ -173,7 +182,8 @@ def hex_cases(raw, limits):
                 raise ValueError(reason)
         times[label] = round(median(samples), 2)
     return dict(output_bytes=size, spaced_chars=len(spaced), mixed_chars=len(mixed), lines_chars=len(lines),
-                short_last_chars=len(short_last), varied_chars=len(varied), **good,
+                short_last_chars=len(short_last), varied_chars=len(varied), gap_chars=len(gap),
+                inserted_chars=len(inserted), **good,
                 reject_peak_bytes=peaks, reject_cpu_us=times)
 
 
