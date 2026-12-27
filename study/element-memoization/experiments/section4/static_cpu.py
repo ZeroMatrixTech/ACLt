@@ -9,7 +9,7 @@ from static_branches import (ALT, SHAPES, Single, Source, Stream, build, by_mini
                              decide, plain, recipe, specialize)
 
 
-def execute(bank, arm, numbers, shape):
+def execute(bank, arm, numbers, shape, bits=ALT):
     # All three paths generate inputs, build, run and retain one sum per input.
     # Limit this timing exercise to single-form batches that install a gate.
     results = []
@@ -17,7 +17,7 @@ def execute(bank, arm, numbers, shape):
         raw = Source()
         for i in numbers:
             source, x, _ = recipe(i, shape, raw, None)
-            results.append(plain(source, x, ALT)[1]["acc"])
+            results.append(plain(source, x, bits)[1]["acc"])
     else:
         if arm == "ordinary":
             # The ordinary code cannot call the checked exit or read a gate.
@@ -26,14 +26,14 @@ def execute(bank, arm, numbers, shape):
             fn = bank[shape[0], Single, False][0]
         else:
             assert arm == "static"
-            route = decide(len(numbers), ALT, shape, base_only=False, builder=by_minimum)
+            route = decide(len(numbers), bits, shape, base_only=False, builder=by_minimum)
             assert route.path == "dispatch"
             kind, _ = specialize(shape, route.gate)
             g = Stream(route.gate)
             fn = bank[shape[0], kind][0]
         g.operation = MethodType(fn, g)
         for i in numbers:
-            result = g.run(i, ALT, shape)
+            result = g.run(i, bits, shape)
             if isinstance(result[1], dict):
                 results.append(result[1]["acc"])
             else:
