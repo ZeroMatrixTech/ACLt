@@ -1,0 +1,15 @@
+depth 2..7 outer 0..5 all legal floors 1404
+WatchEarly checks 2020 quotes 3244 zero 14 misses 48 ('dispatch', 516) ('plain-entry', 48) ('plain-price', 536) ('plain-small', 404) ('whole', 516)
+WatchEarly resize 60 copy record/seed [(0, 0), (405, 0), (0, 0), (3, 14), (3, 0), (409, 0)] refresh 112 invalidate 714
+WatchEarly forced screen only, excluded 64 smaller quotes 36 misses
+WatchEarly lifecycle and alias checked
+Span checks 2020 quotes 3244 zero 14 misses 48 ('dispatch', 516) ('plain-entry', 48) ('plain-price', 536) ('plain-small', 404) ('whole', 516)
+Span resize 60 copy record/seed [(0, 0), (405, 0), (0, 0), (3, 14), (3, 0), (409, 0)] refresh 112 invalidate 714
+Span forced screen only, excluded 64 smaller quotes 36 misses
+Span lifecycle and alias checked
+Emit checks 2020 quotes 3244 zero 14 misses 48 ('dispatch', 516) ('plain-entry', 48) ('plain-price', 536) ('plain-small', 404) ('whole', 516)
+Emit resize 60 copy record/seed [(0, 0), (405, 0), (0, 0), (3, 14), (3, 0), (409, 0)] refresh 900 invalidate 48
+Emit forced screen only, excluded 64 smaller quotes 36 misses
+Emit lifecycle and alias checked
+Span alternating shape tasks 684 starts 76 changes 5
+Emit alternating shape tasks 684 starts 76 changes 2
