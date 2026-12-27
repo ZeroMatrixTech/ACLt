@@ -203,7 +203,12 @@ class Module:
                 elif op!=1:raise Reject('unsupported type rule')
                 need(len(stack)<=4096,'operand stack cap');self.max_stack=max(self.max_stack,len(stack))
             need(len(stack)==height,'block/function leftover values')
-        seq(self.code[i][1],[],[[]],0)
+        try:
+            seq(self.code[i][1],[],[[]],0)
+        finally:
+            # The recursive closure captures itself and this module. Release
+            # the validation tree without waiting for cyclic garbage collection.
+            del seq
 
     def canonical(self):
         types=u(len(self.types))+b''.join(b'\x60'+u(len(p))+bytes(p)+u(len(r))+bytes(r) for p,r in self.types)

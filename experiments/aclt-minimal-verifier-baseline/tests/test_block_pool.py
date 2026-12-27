@@ -3,12 +3,14 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
+import gc
 from pathlib import Path
 import random
 import sys
 from threading import Barrier, Event
 import unittest
 from unittest.mock import patch
+import weakref
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import baseline
@@ -99,6 +101,32 @@ class PooledQueries(ByteChecks):
 
     def batch(self, targets, pool):
         return self.saved.predict_many(self.artifact, self.data, targets, block_pool=pool)
+
+    @unittest.skipUnless(sys.implementation.name == "cpython", "observes CPython reference release")
+    def test_module_tree_does_not_wait_for_cyclic_gc_at_a_batch_yield(self):
+        seen = []
+        validate = baseline.validate_artifact
+
+        def observe(artifact):
+            parsed = validate(artifact)
+            seen.append(weakref.ref(parsed))
+            return parsed
+
+        pool = DecodedBlockPool(4096)
+        enabled = gc.isenabled()
+        gc.disable()
+        try:
+            with patch.object(baseline, "validate_artifact", observe):
+                streams = [self.batch([self.gas(0)], pool) for _ in range(8)]
+                for stream in streams:
+                    next(stream)
+                self.assertEqual(len(seen), 8)
+                self.assertTrue(all(ref() is None for ref in seen))
+                for stream in streams:
+                    stream.close()
+        finally:
+            if enabled:
+                gc.enable()
 
     def test_configuration_rejected_before_consuming_rows(self):
         for bad in (True, 1.0, -1, "4096"):
