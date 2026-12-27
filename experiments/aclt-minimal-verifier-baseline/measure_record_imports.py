@@ -77,6 +77,46 @@ def write_artifact(size):
     return program(artifact_module(), instructions)
 
 
+def hex_cases(raw, limits):
+    """Measure reported zero bytes with spaces and with competing source errors."""
+    runner = load_candidate(raw, [b""], **limits)
+    result = runner.run()
+    expected = records.record_execution(raw, b"", limits).outcome
+    text = result["output_hex"]
+    size = len(text) // 2
+
+    def report(value):
+        return dict(status="TASK_OUTCOME", result=dict(result, output_hex=value), host_trace=runner.host.trace)
+
+    # A leading space splits a pair at the first 64 KiB cut. Include gaps
+    # after that pair, too. Prepare all source material before tracing.
+    spaced = " " + text[:65536] + bytes.fromhex(text[65536:]).hex(" ")
+    accepted = measure(records.from_trusted_host_report, raw, b"", limits, report(spaced),
+                       expected, len(runner.host.trace))
+    tight = dict(limits, output_limit=size - 1)
+
+    def rejected(args):
+        cap, source = args
+        try:
+            records.from_trusted_host_report(raw, b"", cap, source, rule=baseline.RULE)
+        except codec.CodecError as exc:
+            return str(exc)
+        raise ValueError("unexpected import")
+
+    peaks = {}
+    bad = text[:-1] + "z"
+    for label, value, cap, error in (
+        ("dense_over", text, tight, "invalid output"),
+        ("space_over", " " + text, tight, "invalid output"),
+        ("bad_tail_over", bad, tight, "invalid output hex"),
+        ("bad_tail", bad, limits, "invalid output hex"),
+    ):
+        reason, peaks[label] = measure_peak(rejected, (cap, report(value)))
+        if reason != error:
+            raise ValueError(reason)
+    return dict(output_bytes=size, spaced_chars=len(spaced), spaced=accepted, reject_peak_bytes=peaks)
+
+
 def main():
     raw, data, limits = fixture()
     small = make_artifact(b"\x01")
@@ -85,7 +125,9 @@ def main():
                  stats=compare(raw, data, limits),
                  large_output=compare(write_artifact(1 << 20), b"", limits),
                  output_limit=compare(write_artifact(baseline.SUPPORT["output_bytes_max"]), b"", limits))
-    print(json.dumps(dict(python=sys.version.split()[0], repeats=REPEATS, cases=cases), indent=2))
+    formatting = hex_cases(write_artifact(baseline.SUPPORT["output_bytes_max"]), limits)
+    print(json.dumps(dict(python=sys.version.split()[0], repeats=REPEATS, cases=cases,
+                          hex_cases=formatting), indent=2))
 
 
 if __name__ == "__main__":

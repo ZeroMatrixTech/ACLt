@@ -1,0 +1,105 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Bounded host hex decoding with bytes.fromhex syntax and original errors (#122)."""
+
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from baseline import RULE
+from general_vm import artifact_module, program
+import recorded_resources as records
+from runtime import load_candidate
+from tools.verification_profile import codec
+
+
+class HostHex(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = bytes(range(256)) * 512
+        n = len(cls.data)
+        read = [(0x41, 0), (0x42, 0), (0x41, 0), (0x41, n), (0x10, 2)]
+        write = [(0x41, 0), (0x41, n), (0x10, 3)]
+        cls.raw = program(artifact_module(), read + write)
+        cls.limits = dict(gas_limit=50000000, output_limit=n, call_depth_limit=1, memory_pages_limit=2)
+        runner = load_candidate(cls.raw, [cls.data], **cls.limits)
+        cls.result = runner.run()
+        cls.trace = runner.host.trace
+        cls.outcome = records.record_execution(cls.raw, cls.data, cls.limits).outcome
+
+    def test_fromhex_syntax_at_every_short_split(self):
+        symbols = [chr(i) for i in range(128)] + ["\x85", "\xa0", "\u2003", "Ｆ", "\ud800", "🙂"]
+        texts = ["", " ", " \t\r\n\v\f", "a", "aB", "aBc", "0 f", " 00\tFF \n11\r22\v33\f44 "]
+        for c in symbols:
+            texts.extend((c + "ab", "a" + c + "b", "ab" + c + "01", "ab" + c))
+        for width in range(1, 9):
+            with patch.object(records, "_HEX_CHARS", width):
+                for text in texts:
+                    try:
+                        expected = bytes.fromhex(text)
+                    except ValueError:
+                        with self.assertRaisesRegex(codec.CodecError, "^invalid output hex$", msg=(width, text)):
+                            list(records._hex_chunks(text))
+                    else:
+                        self.assertEqual(b"".join(records._hex_chunks(text)), expected, (width, text))
+
+    def test_actual_report_with_offset_pairs_and_long_whitespace(self):
+        text = self.result["output_hex"]
+        self.assertEqual(bytes.fromhex(text), self.data)
+        for spaced in (" " + text.upper(), self.data.hex(" "), " " * (records._HEX_CHARS + 1) + text,
+                       " \t" + text[:4] + "\v\f\r\n" + text[4:] + " "):
+            report = dict(status="TASK_OUTCOME", result=dict(self.result, output_hex=spaced),
+                          host_trace=self.trace)
+            saved = records.from_trusted_host_report(self.raw, self.data, self.limits, report, rule=RULE)
+            self.assertEqual(saved.outcome, self.outcome)
+            tight = dict(self.limits, output_limit=len(self.data) - 1)
+            self.assertEqual(saved.predict(self.raw, self.data, tight),
+                             codec.encode(dict(outcome=records.OUTPUT, gas_used=self.trace[-1]["gas_used"])))
+
+    def test_bad_hex_at_or_after_cut_precedes_bad_gas_output_and_trace(self):
+        text = self.result["output_hex"]
+        cut = records._HEX_CHARS
+        caps = dict(self.limits, output_limit=1)
+        for broken in (text[:cut - 1] + " " + text[cut - 1:], text[:cut] + "g" + text[cut + 1:],
+                       text[:-1], text[:-1] + "z", text + "\xa0"):
+            result = dict(self.result, output_hex=broken, gas_used=True)
+            report = dict(status="TASK_OUTCOME", result=result, host_trace=None)
+            with self.assertRaisesRegex(codec.CodecError, "^invalid output hex$"):
+                records.from_trusted_host_report(self.raw, self.data, caps, report, rule=RULE)
+        for used, reason in ((True, "uint64"), (8191, "invalid recorded gas"),
+                             (self.result["gas_used"], "invalid output")):
+            report = dict(status="TASK_OUTCOME", result=dict(self.result, gas_used=used), host_trace=None)
+            with self.assertRaisesRegex(codec.CodecError, reason):
+                records.from_trusted_host_report(self.raw, self.data, caps, report, rule=RULE)
+
+    def test_whitespace_shortens_the_reserved_cbor_header(self):
+        for size in (0, 23, 255, 65535):
+            with self.subTest(size=size):
+                data = (bytes(range(256)) * (size // 256 + 1))[:size]
+                text = " " * 48 + data.hex()
+                result = dict(self.result, output_hex=text)
+                raw, count = records._reported_outcome(result, self.limits)
+                expected = codec.encode(dict(outcome="OK", output=data, gas_used=self.result["gas_used"]))
+                self.assertEqual((raw, count), (expected, size))
+
+    def test_chunks_are_bounded_and_lazy(self):
+        cut = records._HEX_CHARS
+        prefix = " " + "af" * (cut // 2)
+        chunks = records._hex_chunks(prefix + "01" * cut + "z")
+        self.assertEqual(next(chunks), bytes.fromhex(prefix))
+        self.assertEqual(next(chunks), b"\x01" * (cut // 2))
+        self.assertEqual(next(chunks), b"\x01" * (cut // 2))
+        with self.assertRaisesRegex(codec.CodecError, "^invalid output hex$"):
+            next(chunks)
+
+    def test_empty_and_whitespace_only_output_have_the_same_wire(self):
+        caps = dict(self.limits, output_limit=0)
+        expected = codec.encode(dict(outcome="OK", gas_used=8192, output=b""))
+        for text in ("", " \t\r\n\v\f" * records._HEX_CHARS):
+            value = dict(outcome="OK", gas_used=8192, output_hex=text)
+            self.assertEqual(records._reported_outcome(value, caps), (expected, 0))
+
+
+if __name__ == "__main__":
+    unittest.main()

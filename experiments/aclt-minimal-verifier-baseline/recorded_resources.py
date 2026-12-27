@@ -8,6 +8,7 @@ solve. Never turn a prediction into acceptance, delivery or a new solve charge.
 from array import array
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, replace
+from io import BytesIO
 
 from baseline import RULE, SUPPORT, ArtifactParseLimiter, _checked_limits, ask, query_limits, solve
 from meter_blocks import (BlockCache, BlockWindow, BlockWriter, DecodedBlockPool, PoolBatch,
@@ -23,14 +24,19 @@ OTHER_TRAPS = ("TRAP_HOST_ARGUMENT", "TRAP_MEMORY_OOB", "TRAP_UNREACHABLE",
                "TRAP_INTEGER_DIVIDE_BY_ZERO", "TRAP_INTEGER_OVERFLOW")
 
 
+def _recorded_gas(value, limits):
+    used = codec.uint(value)
+    codec.need(SUPPORT["gas_min"] <= used <= limits["gas_limit"], "invalid recorded gas")
+    return used
+
+
 def _check_outcome(raw, limits):
     """Check shape and source caps only. The caller supplies the actual binding."""
     codec.need(type(raw) is bytes, "expected canonical Outcome bytes")
     result = codec.decode_checked(raw, view_key="output")
     codec.fields(result, ("outcome", "gas_used"), ("output", "abort_code"))
     kind = result["outcome"]
-    used = codec.uint(result["gas_used"])
-    codec.need(SUPPORT["gas_min"] <= used <= limits["gas_limit"], "invalid recorded gas")
+    _recorded_gas(result["gas_used"], limits)
     if kind == "OK":
         codec.fields(result, ("outcome", "gas_used", "output"))
         output = result["output"]
@@ -249,27 +255,69 @@ def from_trusted_outcome(artifact: bytes, data: bytes, limits: dict, outcome: by
     return _record(artifact, data, checked, outcome, None)
 
 
-def _reported_outcome(result):
-    """Pack a successful host result and retain its original size for the trace check."""
+_HEX_CHARS = 64 * 1024
+_HEX_SPACE = " \t\n\r\v\f"
+
+
+def _hex_chunks(text):
+    """Align each cut to a byte pair without stripping whitespace."""
+    start = 0
+    while start < len(text):
+        end = start + _HEX_CHARS
+        if end < len(text):
+            # A valid run after the last space starts at a high nibble.
+            # Include the next character if the cut splits that run's pair.
+            last = max(text.rfind(c, start, end) for c in _HEX_SPACE)
+            digits = end - max(start, last + 1)
+            end += digits % 2
+        try:
+            yield bytes.fromhex(text[start:end])
+        except ValueError as exc:
+            raise codec.CodecError("invalid output hex") from exc
+        start = end
+
+
+def _reported_outcome(result, limits):
+    """Decode straight into the canonical success record, retaining the trace size."""
     codec.fields(result, ("outcome", "gas_used", "output_hex"), ("outcome_digest",))
     codec.need(result["outcome"] == "OK" and type(result["output_hex"]) is str, "expected success")
-    try:
-        output = bytes.fromhex(result["output_hex"])
-    except ValueError as exc:
-        raise codec.CodecError("invalid output hex") from exc
-    used = codec.uint(result["gas_used"])
-    # These three fields are already in canonical key order. The fragment
-    # emitter checks that order and passes output separately from its header.
-    parts = []
-    codec._emit_decoded({"output": output, "outcome": "OK", "gas_used": used}, parts.append)
-    return b"".join(parts), len(output)
+    text = result["output_hex"]
+    cap = limits["output_limit"]
+    upper = len(text) // 2
+    # A dense report this long cannot fit. Still parse it to give malformed
+    # hex priority over gas and output errors, without retaining its bytes.
+    discard = upper > cap and not any(c in text for c in _HEX_SPACE)
+    prefix = codec.head(5, 3) + codec.encode("output")
+    offset = len(prefix) + len(codec.head(2, min(upper, cap)))
+    with BytesIO() as wire:
+        wire.seek(offset)
+        size = 0
+        for chunk in _hex_chunks(text):
+            size += len(chunk)
+            if not discard and size <= cap:
+                wire.write(chunk)
+        used = _recorded_gas(result["gas_used"], limits)
+        codec.need(size <= cap, "invalid output")
+
+        # Canonical key order. Backfill the exact bstr header once we know
+        # the decoded length. Whitespace can make the header shorter.
+        header = prefix + codec.head(2, size)
+        tail = codec.encode("outcome") + codec.encode("OK") + codec.encode("gas_used") + codec.encode(used)
+        if len(header) < offset:
+            # At the current 4,800,000-byte cap this only copies up to 65,535 bytes.
+            with wire.getbuffer() as buf:
+                return b"".join((header, buf[offset:], tail)), size
+        wire.write(tail)
+        wire.seek(0)
+        wire.write(header)
+        return wire.getvalue(), size
 
 
 def from_trusted_host_report(artifact: bytes, data: bytes, limits: dict, report: dict, *, rule: str) -> _Record:
     """Import a successful execute.py report with independently known source conditions."""
     checked = _checked_limits(artifact, data, limits, rule, require_gas=True)
     codec.need(type(report) is dict and report.get("status") == "TASK_OUTCOME", "expected task report")
-    outcome, output_size = _reported_outcome(report.get("result"))
+    outcome, output_size = _reported_outcome(report.get("result"), checked)
     record = _record(artifact, data, checked, outcome, None)
 
     rows = report.get("host_trace")

@@ -63,10 +63,10 @@ class RecordImports(unittest.TestCase):
             for used in (8192, 65535, 65536, baseline.SUPPORT["gas_max"]):
                 with self.subTest(size=size, gas=used):
                     result = dict(outcome="OK", gas_used=used, output_hex=data.hex(" ").upper())
-                    raw, count = records._reported_outcome(result)
+                    limits = dict(self.limits, gas_limit=used, output_limit=size)
+                    raw, count = records._reported_outcome(result, limits)
                     self.assertEqual(count, size)
                     self.assertEqual(raw, codec.encode(dict(outcome="OK", gas_used=used, output=data)))
-                    limits = dict(self.limits, gas_limit=used, output_limit=size)
                     view = records._check_outcome(raw, limits)["output"]
                     self.assertIsInstance(view, memoryview)
                     self.assertTrue(view.readonly)

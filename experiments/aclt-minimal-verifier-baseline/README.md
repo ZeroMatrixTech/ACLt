@@ -38,7 +38,9 @@ make test-minimal-verifier
 
 导入已有结果的 `from_trusted_outcome` 和导入成功宿主报告的 `from_trusted_host_report` 也直接使用已检查的原额度快照。调用方仍须掌握原执行对应的规则、工件、输入和额度。见[导入检查、查询对照与性能测量](../../docs/testing/RECORD-IMPORTS-TG5-20261227.md)。
 
-核对规范结果时只借用顶层 `output` 的只读视图，记录仍保存完整的不可变结果字节。宿主报告还原输出后，将正文和 CBOR 头等片段一次拼合。见[输出上限内的内存测量及结果对照](../../docs/testing/OUTCOME-OUTPUT-TG5-20261227.md)。
+核对规范结果时只借用顶层 `output` 的只读视图，记录仍保存完整的不可变结果字节。见[输出视图与原编码方式的测量](../../docs/testing/OUTCOME-OUTPUT-TG5-20261227.md)。
+
+导入成功宿主报告时，分段读取 `output_hex` 并写入结果缓冲区，按实际字节数补写规范 CBOR 长度。调用方仍提供完整报告。见[分段边界、错误优先级及时间与空间对照](../../docs/testing/HOST-HEX-TG5-20261227.md)。
 
 ## 本地双来宾运行
 
