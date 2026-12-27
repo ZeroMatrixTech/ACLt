@@ -1,0 +1,55 @@
+span coverage, hidden audit fields and ties checked
+batch fresh
+first_seed 20501226 count 20000 shape (3, 2, False) record 100 50 setup 1444
+order forward plain 17607605 static -136899 free_pairs 665
+pilot + sample=128 active=20000 observe=19926 control=710 avoid=0 miss=0 net=-116263 total 17491342 free_pairs 21301 stress 141301
+recent --+-+-++-+++++---++- sample=160 active=11336 observe=26498 control=1632 avoid=117156 miss=177601 net=-48324 total 17559281 free_pairs 29940 stress 97956
+history ------++++++++++++++ sample=160 active=13904 observe=26498 control=1692 avoid=82121 miss=125170 net=-65660 total 17541945 free_pairs 29804 stress 113228
+spread +1-2048+3072-4096+9216-11264+13312-14336+15360-16384+17408-18432+19456 sample=157 active=8824 observe=30435 control=11891 avoid=150702 miss=226561 net=-18714 total 17588891 free_pairs 41802 stress 94746
+order reverse plain 17607605 static -136899 free_pairs 665
+pilot - sample=128 active=128 observe=20556 control=710 avoid=268156 miss=406881 net=23092 total 17630697 free_pairs 23728 stress 24496
+recent -----+-+-+-+++++-+-- sample=160 active=9304 observe=27962 control=1632 avoid=143723 miss=223598 net=-27430 total 17580175 free_pairs 35306 stress 91130
+history -----+-+++++++++++++ sample=160 active=13904 observe=27962 control=1692 avoid=81715 miss=128015 net=-60945 total 17546660 free_pairs 33727 stress 117151
+spread +1-1024+6144-7168+8192-10240+11264-12288+13312-14336+17408-18432+19456 sample=157 active=7808 observe=25822 control=11891 avoid=163832 miss=253945 net=-9073 total 17598532 free_pairs 43379 stress 90227
+order shuffle plain 17607605 static -136899 free_pairs 665
+pilot + sample=128 active=20000 observe=29402 control=710 avoid=0 miss=0 net=-106787 total 17500818 free_pairs 30777 stress 150777
+recent ++-+++++--++++--+--+ sample=160 active=12888 observe=28780 control=1632 avoid=96968 miss=139657 net=-63798 total 17543807 free_pairs 26402 stress 103730
+history ++++++++++++++++++++ sample=160 active=20000 observe=28780 control=1692 avoid=0 miss=0 net=-106427 total 17501178 free_pairs 31137 stress 151137
+spread +1-1024+4096-5120+6144-9216+12288-13312+17408 sample=157 active=8824 observe=27687 control=11891 avoid=150482 miss=229847 net=-17956 total 17589649 free_pairs 42864 stress 95808
+order T-first plain 17607605 static -136899 free_pairs 665
+pilot - sample=128 active=128 observe=16064 control=710 avoid=268255 miss=408226 net=19846 total 17627451 free_pairs 20210 stress 20978
+recent -------++++++--+++++ sample=160 active=10856 observe=32820 control=1632 avoid=134717 miss=78657 net=-158507 total 17449098 free_pairs -60135 stress 5001
+history ----------++++++++++ sample=160 active=9840 observe=32820 control=1692 avoid=136325 miss=116343 net=-122369 total 17485236 free_pairs -39425 stress 19615
+spread +1-1024+8192-14336+16384-17408+19456 sample=157 active=8824 observe=27393 control=11891 avoid=160706 miss=174365 net=-83956 total 17523649 free_pairs -9220 stress 43724
+order T-last plain 17607605 static -136899 free_pairs 665
+pilot + sample=128 active=20000 observe=23985 control=710 avoid=0 miss=0 net=-112204 total 17495401 free_pairs 25360 stress 145360
+recent ++---++++++-++------ sample=160 active=10320 observe=32117 control=1632 avoid=140865 miss=126873 net=-117142 total 17490463 free_pairs -30158 stress 31762
+history ++++++++++++++++++++ sample=160 active=20000 observe=32117 control=1692 avoid=0 miss=0 net=-103090 total 17504515 free_pairs 34474 stress 154474
+spread +1-1024+2048-9216+10240-11264+12288-14336 sample=157 active=11333 observe=31356 control=11891 avoid=120825 miss=102270 net=-112207 total 17495398 free_pairs -20787 stress 47211
+batch holdout
+first_seed 20521226 count 20000 shape (3, 2, False) record 100 50 setup 1444
+order forward plain 17651903 static -130425 free_pairs 4807
+pilot + sample=128 active=20000 observe=24658 control=710 avoid=0 miss=0 net=-105057 total 17546846 free_pairs 30175 stress 150175
+recent -+++++-+++---++-++-+ sample=160 active=12888 observe=30911 control=1632 avoid=95889 miss=145568 net=-48203 total 17603700 free_pairs 38589 stress 115917
+history -+++++++++++++++++++ sample=160 active=18984 observe=30911 control=1692 avoid=13406 miss=24374 net=-86854 total 17565049 free_pairs 40198 stress 154102
+spread +1-1024+3072-4096+7168-9216+10240-11264+12288-14336+16384 sample=157 active=10856 observe=30748 control=11891 avoid=123670 miss=175794 net=-35662 total 17616241 free_pairs 39430 stress 104566
+order reverse plain 17651903 static -130425 free_pairs 4807
+pilot + sample=128 active=20000 observe=26629 control=710 avoid=0 miss=0 net=-103086 total 17548817 free_pairs 32146 stress 152146
+recent +-+--+-+--+-+-+----- sample=160 active=7272 observe=25937 control=1632 avoid=171270 miss=263354 net=-10772 total 17641131 free_pairs 37860 stress 81492
+history +++++++++++---+++--- sample=160 active=14384 observe=25937 control=1692 avoid=75715 miss=110715 net=-67796 total 17584107 free_pairs 29668 stress 115972
+spread +1-3072+6144-12288+13312-14336+15360-18432 sample=157 active=13365 observe=35837 control=11891 avoid=89924 miss=133261 net=-39360 total 17612543 free_pairs 50508 stress 130698
+order shuffle plain 17651903 static -130425 free_pairs 4807
+pilot - sample=128 active=128 observe=20643 control=710 avoid=268185 miss=400140 net=22883 total 17674786 free_pairs 23535 stress 24303
+recent +-+++++++----+++++-- sample=160 active=13368 observe=34252 control=1632 avoid=90566 miss=128865 net=-56242 total 17595661 free_pairs 35166 stress 115374
+history ++++++++++++++++++++ sample=160 active=20000 observe=34252 control=1692 avoid=0 miss=0 net=-94481 total 17557422 free_pairs 40751 stress 160751
+spread +1-1024+3072-5120+6144-8192+12288-13312+14336-15360+16384 sample=157 active=10856 observe=27587 control=11891 avoid=123558 miss=180766 net=-33739 total 17618164 free_pairs 40369 stress 105505
+order T-first plain 17651903 static -130425 free_pairs 4807
+pilot - sample=128 active=128 observe=21465 control=710 avoid=268050 miss=401920 net=25620 total 17677523 free_pairs 26232 stress 27000
+recent --------+++++++--+-+ sample=160 active=8824 observe=31397 control=1632 avoid=160625 miss=134150 net=-123871 total 17528032 free_pairs -44171 stress 8773
+history ------------++++++++ sample=160 active=7808 observe=31397 control=1692 avoid=158189 miss=174201 net=-81324 total 17570579 free_pairs -19496 stress 27352
+spread +1-1024+8192-10240+11264-14336+15360-16384+17408-19456 sample=157 active=9301 observe=29086 control=11891 avoid=148376 miss=160638 net=-77186 total 17574717 free_pairs -3050 stress 52756
+order T-last plain 17651903 static -130425 free_pairs 4807
+pilot + sample=128 active=20000 observe=26432 control=710 avoid=0 miss=0 net=-103283 total 17548620 free_pairs 31949 stress 151949
+recent +---++++++++-------- sample=160 active=9304 observe=30114 control=1632 avoid=155190 miss=125554 net=-128315 total 17523588 free_pairs -45351 stress 10473
+history ++++++++++++++++++++ sample=160 active=20000 observe=30114 control=1692 avoid=0 miss=0 net=-98619 total 17553284 free_pairs 36613 stress 156613
+spread +1-2048+3072-6144+7168-9216+10240-11264+12288-14336 sample=157 active=10317 observe=28221 control=11891 avoid=133140 miss=132390 net=-91063 total 17560840 free_pairs -10695 stress 51207

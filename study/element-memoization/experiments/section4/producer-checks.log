@@ -1,0 +1,11 @@
+batch checks
+record 50 task 120000 start False fixed 19 direct 15
+record 50 task 120009 start False fixed 15 direct 6
+record 50 task 120086 start False fixed 15 direct 28
+record 50 task 120001 start True fixed 25 direct 23
+record 100 task 120009 start True fixed 15 direct 15
+record 100 task 120035 start False fixed 12 direct 18
+record 100 task 120013 start True fixed 29 direct 27
+reverse matched (3, 2, False) 50 256
+reverse matched (2, 0, False) 50 256
+reverse matched (3, 2, False) 100 256

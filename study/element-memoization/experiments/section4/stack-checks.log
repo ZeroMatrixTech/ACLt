@@ -1,0 +1,48 @@
+batch checks
+Pop empty 2 8 expected the current builder's top subtree
+Pop bottom 2 5 invalid subtree type
+Pop duplicate 11 16 expected the current builder's top subtree
+Pop internal 49 48 expected the current builder's top subtree
+Pop foreign 20 18 expected the current builder's top subtree
+Pop foreign_root 11 10 expected the current builder's top subtree
+Pop forged 11 10 expected the current builder's top subtree
+Pop plain 11 7 invalid subtree type
+Pop stale 30 26 expected the current builder's top subtree
+Pop twice 11 19 expected the current builder's top subtree
+Pop orphan 20 17 unconsumed subtree
+Pop reversed 20 12 expected the current builder's top subtree
+Reduce empty 2 8 expected the current builder's top subtree
+Reduce bottom 2 5 invalid subtree type
+Reduce duplicate 11 16 expected the current builder's top subtree
+Reduce internal 49 44 expected the current builder's top subtree
+Reduce foreign 20 18 expected the current builder's top subtree
+Reduce foreign_root 11 10 expected the current builder's top subtree
+Reduce forged 11 10 expected the current builder's top subtree
+Reduce plain 11 7 invalid subtree type
+Reduce stale 30 24 expected the current builder's top subtree
+Reduce twice 11 19 expected the current builder's top subtree
+Reduce orphan 20 17 unconsumed subtree
+Reduce reversed 20 12 expected the current builder's top subtree
+mixed set 3003600 2700 34 2 200 search 1842
+mixed unsupported Pop [6, 13, 20, 27] build 266 guard 208 binding 42
+mixed unsupported Reduce [6, 13, 20, 27] build 266 guard 184 binding 42
+ordered shapes including all forms 195
+empty, miss, tie and alternating matched
+reverse matched next_mix_a
+reverse matched single_a
+reverse matched single_deep
+reverse matched deep
+reverse matched middle
+reverse matched full
+unchanged (3, 2, False) 1 plain-small 10
+unchanged (3, 2, False) 32 plain-small 10
+unchanged (3, 2, False) 64 whole 558
+unchanged (3, 2, False) 100 whole 558
+unchanged (3, 2, False) 113 whole 558
+prefix 800000 114 plain 92628 starts 12 free 424 fixed=1977 minimum=1510 tagged=1323 closed=1017 pop=1049 reduce=837
+unchanged (3, 2, True) 1 plain-small 10
+unchanged (3, 2, True) 32 plain-small 10
+unchanged (3, 2, True) 64 whole 550
+unchanged (3, 2, True) 100 whole 550
+unchanged (3, 2, True) 113 whole 550
+prefix 801000 114 plain 68616 starts 11 free 264 fixed=3042 minimum=2622 tagged=2441 closed=2161 pop=2191 reduce=2059

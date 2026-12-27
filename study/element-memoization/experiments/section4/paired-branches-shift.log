@@ -1,0 +1,4 @@
+batch sparse
+first 1300000 count 20000 hits 30 plain=15029829 starts=1763 setup=1936 fee=185256 reject=153441 reject_saved=27441 after=-76904 returns=25069 marks=7669 split=143020 pair=110288 guarded=462 combined=462 wide=110336 jump 135357 spill 210564
+batch single_full
+first 1320000 count 20000 hits 100 plain=14754799 starts=4681 setup=1079 fee=169612 reject=98636 reject_saved=20553 after=-640511 returns=23719 marks=7224 split=-438883 pair=-469820 guarded=41 combined=41 wide=-469774 jump -446101 spill -374944

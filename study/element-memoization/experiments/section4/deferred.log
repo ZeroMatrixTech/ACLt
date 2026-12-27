@@ -1,0 +1,10 @@
+batch mix
+first 1300000 count 20000 hits 50 plain 17654249 old 6 floor 5 potential 2329 local NoneType
+split setup=1322 fee=221830 after=-575523 pruned=0 avoided=0 net -352371
+defer setup=1402 fee=447936 after=-577782 pruned=92 avoided=2259 net -128444
+local setup=1328 fee=221830 after=-575523 pruned=0 avoided=0 net -352365
+batch single
+first 1320000 count 20000 hits 50 plain 12168749 old 6 floor 5 potential 4585 local NoneType
+split setup=1317 fee=172952 after=-86250 pruned=0 avoided=0 net 88019
+defer setup=1397 fee=490164 after=-90790 pruned=178 avoided=4540 net 400771
+local setup=1320 fee=172952 after=-86250 pruned=0 avoided=0 net 88022

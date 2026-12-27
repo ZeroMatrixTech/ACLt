@@ -1,0 +1,40 @@
+batch unseen
+first 400000 seed 20661226 count 20000 shape (3, 2, False) record 100 50 plain 17712278 starts 3635 guard 622503 binding 46365 free 143812
+fixed setup 1444 fee=334592 reject=245099 build_extra=668868 search=178115 fallback=0 rewrite=36350 run=-1390927 reads=181750 paid=2910 total 17540720 net -171558 free_pairs -27746 stress 92254
+minimum setup 1285 fee=287715 reject=211444 build_extra=668868 search=178115 fallback=0 rewrite=36350 run=-1390927 reads=181750 paid=3004 total 17493684 net -218594 free_pairs -74782 stress 45218
+tagged setup 1320 fee=250032 reject=179907 build_extra=668868 search=178115 fallback=0 rewrite=36350 run=-1390927 reads=181750 paid=3019 total 17456036 net -256242 free_pairs -112430 stress 7570
+closed setup 1326 fee=250032 reject=179907 build_extra=668868 search=90875 fallback=0 rewrite=29080 run=-1390927 reads=181750 paid=3310 total 17361532 net -350746 free_pairs -206934 stress -86934
+pop setup 1334 fee=250032 reject=179907 build_extra=676138 search=90875 fallback=0 rewrite=29080 run=-1390927 reads=181750 paid=3282 total 17368810 net -343468 free_pairs -199656 stress -79656
+stack pop guard 629773 bottom=7270 empty_test=10905 identity=75541 peek=151082 pop=151082 push=151082 stack_init=7270 type_test=75541 move -192386 cursor 411942
+reduce setup 1334 fee=250032 reject=179907 build_extra=604232 search=90875 fallback=0 rewrite=29080 run=-1390927 reads=181750 paid=3359 total 17296904 net -415374 free_pairs -271562 stress -151562
+stack reduce guard 557867 bottom=7270 empty_test=10905 identity=75541 peek=151082 pop=79176 push=79176 replace=71906 stack_init=7270 type_test=75541 move -336198 cursor -19494
+batch next
+first 420000 seed 20681226 count 20000 shape (3, 2, False) record 100 50 plain 17592425 starts 3537 guard 600813 binding 44934 free 138708
+fixed setup 1444 fee=333158 reject=246182 build_extra=645747 search=173313 fallback=0 rewrite=35370 run=-1338399 reads=176850 paid=2776 total 17443058 net -149367 free_pairs -10659 stress 109341
+minimum setup 1285 fee=285847 reject=211805 build_extra=645747 search=173313 fallback=0 rewrite=35370 run=-1338399 reads=176850 paid=2874 total 17395588 net -196837 free_pairs -58129 stress 61871
+tagged setup 1320 fee=248743 reject=180710 build_extra=645747 search=173313 fallback=0 rewrite=35370 run=-1338399 reads=176850 paid=2881 total 17358519 net -233906 free_pairs -95198 stress 24802
+closed setup 1326 fee=248743 reject=180710 build_extra=645747 search=88425 fallback=0 rewrite=28296 run=-1338399 reads=176850 paid=3207 total 17266563 net -325862 free_pairs -187154 stress -67154
+pop setup 1334 fee=248743 reject=180710 build_extra=652821 search=88425 fallback=0 rewrite=28296 run=-1338399 reads=176850 paid=3165 total 17273645 net -318780 free_pairs -180072 stress -60072
+stack pop guard 607887 bottom=7074 empty_test=10611 identity=72891 peek=145782 pop=145782 push=145782 stack_init=7074 type_test=72891 move -172998 cursor 410130
+reduce setup 1334 fee=248743 reject=180710 build_extra=583467 search=88425 fallback=0 rewrite=28296 run=-1338399 reads=176850 paid=3259 total 17204291 net -388134 free_pairs -249426 stress -129426
+stack reduce guard 538533 bottom=7074 empty_test=10611 identity=72891 peek=145782 pop=76428 push=76428 replace=69354 stack_init=7074 type_test=72891 move -311706 cursor -5994
+batch fresh_a
+first 440000 seed 20701226 count 20000 shape (3, 2, False) record 100 50 plain 17681780 starts 3603 guard 610615 binding 45516 free 140944
+fixed setup 1444 fee=334325 reject=245907 build_extra=656131 search=176547 fallback=0 rewrite=36030 run=-1359058 reads=180150 paid=2872 total 17527199 net -154581 free_pairs -13637 stress 106363
+minimum setup 1285 fee=286679 reject=211592 build_extra=656131 search=176547 fallback=0 rewrite=36030 run=-1359058 reads=180150 paid=2963 total 17479394 net -202386 free_pairs -61442 stress 58558
+tagged setup 1320 fee=249636 reject=180610 build_extra=656131 search=176547 fallback=0 rewrite=36030 run=-1359058 reads=180150 paid=2971 total 17442386 net -239394 free_pairs -98450 stress 21550
+closed setup 1326 fee=249636 reject=180610 build_extra=656131 search=90075 fallback=0 rewrite=28824 run=-1359058 reads=180150 paid=3280 total 17348714 net -333066 free_pairs -192122 stress -72122
+pop setup 1334 fee=249636 reject=180610 build_extra=663337 search=90075 fallback=0 rewrite=28824 run=-1359058 reads=180150 paid=3243 total 17355928 net -325852 free_pairs -184908 stress -64908
+stack pop guard 617821 bottom=7206 empty_test=10809 identity=74075 peek=148150 pop=148150 push=148150 stack_init=7206 type_test=74075 move -177702 cursor 414898
+reduce setup 1334 fee=249636 reject=180610 build_extra=592865 search=90075 fallback=0 rewrite=28824 run=-1359058 reads=180150 paid=3327 total 17285456 net -396324 free_pairs -255380 stress -135380
+stack reduce guard 547349 bottom=7206 empty_test=10809 identity=74075 peek=148150 pop=77678 push=77678 replace=70472 stack_init=7206 type_test=74075 move -318646 cursor -7934
+batch fresh_b
+first 460000 seed 20721226 count 20000 shape (3, 2, False) record 100 50 plain 17551715 starts 3448 guard 585464 binding 44286 free 135160
+fixed setup 1444 fee=331947 reject=247111 build_extra=629750 search=168952 fallback=0 rewrite=34480 run=-1304014 reads=172400 paid=2714 total 17414274 net -137441 free_pairs -2281 stress 117719
+minimum setup 1285 fee=284538 reject=212332 build_extra=629750 search=168952 fallback=0 rewrite=34480 run=-1304014 reads=172400 paid=2784 total 17366706 net -185009 free_pairs -49849 stress 70151
+tagged setup 1320 fee=248031 reject=181597 build_extra=629750 search=168952 fallback=0 rewrite=34480 run=-1304014 reads=172400 paid=2791 total 17330234 net -221481 free_pairs -86321 stress 33679
+closed setup 1326 fee=248031 reject=181597 build_extra=629750 search=86200 fallback=0 rewrite=27584 run=-1304014 reads=172400 paid=3078 total 17240592 net -311123 free_pairs -175963 stress -55963
+pop setup 1334 fee=248031 reject=181597 build_extra=636646 search=86200 fallback=0 rewrite=27584 run=-1304014 reads=172400 paid=3053 total 17247496 net -304219 free_pairs -169059 stress -49059
+stack pop guard 592360 bottom=6896 empty_test=10344 identity=71028 peek=142056 pop=142056 push=142056 stack_init=6896 type_test=71028 move -162163 cursor 406061
+reduce setup 1334 fee=248031 reject=181597 build_extra=569066 search=86200 fallback=0 rewrite=27584 run=-1304014 reads=172400 paid=3130 total 17179916 net -371799 free_pairs -236639 stress -116639
+stack reduce guard 524780 bottom=6896 empty_test=10344 identity=71028 peek=142056 pop=74476 push=74476 replace=67580 stack_init=6896 type_test=71028 move -297323 cursor 581

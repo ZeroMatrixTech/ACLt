@@ -1,0 +1,29 @@
+batch breakdown
+first 300000 count 20000 plain 17663357 static -151260
+form 0 reached 6724 remaining 33851
+form 1 reached 6613 remaining -205480
+form 2 reached 6663 remaining -162878
+form sunk 181803
+table (0, True, True) reached 798 remaining -9292
+table (1, False, True) reached 421 remaining -29714
+table (1, True, False) reached 422 remaining -29902
+table (1, True, True) reached 819 remaining -188986
+table (2, False, False) reached 117 remaining -631
+table (2, False, True) reached 256 remaining -40408
+table (2, True, False) reached 238 remaining -37513
+table (2, True, True) reached 477 remaining -145938
+table sunk 329680
+first 320000 count 20000 plain 17595116 static -148691
+form 0 reached 6725 remaining 37165
+form 1 reached 6673 remaining -190383
+form 2 reached 6602 remaining -178216
+form sunk 181299
+table (0, True, True) reached 777 remaining -5866
+table (1, False, True) reached 423 remaining -30250
+table (1, True, False) reached 449 remaining -33232
+table (1, True, True) reached 744 remaining -169990
+table (2, False, False) reached 138 remaining -624
+table (2, False, True) reached 259 remaining -41342
+table (2, True, False) reached 256 remaining -39419
+table (2, True, True) reached 512 remaining -158963
+table sunk 329551

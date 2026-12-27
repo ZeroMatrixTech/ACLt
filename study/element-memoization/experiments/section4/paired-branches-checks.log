@@ -1,0 +1,23 @@
+batch checks
+full (3, 2, False) first positions 12 plus none and all
+full (3, 2, True) first positions 8 plus none and all
+full (4, 3, False) first positions 24 plus none and all
+full (4, 2, True) first positions 16 plus none and all
+reverse and clustered (3, 2, False)
+reverse and clustered (3, 2, True)
+reverse and clustered (4, 3, False)
+reverse and clustered (4, 2, True)
+reverse and clustered (2, 0, False)
+reverse and clustered (5, 4, False)
+counter False
+first 972000 count 64 hits 50 plain=74785 starts=0 setup=0 fee=0 reject=0 reject_saved=0 after=0 returns=0 marks=0 split=-1 pair=-1 guarded=14 combined=14 wide=14 jump -1 spill -1
+counter True
+first 972000 count 64 hits 50 plain=74785 starts=0 setup=0 fee=0 reject=0 reject_saved=0 after=0 returns=0 marks=0 split=-1 pair=-1 guarded=14 combined=14 wide=14 jump -1 spill -1
+counter False
+first 1002000 count 1024 hits 100 plain=747102 starts=220 setup=1079 fee=8365 reject=5039 reject_saved=1072 after=-28003 returns=1150 marks=388 split=-17027 pair=-18559 guarded=41 combined=41 wide=-18513 jump -17409 spill -13959
+counter True
+first 1002000 count 1024 hits 100 plain=747102 starts=220 setup=1083 fee=8563 reject=5101 reject_saved=1010 after=-28003 returns=893 marks=447 split=-17027 pair=-18357 guarded=41 combined=41 wide=-18311 jump -17464 spill -14785
+counter False
+first 1006000 count 1024 hits 50 plain=775453 starts=129 setup=1319 fee=10665 reject=7963 reject_saved=1201 after=-9520 returns=989 marks=460 split=3907 pair=2464 guarded=460 combined=460 wide=2510 jump 3453 spill 6420
+counter True
+first 1006000 count 1024 hits 50 plain=775453 starts=129 setup=1323 fee=9125 reject=6703 reject_saved=2461 after=-9520 returns=2097 marks=892 split=3907 pair=928 guarded=460 combined=460 wide=974 jump 3025 spill 9316

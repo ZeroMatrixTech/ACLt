@@ -1,0 +1,4 @@
+batch full
+first 940000 seed 21201226 count 20000 shape 3 2 False hits 100 plain 24302645 path dispatch starts 4787 free 157212 fixed=-1556877 minimum=-1589575 tagged=-1628799 closed=-1753255 pop=-1743673 reduce=-1822279 spine=-1753208 tail=-1753203
+spine dispatch setup 1129 total 22549437 free_pairs -1595996 stress -1475996 vs_closed 47 missed 0
+tail dispatch setup 1134 total 22549442 free_pairs -1595991 stress -1475991 vs_closed 52 missed 0

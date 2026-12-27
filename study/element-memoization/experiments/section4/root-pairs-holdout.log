@@ -1,0 +1,6 @@
+root expansion
+batch holdout
+first 1500000 count 5000 hits 50 plain=4386497 starts=923 setup=1332 fee=48103 reject=32251 reject_saved=5539 after=-145334 returns=4965 marks=2238 split=-88706 pair=-95899 guarded=-88659 combined=-95852 wide=-95851 jump -90934 spill -76039
+first 1505000 count 5000 hits 50 plain=3023333 starts=594 setup=1323 fee=35972 reject=28332 reject_saved=4891 after=-21756 returns=5062 marks=1529 split=22124 pair=15539 guarded=41 combined=41 wide=461 jump 20601 spill 35787
+first 1510000 count 5000 hits 50 plain=6040151 starts=719 setup=1328 fee=54900 reject=40573 reject_saved=13344 after=-151335 returns=11096 marks=4863 split=-79158 pair=-95107 guarded=-79111 combined=-95060 wide=-95059 jump -84011 spill -50723
+first 1515000 count 5000 hits 50 plain=3902117 starts=713 setup=1323 fee=46303 reject=32902 reject_saved=12368 after=-58528 returns=10848 marks=4571 split=4507 pair=-10902 guarded=460 combined=460 wide=-10856 jump -54 spill 32490
