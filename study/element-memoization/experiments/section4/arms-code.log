@@ -1,0 +1,781 @@
+cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+_native_source bytes 16976 build_cpu_ms 574.64
+_count_source bytes 17088 build_cpu_ms 578.01
+cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+_root_source bytes 16912 build_cpu_ms 586.2
+_count_root bytes 17032 build_cpu_ms 601.96
+cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+_flat_source bytes 16968 build_cpu_ms 542.6
+_count_flat bytes 17088 build_cpu_ms 572.03
+cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+_fused_source bytes 16912 build_cpu_ms 552.72
+_count_fused bytes 17032 build_cpu_ms 645.87
+cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+_tail_source bytes 16912 build_cpu_ms 556.77
+_count_tail bytes 17032 build_cpu_ms 606.37
+native ordinary 10 bytes 24
+native watch 18 bytes 45
+native require_both 18 bytes 45
+native next_leaf 69 bytes 250
+native next_both 72 bytes 261
+root ordinary 41 bytes 110
+0 4 endbr64
+1 1 push rbx
+2 3 mov rbx,rdi
+3 5 call 1328 <child_kind>
+4 2 test eax,eax
+5 2 jns 198b <ordinary+0x18>
+6 5 mov eax,0xfffffe80
+7 2 jmp 19df <ordinary+0x6c>
+8 2 jne 19a7 <ordinary+0x34>
+9 3 mov rdi,rbx
+10 5 call 172d <direct_leaf>
+11 2 test eax,eax
+12 2 js 1984 <ordinary+0x11>
+13 3 mov rdi,rbx
+14 5 call 1328 <child_kind>
+15 2 test eax,eax
+16 2 jns 19ba <ordinary+0x47>
+17 2 jmp 1984 <ordinary+0x11>
+18 3 mov rdi,rbx
+19 5 call 1631 <next_leaf>
+20 2 test eax,eax
+21 2 jns 19a7 <ordinary+0x34>
+22 3 cmp eax,0xffffff80
+23 2 je 1999 <ordinary+0x26>
+24 2 jmp 1984 <ordinary+0x11>
+25 2 jne 19cc <ordinary+0x59>
+26 3 mov rdi,rbx
+27 5 call 172d <direct_leaf>
+28 2 test eax,eax
+29 2 js 1984 <ordinary+0x11>
+30 2 xor eax,eax
+31 2 jmp 19df <ordinary+0x6c>
+32 3 mov rdi,rbx
+33 5 call 1631 <next_leaf>
+34 2 test eax,eax
+35 2 jns 19cc <ordinary+0x59>
+36 3 cmp eax,0xffffff80
+37 2 je 19c8 <ordinary+0x55>
+38 2 jmp 1984 <ordinary+0x11>
+39 1 pop rbx
+40 1 ret
+root watch 93 bytes 306
+0 4 endbr64
+1 1 push rbx
+2 3 mov rbx,rdi
+3 5 call 1328 <child_kind>
+4 2 test eax,eax
+5 6 js 196c <watch+0x12b>
+6 2 jne 18d5 <watch+0x94>
+7 3 mov rdi,rbx
+8 5 call 172d <direct_leaf>
+9 2 test eax,eax
+10 6 js 196c <watch+0x12b>
+11 2 dec eax
+12 2 jne 1881 <watch+0x40>
+13 3 mov rdi,rbx
+14 5 call 1328 <child_kind>
+15 2 test eax,eax
+16 6 jns 1943 <watch+0x102>
+17 5 jmp 196c <watch+0x12b>
+18 3 mov rdi,rbx
+19 5 call 1328 <child_kind>
+20 2 test eax,eax
+21 6 js 196c <watch+0x12b>
+22 2 jne 18b2 <watch+0x71>
+23 3 mov rdi,rbx
+24 5 call 172d <direct_leaf>
+25 2 test eax,eax
+26 6 js 196c <watch+0x12b>
+27 2 xor eax,eax
+28 5 jmp 1971 <watch+0x130>
+29 2 dec eax
+30 6 je 1957 <watch+0x116>
+31 3 mov rdi,rbx
+32 5 call 1631 <next_leaf>
+33 2 test eax,eax
+34 2 jns 18aa <watch+0x69>
+35 3 cmp eax,0xffffff80
+36 6 jne 196c <watch+0x12b>
+37 5 mov eax,0x3
+38 5 jmp 1971 <watch+0x130>
+39 2 dec eax
+40 2 je 192c <watch+0xeb>
+41 3 mov rdi,rbx
+42 5 call 1631 <next_leaf>
+43 2 test eax,eax
+44 2 jns 18d1 <watch+0x90>
+45 3 cmp eax,0xffffff80
+46 6 jne 196c <watch+0x12b>
+47 3 mov rdi,rbx
+48 5 call 1328 <child_kind>
+49 2 test eax,eax
+50 2 js 196c <watch+0x12b>
+51 2 jne 1914 <watch+0xd3>
+52 3 mov rdi,rbx
+53 5 call 172d <direct_leaf>
+54 2 test eax,eax
+55 2 js 196c <watch+0x12b>
+56 2 dec eax
+57 3 setne al
+58 3 movzx eax,al
+59 2 add eax,eax
+60 2 jmp 1971 <watch+0x130>
+61 2 dec eax
+62 2 je 1957 <watch+0x116>
+63 3 mov rdi,rbx
+64 5 call 1631 <next_leaf>
+65 2 test eax,eax
+66 2 jns 1910 <watch+0xcf>
+67 3 cmp eax,0xffffff80
+68 2 jne 196c <watch+0x12b>
+69 5 mov eax,0x1
+70 2 jmp 1971 <watch+0x130>
+71 3 mov rdi,rbx
+72 5 call 1631 <next_leaf>
+73 2 test eax,eax
+74 2 jns 192c <watch+0xeb>
+75 3 cmp eax,0xffffff80
+76 6 je 186c <watch+0x2b>
+77 2 jmp 196c <watch+0x12b>
+78 6 je 1893 <watch+0x52>
+79 3 mov rdi,rbx
+80 5 call 1631 <next_leaf>
+81 2 test eax,eax
+82 2 jns 1949 <watch+0x108>
+83 2 jmp 1963 <watch+0x122>
+84 3 mov rdi,rbx
+85 5 call 1631 <next_leaf>
+86 2 test eax,eax
+87 2 jns 1957 <watch+0x116>
+88 3 cmp eax,0xffffff80
+89 6 je 18a3 <watch+0x62>
+90 5 mov eax,0xfffffe80
+91 1 pop rbx
+92 1 ret
+root require_both 70 bytes 199
+0 4 endbr64
+1 1 push rbx
+2 3 mov rbx,rdi
+3 5 call 1328 <child_kind>
+4 2 test eax,eax
+5 2 jns 1795 <require_both+0x1b>
+6 5 mov eax,0xfffffe80
+7 5 jmp 183f <require_both+0xc5>
+8 2 jne 17b5 <require_both+0x3b>
+9 3 mov rdi,rbx
+10 5 call 172d <direct_leaf>
+11 2 test eax,eax
+12 2 js 178b <require_both+0x11>
+13 3 mov rdi,rbx
+14 5 call 1328 <child_kind>
+15 2 test eax,eax
+16 2 jns 1805 <require_both+0x8b>
+17 2 jmp 178b <require_both+0x11>
+18 2 dec eax
+19 2 je 17f2 <require_both+0x78>
+20 3 mov rdi,rbx
+21 5 call 1631 <next_leaf>
+22 2 test eax,eax
+23 2 jns 17b1 <require_both+0x37>
+24 3 cmp eax,0xffffff80
+25 2 jne 178b <require_both+0x11>
+26 3 mov rdi,rbx
+27 5 call 1328 <child_kind>
+28 2 test eax,eax
+29 2 js 178b <require_both+0x11>
+30 2 je 1807 <require_both+0x8d>
+31 3 mov rdi,rbx
+32 5 call 1631 <next_leaf>
+33 2 test eax,eax
+34 2 js 17e6 <require_both+0x6c>
+35 2 dec eax
+36 2 jne 17d4 <require_both+0x5a>
+37 2 jmp 1829 <require_both+0xaf>
+38 3 cmp eax,0xffffff80
+39 2 jne 178b <require_both+0x11>
+40 5 mov eax,0x1
+41 2 jmp 183f <require_both+0xc5>
+42 3 mov rdi,rbx
+43 5 call 1631 <next_leaf>
+44 2 test eax,eax
+45 2 jns 17f2 <require_both+0x78>
+46 3 cmp eax,0xffffff80
+47 2 je 17a3 <require_both+0x29>
+48 2 jmp 178b <require_both+0x11>
+49 2 jne 181b <require_both+0xa1>
+50 3 mov rdi,rbx
+51 5 call 172d <direct_leaf>
+52 2 test eax,eax
+53 6 js 178b <require_both+0x11>
+54 2 xor eax,eax
+55 2 jmp 183f <require_both+0xc5>
+56 3 mov rdi,rbx
+57 5 call 1631 <next_leaf>
+58 2 test eax,eax
+59 2 jns 181b <require_both+0xa1>
+60 2 jmp 1835 <require_both+0xbb>
+61 3 mov rdi,rbx
+62 5 call 1631 <next_leaf>
+63 2 test eax,eax
+64 2 jns 1829 <require_both+0xaf>
+65 3 cmp eax,0xffffff80
+66 2 je 1817 <require_both+0x9d>
+67 5 jmp 178b <require_both+0x11>
+68 1 pop rbx
+69 1 ret
+root next_leaf 70 bytes 252
+0 1 push rbp
+1 3 mov rbp,rdi
+2 1 push rbx
+3 1 push rcx
+4 6 mov eax,DWORD PTR [rdi+0xa0]
+5 3 lea ebx,[rax-0x1]
+6 3 movsxd rbx,ebx
+7 4 shl rbx,0x5
+8 3 add rbx,rdi
+9 4 cmp DWORD PTR [rbx+0x18],0x3
+10 6 jne 16d7 <next_leaf+0xa6>
+11 5 mov edi,0x3
+12 5 call 1140 <PyTuple_New@plt>
+13 3 test rax,rax
+14 2 jne 166d <next_leaf+0x3c>
+15 5 mov eax,0xfffffe80
+16 5 jmp 1729 <next_leaf+0xf8>
+17 3 mov rdx,QWORD PTR [rbx]
+18 6 mov esi,DWORD PTR [rbp+0xa0]
+19 4 sub rbx,0x20
+20 4 mov QWORD PTR [rax+0x20],rdx
+21 4 mov rdx,QWORD PTR [rbx+0x28]
+22 4 mov QWORD PTR [rax+0x28],rdx
+23 4 mov rdx,QWORD PTR [rbx+0x30]
+24 4 mov QWORD PTR [rax+0x30],rdx
+25 3 lea edx,[rsi-0x1]
+26 6 mov DWORD PTR [rbp+0xa0],edx
+27 4 movsxd rcx,DWORD PTR [rbx+0x18]
+28 2 dec edx
+29 3 lea esi,[rcx+0x1]
+30 3 mov DWORD PTR [rbx+0x18],esi
+31 4 mov QWORD PTR [rbx+rcx*8],rax
+32 2 jne 164a <next_leaf+0x19>
+33 5 mov eax,0xffffff80
+34 2 jmp 1729 <next_leaf+0xf8>
+35 7 mov rdi,QWORD PTR [rbp+0xa8]
+36 5 mov esi,0x4
+37 5 call 1259 <pick.isra.0>
+38 2 test eax,eax
+39 2 js 1663 <next_leaf+0x32>
+40 2 je 16e5 <next_leaf+0xb4>
+41 3 mov rdi,rbp
+42 5 call 12c9 <push>
+43 2 test eax,eax
+44 2 jne 1663 <next_leaf+0x32>
+45 4 add rbx,0x20
+46 6 mov eax,DWORD PTR [rbp+0xa4]
+47 6 cmp DWORD PTR [rbp+0xa0],eax
+48 2 jl 16b0 <next_leaf+0x7f>
+49 7 mov rdi,QWORD PTR [rbp+0xa8]
+50 5 mov esi,0x6
+51 5 call 1259 <pick.isra.0>
+52 2 test eax,eax
+53 6 js 1663 <next_leaf+0x32>
+54 7 mov rdx,QWORD PTR [rbp+0xb0]
+55 3 movsxd rcx,eax
+56 5 mov rsi,QWORD PTR [rdx+rcx*8+0x20]
+57 4 movsxd rdx,DWORD PTR [rbx+0x18]
+58 3 lea ecx,[rdx+0x1]
+59 3 mov DWORD PTR [rbx+0x18],ecx
+60 2 mov ecx,DWORD PTR [rsi]
+61 6 cmp ecx,0xbfffffff
+62 2 ja 1725 <next_leaf+0xf4>
+63 2 inc ecx
+64 2 mov DWORD PTR [rsi],ecx
+65 4 mov QWORD PTR [rbx+rdx*8],rsi
+66 1 pop rdx
+67 1 pop rbx
+68 1 pop rbp
+69 1 ret
+root child_kind 15 bytes 50
+0 1 push rbx
+1 3 mov rbx,rdi
+2 7 mov rdi,QWORD PTR [rdi+0xa8]
+3 5 mov esi,0x4
+4 5 call 1259 <pick.isra.0>
+5 2 test eax,eax
+6 2 jle 1358 <child_kind+0x30>
+7 3 mov rdi,rbx
+8 5 call 12c9 <push>
+9 3 cmp eax,0x1
+10 2 sbb eax,eax
+11 5 and eax,0x181
+12 5 sub eax,0x180
+13 1 pop rbx
+14 1 ret
+root direct_leaf 23 bytes 77
+0 1 push rbx
+1 3 mov rbx,rdi
+2 7 mov rdi,QWORD PTR [rdi+0xa8]
+3 5 mov esi,0x6
+4 5 call 1259 <pick.isra.0>
+5 2 test eax,eax
+6 2 js 1773 <direct_leaf+0x46>
+7 7 mov rdx,QWORD PTR [rbx+0xb0]
+8 3 movsxd rcx,eax
+9 5 mov rsi,QWORD PTR [rdx+rcx*8+0x20]
+10 4 movsxd rdx,DWORD PTR [rbx+0x18]
+11 3 lea ecx,[rdx+0x1]
+12 3 mov DWORD PTR [rbx+0x18],ecx
+13 2 mov ecx,DWORD PTR [rsi]
+14 6 cmp ecx,0xbfffffff
+15 2 ja 176d <direct_leaf+0x40>
+16 2 inc ecx
+17 2 mov DWORD PTR [rsi],ecx
+18 4 mov QWORD PTR [rbx+rdx*8],rsi
+19 2 jmp 1778 <direct_leaf+0x4b>
+20 5 mov eax,0xfffffe80
+21 1 pop rbx
+22 1 ret
+flat ordinary 10 bytes 25
+0 4 endbr64
+1 1 push rbx
+2 3 mov rbx,rdi
+3 3 mov rdi,rbx
+4 5 call 1717 <next_leaf>
+5 2 test eax,eax
+6 2 jns 187d <ordinary+0x8>
+7 3 sub eax,0xffffff80
+8 1 pop rbx
+9 1 ret
+flat watch 18 bytes 48
+0 4 endbr64
+1 1 push rbx
+2 3 mov rbx,rdi
+3 3 mov rdi,rbx
+4 5 call 1717 <next_leaf>
+5 2 cmp al,0x1
+6 2 jo 1829 <watch+0x18>
+7 2 jne 1819 <watch+0x8>
+8 2 jmp 1830 <watch+0x1f>
+9 5 add eax,0x81
+10 2 jmp 183f <watch+0x2e>
+11 3 mov rdi,rbx
+12 5 call 1717 <next_leaf>
+13 2 test eax,eax
+14 2 jns 1830 <watch+0x1f>
+15 3 sub eax,0xffffff80
+16 1 pop rbx
+17 1 ret
+flat require_both 18 bytes 48
+0 4 endbr64
+1 1 push rbx
+2 3 mov rbx,rdi
+3 3 mov rdi,rbx
+4 5 call 1612 <next_both>
+5 2 cmp al,0x1
+6 2 jo 18a6 <require_both+0x18>
+7 2 jne 1896 <require_both+0x8>
+8 2 jmp 18ad <require_both+0x1f>
+9 5 add eax,0x81
+10 2 jmp 18bc <require_both+0x2e>
+11 3 mov rdi,rbx
+12 5 call 1717 <next_leaf>
+13 2 test eax,eax
+14 2 jns 18ad <require_both+0x1f>
+15 3 sub eax,0xffffff80
+16 1 pop rbx
+17 1 ret
+flat next_leaf 69 bytes 250
+flat next_both 72 bytes 261
+fused ordinary 41 bytes 110
+fused watch 93 bytes 305
+0 4 endbr64
+1 1 push rbx
+2 3 mov rbx,rdi
+3 5 call 1328 <child_kind>
+4 2 test eax,eax
+5 6 js 1969 <watch+0x12a>
+6 2 jne 18ce <watch+0x8f>
+7 3 mov rdi,rbx
+8 5 call 172d <direct_leaf>
+9 2 test eax,eax
+10 6 js 1969 <watch+0x12a>
+11 2 dec eax
+12 2 jne 187f <watch+0x40>
+13 3 mov rdi,rbx
+14 5 call 1328 <child_kind>
+15 2 test eax,eax
+16 6 jns 1940 <watch+0x101>
+17 5 jmp 1969 <watch+0x12a>
+18 3 mov rdi,rbx
+19 5 call 1328 <child_kind>
+20 2 test eax,eax
+21 6 js 1969 <watch+0x12a>
+22 2 jne 18a8 <watch+0x69>
+23 3 mov rdi,rbx
+24 5 call 172d <direct_leaf>
+25 2 test eax,eax
+26 6 js 1969 <watch+0x12a>
+27 2 xor eax,eax
+28 5 jmp 196e <watch+0x12f>
+29 3 mov rdi,rbx
+30 5 call 1631 <next_leaf>
+31 2 cmp al,0x1
+32 2 jo 18bb <watch+0x7c>
+33 2 jne 18a8 <watch+0x69>
+34 5 jmp 1954 <watch+0x115>
+35 3 cmp eax,0xffffff80
+36 6 jne 1969 <watch+0x12a>
+37 5 mov eax,0x3
+38 5 jmp 196e <watch+0x12f>
+39 3 mov rdi,rbx
+40 5 call 1631 <next_leaf>
+41 2 cmp al,0x1
+42 2 jo 18de <watch+0x9f>
+43 2 jne 18ce <watch+0x8f>
+44 2 jmp 1929 <watch+0xea>
+45 3 cmp eax,0xffffff80
+46 6 jne 1969 <watch+0x12a>
+47 3 mov rdi,rbx
+48 5 call 1328 <child_kind>
+49 2 test eax,eax
+50 2 js 1969 <watch+0x12a>
+51 2 jne 190d <watch+0xce>
+52 3 mov rdi,rbx
+53 5 call 172d <direct_leaf>
+54 2 test eax,eax
+55 2 js 1969 <watch+0x12a>
+56 2 dec eax
+57 3 setne al
+58 3 movzx eax,al
+59 2 add eax,eax
+60 2 jmp 196e <watch+0x12f>
+61 3 mov rdi,rbx
+62 5 call 1631 <next_leaf>
+63 2 cmp al,0x1
+64 2 jo 191d <watch+0xde>
+65 2 jne 190d <watch+0xce>
+66 2 jmp 1954 <watch+0x115>
+67 3 cmp eax,0xffffff80
+68 2 jne 1969 <watch+0x12a>
+69 5 mov eax,0x1
+70 2 jmp 196e <watch+0x12f>
+71 3 mov rdi,rbx
+72 5 call 1631 <next_leaf>
+73 2 test eax,eax
+74 2 jns 1929 <watch+0xea>
+75 3 cmp eax,0xffffff80
+76 6 je 186a <watch+0x2b>
+77 2 jmp 1969 <watch+0x12a>
+78 6 je 1891 <watch+0x52>
+79 3 mov rdi,rbx
+80 5 call 1631 <next_leaf>
+81 2 test eax,eax
+82 2 jns 1946 <watch+0x107>
+83 2 jmp 1960 <watch+0x121>
+84 3 mov rdi,rbx
+85 5 call 1631 <next_leaf>
+86 2 test eax,eax
+87 2 jns 1954 <watch+0x115>
+88 3 cmp eax,0xffffff80
+89 6 je 18a1 <watch+0x62>
+90 5 mov eax,0xfffffe80
+91 1 pop rbx
+92 1 ret
+fused require_both 69 bytes 197
+0 4 endbr64
+1 1 push rbx
+2 3 mov rbx,rdi
+3 5 call 1328 <child_kind>
+4 2 test eax,eax
+5 2 jns 1795 <require_both+0x1b>
+6 5 mov eax,0xfffffe80
+7 5 jmp 183d <require_both+0xc3>
+8 2 jne 17b1 <require_both+0x37>
+9 3 mov rdi,rbx
+10 5 call 172d <direct_leaf>
+11 2 test eax,eax
+12 2 js 178b <require_both+0x11>
+13 3 mov rdi,rbx
+14 5 call 1328 <child_kind>
+15 2 test eax,eax
+16 2 jns 1803 <require_both+0x89>
+17 2 jmp 178b <require_both+0x11>
+18 3 mov rdi,rbx
+19 5 call 1631 <next_leaf>
+20 2 cmp al,0x1
+21 2 jo 17c1 <require_both+0x47>
+22 2 jne 17b1 <require_both+0x37>
+23 2 jmp 17f0 <require_both+0x76>
+24 3 cmp eax,0xffffff80
+25 2 jne 178b <require_both+0x11>
+26 3 mov rdi,rbx
+27 5 call 1328 <child_kind>
+28 2 test eax,eax
+29 2 js 178b <require_both+0x11>
+30 2 je 1805 <require_both+0x8b>
+31 3 mov rdi,rbx
+32 5 call 1631 <next_leaf>
+33 2 cmp al,0x1
+34 2 jo 17e4 <require_both+0x6a>
+35 2 jne 17d4 <require_both+0x5a>
+36 2 jmp 1827 <require_both+0xad>
+37 3 cmp eax,0xffffff80
+38 2 jne 178b <require_both+0x11>
+39 5 mov eax,0x1
+40 2 jmp 183d <require_both+0xc3>
+41 3 mov rdi,rbx
+42 5 call 1631 <next_leaf>
+43 2 test eax,eax
+44 2 jns 17f0 <require_both+0x76>
+45 3 cmp eax,0xffffff80
+46 2 je 17a3 <require_both+0x29>
+47 2 jmp 178b <require_both+0x11>
+48 2 jne 1819 <require_both+0x9f>
+49 3 mov rdi,rbx
+50 5 call 172d <direct_leaf>
+51 2 test eax,eax
+52 6 js 178b <require_both+0x11>
+53 2 xor eax,eax
+54 2 jmp 183d <require_both+0xc3>
+55 3 mov rdi,rbx
+56 5 call 1631 <next_leaf>
+57 2 test eax,eax
+58 2 jns 1819 <require_both+0x9f>
+59 2 jmp 1833 <require_both+0xb9>
+60 3 mov rdi,rbx
+61 5 call 1631 <next_leaf>
+62 2 test eax,eax
+63 2 jns 1827 <require_both+0xad>
+64 3 cmp eax,0xffffff80
+65 2 je 1815 <require_both+0x9b>
+66 5 jmp 178b <require_both+0x11>
+67 1 pop rbx
+68 1 ret
+fused next_leaf 70 bytes 252
+fused child_kind 15 bytes 50
+fused direct_leaf 23 bytes 77
+tail ordinary 41 bytes 110
+0 4 endbr64
+1 1 push rbx
+2 3 mov rbx,rdi
+3 5 call 1328 <child_kind>
+4 2 test eax,eax
+5 2 jns 1986 <ordinary+0x18>
+6 5 mov eax,0xfffffe80
+7 2 jmp 19da <ordinary+0x6c>
+8 2 je 19a2 <ordinary+0x34>
+9 3 mov rdi,rbx
+10 5 call 172b <direct_leaf>
+11 2 test eax,eax
+12 2 js 197f <ordinary+0x11>
+13 3 mov rdi,rbx
+14 5 call 1328 <child_kind>
+15 2 test eax,eax
+16 2 jns 19b5 <ordinary+0x47>
+17 2 jmp 197f <ordinary+0x11>
+18 3 mov rdi,rbx
+19 5 call 162f <next_leaf>
+20 2 test eax,eax
+21 2 jns 19a2 <ordinary+0x34>
+22 3 cmp eax,0xffffff80
+23 2 je 1994 <ordinary+0x26>
+24 2 jmp 197f <ordinary+0x11>
+25 2 je 19c7 <ordinary+0x59>
+26 3 mov rdi,rbx
+27 5 call 172b <direct_leaf>
+28 2 test eax,eax
+29 2 js 197f <ordinary+0x11>
+30 2 xor eax,eax
+31 2 jmp 19da <ordinary+0x6c>
+32 3 mov rdi,rbx
+33 5 call 162f <next_leaf>
+34 2 test eax,eax
+35 2 jns 19c7 <ordinary+0x59>
+36 3 cmp eax,0xffffff80
+37 2 je 19c3 <ordinary+0x55>
+38 2 jmp 197f <ordinary+0x11>
+39 1 pop rbx
+40 1 ret
+tail watch 93 bytes 305
+0 4 endbr64
+1 1 push rbx
+2 3 mov rbx,rdi
+3 5 call 1328 <child_kind>
+4 2 test eax,eax
+5 6 js 1967 <watch+0x12a>
+6 2 je 18cc <watch+0x8f>
+7 3 mov rdi,rbx
+8 5 call 172b <direct_leaf>
+9 2 test eax,eax
+10 6 js 1967 <watch+0x12a>
+11 2 dec eax
+12 2 jne 187d <watch+0x40>
+13 3 mov rdi,rbx
+14 5 call 1328 <child_kind>
+15 2 test eax,eax
+16 6 jns 193e <watch+0x101>
+17 5 jmp 1967 <watch+0x12a>
+18 3 mov rdi,rbx
+19 5 call 1328 <child_kind>
+20 2 test eax,eax
+21 6 js 1967 <watch+0x12a>
+22 2 je 18a6 <watch+0x69>
+23 3 mov rdi,rbx
+24 5 call 172b <direct_leaf>
+25 2 test eax,eax
+26 6 js 1967 <watch+0x12a>
+27 2 xor eax,eax
+28 5 jmp 196c <watch+0x12f>
+29 3 mov rdi,rbx
+30 5 call 162f <next_leaf>
+31 2 cmp al,0x1
+32 2 jo 18b9 <watch+0x7c>
+33 2 jne 18a6 <watch+0x69>
+34 5 jmp 1952 <watch+0x115>
+35 3 cmp eax,0xffffff80
+36 6 jne 1967 <watch+0x12a>
+37 5 mov eax,0x3
+38 5 jmp 196c <watch+0x12f>
+39 3 mov rdi,rbx
+40 5 call 162f <next_leaf>
+41 2 cmp al,0x1
+42 2 jo 18dc <watch+0x9f>
+43 2 jne 18cc <watch+0x8f>
+44 2 jmp 1927 <watch+0xea>
+45 3 cmp eax,0xffffff80
+46 6 jne 1967 <watch+0x12a>
+47 3 mov rdi,rbx
+48 5 call 1328 <child_kind>
+49 2 test eax,eax
+50 2 js 1967 <watch+0x12a>
+51 2 je 190b <watch+0xce>
+52 3 mov rdi,rbx
+53 5 call 172b <direct_leaf>
+54 2 test eax,eax
+55 2 js 1967 <watch+0x12a>
+56 2 dec eax
+57 3 setne al
+58 3 movzx eax,al
+59 2 add eax,eax
+60 2 jmp 196c <watch+0x12f>
+61 3 mov rdi,rbx
+62 5 call 162f <next_leaf>
+63 2 cmp al,0x1
+64 2 jo 191b <watch+0xde>
+65 2 jne 190b <watch+0xce>
+66 2 jmp 1952 <watch+0x115>
+67 3 cmp eax,0xffffff80
+68 2 jne 1967 <watch+0x12a>
+69 5 mov eax,0x1
+70 2 jmp 196c <watch+0x12f>
+71 3 mov rdi,rbx
+72 5 call 162f <next_leaf>
+73 2 test eax,eax
+74 2 jns 1927 <watch+0xea>
+75 3 cmp eax,0xffffff80
+76 6 je 1868 <watch+0x2b>
+77 2 jmp 1967 <watch+0x12a>
+78 6 jne 188f <watch+0x52>
+79 3 mov rdi,rbx
+80 5 call 162f <next_leaf>
+81 2 test eax,eax
+82 2 jns 1944 <watch+0x107>
+83 2 jmp 195e <watch+0x121>
+84 3 mov rdi,rbx
+85 5 call 162f <next_leaf>
+86 2 test eax,eax
+87 2 jns 1952 <watch+0x115>
+88 3 cmp eax,0xffffff80
+89 6 je 189f <watch+0x62>
+90 5 mov eax,0xfffffe80
+91 1 pop rbx
+92 1 ret
+tail require_both 69 bytes 197
+0 4 endbr64
+1 1 push rbx
+2 3 mov rbx,rdi
+3 5 call 1328 <child_kind>
+4 2 test eax,eax
+5 2 jns 1793 <require_both+0x1b>
+6 5 mov eax,0xfffffe80
+7 5 jmp 183b <require_both+0xc3>
+8 2 je 17af <require_both+0x37>
+9 3 mov rdi,rbx
+10 5 call 172b <direct_leaf>
+11 2 test eax,eax
+12 2 js 1789 <require_both+0x11>
+13 3 mov rdi,rbx
+14 5 call 1328 <child_kind>
+15 2 test eax,eax
+16 2 jns 1801 <require_both+0x89>
+17 2 jmp 1789 <require_both+0x11>
+18 3 mov rdi,rbx
+19 5 call 162f <next_leaf>
+20 2 cmp al,0x1
+21 2 jo 17bf <require_both+0x47>
+22 2 jne 17af <require_both+0x37>
+23 2 jmp 17ee <require_both+0x76>
+24 3 cmp eax,0xffffff80
+25 2 jne 1789 <require_both+0x11>
+26 3 mov rdi,rbx
+27 5 call 1328 <child_kind>
+28 2 test eax,eax
+29 2 js 1789 <require_both+0x11>
+30 2 jne 1803 <require_both+0x8b>
+31 3 mov rdi,rbx
+32 5 call 162f <next_leaf>
+33 2 cmp al,0x1
+34 2 jo 17e2 <require_both+0x6a>
+35 2 jne 17d2 <require_both+0x5a>
+36 2 jmp 1825 <require_both+0xad>
+37 3 cmp eax,0xffffff80
+38 2 jne 1789 <require_both+0x11>
+39 5 mov eax,0x1
+40 2 jmp 183b <require_both+0xc3>
+41 3 mov rdi,rbx
+42 5 call 162f <next_leaf>
+43 2 test eax,eax
+44 2 jns 17ee <require_both+0x76>
+45 3 cmp eax,0xffffff80
+46 2 je 17a1 <require_both+0x29>
+47 2 jmp 1789 <require_both+0x11>
+48 2 je 1817 <require_both+0x9f>
+49 3 mov rdi,rbx
+50 5 call 172b <direct_leaf>
+51 2 test eax,eax
+52 6 js 1789 <require_both+0x11>
+53 2 xor eax,eax
+54 2 jmp 183b <require_both+0xc3>
+55 3 mov rdi,rbx
+56 5 call 162f <next_leaf>
+57 2 test eax,eax
+58 2 jns 1817 <require_both+0x9f>
+59 2 jmp 1831 <require_both+0xb9>
+60 3 mov rdi,rbx
+61 5 call 162f <next_leaf>
+62 2 test eax,eax
+63 2 jns 1825 <require_both+0xad>
+64 3 cmp eax,0xffffff80
+65 2 je 1813 <require_both+0x9b>
+66 5 jmp 1789 <require_both+0x11>
+67 1 pop rbx
+68 1 ret
+tail next_leaf 70 bytes 252
+tail child_kind 15 bytes 48
+0 1 push rbx
+1 3 mov rbx,rdi
+2 7 mov rdi,QWORD PTR [rdi+0xa8]
+3 5 mov esi,0x4
+4 5 call 1259 <pick.isra.0>
+5 2 test eax,eax
+6 2 js 1351 <child_kind+0x29>
+7 5 mov eax,0x1
+8 2 je 1356 <child_kind+0x2e>
+9 3 mov rdi,rbx
+10 1 pop rbx
+11 5 jmp 12c9 <push>
+12 5 mov eax,0xfffffe80
+13 1 pop rbx
+14 1 ret
+tail direct_leaf 23 bytes 77

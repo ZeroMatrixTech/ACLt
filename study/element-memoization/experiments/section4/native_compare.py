@@ -21,7 +21,7 @@ CONFIG = 2 * (U.local_op(3) + U.local_op(2))
 BRIDGE = 2 * (U.local_op(2) + U.local_op(4)) + 2
 
 
-def run(bank, numbers, shape, bits):
+def run(bank, numbers, shape, bits, *, observe=None):
     route = decide(len(numbers), bits, shape, base_only=False, builder=by_minimum)
     if route.path != "dispatch":
         from cutoff import run as controls
@@ -59,6 +59,8 @@ def run(bank, numbers, shape, bits):
             answer = g.run(i, bits, shape)
             assert answer == (False if g is raw and g._trace[0] else expected)
         result = actual.run(i, bits, shape)
+        if observe is not None:
+            observe(i, expected, actual, result, early._trace)
         for g in (pair, fold, static, raw, early, late, actual):
             assert g.receipt == oracle
         assert static.costs == actual.costs == early.costs == late.costs

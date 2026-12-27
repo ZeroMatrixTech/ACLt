@@ -9,9 +9,9 @@ from statistics import median
 HERE = Path(__file__).parent
 
 
-def read(prefix):
+def read(prefix, *, paths=None):
     rows = {}
-    for path in sorted(HERE.glob(prefix + "*.log")):
+    for path in sorted(HERE.glob(prefix + "*.log") if paths is None else paths):
         label = None
         for line in path.read_text().splitlines():
             if line.startswith("batch "):

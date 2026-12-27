@@ -3,7 +3,12 @@
 #define PY_SSIZE_T_CLEAN
 #include <Python.h>
 
-enum { DONE = -1, ERROR = -3, I_INDEX = 1, LIMIT = 5 };
+enum { I_INDEX = 1, LIMIT = 5 };
+#if defined(ROOT_ARMS) || defined(COMBINED)
+enum { DONE = -128, ERROR = -384 };
+#else
+enum { DONE = -1, ERROR = -3 };
+#endif
 typedef struct {
     PyObject *v[3];
     int used;
@@ -51,7 +56,9 @@ static int push(Source *s) {
 static inline __attribute__((always_inline)) int advance(Source *s, int both) {
     Frame *f = &s->path[s->height - 1];
     while (f->used == 3) {
+#ifndef ROOT_ARMS
         if (s->height == 1) return DONE;
+#endif
         PyObject *node = PyTuple_New(3);
         if (!node) return ERROR;
         for (int j = 0; j < 3; j++) PyTuple_SET_ITEM(node, j, f->v[j]);
@@ -59,6 +66,9 @@ static inline __attribute__((always_inline)) int advance(Source *s, int both) {
         s->height--;
         f--;
         f->v[f->used++] = node;
+#ifdef ROOT_ARMS
+        if (s->height == 1) return DONE;  // stop on completing this child
+#endif
     }
     while (s->height < s->limit) {
         int kind = pick(s, 4);
@@ -78,14 +88,59 @@ static inline __attribute__((always_inline)) int advance(Source *s, int both) {
 // All three consumers return the same width and use the same exit lookup.
 #define LEAF_STEP __attribute__((noinline, noclone))
 static LEAF_STEP int next_leaf(Source *s) { return advance(s, 0); }
+
+#ifdef COMBINED
+// Two terminal codes with low byte 0x80. On x86-64, cmpb $1 on
+// that byte sets OF. Valid draws 0..5 never set OF and only i sets ZF.
+// Keep the full code in k so the caller still distinguishes errors.
+_Static_assert(I_INDEX == 1 && (DONE & 255) == 128 && (ERROR & 255) == 128,
+               "incompatible leaf/terminal encoding");
+#ifdef RECORD
+#define UNCOUNT(s, name) (--(s)->name)
+#else
+#define UNCOUNT(s, name) ((void)0)
+#endif
+#define FLAGS(step, reject) do {                  \
+    __label__ again, end;                          \
+again:                                             \
+    k = step(s);                                   \
+    COUNT(s, checked);                             \
+    __asm__ goto ("cmpb %1, %b0\n\t"              \
+                  "jo %l[end]\n\t"                \
+                  "jne %l[again]"                  \
+                  : : "q"(k), "i"(I_INDEX)         \
+                  : "cc" : end, again);            \
+    COUNT(s, switched);                            \
+    goto reject;                                   \
+end:                                               \
+    UNCOUNT(s, checked);                           \
+} while (0)
+#endif
+
+#ifdef ROOT_ARMS
+#include "root_arms.c"
+#define EXITS 4
+#else
+#define EXITS 2
 static LEAF_STEP int next_both(Source *s) { return advance(s, 1); }
 
 static LEAF_STEP int ordinary(Source *s) {
     int k;
     do k = next_leaf(s); while (k >= 0);
-    return k + 1;
+    return k - DONE;
 }
 
+#ifdef COMBINED
+#define WATCH(name, step)                          \
+static LEAF_STEP int name(Source *s) {              \
+    int k;                                         \
+    FLAGS(step, reject);                           \
+    return k - DONE + 1;                           \
+reject:                                            \
+    do k = next_leaf(s); while (k >= 0);           \
+    return k - DONE;                               \
+}
+#else
 // DONE + 2 selects the checked exit. DONE + 1 selects the ordinary exit.
 // ERROR stays negative in both cases. The final DONE is not a leaf.
 #define WATCH(name, step)                          \
@@ -101,6 +156,7 @@ static LEAF_STEP int name(Source *s) {              \
     }                                              \
     return k + 2;                                  \
 }
+#endif
 WATCH(watch, next_leaf)
 WATCH(require_both, next_both)
 
@@ -113,6 +169,8 @@ static LEAF_STEP int late_both(Source *s) {
     COUNT(s, child_tests);
     return PyTuple_CheckExact(s->path[0].v[2]);
 }
+
+#endif
 
 typedef int (*Consumer)(Source *);
 
@@ -136,7 +194,7 @@ static PyObject *generate(PyObject *args, Consumer consume) {
                           &PyTuple_Type, &s.ops, &PyTuple_Type, &ends))
         goto done;
     if (PyTuple_GET_SIZE(s.leaves) != 6 || PyTuple_GET_SIZE(s.ops) != 2 ||
-        PyTuple_GET_SIZE(ends) != 2) {
+        PyTuple_GET_SIZE(ends) != EXITS) {
         PyErr_SetString(PyExc_ValueError, "bad grammar");
         goto done;
     }
@@ -178,16 +236,44 @@ static PyObject *name(PyObject *self, PyObject *args) {                    \
 ENTRY(raw, ordinary)
 ENTRY(single, watch)
 ENTRY(both, require_both)
+#ifndef ROOT_ARMS
 ENTRY(late, late_both)
+#endif
 
 static PyMethodDef methods[] = {
     {"raw", raw, METH_VARARGS, NULL},
     {"single", single, METH_VARARGS, NULL},
     {"both", both, METH_VARARGS, NULL},
+#ifndef ROOT_ARMS
     {"late", late, METH_VARARGS, NULL},
+#endif
     {NULL, NULL, 0, NULL}
 };
-#ifdef RECORD
+#if defined(TAIL_KIND) && defined(RECORD)
+#define NAME "_count_tail"
+#define INIT PyInit__count_tail
+#elif defined(TAIL_KIND)
+#define NAME "_tail_source"
+#define INIT PyInit__tail_source
+#elif defined(COMBINED) && defined(ROOT_ARMS) && defined(RECORD)
+#define NAME "_count_fused"
+#define INIT PyInit__count_fused
+#elif defined(COMBINED) && defined(ROOT_ARMS)
+#define NAME "_fused_source"
+#define INIT PyInit__fused_source
+#elif defined(COMBINED) && defined(RECORD)
+#define NAME "_count_flat"
+#define INIT PyInit__count_flat
+#elif defined(COMBINED)
+#define NAME "_flat_source"
+#define INIT PyInit__flat_source
+#elif defined(ROOT_ARMS) && defined(RECORD)
+#define NAME "_count_root"
+#define INIT PyInit__count_root
+#elif defined(ROOT_ARMS)
+#define NAME "_root_source"
+#define INIT PyInit__root_source
+#elif defined(RECORD)
 #define NAME "_count_source"
 #define INIT PyInit__count_source
 #else

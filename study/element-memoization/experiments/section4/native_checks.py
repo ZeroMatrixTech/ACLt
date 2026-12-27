@@ -61,7 +61,7 @@ def forced(shape):
     print("shape", shape, "leaves", total, "cuts", leaves - 1)
 
 
-def cleanup(module):
+def cleanup(module, exits=2):
     # Non-immortal sentinels. Interrupt every draw in a full depth-five T,
     # including after a child has transferred ownership into a tuple.
     class Interrupted(Exception):
@@ -79,13 +79,16 @@ def cleanup(module):
 
     g = SimpleNamespace(rng=Draws())
     values = tuple(object() for _ in range(8))
-    g._native = values[:6], values[6:], (end, end)
+    g._native = values[:6], values[6:], (end,) * exits
 
     def refs():
         return [sys.getrefcount(v) for v in values]
 
     original = refs()
-    for entry in (module.raw, module.single, module.both, module.late):
+    entries = (module.raw, module.single, module.both)
+    if exits == 2:
+        entries += (module.late,)
+    for entry in entries:
         for depth in (1, 6):
             try:
                 entry(g, depth)
@@ -106,7 +109,7 @@ def cleanup(module):
             else:
                 raise AssertionError(stop)
             assert refs() == original
-    print(module.__name__, "interrupted draws per entry", calls, "entries", 4)
+    print(module.__name__, "interrupted draws per entry", calls, "entries", len(entries))
 
 
 if __name__ == "__main__":

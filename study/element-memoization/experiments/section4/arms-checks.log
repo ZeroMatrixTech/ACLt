@@ -1,0 +1,15 @@
+depth 2 ordered child pairs 6084 modules 6
+_root_source interrupted draws per entry 93 entries 3
+_fused_source interrupted draws per entry 93 entries 3
+_tail_source interrupted draws per entry 93 entries 3
+_count_root interrupted draws per entry 93 entries 3
+_count_fused interrupted draws per entry 93 entries 3
+_count_tail interrupted draws per entry 93 entries 3
+_flat_source interrupted draws per entry 93 entries 4
+_count_flat interrupted draws per entry 93 entries 4
+depth 3 Both cuts and full 8 positions 10
+depth 4 Single cuts and full 16 positions 18
+depth 5 Single cuts and full 32 positions 34
+tail generation instruction difference by operation children -30 -3 24
+order matched 1 128 1776
+order matched 3 128 -1246

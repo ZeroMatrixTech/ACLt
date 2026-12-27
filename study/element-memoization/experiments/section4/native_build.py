@@ -8,7 +8,7 @@ import sysconfig
 from pathlib import Path
 
 
-def build(out):
+def build(out, variant='native', flags=()):
     def cpu():
         usage = resource.getrusage(resource.RUSAGE_CHILDREN)
         return usage.ru_utime + usage.ru_stime
@@ -16,11 +16,11 @@ def build(out):
     src = Path(__file__).with_name("native_source.c")
     out.mkdir(parents=True, exist_ok=True)
     print(subprocess.check_output(["cc", "--version"], text=True).splitlines()[0])
-    for name in ("_native_source", "_count_source"):
+    for name in ("_" + variant + "_source", "_count_" + ("source" if variant == "native" else variant)):
         dest = out / (name + ".so")
-        define = ["-DRECORD"] if name == "_count_source" else []
+        define = ["-DRECORD"] if name.startswith("_count_") else []
         t = cpu()
-        subprocess.run(["cc", "-std=c11", "-Os", "-DNDEBUG", *define, "-fPIC",
+        subprocess.run(["cc", "-std=c11", "-Os", "-DNDEBUG", *flags, *define, "-fPIC",
                         "-Wall", "-Wextra", "-Werror", "-I" + sysconfig.get_path("include"),
                         "-shared", src, "-o", dest], check=True)
         print(name, "bytes", dest.stat().st_size, "build_cpu_ms", round(1000 * (cpu() - t), 2))
