@@ -329,3 +329,23 @@ v0.5 是当前 ProtocolVersion 语义基线，V1 是建立在其上的首个 Con
 - [R15：创建时冻结非主网部署绑定](testing/PROFILE-PHASE-D-R15-20261111.md)。
 - [R16：非主网测试部署的签名撤销](testing/PROFILE-PHASE-D-R16-20261111.md)。
 - [B1：已冻结对象的规范编码与 Schema View](testing/PROFILE-ENCODING-B1-20261225.md)。
+- [ACLt 阶段进展与 #213 审阅指南](testing/SCHEMA-VIEW-TG8-REVIEW-20261227.md)。
+- [TG-8：Direct 接口声明与外部参数依据](testing/SCHEMA-VIEW-TG8-IMPORTS-20261226.md)。
+- [TG-8 资源上界的类型与计量依据](testing/SCHEMA-VIEW-TG8-BOUNDS-20261226.md)。
+- [TG-8 Proof 模板、静态引用与跨输入比较](testing/SCHEMA-VIEW-TG8-PROOF-20261226.md)。
+- [TG-8 外部 Schema 的解析依据与内层 CBOR](testing/SCHEMA-VIEW-TG8-EXTERNAL-20261226.md)。
+- [TG-8 19 个导入别名、风险记录与资源上界比较](testing/SCHEMA-VIEW-TG8-TYPES-20261226.md)。
+- [TG-8 引用预期、对象定位与完整内容核对](testing/SCHEMA-VIEW-TG8-OBJECTS-20261226.md)。
+- [TG-8 外部组件注册与新授权条件的只读核对](testing/SCHEMA-VIEW-TG8-AUTHORIZATION-20261226.md)。
+- [TG-8 MAP 发布权限、单次轮换与撤销](testing/SCHEMA-VIEW-TG8-MAP-PUBLICATION-20261226.md)。
+- [TG-8 MAP 日志事件与撤销清单对照](testing/SCHEMA-VIEW-TG8-MAP-LOG-20261226.md)。
+- [TG-8 已确认 MAP 事件的写入与恢复](testing/SCHEMA-VIEW-TG8-MAP-PROJECTION-20261226.md)。
+- [正式状态转换入口的接入设计与离线对照](02-architecture/transition-entry.md)。
+- [提案的最终排除、在途记录覆盖与提交时复核](testing/SCHEMA-VIEW-TG8-ORDERED-ENTRY-20261226.md)。
+- [入口进程中断、登记前排除与重启对账](testing/SCHEMA-VIEW-TG8-ENTRY-RECOVERY-20261226.md)。
+- [本地库损坏或丢失后的重建、对账与接管](testing/SCHEMA-VIEW-TG8-ENTRY-REBUILD-20261226.md)。
+- [提案留存、缺项与共同回退](testing/SCHEMA-VIEW-TG8-ENTRY-RETENTION-20261226.md)。
+- [当前认可依据、历史分歧与共同回退](testing/SCHEMA-VIEW-TG8-ENTRY-RECOGNITION-20261226.md)。
+- [TG-8：四种 Profile 的编码往返与注册检查](testing/SCHEMA-VIEW-TG8-METHODS-20261226.md)。
+- [TG-8：事件、槽位类型和路径顺序的跨实现对照](testing/SCHEMA-VIEW-TG8-COMPOSITES-20261226.md)。
+- [TG-8：Schema View 类型依据与有限往返核对](testing/SCHEMA-VIEW-TG8-20261226.md)。

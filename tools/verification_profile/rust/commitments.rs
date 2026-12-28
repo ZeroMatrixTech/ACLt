@@ -48,7 +48,7 @@ fn static_values(p:&V)->R<V>{
  let params=get(p,"method_parameters")?;
  Ok(match txt(get(p,"verification_method")?)?{
   "DIRECT_VERIFIED"=>map(["predicate_ref","soundness_class","validator_ref"].iter().map(|k|Ok((*k,get(params,k)?.clone()))).collect::<R<_>>()?),
-  "PROOF_VERIFIED"=>map(vec![("proof_system_ref",get(params,"proof_system_ref")?.clone()),("params_ref",get(params,"public_params_ref")?.clone()),("statement_binding_rule",get(params,"statement_binding_rule")?.clone()),("verifier_ref",get(params,"verifier_ref")?.clone())]),
+  "PROOF_VERIFIED"=>map(PROOF_SLOTS.iter().map(|&(field,slot)|Ok((slot,get(params,field)?.clone()))).collect::<R<_>>()?),
   "REEXEC_BOUNDED"=>map(vec![("equivalence_id",get(get(p,"result_equivalence")?,"equivalence_id")?.clone()),("algorithm_id",get(params,"algorithm_id")?.clone()),("profile_id",get(p,"profile_id")?.clone()),("profile_version",get(p,"profile_version")?.clone()),("assumption_set_digest",V::X(registration::assumption_set_digest(get(p,"assumption_references")?)?))]),
   _=>map(vec![]),
  })
@@ -59,19 +59,38 @@ fn range_slots(p:&V)->R<BTreeSet<String>>{
  if let Ok(live)=get(p,"liveness_parameters"){for field in ["calibration_rir_profile","calibration_rpr_version"]{if get(live,field).is_ok(){out.insert(field.into());}}}
  if !arr(get(p,"assumption_references")?)?.is_empty(){out.insert("rir_version".into());out.insert("rpr_profile_version".into());}Ok(out)
 }
-fn spec(p:&V,template:Option<&V>,snapshot:&V,t:&V,i:&Imports)->R<()>{
- verify(p)?;let method=txt(get(p,"verification_method")?)?;
- if method=="REEXEC_AUDIT_ONLY"{return need(get(p,"verified_claim_spec").is_err(),"SV-30: audit omit claim");}
+const PROOF_SLOTS: [(&str, &str); 4] = [
+    ("proof_system_ref", "proof_system_ref"), ("public_params_ref", "params_ref"),
+    ("statement_binding_rule", "statement_binding_rule"), ("verifier_ref", "verifier_ref"),
+];
+
+fn proof_roles(schema: &V) -> R<()> {
+    for slot in PROOF_SLOTS.iter().map(|(_, slot)| *slot).chain(["output_ref", "proof_ref"]) {
+        let row = arr(schema)?.iter().find(|row| get(row, "slot").ok() == Some(&s(slot)))
+            .ok_or("SV-06: missing Proof slot")?;
+        let decl = get(row, "decl")?;
+        let (kind, source, ty) = if matches!(slot, "output_ref" | "proof_ref") {
+            ("RUNTIME", "EVIDENCE_CHAIN", "OBJECT_REF")
+        } else {
+            ("STATIC", "PROFILE", "REF")
+        };
+        need(txt(get(decl,"kind")?)? == kind && txt(get(decl,"source")?)? == source,
+             "SV-06: misassigned Proof slot")?;
+        need(get(decl, "value_type")? == &s(ty), "SV-06: wrong Proof slot type")?;
+    }
+    Ok(())
+}
+
+// Phase B has the Profile, but no independently supplied template or registry.
+pub(super) fn local_bindings(p:&V,t:&V,i:&Imports)->R<()>{
+ let method=txt(get(p,"verification_method")?)?;
  let v=get(p,"verified_claim_spec")?;typed(v,&s("ClaimSpecR8"),t,i)?;let reference=get(v,"claim_template_ref")?;
  let expected=match method{"DIRECT_VERIFIED"=>"acl.ct.direct-predicate","PROOF_VERIFIED"=>"acl.ct.proof-statement","REEXEC_BOUNDED"=>"acl.ct.reexec-canonical",_=>return Err("method".into())};
  need(txt(get(reference,"id")?)?==expected,"SV-05: method/template ID")?;
- let template=template.ok_or("template object required")?;digest_object(template,"ClaimTemplate",t,i)?;
- typed(snapshot,&s("Registry"),t,i)?;registration::check_registry(snapshot)?;let actual=identity(template)?;let mut found=false;
- for row in arr(get(snapshot,"entries")?)?{if txt(get(row,"object_kind")?)?=="CLAIM_TEMPLATE"&&["id","version"].iter().all(|k|get(row,k).ok()==get(&actual,k).ok())&&["REGISTERED","ACTIVE"].contains(&txt(get(row,"state")?)?){found=true;}}
- need(same_reference(reference,&actual)?&&found,"SV-48: template binding/state")?;
- sorted_rows(get(template,"slot_decls")?,"slot")?;sorted_rows(get(template,"translations")?,"lang")?;sorted_rows(get(v,"binding_schema")?,"slot")?;sorted_rows(get(v,"static_bindings")?,"slot")?;
- let declared=get(template,"slot_decls")?;let schema=get(v,"binding_schema")?;
- need(same(declared,schema)?,"SV-06: template/schema declarations")?;let ranges=range_slots(p)?;let mut static_keys=BTreeSet::new();
+ let schema=get(v,"binding_schema")?;
+ sorted_rows(schema,"slot")?;sorted_rows(get(v,"static_bindings")?,"slot")?;
+ if method == "PROOF_VERIFIED" { proof_roles(schema)?; }
+ let ranges=range_slots(p)?;let mut static_keys=BTreeSet::new();
  for row in arr(schema)?{
   let name=txt(get(row,"slot")?)?;let decl=get(row,"decl")?;let kind=txt(get(decl,"kind")?)?;let source=txt(get(decl,"source")?)?;
   need(!name.is_empty()&&((kind=="STATIC"&&source=="PROFILE")||(kind=="RUNTIME"&&["RECEIPT","EVIDENCE_CHAIN","SNAPSHOT"].contains(&source))),"slot source/kind")?;
@@ -80,8 +99,33 @@ fn spec(p:&V,template:Option<&V>,snapshot:&V,t:&V,i:&Imports)->R<()>{
  let bindings=get(v,"static_bindings")?;need(keyset(bindings,"slot")?==static_keys,"SV-06: static keys")?;let expected=static_values(p)?;
  for row in arr(bindings)?{
   let name=txt(get(row,"slot")?)?;let source=get(&expected,name).map_err(|_|"SV-44: unknown frozen field")?;
-  need(same(&external(get(row,"value")?,i)?,source)?,"SV-44: STATIC field value")?;
+  let wrapped = get(row, "value")?;
+  let native = external(wrapped, i)?;
+  need(same(&native, source)?, "SV-44: STATIC field value")?;
+  if method == "PROOF_VERIFIED" {
+      let (field, _) = PROOF_SLOTS.iter().find(|(_, slot)| *slot == name)
+          .ok_or("SV-44: unknown Proof slot")?;
+      let fields = get(get(t, "ProofParamsR5")?, "fields")?;
+      let alias = txt(get(get(fields, field)?, "import_")?)?;
+      let doc = i.schema_document(get(wrapped, "schema_ref")?)?;
+      let actual = txt(get(doc, "alias")?)?;
+      let test = actual == "NativeValue" && txt(get(doc, "representation")?)? == "NATIVE_CBOR";
+      need(actual == alias || test, "SV-44: wrong external schema for Proof slot")?;
+      i.check(alias, &native)?;
+  }
  }Ok(())
+}
+fn spec(p:&V,template:Option<&V>,snapshot:&V,t:&V,i:&Imports)->R<()>{
+ verify(p)?;let method=txt(get(p,"verification_method")?)?;
+ if method=="REEXEC_AUDIT_ONLY"{return need(get(p,"verified_claim_spec").is_err(),"SV-30: audit omit claim");}
+ local_bindings(p,t,i)?;
+ let v=get(p,"verified_claim_spec")?;let reference=get(v,"claim_template_ref")?;
+ let template=template.ok_or("template object required")?;digest_object(template,"ClaimTemplate",t,i)?;
+ typed(snapshot,&s("Registry"),t,i)?;registration::check_registry(snapshot)?;let actual=identity(template)?;let mut found=false;
+ for row in arr(get(snapshot,"entries")?)?{if txt(get(row,"object_kind")?)?=="CLAIM_TEMPLATE"&&["id","version"].iter().all(|k|get(row,k).ok()==get(&actual,k).ok())&&["REGISTERED","ACTIVE"].contains(&txt(get(row,"state")?)?){found=true;}}
+ need(same_reference(reference,&actual)?&&found,"SV-48: template binding/state")?;
+ sorted_rows(get(template,"slot_decls")?,"slot")?;sorted_rows(get(template,"translations")?,"lang")?;
+ need(same(get(template,"slot_decls")?,get(v,"binding_schema")?)?,"SV-06: template/schema declarations")
 }
 fn concrete(p:&V,template:&V,registry:&V,bindings:&V,t:&V,i:&Imports)->R<()>{
  spec(p,Some(template),registry,t,i)?;for row in arr(bindings)?{typed(row,&s("ConcreteRowR8"),t,i)?;}sorted_rows(bindings,"slot_id")?;

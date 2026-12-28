@@ -5,7 +5,7 @@
 
 > 文档状态：`CANDIDATE` state-machine baseline  
 > 语义基线：v0.5  
-> 最后更新：2026-08-21
+> 最后更新：2026-12-26
 > 更新触发：Receipt、Plan、Lease、验证、终态、资金或结算语义变化
 
 ## 1. 生命周期目标
@@ -37,6 +37,8 @@ stateDiagram-v2
     FundingExhausted --> Settling
     Settling --> Closed: at-most-once settlement resolved
 ```
+
+每次转换的实际生效条件见[协议 §14.1](../03-protocol/protocol-spec.md#141-正式状态转换入口)与[正式入口接入设计](transition-entry.md)。候选仍在等待确认时，保留上次已确认状态及原有义务。图中的到期路径须先核对会影响终态的在途记录。
 
 状态名是当前候选规范。精确枚举、嵌套状态和转换守卫仍需机器化。
 
