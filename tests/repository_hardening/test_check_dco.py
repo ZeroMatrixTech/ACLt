@@ -274,6 +274,15 @@ class AuthorAliasTests(DcoTestCase):
                 self.assertEqual(result.returncode, 1)
                 self.assertIn("missing or invalid PR author", result.stdout)
 
+    def test_author_needs_a_name_and_a_single_address_per_trailer(self):
+        base = self.commit("a", "base")
+        head = self.commit("b", "work")
+        for value in ("", " \t ", "New User <other@example.invalid>"):
+            with self.subTest(value=value):
+                body = f"Change\n\nSigned-off-by: {value} <765+NewUser@users.noreply.github.com>"
+                result = self.pr(base, head, "false", body, author=("765", "NewUser"))
+                self.assertEqual(result.returncode, 1, result.stdout)
+
     def test_other_trailers_cannot_substitute_for_the_author(self):
         base = self.commit("a", "base")
         head = self.commit("b", "work")

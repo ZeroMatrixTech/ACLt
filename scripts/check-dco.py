@@ -8,13 +8,13 @@ or edit by another user must not transfer authorship to the event sender.
 
 * The author may use a registered e-mail or their ID-based GitHub noreply
   address. Neither a reviewer nor a commit author can sign in their place.
-  The checker only checks the declared address. Squash merges
+  The address check cannot identify who edited the body. Squash merges
   must retain the body so the sign-off also reaches main.
 * Commits on a pull request from a fork, merge commits included, must carry a
   `Signed-off-by` trailer whose e-mail matches the commit author.  That is
   the outside contributor's own DCO confirmation.  Commits on a branch of this
-  repository need no per-commit sign-off because the
-  body sign-off covers them whatever their authors are.
+  repository need no per-commit sign-off. The body sign-off covers them
+  regardless of commit authorship.
 
 `push` mode keeps the fallback check: every first-parent commit pushed to
 `main` must carry at least one `Signed-off-by` trailer, starting with the
@@ -46,8 +46,7 @@ import sys
 
 SCRIPT = "scripts/check-dco.py"
 ALIASES = ".github/dco-maintainers.txt"
-SIGNOFF = re.compile(r"^Signed-off-by:\s*(.+?)\s*<([^<>\s]+@[^<>\s]+)>\s*$", re.MULTILINE)
-IDENTITY = re.compile(r"^(?P<name>.+?)\s*<(?P<email>[^<>\s]+@[^<>\s]+)>$")
+IDENTITY = re.compile(r"(?P<name>[^<>]+?)\s*<(?P<email>[^<>\s]+@[^<>\s]+)>")
 SEPARATOR = "-" * 9
 DASHES = re.compile(r"^\s*-+\s*$")
 COAUTHOR = re.compile(r"^Co-authored-by:\s*(?P<name>.+?)\s*<(?P<email>[^<>\s]+@[^<>\s]+)>$")
@@ -146,7 +145,14 @@ def trailers(text):
                             input=without_coauthor_suffix(text.replace("\r\n", "\n")))
     if result.returncode != 0:
         raise SystemExit(f"git interpret-trailers --parse failed: {result.stderr.strip()}")
-    return [(name, email.lower()) for name, email in SIGNOFF.findall(result.stdout)]
+    identities = []
+    for line in result.stdout.split("\n"):
+        key, _, value = line.partition(":")
+        if key == "Signed-off-by":
+            match = IDENTITY.fullmatch(value.strip())
+            if match:
+                identities.append((match["name"], match["email"].lower()))
+    return identities
 
 
 def signoffs(commit):

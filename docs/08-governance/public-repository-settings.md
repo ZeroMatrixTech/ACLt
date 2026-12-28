@@ -7,7 +7,9 @@
 
 [CONTRIBUTING](../../CONTRIBUTING.md#9-审查) separates author sign-off from approval. The PR author signs the body. The checker uses the GitHub account ID from the PR event and accepts the corresponding registered e-mail or the author's ID-based GitHub noreply address. The alias file grants no review or merge rights. The workflow loads the checker and aliases from the target commit. A change to this policy therefore goes through the previous checker until merged.
 
-On 2026-12-28 the active [Protect main ruleset](https://github.com/ZeroMatrixTech/ACLt/rules/20949967) required one approval, with no designated reviewers or code-owner requirement. A new reviewable push dismissed stale approvals and required approval by someone other than its pusher. The classic protection required both `dco` and `local-validation`. Changes to repository files alone do not modify those settings.
+On 2026-12-28 the maintainer approved allowing a reviewer who pushed the latest changes to approve another author's PR. The [Protect main ruleset](https://github.com/ZeroMatrixTech/ACLt/rules/20949967) now has `require_last_push_approval` set to `false`. A new reviewable push still dismisses stale approvals. For example, if A opens a PR and B pushes a fix, B can approve the updated PR without finding a third reviewer. GitHub still prevents A from approving their own PR.
+
+A read-back of the ruleset, effective rules for `main` and classic protection confirmed this was the only setting changed. One approval from a reviewer with write access is still required, with no designated reviewers or code-owner requirement. Review threads must be resolved. The protection against deletion and force pushes, the empty bypass list, and the required `dco` and `local-validation` checks on an up-to-date branch remain in place. The ruleset change applies independently of the DCO checker rollout.
 
 ## Earlier settings and observations
 

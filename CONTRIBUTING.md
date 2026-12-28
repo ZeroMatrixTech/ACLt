@@ -56,7 +56,9 @@ Documents updated:
 
 发起人以外的任何人都可以审阅，无需登记 DCO 邮箱或被指定为 reviewer。发起人不得批准自己的 PR。签署 DCO、批准和合并各自独立，审阅人无需为这份 PR 签署，也不会因批准而获得合并权限。
 
-哪些批准计入合并条件由 [GitHub 分支规则](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)决定。`main` 至少需要一位拥有写权限的审阅人批准。只读用户可参与讨论和审阅。最新推送的限制和其他设置见[分支规则记录](docs/08-governance/public-repository-settings.md)。
+哪些批准计入合并条件由 [GitHub 分支规则](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)决定。`main` 至少需要一位拥有写权限的审阅人批准。只读用户可参与讨论和审阅。
+
+例如，甲发起 PR，乙有写权限并帮忙推送了最后一次代码改动。乙可以在推送后批准该 PR，无需再找第三人。新的代码改动仍会使旧批准失效，必须重新审阅。见[分支规则记录](docs/08-governance/public-repository-settings.md#pull-request-authors-and-reviewers)。
 
 代理交付可定位的差异、运行结果和残留问题。审查重点是行为是否与当前目标一致、证据是否支持陈述、旧实现选择是否仍有必要，以及实现是否引入了未说明的输入或状态变化。
 
@@ -75,7 +77,7 @@ Documents updated:
 - 在[目标分支的登记表](.github/dco-maintainers.txt)中与其 GitHub 数字账号 ID 对应的邮箱。新增邮箱需先在目标分支生效。账号改名后仍按 ID 核对。
 - [GitHub 带 ID 的 noreply 地址](https://docs.github.com/en/account-and-profile/reference/email-addresses-reference)，格式为 `数字ID+当前登录名@users.noreply.github.com`。无需登记。仅含登录名的旧地址不能据此确认账号。
 
-姓名须非空。检查器按邮箱核对账号，忽略邮箱的大小写。它无法仅凭正文确认实际编辑人的身份，发起人须亲自签署。审阅人与代理均不得代填。合并前核对正文与最终改动是否一致。
+每行署名须包含非空姓名和一个邮箱。检查器按邮箱核对账号，忽略邮箱的大小写。它无法仅凭正文确认实际编辑人的身份，发起人须亲自签署。审阅人与代理均不得代填。合并前核对正文与最终改动是否一致。
 
 本地可用 Bash、GitHub CLI 和 jq 核对已有 PR。请使用目标分支的检查器和登记表。下例读取 #256 的公开数据，替换 `N` 即可核对其他 PR。
 
