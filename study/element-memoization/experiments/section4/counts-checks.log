@@ -1,0 +1,13 @@
+decisions 2020 calls 3228 ('dispatch', 512) ('plain-entry', 56) ('plain-price', 536) ('plain-small', 404) ('whole', 512)
+emissions checked without consumer sum 0 1 2 9 99 101 112
+none length 100 hits 50 dispatch calls 5 invalidate 0 read 8
+same length 100 hits 50 dispatch calls 5 invalidate 13 read 409
+last length 100 hits 51 dispatch calls 5 invalidate 13 read 409
+length length 101 hits 51 dispatch calls 5 invalidate 13 read 413
+clear length 0 hits 0 plain-entry calls 1 invalidate 13 read 9
+again length 100 hits 72 dispatch calls 4 invalidate 26 read 409
+mixed sources in reverse order 4 dirty short batch skipped summary
+opaque 50 floor [6] 15=-319 3=77 4=44 5=11 6=-22
+opaque 51 floor [6] 15=-332 3=76 4=42 5=8 6=-26
+opaque 72 floor [5] 15=-605 3=55 4=0 5=-55
+opaque 73 floor [4] 15=-618 3=54 4=-2

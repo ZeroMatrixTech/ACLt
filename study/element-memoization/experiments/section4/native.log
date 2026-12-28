@@ -1,0 +1,4 @@
+batch mix
+first 1300000 count 20000 hits 50 plain=17654249 starts=3501 setup=1365 ops=71395 roots=15024 leaves=86419 checks=56866 switch=9521 extra=0 later=56866 exit_late=9521 wrapper=0 first=0 second=0 other=90500 reject=103594 after=-575523 pair=-381345 folded=-416781 direct=-417285 early=-417271 late=-417271 split_early=-360405 split_late=-360405 bridge=-89973
+batch single
+first 1320000 count 20000 hits 50 plain=12168749 starts=2385 setup=1356 ops=71721 roots=15026 leaves=86747 checks=49948 switch=12641 extra=149844 later=57164 exit_late=9512 wrapper=210364 first=5514 second=3653 other=20000 reject=164728 after=-86250 pair=60951 folded=-7010 direct=-7506 early=147539 late=287343 split_early=197487 split_late=344507 bridge=467955

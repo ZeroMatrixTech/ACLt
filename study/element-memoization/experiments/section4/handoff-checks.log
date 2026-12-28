@@ -1,0 +1,5 @@
+WatchDirect checks 2020 quotes 3244 zero 14 misses 48 ('dispatch', 516) ('plain-entry', 48) ('plain-price', 536) ('plain-small', 404) ('whole', 516)
+WatchDirect refresh fee 112 invalidate fee 368 exposure and resize checked
+WatchFused checks 2020 quotes 3244 zero 14 misses 48 ('dispatch', 516) ('plain-entry', 48) ('plain-price', 536) ('plain-small', 404) ('whole', 516)
+WatchFused refresh fee 112 invalidate fee 672 exposure and resize checked
+lifecycle checked, empty after close
