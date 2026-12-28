@@ -170,13 +170,13 @@ def container_cases():
 def object_fixtures():
     fixtures = {}
     for row in rows_of('commitment-bindings'):
-        if row['valid'] and row['id'].startswith('wire-') and row['id'][5:] in o.OBJECTS:
+        if row['valid'] and row['id'].startswith('wire-') and row['id'][5:] in o.B1_OBJECTS:
             fixtures[row['id'][5:]] = c.decode(bytes.fromhex(row['cbor_hex']))['payload']['object']
     row = next(x for x in rows_of('creation-bindings') if x['id'] == 'optional-I')
     fixtures['ReceiptIntent'] = c.decode(bytes.fromhex(row['cbor_hex']))['transcript']['input']['intent']
     row = next(x for x in rows_of('profile-references') if x['id'] == 'baseline-phase-r3')
     fixtures['VerificationProfile'] = c.decode(bytes.fromhex(row['cbor_hex']))['envelope']['object']
-    assert fixtures.keys() == o.OBJECTS.keys(), 'one fixture per object'
+    assert fixtures.keys() == o.B1_OBJECTS.keys(), 'one fixture per object'
     return fixtures
 
 
@@ -260,7 +260,7 @@ def mutations(value, schema, classes=CHANGES):
 
 
 def required_fields(kind):
-    return o.TYPES[o.OBJECTS[kind]]['fields']
+    return o.TYPES[o.B1_OBJECTS[kind]]['fields']
 
 
 def view_cases(kind, view):
@@ -272,7 +272,7 @@ def view_cases(kind, view):
     for key in required_fields(kind):
         yield f'missing-{key}', json.dumps({k: v for k, v in view.items() if k != key})
     # The first declared scalar of each representation is given in a second spelling.
-    schema = o.OBJECTS[kind]
+    schema = o.B1_OBJECTS[kind]
     native = c.decode(o.from_view(kind, view))
     seen = set()
     for path, scalar in nodes(native, schema):
@@ -305,7 +305,7 @@ def object_cases():
         yield dict(id=f'{kind}-raw', rule='SV-118', mode='object-' + kind, input=raw.hex(), valid=True, view=view)
         yield dict(id=f'{kind}-view', rule='SV-118', mode='view-object-' + kind, input=json.dumps(view), valid=True,
                    view=view, cbor_hex=raw.hex())
-        for name, rule, path, changed in mutations(value, o.OBJECTS[kind]):
+        for name, rule, path, changed in mutations(value, o.B1_OBJECTS[kind]):
             yield dict(id=f'{kind}-{name}-{path}', first=(kind, name), rule=rule, mode='object-' + kind,
                        input=c.encode(changed).hex(), valid=False, view=None)
         for key in required_fields(kind):
@@ -431,12 +431,16 @@ def published():
         if not row['error']:
             rows.append((f"runtime-bindings:{row['lock_pin']}:{row['contract_pin']}", row['cbor_hex']))
     for kind, value in object_fixtures().items():
-        rows.append(('object-' + kind, c.encode(value).hex()))
+        raw = c.encode(value).hex()
+        rows.append(('object-' + kind, raw))
+        if kind == 'VerificationProfile':
+            # Historical digest examples use text for RetentionPolicyRef.
+            # Exercise L2 on the published R3 Profile with a nonempty bstr.
+            rows.append(('profile-l2', raw))
     for row in rows_of_plain():
         if row['valid'] and row['kind'] in ('template', 'claim', 'chain'):
             rows.append((row['kind'], row['cbor_hex']))
-    smallest = min((raw for mode, raw in rows if mode == 'profile-digest'), key=len)
-    return rows + [('profile-l2', smallest)]
+    return rows
 
 
 def entries(wanted=lambda value: True):
@@ -509,7 +513,7 @@ def check_fixed(row):
         return None
     assert row['valid'], (row['id'], 'accepted')
     if row['view'] is not None:
-        assert actual['schema_view'] == row['view'], row['id']
+        assert same_view(actual['schema_view'], row['view']), row['id']
         raw = row.get('cbor_hex', row['input'])
         assert actual['cbor_hex'] == raw, row['id']
         back = python_result(('view-' if not row['mode'].startswith('view-') else '') + row['mode'],
@@ -518,9 +522,118 @@ def check_fixed(row):
     return actual
 
 
-def check(binary):
+def same_view(a, b):
+    """JSON data equality for the supported domain. In Python True == 1."""
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(same_view(a[k], b[k]) for k in a)
+    if isinstance(a, list):
+        return len(a) == len(b) and all(same_view(x, y) for x, y in zip(a, b))
+    return a == b
+
+
+def tg8_cases():
+    """Each request supplies the type out of band. Do not infer it from the view."""
+    for kind, raw in [('uint', '0a'), ('bytes', '4110'), ('text', '623130')]:
+        yield kind, raw, (raw, '10')
+        yield 'view-' + kind, r' "\u0031\u0030" ', (raw, '10')
+    for kind, raw, view in [
+            ('uint', '1bffffffffffffffff', str(2**64 - 1)),
+            ('int', '3b7fffffffffffffff', str(-(2**63))),
+            ('rational', '822002', ['-1', '2']),
+            ('version-range', 'a10083010000', {'min_inclusive': ['1', '0', '0']}),
+            ('version-range', 'a200830100000183020000',
+             {'max_exclusive': ['2', '0', '0'], 'min_inclusive': ['1', '0', '0']})]:
+        yield kind, raw, (raw, view)
+        yield 'view-' + kind, json.dumps(view), (raw, view)
+
+    objects = [r for r in json.loads(VECTORS.read_text())['vectors']
+               if r['valid'] and r['mode'].startswith('object-')]
+    assert {row['mode'][7:] for row in objects} == set(o.B1_OBJECTS)
+    for row in objects:
+        # Change member order and whitespace without changing any JSON data.
+        view = row['view']
+        source = json.dumps(dict(reversed(view.items())), separators=(' , ', ' : '))
+        yield row['mode'], row['input'], (row['input'], view)
+        yield 'view-' + row['mode'], source, (row['input'], view)
+        if row['mode'] == 'object-ReceiptIntent':
+            # Exercise B1's opaque carrier, without interpreting the inner bytes.
+            native = c.decode(bytes.fromhex(row['input']))
+            del native['deadline']
+            native['input_refs'] = [b'\xff', b'\x00', b'\xff']
+            expected = dict(view, input_refs=['ff', '00', 'ff'])
+            del expected['deadline']
+            raw = c.encode(native).hex()
+            yield row['mode'], raw, (raw, expected)
+            yield 'view-' + row['mode'], json.dumps(expected), (raw, expected)
+            yield 'view-' + row['mode'], json.dumps(dict(expected, deadline=None)), 'invalid'
+
+    for method, value in profile_fixtures().items():
+        if method != 'REEXEC_AUDIT_ONLY':
+            # The old partial fixtures contain empty parameter and claim maps.
+            yield 'object-VerificationProfile', c.encode(value).hex(), 'invalid'
+            yield 'view-object-VerificationProfile', json.dumps({'verification_method': method}), 'invalid'
+            legacy = dict(value, schema_version=1)
+            yield 'object-VerificationProfile', c.encode(legacy).hex(), 'unsupported'
+            yield 'view-object-VerificationProfile', json.dumps(dict(verification_method=method,
+                                                                     schema_version='1')), 'unsupported'
+    for mode, source in [('view-', '"10"'), ('object-', 'a0'), ('view-object-', '{}')]:
+        yield mode, source, 'missing'
+    for mode, source in [('view-unregistered', '"10"'), ('object-MethodParameters', 'a0'),
+                         ('view-object-MethodParameters', '{}')]:
+        yield mode, source, 'unsupported'
+    # These now have declared views. Empty maps are invalid.
+    yield 'object-ClaimTemplate', 'a0', 'invalid'
+    yield 'view-object-ClaimTemplate', '{}', 'invalid'
+    yield 'object-EventFrontierSnapshot', 'a0', 'invalid'
+    yield 'view-object-EventFrontierSnapshot', '{}', 'invalid'
+    for mode, source in [('view-object-VerificationProfile', '{"verification_method":"UNKNOWN"}'),
+                         ('view-bool', '1'), ('view-uint', '"01"'), ('view-rational', '["2","4"]'),
+                         ('view-version-range', '{"min_inclusive":[],"min_inclusive":["1","0","0"]}'),
+                         ('view-text-set', '["A","A"]'), ('uint', '180a')]:
+        yield mode, source, 'invalid'
+
+
+def check_tg8(binary=None):
+    rows = list(tg8_cases())
+    rust = run_rust(binary, [(mode, data) for mode, data, _ in rows]) if binary else None
+    categories = {'missing Schema View type': 'missing', 'unsupported Schema View version': 'unsupported',
+                  'object has no frozen Schema View': 'unsupported', 'unknown kind': 'unsupported',
+                  'wire form not frozen': 'unsupported'}
+    for index, (mode, source, expected) in enumerate(rows):
+        label = ('TG-8', index, mode)
+        try:
+            python = python_result(mode, source)
+        except c.CodecError as error:
+            python = {c.MissingTypeEvidence: 'missing', c.UnsupportedSchemaView: 'unsupported',
+                      c.CodecError: 'invalid'}[type(error)]
+        results = [('python', python)]
+        if rust is not None:
+            result = rust[index]
+            if rejected(result):
+                result = categories.get(result['error'], 'invalid')
+            results.append(('rust', result))
+        for language, answer in results:
+            if isinstance(expected, str):
+                assert answer == expected, (label, language, answer, expected)
+            else:
+                raw, view = expected
+                assert isinstance(answer, dict), (label, language, answer)
+                assert bytes.fromhex(answer['cbor_hex']) == bytes.fromhex(raw), (label, language)
+                assert same_view(answer['schema_view'], view), (label, language)
+    return len(rows)
+
+
+def check(binary, *, views_only=False):
     recorded = json.loads(VECTORS.read_text())['vectors']
-    assert recorded == json.loads(json.dumps(list(fixed_cases()))), 'recorded vectors differ from their definition'
+
+    def selected(row):
+        return not views_only or row['mode'].startswith(('object-', 'view-object-'))
+
+    recorded = [row for row in recorded if selected(row)]
+    defined = [row for row in fixed_cases() if selected(row)]
+    assert recorded == json.loads(json.dumps(defined)), 'recorded vectors differ from their definition'
     requests, expected, labels, groups = [], [], [], {}
 
     def add(group, label, mode, source, want):
@@ -528,33 +641,38 @@ def check(binary):
         expected.append(want)
         labels.append((group, label))
         groups[group] = groups.get(group, 0) + 1
+
     for row in recorded:
         add('b1_vectors', row['id'], row['mode'], row['input'], check_fixed(row))
     for row in all_cases():
-        if 'first' in row:
+        if 'first' in row and selected(row):
             add('b1_declared_nodes', row['id'], row['mode'], row['input'], check_fixed(row))
-    for name, label, mode, source in injections():
-        check_python_entry(name, label, mode, source)
-        add('b1_entry_injection', f'{name}-{label}', mode, source, label == 'accepted' or None)
-    for label, mode, source in profile_entry_cases():
-        check_fixed(dict(id=label, mode=mode, input=source, valid=False))
-        add('b1_profile_entries', label, mode, source, None)
-    for value in profile_fixtures().values():
-        raw = c.encode(value)
-        assert not any(issue.sv_id == 'PROFILE_INPUT' for issue in validate_profile_cbor(raw))
+    if not views_only:
+        for name, label, mode, source in injections():
+            check_python_entry(name, label, mode, source)
+            add('b1_entry_injection', f'{name}-{label}', mode, source, label == 'accepted' or None)
+        for label, mode, source in profile_entry_cases():
+            check_fixed(dict(id=label, mode=mode, input=source, valid=False))
+            add('b1_profile_entries', label, mode, source, None)
+        for value in profile_fixtures().values():
+            raw = c.encode(value)
+            assert not any(issue.sv_id == 'PROFILE_INPUT' for issue in validate_profile_cbor(raw))
     for label, answer, want in zip(labels, run_rust(binary, requests), expected, strict=True):
         if want is True:
             assert not rejected(answer), (label, answer)
         elif want is None:
             assert rejected(answer), (label, answer)
         else:
-            assert answer == json.loads(json.dumps(want)), (label, answer, want)
+            assert same_view(answer, json.loads(json.dumps(want))), (label, answer, want)
+    groups['tg8_typed_views'] = check_tg8(binary)
     return groups
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--freeze-vectors', type=Path, metavar='OUTPUT', help='write the fixed cases to a new path')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--schema-view-only', action='store_true', help='check B1 object views and TG-8 cases')
+    mode.add_argument('--freeze-vectors', type=Path, metavar='OUTPUT', help='write the fixed cases to a new path')
     args = parser.parse_args()
     if args.freeze_vectors:
         rows = list(fixed_cases())
@@ -568,7 +686,8 @@ def main():
         binary = Path(directory) / 'codec'
         subprocess.run(['rustc', '--edition=2021', '-D', 'warnings', '-C', 'overflow-checks=yes', '-O',
                         str(ROOT / 'tools/verification_profile/rust/main.rs'), '-o', str(binary)], check=True)
-        print(json.dumps(dict(status='PASS', groups=check(binary), production_admission=False)))
+        groups = check(binary, views_only=args.schema_view_only)
+        print(json.dumps(dict(status='PASS', groups=groups, production_admission=False)))
 
 
 if __name__ == '__main__':

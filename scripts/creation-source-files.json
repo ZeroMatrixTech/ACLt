@@ -24,6 +24,7 @@
   "tools/verification_profile/object_codec.py",
   "tools/verification_profile/rust/audit_types.json",
   "tools/verification_profile/rust/binding_types.json",
+  "tools/verification_profile/rust/external_schema.rs",
   "tools/verification_profile/rust/fm.rs",
   "tools/verification_profile/rust/fm_policy.rs",
   "tools/verification_profile/rust/main.rs",

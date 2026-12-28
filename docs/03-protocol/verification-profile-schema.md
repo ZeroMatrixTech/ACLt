@@ -357,6 +357,40 @@ P0-1B 不得从字段名猜测类型。以下标量与容器为本文件所有�
 
 每个 import 记录 `(SchemaID, Version, Digest)` 与对应 schema；lockfile 和 `file_digests` 保留记录，SHA一致性门禁停用。官方主网再由 `MainnetAssuranceProfile` 绑定允许的外部组件注册/日志 contract。`RegistrySnapshot` 只覆盖 §3.5 的 UVP 语义注册对象，MUST NOT 为了容纳外部 schema 或工程组件而扩张 `RegistryObjectKind`。未知版本 fail closed。尚未由对应 OQ 冻结内部字段的 imported type 在本文件中按**不透明原子值**处理：检查其已声明 schema；摘要字段记录，SHA一致性判定停用，未声明子字段按不透明值处理。
 
+**外部 Schema 的解析依据（#213）。** 调用方独立提供可用的解析规则。按 Schema ID 和完整版本精确选择规则，并核对字段别名与载体是否相容。明确冲突时 MUST 拒绝。依据不足与实现未支持须分别报告，不得自动回退到其他版本。输入自带的声明不能单独证明来源或授权。检查结果须注明实际覆盖的类型与范围。
+
+**字节串中的内层对象。** 保留原始 CBOR 和 §17.5B 的外层十六进制视图。只有外部定义明确规定字节串内另含一层规范 CBOR 及其类型时，才按该类型另行解码并检查内部结构。外部定义要求的检查失败时，MUST NOT 以外层保存或往返成功宣称符合该定义。
+
+**Profile v2 的 19 个导入别名（#213）。** 下表只涵盖本轮四种方法的 Profile 样例。前两组共 15 种类型使用不透明 `bstr` 表示时，值 MUST 非空。允许任意非空二进制内容，不要求 UTF-8。数组逐成员检查，本条不增加数组长度、排序或去重限制。非空不证明对象存在、身份或授权。
+
+| 类型 | 选择依据 | 约束 |
+|---|---|---|
+| `EvidenceIssuerRef`、`EvidenceRef`、`DatasetRef`、`ChannelRef`、`EnvironmentClassID`、`FaultDomainID`、`RegionID` | 上表 7 个固定 Schema ID | 非空字节串 |
+| `SystemRef`、`ParamsRef`、`BindingRuleRef`、`VerifierRef`、`PopulationDefRef`、`SchemaRef`、`CommitmentSchemeRef`、`RetentionPolicyRef` | 调用方独立规则与锁精确匹配 | 非空字节串。Proof 静态值另见 §5.2 |
+| `PredicateSignature`、`DocBlock`、`ResourceBounds` | 调用方独立规则与锁精确匹配 | 分别见 §7.1 的接口声明、DV-5 和本节的资源上界 |
+| `NativeValue` | R8 测试适配 | 仅保留测试包装，不能代替字段的实际类型 |
+
+以上 11 种按独立依据选择的类型不采用样例中的 `test-*` 名称作为固定 ID。已固定 ID 的 7 种类型也须按完整版本核对实际定义。
+
+**引用所指对象的核实（#213）。** 对上述 15 种不透明引用与标识符，只有外部依据明确声明可定位对象时才查找。按别名、Schema ID、完整 Schema 版本和原始引用字节精确定位。§8.4 的 `EvidenceRef` 另须区分 `evidence_version` 和签发者，Schema 版本不能替代证据版本。不强制为环境、地域等分类标识提供对象。
+
+调用方须将适用于该 Profile、版本和字段的独立预期绑定，与本次实际取得的对象分开提供。字段引用与预期绑定明确冲突时 MUST 拒绝，即使替代对象也可以取得。缺少预期绑定时只报告取得的材料，不得认定它是预期对象。
+
+对明确要求逐字节一致的对象，直接比较独立预期内容和实际完整内容。同一完整条件下的材料相互矛盾时须报告冲突，不得任选一条。缺少材料保留未核实，不据此断言对象不存在。结论限于提供的材料，不认证来源或主体身份，不授予使用权限。REF-6 与 §3.6 所述职责不变。
+
+**Profile v2 的资源上界（#213）。** 下列四个位置共用外部类型 `ResourceBounds`。同一份 Schema 锁内 MUST 使用同一份外部定义。字段位置决定约束对象，各处可取不同的值。
+
+| 位置 | 约束对象 |
+|---|---|
+| §4.1 `contract_tuple_constraints.resource_bounds` | Profile 适用的任务合约 |
+| §7.1 `method_parameters.resource_bound` | Direct 谓词求值 |
+| §7.2 `method_parameters.verification_cost_bound` | Proof 证书检查 |
+| §12 `result_equivalence.decider_resource_bound`（如有） | 结果等价判定器求值 |
+
+MUST NOT 仅凭类型相同推定各上界数值相等、可换算或可相互抵扣。只有在外部定义明确计量对象、单位、适用范围和比较规则时，才可据此判断是否超限。依据不足时，超限判断 MUST 保留为未核实。载体检查通过不表示预算充足。此处未指定具体单位、上界数值或固定的外部 Schema ID。
+
+**可选单项上界。** 外部定义可以明确指定字节串内为一个规范 CBOR `uint`，并按上表字段分别声明计量对象、单位、适用范围及是否允许等于上界。调用方另行提供本次用量，仅在字段、Schema ID、完整版本与各项计量条件均匹配时才可比较。允许相等时用量大于上界才超限，不允许相等时达到上界即超限。仅知道一个整数不提供计量解释。没有为任何字段默认启用这一表示，不做单位换算或跨字段抵扣。
+
 规范结构中的 map 必须声明 wire 表示。`FailureMapping.entries`、权重表和所有“枚举到值”的映射统一编码为按 key 编码字节排序、key 唯一的 `[{key, value}]` 数组；不得由实现自行选择 JSON object、CBOR map 或 pair array。
 
 ### 3.3 统一版本—摘要模型（UVP）
@@ -539,7 +573,7 @@ ConformanceManifest {
   covers_schema_version  : uint                  [FROZEN, 入 ContentMap]
   covers_profile_digests : [Digest]              [FROZEN, 入 ContentMap]  # 有序集合，可为空
   vector_sets            : [VectorSetRef]        [FROZEN, 入 ContentMap]
-  file_digests           : [{path:String, sha256:Digest}] [FROZEN, 入 ContentMap] # path 升序、唯一、正斜杠
+  file_digests           : [{path:String, sha256:Digest}] [FROZEN, 入 ContentMap] # path 原文 UTF-8 字节严格升序，见 CM-5
 }
 ```
 
@@ -548,7 +582,7 @@ ConformanceManifest {
 - **CM-3（版本记录）**：manifest 与被测对象分别记录版本。追加向量时更新实际变更的记录；版本调整由维护者根据兼容影响决定。原强制版本增量和摘要必须改变的验收条件停用。
 
 - **CM-4（拓扑）**：manifest 单向引用 Profile（通过 `covers_profile_digests`），Profile 不引用 manifest。非法 Profile 向量是 schema 级的，不指向任何 `profile_digest`（它们描述的对象按定义无合法 digest）。
-- **CM-5**：`file_digests` 的 path MUST 使用正斜杠 `/` 作为分隔符，且 MUST 是相对于 manifest 所在目录的相对路径。
+- **CM-5**：`file_digests` 的 path MUST 使用正斜杠 `/` 作为分隔符，且 MUST 是相对于 manifest 所在目录的相对路径。各路径须先通过既有 NFC 检查，再按路径原文的 UTF-8 字节作字典序比较，严格升序且不得重复。比较时不含 CBOR 文本长度头。例如 `aa` 排在 `b` 前。此规则不改变其他字段按规范 CBOR 编码字节排序的要求。
 
 ### 3.5 `RegistrySnapshot`
 
@@ -634,6 +668,43 @@ MainnetAssuranceProfile {
 
 基金会签名、密钥轮换与注册授权由 OQ-03/OQ-13 的 Registry 写入流程验证；它们不作为对象自身的第二份内容权威。`assurance_digest` 绑定完整工程边界，注册事件证明谁在何时发布该边界。
 
+#### 3.6.1 外部注册与新授权条件的只读核对（#213）
+
+1. **范围。** 调用方独立指定网络、认可的 MAP、注册快照和评估时点。只读核对新授权所需条件。测试记录不得获得主网资格，不改写历史 Receipt 或 Decision。评估时点作为显式输入，不改变 R 期不读取时钟的规定。
+2. **字段与用途。** 调用方独立声明具体 Profile 字段适用的 MAP 组件角色和完整版本引用。只有存在该依据，才按相应角色检查组件。例如 Proof 的 `verifier_ref` 明确对应 validator 时，才在 `allowed_validator_refs` 中检查。不得从名称或引用字节推断角色，不得把登记状态解释为允许所有用途。
+3. **注册与授权分列。** 第一版只核对调用方从指定注册或日志机制取得的有限记录。核对网络、MAP、来源、对象内容、组件版本、用途、有效期及撤销状态。明确冲突或已撤销时拒绝。缺少可信依据时保留未核实并阻止新授权。即使各项一致也只报告材料符合，不据此宣称已验证签名、日志最终性或正式授权。
+
+上述检查沿用 REF-6 的职责划分，不扩张 §3.5 的注册对象种类，不替代 MAP-1 至 MAP-8、EF-6 至 EF-7 或 OQ-03、OQ-13 所需的依据。
+
+### 3.6.2 MAP 发布权限、密钥轮换与撤销的只读核对
+
+接续[外部注册与新授权条件裁定](https://github.com/ZeroMatrixTech/ACLt/issues/213#issuecomment-8083020795)，维护者另行确认以下三项原则。
+
+1. **发布权限。** 部署方带外指定认可的维护机构及其授权依据，按网络、MAP 适用范围、操作和时间核对。发布、轮换、撤销权限分别授予，不相互推导。首版只读核对材料，不规定单签或多签。维护机构不获得运行时裁决权。
+2. **密钥轮换。** 维护机构保持不变。新发布密钥须有独立认可的轮换依据，原发布权本身不足以指定继任者。首版只支持单一明确的切换时点。从该时点起旧密钥停止发布，新密钥仍须在自己的授权期内。重叠、恢复和机构变更留待另议。
+3. **撤销影响。** 按注册事件发生时的权限复核发布。正常换钥或事后撤销发布密钥不自动废除此前发布的版本。要停用特定版本，须有针对该版本的撤销依据。密钥失陷影响时段不明时，相关新使用保留未核实。既有 Receipt 和 Decision 仍按 MAP-3 及原有假设撤销流程处理。
+
+核对结果沿用 §3.6.1 的证据边界。正式签发与注册写入仍依赖 OQ-03、OQ-13，日志证据仍依赖 EF-6、EF-7。[有限记录对照及复跑](../testing/SCHEMA-VIEW-TG8-MAP-PUBLICATION-20261226.md)中的输入格式仅用于诊断。
+
+### 3.6.3 MAP 日志材料的有限核对
+
+维护者确认以下两项检查原则，适用于 §3.6.2 所述新使用的只读诊断。
+
+1. **逐条对照。** 调用方独立指定 MAP 对应的后端和认可的检查点。首版允许本地测试后端以完整事件逐条核对位置、内容及旧前缀。事件包含性、前后一致性和最终性分列，本地对照不证明主网最终性。
+2. **覆盖范围。** 单条发布事件的包含性不能证明相关记录齐全。只有独立依据明确覆盖所查范围及评估时点，才可根据完整记录核对是否遗漏撤销。已知缺项或冲突拒绝。仅有覆盖不足的旧检查点、缺少覆盖依据时，保留未核实并阻止新授权。不自行设定新鲜度秒数。
+
+[本地测试后端](../testing/SCHEMA-VIEW-TG8-MAP-LOG-20261226.md)沿用 §13.0.1 的事件快照结构。检查结果不写入协议状态。EF-6、EF-7 的正式后端验证和失败语义维持原规定。
+
+### 3.6.4 已确认事件与隔离测试状态
+
+接续[日志事件与覆盖范围裁定](https://github.com/ZeroMatrixTech/ACLt/issues/213#issuecomment-8090956766)，维护者另行确认以下三项原则，用于 EF-7 和 SV-100 的首轮写入验证。
+
+1. **生效前提。** 仅在隔离的 MAP 测试库中，从认可且逐条核对通过的检查点重建发布、轮换及撤销状态。未确认、依据不足或写入失败时保留上次已确认状态，禁止用旧状态批准新用途。此次不改变 FM 旧路径或主网。
+2. **事件入账与新使用分列。** 有权提交且经确认的撤销须入账，即使它导致新使用被拒绝。无权撤销的材料不能改变状态。
+3. **恢复与重试。** 以已确认日志为重建依据，状态与已处理位置一起提交。相同内容重试不重复生效，回退或同一位置内容冲突时停止推进并报告。提交后丢失回执，先核对落盘结果。本地状态与日志不符时停止使用该状态，只能依据独立确认的记录重建。
+
+[写入接口与恢复验证](../testing/SCHEMA-VIEW-TG8-MAP-PROJECTION-20261226.md)限于 §3.6.3 的本地后端。测试库不代替 Registry 或主网协议状态，SV-100 仍为 Type B。
+
 ## 4. 适用性
 
 ### 4.1 `contract_tuple_constraints`
@@ -696,11 +767,13 @@ VerifiedClaimSpec {
 
 SlotDecl {
   kind      : STATIC | RUNTIME
-  value_type: OBJECT_REF | DIGEST | VERSION | REF | ENUM(...)
+  value_type: OBJECT_REF | DIGEST | VERSION | REF | {enum: [String]}
   source    : PROFILE                              # kind = STATIC
             | RECEIPT | EVIDENCE_CHAIN | SNAPSHOT  # kind = RUNTIME
 }
 ```
+
+**槽位类型编码。** `ClaimTemplate.slot_decls` 与 `VerifiedClaimSpec.binding_schema` 中的 `SlotDecl.value_type` 使用同一表示。简单类型使用文本 `OBJECT_REF`、`DIGEST`、`VERSION` 或 `REF`。枚举使用仅含 `enum` 的封闭 map，值为非空数组。成员须为互不重复的 NFC 文本。保留声明次序，投影和逆投影均不得排序或去重。裸文本 `ENUM` 缺少成员，不能表达该分支。
 
 约束：
 
@@ -765,6 +838,10 @@ SlotDecl {
 | `verifier_ref` | STATIC | PROFILE | `ProofParams.verifier_ref` |
 | `output_ref` | RUNTIME | EVIDENCE_CHAIN | — |
 | `proof_ref` | RUNTIME | EVIDENCE_CHAIN | — |
+
+[维护者裁定（#213）](https://github.com/ZeroMatrixTech/ACLt/issues/213#issuecomment-8081877224)：上述六个槽位为必需项。四个 STATIC 槽位的 `value_type` MUST 为 `REF`，`output_ref` 与 `proof_ref` 的 `value_type` MUST 为 `OBJECT_REF`。模板与绑定声明即使彼此一致，也必须满足本表的槽位、种类与来源要求。
+
+静态值 MUST 使用 §7.2 对应字段的外部 Schema。按表中顺序分别为 `SystemRef`、`ParamsRef`、`BindingRuleRef` 和 `VerifierRef`。R8 测试专用的 `NativeValue` 包装可继续使用，解包后仍须按对应字段的实际类型检查，并按 CS-2 核对冻结值。同步替换且类型一致只说明本次输入内部一致，外部对象身份仍须独立依据。此处未指定这四项外部 Schema 的具体 ID 或内部编码。
 
 #### `CT-REEXEC-CANONICAL`
 
@@ -1028,11 +1105,20 @@ DirectParams {
 # 现位于 cost_parameters.direct_cost_ratio_estimate
 ```
 
+**Profile v2 的接口声明编码。** `DIRECT_VERIFIED` 的 `method_parameters.predicate_signature` MUST 为 CBOR `bstr`，内容恰为以下 58 个 ASCII 字节，不包含换行、引号或额外空白。
+
+```text
+(InputRefs,Output,Certificate?)->{ACCEPT,REJECT,UNDECIDED}
+```
+
+Schema View 按 §17.5B 的 `bstr` 规则使用小写十六进制字符串。完整 Profile 校验须拒绝缺失、其他载体或不同字节，不做大小写转换或空白归一化。该检查仅确认接口声明。实际谓词是否遵循此接口及其正确性仍需独立依据。
+
 - **DV-1**：`soundness_class = SOUND` 表示 `ACCEPT ⇒ claim 成立`，MUST NOT 被解释为 `REJECT ⇒ 结果错误`。此时 `reject_attribution` MUST 为 `NO_ATTRIBUTION`。
 - **DV-2**：`SOUND_AND_COMPLETE` 才允许 `reject_attribution = PROVIDER_FAULT`，并 MUST 提供完备性论证引用。
 - **DV-3**：`UNDECIDED` MUST 映射为 `INCONCLUSIVE`（§10.2），MUST NOT 映射为 `REJECT`。
 - **DV-4**：成本估计 MUST NOT 参与合法性判断。成本门槛由 `SelectionSlot.gate` 或部署准入承担。draft-4 起该估计值位于 `cost_parameters.direct_cost_ratio_estimate`——`[ADVISORY]` 标记只允许出现在顶层字段（§17.6、SV-50）。
 - **DV-5**：`verifier_replication_min = 1` 允许，但 `EXC-IMPL-VALIDATOR` 承担全部风险，MUST 在 `documentation` 记录。
+  外部定义可以明确指定 `DocBlock` 的内层规范 CBOR `Set<String>` 为风险记录。采用该定义时，此项要求以精确成员 `EXC-IMPL-VALIDATOR` 核对，缺项 MUST 拒绝。普通不透明文档及未指定风险含义的文本集合保留未核实。不得以排除项清单含有同名条目替代文档检查。
 
 `predicate_ref` 或 `validator_ref` 变更 MUST 提升 `MAJOR`。
 
@@ -2054,7 +2140,7 @@ CausalEventRecord {
               | VERIFICATION_STARTED | VERIFICATION_TERMINAL_COMMITTED
               | OTHER
   parent_refs : [EventRef]                  # 编码字节升序、无重复
-  subject_ref : EventSubjectRef?             # 封闭 tagged union；只绑定 ID，避免摘要循环
+  subject_ref : EventSubjectRef              # EF-4a 所列各类事件均须提供
 }
 
 EventSubjectRef ::=
@@ -2065,6 +2151,8 @@ EventSubjectRef ::=
   | RECEIPT(ReceiptID)
   | OPAQUE_IMPORTED(schema_ref:ExternalVersionedObjectRef, id:String)
 ```
+
+**EventSubjectRef 编码。** 使用封闭 map。`tag` 是上列分支名称的文本，`id` 依该分支声明的类型编码。仅 `OPAQUE_IMPORTED` 使用且必须使用 `{tag, id, schema_ref}`，其中 `schema_ref` 为 `ExternalVersionedObjectRef`。其余五个分支均使用 `{tag, id}`。不允许缺字段、额外字段或未知分支。Schema View 保留这些字段。即使已知 `event_kind`，仍须提供 `tag` 并按 EF-4a 核对，不得推断补写。这里的 `tag` 是 map 字段名，与 §17.5B 禁止的 CBOR 语义标签无关。
 
 强制等式：
 
@@ -2512,7 +2600,7 @@ draft-8 的 SV-94 一面登记为 Type A、一面规定「不提供转换信封�
 | SV-01 | R | L1a | `schema_version` 与 `encoding_profile_id` 已知；无未知字段 | A |
 | SV-02 | R | L2 | **本轮政策停用**：保留相关摘要字段作记录；原 SHA 复算与一致性判定退出当前验收。历史规则说明见 Git 记录。 | A |
 | SV-03 | R | L1a | `verification_method` ∈ 四元枚举 | A |
-| SV-04 | R | L1a | `method_parameters` 变体与 `verification_method` 匹配 | A |
+| SV-04 | R | L1a | `method_parameters` 变体与 `verification_method` 匹配，Direct v2 的接口声明字节符合 §7.1 | A |
 | SV-05 | R | L1a | `claim_template_ref.template_id` 与方法一一对应（CLM-3） | A |
 | SV-06 | R | L1b | `binding_schema` 键集合 = 模板槽位集合；`RUNTIME` 槽位不出现在 `static_bindings`（CS-1、CS-3） | A |
 | SV-07 | R | L1b | `exclusion_ids` ⊇ 全部 `EXC-BASE-*`（14 项） | A |
@@ -2597,7 +2685,7 @@ draft-8 的 SV-94 一面登记为 Type A、一面规定「不提供转换信封�
 | SV-81 | **B** | L1b | `REEXEC_BOUNDED` 的 `EligibilitySnapshot` 满足 PB-1—PB-4 四条绑定等式（owner，§13.1B） | A |
 | SV-82 | **B** | L1b | `sampling_units` ID 唯一（PB-5）；`EligibilitySnapshot.cluster_mapping_ref` 存在（PB-5b） | A |
 | SV-84 | R | L1b | `supersedes` 若存在，是完整三元组且所指对象在 `RegistrySnapshot` 中可解析（UVP-4） | A |
-| SV-85 | R | L1a | `ConformanceManifest.header` 提供唯一 `(id, version, digest)`，不得接受扁平重复字段；`file_digests` 的 path 使用正斜杠相对路径（CM-1、CM-5） | A |
+| SV-85 | R | L1a | `ConformanceManifest.header` 提供唯一 `(id, version, digest)`，不得接受扁平重复字段；`file_digests` 的 path 使用正斜杠相对路径，按通过 NFC 检查的原文 UTF-8 字节严格升序（CM-1、CM-5） | A |
 | SV-86a | R | L1a | 版本化对象严格使用 §3.3.2 为该对象冻结的唯一 wire shape；不得同时接受嵌套/展开两种形态 | A |
 | SV-86b | **R/I/F/B/D** | L1a | 运行期对象严格使用 `NESTED_HEADER`；无 `version`；`header.id` 经 UVP-1R 投影进入 ContentMap | A |
 | SV-86c | **R/I/F/B/D** | L1a | 对象未在 header 外重复声明 `id`/`version`/`digest`；扁平 Profile 不得额外出现 `header` | A |
@@ -2632,7 +2720,7 @@ draft-8 的 SV-94 一面登记为 Type A、一面规定「不提供转换信封�
 | SV-115 | **D** | L1b | 重放 method evaluator；重算 condition vector、`FirstTrue`、`CanonicalTerminal`，并要求与 Decision.terminal_state 逐位一致（DE-1—DE-3） | A |
 | SV-116 | **D** | L1a | `AssumptionEvaluationResult` 恰为 `COMPLETE(snapshot)` 或 `INVALIDATING(failure)`；两分支字段互斥且完备 | A |
 | SV-117 | **I/F/B/D** | L1b | `MainnetAssuranceProfile` 的 network、窗口、Profile capability、组件/ExecutionCapability contract/reducer 允许集合与损失上限绑定；未 `ENABLED` 的方法不得产生 `ACCEPT`；新版非主网分支按 §9.2.2 验证部署绑定 | A |
-| SV-118 | **R/I/F/B/D** | L2 | `ToSchemaView/FromSchemaView` 可逆；输入满足 primitive/key 限制；`cbor_hex` 与 `schema_view` 向量逐位一致 | A |
+| SV-118 | **R/I/F/B/D** | L2 | `ToSchemaView/FromSchemaView` 在类型解释唯一且满足规范编码条件的域内可逆。输入满足 primitive/key 限制。规范 CBOR 逐字节一致，Schema View 的类型解释与 JSON 数据值一致 | A |
 | SV-119 | **R/I/F/B/D** | L1b | 按 `log_backend_ref` 验证 checkpoint finality、EventRecord inclusion/consistency，并与 MainnetAssuranceProfile 逐位绑定（EF-6/EF-7） | A |
 | SV-120 | **R/I/F/B/D** | L1b | `CausalEventRecord.event_kind -> subject_ref` 满足 EF-4a 封闭矩阵 | A |
 | SV-121 | **D** | L1b | `ExecutionObservation` 投影：合法 closure 且零有效提交才产生 `EXECUTION_FAILED`；source unavailable/malformed 产生 invalidating | A |
@@ -2691,7 +2779,7 @@ INV-01—INV-16 在 Profile 对象上的投影。**不是**新的不变量：新
 | VPR-46 | 官方主网状态转换必须绑定经批准的 finalized append-only 日志后端；实现不得绕过后端 | INV-13、INV-16 |
 | VPR-47 | Phase D 必须从完整显式输入重放 evaluator，并由 `FirstTrue + CanonicalTerminal` 唯一派生终态 | INV-04、INV-16 |
 | VPR-48 | 假设求值是 `COMPLETE | INVALIDATING` 和类型；不可读路径必须可构造且 fail closed | INV-04、INV-13 |
-| VPR-49 | JSON Schema 只验证可逆 `ACLt Schema View v1`；CBOR 与 Schema View 投影必须跨实现逐位一致 | INV-16 |
+| VPR-49 | JSON Schema 只验证可逆 `ACLt Schema View v1`。跨实现按 §17.5B 比较规范 CBOR 字节、Schema View 的类型解释与 JSON 数据值 | INV-16 |
 | VPR-50 | qualification 的终态后 join 固定延后到 P0-5；终态 Decision 不得被 update refs 改写 | INV-04、INV-13 |
 
 ## 15. Conformance vectors
@@ -2766,7 +2854,7 @@ tests/verification_profile/
 | VPCV-AT Phase D 判决闭包 | ≥12 | 四种方法各一重放正例；自报 outcome 与重放不符、condition vector 缺项/乱序、FirstTrue 错误、CanonicalTerminal 错误、TRUSTED 无 ENABLED capability 均拒绝 |
 | VPCV-AU 假设求值和类型 | ≥6 | COMPLETE 正例；INVALIDATING 四类 failure；失败分支被错误要求完整 snapshot 的实现反例 |
 | VPCV-AV 执行闭合投影 | ≥7 | 零有效提交且耗尽事件合法产生 FAILED；仍有有效提交、事件缺失、kind/subject 错、来源不可用、未知 contract 均不得产生 FAILED |
-| VPCV-AW Schema View | ≥12 | uint64/int64 边界、bstr、Rational、整数 wire key、重复/未知 key、不可逆映射；`From(To(x))=x` 且两实现 JSON/CBOR 逐位一致 |
+| VPCV-AW Schema View | ≥12 | uint64/int64 边界、bstr、Rational、整数 wire key、重复/未知 key、不可逆映射。在相同类型解释下检查 `From(To(x))=x`，规范 CBOR 逐字节一致，Schema View 的类型解释与 JSON 数据值一致 |
 | VPCV-AX 工程日志后端 | ≥10 | finalized checkpoint、inclusion/consistency 正例；遗漏事件、错误 proof、未 final、backend 不在允许集合、状态机绕过后端的接口审计向量 |
 | VPCV-AY Phase B tagged union | ≥12 | 七个 payload 各一正例；含无 Snapshot 启动/终态事件与统计字段反例；跨变体多余/缺失字段、stage/tag 不一致、SnapshotFreeze 无 freeze record 均拒绝 |
 
@@ -2971,20 +3059,32 @@ L1b 是 draft-4 遗漏的一层。它 MUST 是**确定性纯函数**：同一输
 
 #### `ACLt Schema View v1`（draft-11；AUD-09 B-08）
 
-标准 JSON object 不能无损表达任意 CBOR key 与 uint64，因此 L1a 不再直接声称验证“CBOR DAG”。冻结投影：
+标准 JSON object 不能无损表达任意 CBOR key 与 uint64。下列投影和逆投影均须使用能唯一确定类型的依据，适用范围见 [TG-8 维护者裁定](https://github.com/ZeroMatrixTech/ACLt/issues/213#issuecomment-8079998588)。
 
 ```text
-ToSchemaView(canonical_cbor, object_wire_key_table) -> JSONValue
+ToSchemaView(canonical_cbor, object_wire_key_table, type_context) -> JSONValue
+FromSchemaView(schema_view, object_wire_key_table, type_context) -> canonical_cbor
 ```
+
+这里的 `type_context` 表示可用的类型依据，可来自声明、上下文、外部 Schema 或显式标识。已有依据能唯一确定类型时，无须在对象或调用中重复携带。禁止根据值的外观猜测类型。例如，JSON 字符串 `"10"` 在 `uint`、`bstr`、`String` 三种声明下分别还原为规范 CBOR `0a`、`4110`、`623130`。只给字符串和 wire-key 表不足以决定取哪一种。
+
+**适用范围。** 可逆性要求适用于类型解释明确且满足规范编码条件的对象，可以根据类型组合规则推广。实现可以支持其中一部分。检查时区分已知违反规则、类型依据不足和实现未支持。后两种情形均不能据此将对象判为非法，也不能当作往返成功。
+
+**组成类型。** 按组成类型和组合规则递归处理，保留具有语义的结构、顺序、重复性、可选状态及联合分支。额外限制由类型或字段明确声明。普通数组保留重复项，声明为集合时才按相应集合规则检查。不得在投影中自行排序、去重或补齐缺失的可选字段。允许外部 Schema 或不透明表示。说明无损保存的范围时须另行说明内部语义是否经过验证。
+
+**现行投影规则**
 
 - 规范对象的 CBOR map key 按下述 wire-key 通则映射为文本字段名；未知/重复/不可逆 key 在投影前拒绝；
 - `bstr` 映射为小写偶数位十六进制字符串；
 - `int/uint` 映射为规范十进制字符串，`-0`、前导零和 `+` 号禁止；
 - `Rational` 映射为两个规范十进制字符串组成的定长数组；
-- array 保持顺序；bool/string 保持 JSON 同类值；null、float、tag 与 indefinite-length 在 L2 拒绝，不进入 Schema View；
-- 必须满足 `FromSchemaView(ToSchemaView(x)) = x`；每个 VPCV 同时携带 `cbor_hex` 与 `schema_view`，两实现必须逐位一致。
+- array 保持顺序；bool/string 保持 JSON 同类值；null、float、tag 与 indefinite-length 在 L2 拒绝，不进入 Schema View。
 
-**wire-key 通则（2026-11-19 冻结）**：在 `acl.enc.p0-1@1` 下，规范对象 CBOR map 的字段键与字段名文本相同，即 `object_wire_key_table` 为恒等映射。现有整数键例外只有 `VersionRange` 的 0/1（§17.3）。该通则不提供逆映射所需的字段类型表：`FromSchemaView` 仍需要类型信息才能区分 bstr 十六进制、整数十进制与 `String`；该问题由 TG-8（#213）处理。
+**一致性。** 在上述域内，以同一 wire-key 规则和类型解释完成 `FromSchemaView(ToSchemaView(x)) = x`。每个 VPCV 同时携带 `cbor_hex` 与 `schema_view`。往返及跨实现对照时，`cbor_hex` 所表示的规范 CBOR 须逐字节相同。Schema View 须具有一致的类型解释和 JSON 数据值。对象成员的排列、无意义空白和解码后相同的字符串转义不影响数据值，数组顺序和 JSON 值类型仍须保留。若要求规范 JSON 字节，须另行明确序列化规则。
+
+以上列出规范要求。一般往返性质和实现符合性仍须分别证明或验证，见 [#213](https://github.com/ZeroMatrixTech/ACLt/issues/213)。[B1 待定事项](../testing/PROFILE-ENCODING-B1-20261225.md#待冻结事项)中的第 1、2、5 项已有后续裁定，分别见 §13.0.1 的 `EventSubjectRef` 编码、§5.1 的槽位类型编码和 CM-5。第 3 项中的 Direct 接口声明编码见 §7.1。其他参数表示、部分 import 和其他数组的额外限制仍待确认。
+
+**wire-key 通则（2026-11-19 冻结）**：在 `acl.enc.p0-1@1` 下，规范对象 CBOR map 的字段键与字段名文本相同，即 `object_wire_key_table` 为恒等映射。现有整数键例外只有 `VersionRange` 的 0/1（§17.3）。字段键的映射只处理键名，值的类型须由上述类型依据确定。
 
 L2 先验证原始 CBOR 可被安全、唯一地投影；L1a 再验证 Schema View；L1b 消费同一 Schema View 与显式 bundle。投影算法自身是 Type A/L2 owner，不得由不同 JSON Schema 实现自行定义。
 
@@ -3085,7 +3185,7 @@ verified_claim_spec:
   claim_template_ref: (acl.ct.direct-predicate, [1,0,0], <digest>)
   binding_schema:
     predicate_ref:   { kind: STATIC,  value_type: REF,        source: PROFILE }
-    soundness_class: { kind: STATIC,  value_type: ENUM,       source: PROFILE }
+    soundness_class: { kind: STATIC,  value_type: {enum: [SOUND, SOUND_AND_COMPLETE]}, source: PROFILE }
     validator_ref:   { kind: STATIC,  value_type: REF,        source: PROFILE }
     input_refs:      { kind: RUNTIME, value_type: OBJECT_REF, source: RECEIPT }
     output_ref:      { kind: RUNTIME, value_type: OBJECT_REF, source: EVIDENCE_CHAIN }
