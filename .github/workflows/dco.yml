@@ -51,6 +51,8 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
           FORK: ${{ github.event.pull_request.head.repo.fork }}
+          PR_AUTHOR_ID: ${{ github.event.pull_request.user.id }}
+          PR_AUTHOR_LOGIN: ${{ github.event.pull_request.user.login }}
           PR_BODY: ${{ github.event.pull_request.body }}
         run: python3 -B trusted/scripts/check-dco.py --repo trusted pr --base "$BASE" --head "$HEAD" --fork "$FORK" --body-env PR_BODY
       - name: Check main sign-offs
