@@ -20,6 +20,24 @@ IMPORT_DIGEST = hashlib.sha256(IMPORT_SOURCE).digest()
 class CodecError(ValueError):
     pass
 
+class MissingTypeEvidence(CodecError):
+    """No unique type was supplied to the typed projection."""
+
+
+class UnsupportedSchemaView(CodecError):
+    """The requested type or variant has no projection in this implementation."""
+
+
+def resolve_type(kind, table, unsupported):
+    if kind is None or kind == '':
+        raise MissingTypeEvidence('missing Schema View type')
+    if not isinstance(kind, str):
+        raise CodecError('expected type name')
+    if kind not in table:
+        raise UnsupportedSchemaView(unsupported)
+    return table[kind]
+
+
 def need(ok, message='invalid slice value'):
     if not ok:
         raise CodecError(message)
@@ -161,6 +179,20 @@ def ordered(rows, key):
     keys = [encode(r[key]) for r in rows]
     need(all((a < b for a, b in zip(keys, keys[1:]))), 'pair-array order/duplicate')
 
+def slot_value_type(value):
+    # §5.1. Text enum members are data. Preserve their order in both directions.
+    if type(value) is str:
+        need(value in ('OBJECT_REF', 'DIGEST', 'VERSION', 'REF'), 'unknown slot type')
+        return value
+    need(type(value) is dict, 'expected slot type name or enum declaration')
+    fields(value, ['enum'])
+    members = value['enum']
+    need(type(members) is list and members, 'nonempty slot enum array')
+    checked = [text(member) for member in members]
+    need(len(set(checked)) == len(checked), 'duplicate slot enum member')
+    return {'enum': checked}
+
+
 def template(v, verify=True):
     fields(v, ['header', 'normative_text', 'slot_decls', 'translations'])
     h = v['header']
@@ -179,7 +211,7 @@ def template(v, verify=True):
         d = row['decl']
         fields(d, ['kind', 'value_type', 'source'])
         need(d['kind'] in ('STATIC', 'RUNTIME'), 'slot kind')
-        need(d['value_type'] in ('OBJECT_REF', 'DIGEST', 'VERSION', 'REF'), 'unsupported slot type')
+        slot_value_type(d['value_type'])
         need(d['source'] in (('PROFILE',) if d['kind'] == 'STATIC' else ('RECEIPT', 'EVIDENCE_CHAIN', 'SNAPSHOT')), 'slot source')
     ordered(v['slot_decls'], 'slot')
     for row in v['translations']:
@@ -241,7 +273,7 @@ def verify_chain(v):
     need(digest_consistency(v['rendered_claim_digest'] == claim_digest(v['claim_input'])), 'DISABLED: claim digest consistency')
 HEADER = {'schema_version': 'uint', 'encoding_profile_id': 'text', 'id': 'text', 'version': 'semver', 'digest': 'digest'}
 REF = {'id': 'text', 'version': 'semver', 'digest': 'digest'}
-DECL = {'kind': 'text', 'value_type': 'text', 'source': 'text'}
+DECL = {'kind': 'text', 'value_type': 'slot-value-type', 'source': 'text'}
 TEMPLATE = {'header': HEADER, 'normative_text': 'text', 'slot_decls': [{'slot': 'text', 'decl': DECL}], 'translations': [{'lang': 'text', 'text': 'text'}]}
 EXTERNAL = {'schema_ref': REF, 'canonical_bytes': 'bytes', 'object_digest': 'digest'}
 CLAIM = ('tuple', REF, [{'slot_id': 'text', 'value': EXTERNAL}])
@@ -272,6 +304,8 @@ def project(v, s, reverse=False):
         if s == 'digest':
             digest_bytes(v)
         return v if reverse else v.hex()
+    if s == 'slot-value-type':
+        return slot_value_type(v)
     if s == 'text':
         return text(v)
     if s == 'bool':
@@ -299,8 +333,7 @@ def project(v, s, reverse=False):
     raise CodecError('unknown type')
 
 def validate_kind(kind, v):
-    need(kind in SCHEMAS, 'unknown kind')
-    project(v, SCHEMAS[kind])
+    project(v, resolve_type(kind, SCHEMAS, 'unknown kind'))
     if kind == 'text-set':
         need(all((encode(a) < encode(b) for a, b in zip(v, v[1:]))), 'set order/duplicate')
     if kind == 'template':
@@ -311,14 +344,14 @@ def validate_kind(kind, v):
         verify_chain(v)
 
 def from_view(kind, v):
-    need(kind in SCHEMAS, 'unknown kind')
-    native = project(v, SCHEMAS[kind], True)
+    native = project(v, resolve_type(kind, SCHEMAS, 'unknown kind'), True)
     validate_kind(kind, native)
     raw = encode(native)
     decode(raw)
     return raw
 
 def inspect(kind, raw):
+    resolve_type(kind, SCHEMAS, 'unknown kind')
     v = decode(raw)
     validate_kind(kind, v)
     result = {'cbor_hex': encode(v).hex(), 'schema_view': project(v, SCHEMAS[kind]),
@@ -354,4 +387,5 @@ def parse_view_json(source):
         raise CodecError('invalid Schema View JSON') from exc
 
 def from_view_json(kind, source):
+    resolve_type(kind, SCHEMAS, 'unknown kind')
     return from_view(kind, parse_view_json(source))

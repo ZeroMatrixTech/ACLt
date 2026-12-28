@@ -118,10 +118,15 @@ def inspect(raw,lock_pin,contract_pin):
         c.need(c.digest_consistency(hashlib.sha256(c.encode(contract)).digest()==contract_pin),'runtime contract pin')
         c.need(bool(contract['scheme_id']) and bool(contract['allowed_randomness_parameters']),'empty runtime contract')
         e=v['envelope'];snapshot=shape(e,i);profile=e['profile'];p.verify_digest(profile)
-        b.common.check_method(profile);b.common.check_assumptions(profile['assumption_references'],i);b.method_rules.check_matrix(profile,i);selection.check_parameter_refs(profile);object_codec.check_profile(profile)
+        b.common.check_method(profile);b.common.check_assumptions(profile['assumption_references'],i);b.method_rules.check_asset_matrix(profile,i);selection.check_parameter_refs(profile);object_codec.check_profile(profile)
+        if profile['verification_method'] == 'PROOF_VERIFIED':
+            b.check_local_bindings(profile, i)
         reg.check_bundle(e['bundle'],i,'ReferencesBundle');b.check_digest(e['assurance_profile'],'MainnetAssuranceProfile',i)
         before=e['payload']['transition']['prior_round_state']['round_stage'];failure=None
         try:guard(e,snapshot,contract,i)
         except c.CodecError as ex:failure=str(ex)
         return dict(accepted=failure is None,failure_rule=failure or '',consequence=CONSEQUENCES[before] if failure else 'VALIDATED',prior_stage=before,payload_tag=e['payload']['tag'],schema_lock_sha256=c.digest_record_hex(lock_pin),runtime_contract_sha256=c.digest_record_hex(contract_pin),full_schema_valid=False,formal_phase_b_conformance=False,source_authentication=False,production_admission=False,protocol_decision_emitted=False,state_committed=False)
+    except c.CodecError:
+        # CodecError is a ValueError. Preserve the rule of a structural rejection.
+        raise
     except (KeyError,TypeError,ValueError,IndexError,RecursionError) as ex:raise c.CodecError('malformed runtime input') from ex

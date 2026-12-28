@@ -59,16 +59,18 @@
       "layer": "L1a",
       "kind": "A",
       "status": "IMPLEMENTED",
-      "requirement": "`method_parameters` 变体与 `verification_method` 匹配",
+      "requirement": "`method_parameters` 变体与 `verification_method` 匹配，Direct v2 的接口声明字节符合 §7.1",
       "implementation": [
-        "tools/verification_profile/method_rules.py#check_parameters"
+        "tools/verification_profile/method_rules.py#check_parameters",
+        "tools/verification_profile/profile.py#check_direct_signature"
       ],
       "tests": [
+        "tests/verification_profile/test_encoding_objects.py#test_profile_report_separates_round_trip_registration_and_opaque_fields",
         "tests/verification_profile/test_method_matrices.py#test_unfrozen_signature_semantics_are_not_claimed",
         "tests/verification_profile/test_method_matrices.py#test_frozen_vectors",
         "tests/verification_profile/test_method_matrices.py#test_method_parameter_variant_mismatch_is_rejected_by_discriminant"
       ],
-      "gap": "四方法变体判别由 `check_parameters` 的封闭参数类型判定覆盖：12 条 `swapped-params-*` 向量中 9 条直接命中该判别，DIRECT 基线的 3 条先被 SV-16 的 determinism/effects 检查拒绝，判别测试另覆盖四方法的 12 种替换。参数块字段的线上表示冻结归 SV-118，正式 import 冻结归 SV-62；完整 SchemaValid、全局类型验收与其他相位仍由各自登记独立验收。"
+      "gap": "四方法变体判别由 `check_parameters` 的封闭参数类型判定覆盖：12 条 `swapped-params-*` 向量中 9 条直接命中该判别，DIRECT 基线的 3 条先被 SV-16 的 determinism/effects 检查拒绝，判别测试另覆盖四方法的 12 种替换。Direct v2 接口声明按 §7.1 检查，R5 历史载体实验保留。其他参数块字段的线上表示冻结归 SV-118，正式 import 冻结归 SV-62；完整 SchemaValid、全局类型验收与其他相位仍由各自登记独立验收。"
     },
     {
       "id": "SV-05",
@@ -93,12 +95,14 @@
       "status": "IMPLEMENTED",
       "requirement": "`binding_schema` 键集合 = 模板槽位集合；`RUNTIME` 槽位不出现在 `static_bindings`（CS-1、CS-3）",
       "implementation": [
-        "tools/verification_profile/commitments.py#check_spec"
+        "tools/verification_profile/commitments.py#check_spec",
+        "tools/verification_profile/commitments.py#check_proof_roles"
       ],
       "tests": [
-        "tests/verification_profile/test_commitments.py#test_binding_schema_and_runtime_static_overlap"
+        "tests/verification_profile/test_commitments.py#test_binding_schema_and_runtime_static_overlap",
+        "tests/verification_profile/test_encoding_objects.py#test_import_context_and_snapshot_controls"
       ],
-      "gap": "模板与 binding_schema 的 slot/decl 按规范 CBOR 字节一致；STATIC 键完整，RUNTIME 不得进入 static_bindings。bool 与整数不能用 Python 相等关系混同。"
+      "gap": "模板与 binding_schema 的 slot/decl 按规范 CBOR 字节一致；STATIC 键完整，RUNTIME 不得进入 static_bindings。bool 与整数不能用 Python 相等关系混同。Proof 核对 §5.2 的六个必需槽位、种类、来源及类型。"
     },
     {
       "id": "SV-07",
@@ -723,12 +727,15 @@
       "status": "IMPLEMENTED",
       "requirement": "`static_bindings` 的每个值与 method parameters 对应字段逐位相同（CS-2）",
       "implementation": [
-        "tools/verification_profile/commitments.py#check_spec"
+        "tools/verification_profile/commitments.py#check_spec",
+        "tools/verification_profile/commitments.py#check_local_bindings",
+        "tools/verification_profile/commitments.py#proof_wrapper"
       ],
       "tests": [
-        "tests/verification_profile/test_commitments.py#test_static_values_are_exact_native_frozen_fields"
+        "tests/verification_profile/test_commitments.py#test_static_values_are_exact_native_frozen_fields",
+        "tests/verification_profile/test_encoding_objects.py#test_proof_wrapper_is_checked_separately_from_static_bytes"
       ],
-      "gap": "Direct/Proof/Bounded 的全部规范 STATIC 对应字段使用显式映射、锁定载荷 schema 和原生 CBOR 字节比较；不是第二份参数权威。"
+      "gap": "Direct/Proof/Bounded 的全部规范 STATIC 对应字段使用显式映射、锁定载荷 schema 和原生 CBOR 字节比较。Proof 按字段检查外部 Schema，R8 测试包装解包后检查字段类型。外部对象身份未核实。"
     },
     {
       "id": "SV-45",
@@ -1033,13 +1040,34 @@
       "requirement": "引用类型正确：版本化 UVP 对象用 `VersionedObjectRef`；不版本化运行期产物用对应 `RuntimeObjectRef<IDType>` 具体别名；外部工程组件用 `ExternalVersionedObjectRef`，不得伪装成 `RegistryObjectKind`；任何引用不得只给 `Digest`（REF-1—REF-6）",
       "implementation": [
         "tools/verification_profile/codec.py#ref",
-        "tools/verification_profile/references.py#versioned_ref"
+        "tools/verification_profile/references.py#versioned_ref",
+        "tools/verification_profile/method_rules.py#check_asset_matrix",
+        "tools/verification_profile/registration.py#resolve",
+        "tools/verification_profile/object_codec.py#profile_import_check",
+        "tools/verification_profile/external_schema.py#compare_bound",
+        "tools/verification_profile/object_evidence.py#reference_key",
+        "tools/verification_profile/object_evidence.py#inspect_profile",
+        "tools/verification_profile/authorization_evidence.py#registry_view",
+        "tools/verification_profile/authorization_evidence.py#component_check",
+        "tools/verification_profile/authorization_evidence.py#check_record"
       ],
       "tests": [
         "tests/verification_profile/test_codec.py#test_claim_transitive_binding",
-        "tests/verification_profile/test_references.py#test_external_payload_schema_and_hash_are_both_bound"
+        "tests/verification_profile/test_references.py#test_external_payload_schema_and_hash_are_both_bound",
+        "tests/verification_profile/test_encoding_objects.py#test_import_evidence_on_registration_and_standalone",
+        "tests/verification_profile/test_encoding_objects.py#test_import_context_and_snapshot_controls",
+        "tests/verification_profile/test_encoding_objects.py#test_resource_roles_never_derive_budget_from_opaque_bytes",
+        "tests/verification_profile/test_external_schema.py#test_invalid_lock_is_distinct_from_absent_rules",
+        "tests/verification_profile/test_external_schema.py#test_profile_v2_minimum_checks",
+        "tests/verification_profile/test_external_schema.py#test_resource_measurement_is_local_to_field_and_context",
+        "tests/verification_profile/test_object_evidence.py#test_controlled_substitution_of_both_copies",
+        "tests/verification_profile/test_object_evidence.py#test_evidence_and_schema_versions_and_issuer_are_independent",
+        "tests/verification_profile/test_object_evidence.py#test_all_direct_reference_positions_with_explicit_test_locators",
+        "tests/verification_profile/test_authorization_evidence.py#test_existing_disabled_map_is_not_admission",
+        "tests/verification_profile/test_authorization_evidence.py#test_explicit_map_role_selectors",
+        "tests/verification_profile/test_authorization_evidence.py#test_registration_is_not_a_grant"
       ],
-      "gap": "模板及 audit R3 外部载荷的结构化版本引用已有局部绑定；其他运行对象、外部组件授权和官方 import 全集仍缺。 R9 的 ClusterMappingRef 使用封闭 {id,digest} 与 ClusterMappingID，拒绝 Version 与跨 ID 域；其他引用全集仍未闭合。 method parameter block 的 imported types（`PredicateSignature`/`ResourceBounds`/`EffectID`/`SystemRef`/`ParamsRef`/`BindingRuleRef`/`VerifierRef`/`PopulationDefRef`/`SchemaRef`/`CommitmentSchemeRef` 等）仍由带外 pin 的 TEST schema lock 承载，§3.2.1 的正式 import ID 与解析全集未冻结。"
+      "gap": "模板及 audit R3 外部载荷的结构化版本引用已有局部绑定；其他运行对象、外部组件授权和官方 import 全集仍缺。 R9 的 ClusterMappingRef 使用封闭 {id,digest} 与 ClusterMappingID，拒绝 Version 与跨 ID 域；其他引用全集仍未闭合。 Direct v2 接口声明按 §7.1 固定，未核实实际函数。§3.2.1 已区分 ResourceBounds 的四种用途，R7 至 R9 的指定入口共用一份导入定义检查载体，显式单项上界可按同条件的用量比较。Profile v2 的 15 种不透明引用与标识符要求非空，7 种固定 ID 与另外 11 种独立选择的 ID 已分列，NativeValue 仅用于 R8 测试。测试锁不提供生产对象或实际用量依据。独立预期与观测可在声明的范围内核对引用及完整对象字节，未验证实际来源、身份或使用授权。§3.6.1 的只读核对已区分 MAP 角色、组件注册与用途授权记录，尚无正式来源、最终性或新授权签发。"
     },
     {
       "id": "SV-63",
@@ -1401,14 +1429,15 @@
       "layer": "L1a",
       "kind": "A",
       "status": "IMPLEMENTED",
-      "requirement": "`ConformanceManifest.header` 提供唯一 `(id, version, digest)`，不得接受扁平重复字段；`file_digests` 的 path 使用正斜杠相对路径（CM-1、CM-5）",
+      "requirement": "`ConformanceManifest.header` 提供唯一 `(id, version, digest)`，不得接受扁平重复字段；`file_digests` 的 path 使用正斜杠相对路径，按通过 NFC 检查的原文 UTF-8 字节严格升序（CM-1、CM-5）",
       "implementation": [
         "tools/verification_profile/selection.py#check_manifest"
       ],
       "tests": [
         "tests/verification_profile/test_selection.py#test_frozen_vectors",
         "tests/verification_profile/test_selection.py#test_manifest_paths_are_portable_data_not_file_reads",
-        "tests/verification_profile/test_selection.py#test_manifest_paths_and_cover_sets_are_unique"
+        "tests/verification_profile/test_selection.py#test_manifest_paths_and_cover_sets_are_unique",
+        "tests/verification_profile/test_encoding_objects.py#test_schema_view_composites_and_event_matrix"
       ],
       "gap": "Manifest 唯一嵌套 header，拒绝扁平重复身份、绝对路径、反斜杠、drive 路径和 NUL；文件路径升序唯一。不进行文件系统读取，允许相对父路径作为清单数据。"
     },
@@ -1680,9 +1709,58 @@
       "kind": "B",
       "status": "TYPE_B",
       "requirement": "官方主网实现不得绕过 MAP-6 日志后端写入或用未 finalized 事件改变协议状态；由接口审计、故障恢复和链/透明日志对账承担",
-      "implementation": [],
-      "tests": [],
-      "gap": "不计入 P0-1B Type A；须独立处理其工程义务或延期/作废状态。"
+      "implementation": [
+        "tools/verification_profile/map_projection.py#apply_checkpoint",
+        "tools/verification_profile/map_projection.py#commit_verified",
+        "scripts/replay-map-log.py#main"
+      ],
+      "tests": [
+        "tests/verification_profile/test_map_projection.py#test_confirmed_revocation_applies_despite_new_use_rejection",
+        "tests/verification_profile/test_map_projection.py#test_interrupted_process_and_lost_ack",
+        "tests/verification_profile/test_map_projection.py#test_no_write_without_authority_or_finality",
+        "tests/verification_profile/test_map_projection.py#test_corruption_stops_replay_rebuild_preserves_old_file",
+        "tests/formal_migration/test_transition_entry.py#test_inventory_and_effects",
+        "tests/formal_migration/test_transition_entry.py#test_before_deadline_late_confirmation",
+        "tests/formal_migration/test_transition_entry.py#test_terminal_coverage_then_settlement_lost_reply",
+        "tests/formal_migration/test_transition_entry.py#test_underfunded_activation_is_still_a_write",
+        "tests/formal_migration/test_ordered_entry.py#test_concurrent_exclusion_and_application",
+        "tests/formal_migration/test_ordered_entry.py#test_cancellation_requires_matching_final_record",
+        "tests/formal_migration/test_ordered_entry.py#test_shared_funds_slots_and_effect_replay",
+        "tests/formal_migration/test_ordered_entry.py#test_incomplete_log_cannot_support_either_claim",
+        "tests/formal_migration/test_ordered_entry.py#test_concurrent_commit_rechecks_at_write_time",
+        "tests/formal_migration/test_ordered_entry.py#test_finalization_and_settlement_use_distinct_cuts",
+        "tests/formal_migration/test_recovery_entry.py#test_dispatch_lost_handle_and_final_exclusion",
+        "tests/formal_migration/test_recovery_entry.py#test_staged_without_registration_never_resends",
+        "tests/formal_migration/test_recovery_entry.py#test_pre_exclusion_of_unconfirmed_boundary",
+        "tests/formal_migration/test_recovery_entry.py#test_query_commit_crash_and_receipt_replay",
+        "tests/formal_migration/test_recovery_entry.py#test_late_result_recovery_preserves_time_and_cost",
+        "tests/formal_migration/test_recovery_entry.py#test_terminal_then_settlement_ack_loss",
+        "tests/formal_migration/test_recovery_entry.py#test_backend_cannot_forget_observed_registration",
+        "tests/formal_migration/test_rebuild_entry.py#test_loss_after_settlement_and_stale_pair",
+        "tests/formal_migration/test_rebuild_entry.py#test_corrupt_source_is_not_needed_or_overwritten",
+        "tests/formal_migration/test_rebuild_entry.py#test_staged_only_is_indistinguishable_without_inventory",
+        "tests/formal_migration/test_rebuild_entry.py#test_registered_pending_reconciles_before_activation",
+        "tests/formal_migration/test_rebuild_entry.py#test_atomic_takeover_and_late_old_dispatch",
+        "tests/formal_migration/test_rebuild_entry.py#test_matched_historical_stores_are_not_current_evidence",
+        "tests/formal_migration/test_rebuild_entry.py#test_interrupted_rebuild_and_lost_enable_reply",
+        "tests/formal_migration/test_retention_entry.py#test_one_copy_survives_local_rollback",
+        "tests/formal_migration/test_retention_entry.py#test_both_copies_precede_local_commit",
+        "tests/formal_migration/test_retention_entry.py#test_delivery_rechecks_after_local_commit",
+        "tests/formal_migration/test_retention_entry.py#test_conflict_blocks_repair_and_takeover",
+        "tests/formal_migration/test_retention_entry.py#test_joint_rollback_requires_independent_current_inventory",
+        "tests/formal_migration/test_retention_entry.py#test_gap_is_filled_only_in_new_files",
+        "tests/formal_migration/test_retention_entry.py#test_two_matching_but_wrong_copies_do_not_win",
+        "tests/formal_migration/test_retention_entry.py#test_terminal_delivery_rechecks_retention",
+        "tests/formal_migration/test_recognition_entry.py#test_explicit_grant_and_operation",
+        "tests/formal_migration/test_recognition_entry.py#test_clock_revocation_and_expiry",
+        "tests/formal_migration/test_recognition_entry.py#test_history_does_not_replace_required_source",
+        "tests/formal_migration/test_recognition_entry.py#test_no_majority_or_longest_history",
+        "tests/formal_migration/test_recognition_entry.py#test_static_callback_cannot_approve_replacement",
+        "tests/formal_migration/test_recognition_entry.py#test_missing_before_and_after_staging_preserves_obligation",
+        "tests/formal_migration/test_recognition_entry.py#test_repair_requires_its_own_scope",
+        "tests/formal_migration/test_recognition_entry.py#test_local_rollback_with_all_sources_agreeing"
+      ],
+      "gap": "不计入 P0-1B Type A。§3.6.4 仅在本地隔离库验证已确认 MAP 事件的写入、撤销、重试、恢复与前缀对账。协议 §14.1 已有入口设计和离线对照。§14.2 仅在有序测试日志上对照提案排除、在途覆盖和提交时复核。§14.3 仅对照单 Receipt 入口的登记前排除与进程中断恢复。§14.4 仅在单一测试后端重建入口投影并核对一次接管。§14.5 仅用本机两处留存和独立测试输入对照暂存失败、缺项、冲突与共同回退。§14.6 仅在本地对照独立授权、来源分歧和最新确认，未验证正式来源或物理独立性。FM 非主网路径未接入 MAP 最终确认。正式后端、生产写入权限、未记录转换和恢复对账仍待核查。"
     },
     {
       "id": "SV-101",
@@ -1959,16 +2037,22 @@
         "tools/verification_profile/deployment.py#check_nonmainnet_binding",
         "tools/formal_migration/deployment_creation.py#verify",
         "tools/formal_migration/phase_d_envelope.py#verify",
-        "tools/formal_migration/s3_revocation.py#transition"
+        "tools/formal_migration/s3_revocation.py#transition",
+        "tools/verification_profile/authorization_evidence.py#check_map",
+        "tools/verification_profile/map_publication.py#map_binding",
+        "tools/verification_profile/map_publication.py#revocations"
       ],
       "tests": [
         "tests/verification_profile/test_deployment.py#test_declaration_mutation_and_cross_deployment_substitution",
         "tests/verification_profile/test_deployment.py#test_expiry_revocation_source_and_funding_boundaries",
         "scripts/check-phase-d-envelope.py#run",
         "scripts/check-bound-creation.py#run",
-        "scripts/check-deployment-revocation.py#run"
+        "scripts/check-deployment-revocation.py#run",
+        "tests/verification_profile/test_map_publication.py#test_cli_cutover_and_revocation",
+        "tests/verification_profile/test_map_publication.py#test_each_permission_at_its_own_event_time",
+        "tests/verification_profile/test_map_publication.py#test_version_revocation_and_conflicts"
       ],
-      "gap": "已检查非主网候选 I/F/B/D 的固定测试部署绑定、来源引用、窗口、资金上限与签名撤销；仍缺主网 MAP 的 network/窗口/Profile capability、组件/ExecutionCapability contract/reducer 允许集合与损失上限绑定，未 `ENABLED` 方法不得产生 `ACCEPT` 的检查，以及正式 §9.2.2 信封、来源注册/授权与撤销传播/新鲜性验收。"
+      "gap": "§3.6.1 和 §3.6.2 已提供有限材料的只读核对，区分发布、轮换、撤销权限与版本影响，未接入主网签发及日志核验。已检查非主网候选 I/F/B/D 的固定测试部署绑定、来源引用、窗口、资金上限与签名撤销；仍缺主网 MAP 的 network/窗口/Profile capability、组件/ExecutionCapability contract/reducer 允许集合与损失上限绑定，未 `ENABLED` 方法不得产生 `ACCEPT` 的检查，以及正式 §9.2.2 信封、来源注册/授权与撤销传播/新鲜性验收。"
     },
     {
       "id": "SV-118",
@@ -1976,14 +2060,17 @@
       "layer": "L2",
       "kind": "A",
       "status": "PARTIAL",
-      "requirement": "`ToSchemaView/FromSchemaView` 可逆；输入满足 primitive/key 限制；`cbor_hex` 与 `schema_view` 向量逐位一致",
+      "requirement": "`ToSchemaView/FromSchemaView` 在类型解释唯一且满足规范编码条件的域内可逆。输入满足 primitive/key 限制。规范 CBOR 逐字节一致，Schema View 的类型解释与 JSON 数据值一致",
       "implementation": [
         "tools/verification_profile/codec.py#project",
         "tools/verification_profile/codec.py#from_view",
         "tools/verification_profile/codec.py#from_view_json",
         "tools/verification_profile/object_codec.py#project",
         "tools/verification_profile/object_codec.py#from_view",
-        "tools/verification_profile/object_codec.py#from_view_json"
+        "tools/verification_profile/object_codec.py#from_view_json",
+        "tools/verification_profile/object_codec.py#profile_view_schema",
+        "tools/verification_profile/external_schema.py#inspect_profile",
+        "tools/verification_profile/external_schema.py#validator_risk_record"
       ],
       "tests": [
         "tests/verification_profile/test_codec.py#test_frozen_vectors",
@@ -1992,9 +2079,16 @@
         "tests/verification_profile/test_codec.py#test_unknown_types_fail_closed",
         "tests/verification_profile/test_encoding_objects.py#test_recorded_vectors_match_their_definition_and_outcome",
         "tests/verification_profile/test_encoding_objects.py#test_every_declared_node_rejects_its_changes",
-        "tests/verification_profile/test_encoding_objects.py#test_unfrozen_wire_forms_fail_closed_in_both_directions"
+        "tests/verification_profile/test_encoding_objects.py#test_unfrozen_wire_forms_fail_closed_in_both_directions",
+        "tests/verification_profile/test_encoding_objects.py#test_typed_schema_view_round_trips",
+        "tests/verification_profile/test_encoding_objects.py#test_profile_report_separates_round_trip_registration_and_opaque_fields",
+        "tests/verification_profile/test_encoding_objects.py#test_type_evidence_is_separate_from_invalid_input",
+        "tests/verification_profile/test_encoding_objects.py#test_schema_view_composites_and_event_matrix",
+        "tests/verification_profile/test_external_schema.py#test_external_controls",
+        "tests/verification_profile/test_external_schema.py#test_opaque_inner_failure_cannot_be_masked",
+        "tests/verification_profile/test_external_schema.py#test_dv5_risk_records_are_explicit_and_conditional"
       ],
-      "gap": "11 类已冻结对象的 Schema View 投影与逆投影已逐位对拍；`EventFrontierSnapshot` 的 `EventSubjectRef`、带 claim 的 Profile、`SlotDecl.value_type`、参数块字段（含 Direct `predicate_signature`）及未列入 §3.2.1 固定表的 import 尚无冻结线上表示，全域往返性质归 #213。"
+      "gap": "已对照 11 类 B1 对象、事件主体与记录、结构化日志绑定的快照、槽位声明、模板和 VerifiedClaimSpec 的有限样例。四种方法的完整 Profile v2 已在 R5/R8 测试表示下分别对照编码及注册结果。调用方独立提供规则时按 ID 和完整版本选择，12 种显式声明的内层 CBOR 类型已有局部对照。另支持明确声明的 DV-5 风险记录和单项资源上界。没有内层声明时只检查载体与已有 Profile 约束。Direct v2 的 `predicate_signature` 已冻结声明编码，其他参数与外部 import 的正式解释仍不完整，全域往返性质归 #213。"
     },
     {
       "id": "SV-119",
@@ -2005,16 +2099,22 @@
       "requirement": "按 `log_backend_ref` 验证 checkpoint finality、EventRecord inclusion/consistency，并与 MainnetAssuranceProfile 逐位绑定（EF-6/EF-7）",
       "implementation": [
         "tools/formal_migration/s3_decision_replay.py#verify",
-        "tools/formal_migration/s2_evidence.py#verify"
+        "tools/formal_migration/s2_evidence.py#verify",
+        "tools/verification_profile/map_log.py#check_inclusions",
+        "tools/verification_profile/map_log.py#prefix_status",
+        "tools/verification_profile/map_log.py#history_checks"
       ],
       "tests": [
         "scripts/check-fm-decision-replay.py#run",
         "tests/formal_migration/test_s3_terminals.py#test_decision_replay_rejects_older_valid_signed_snapshot",
         "scripts/check-phase-d-envelope.py#run",
         "scripts/check-bound-creation.py#run",
-        "scripts/check-deployment-revocation.py#run"
+        "scripts/check-deployment-revocation.py#run",
+        "tests/verification_profile/test_map_log.py#test_permutation_with_valid_structure",
+        "tests/verification_profile/test_map_log.py#test_known_omission_despite_claimed_completeness",
+        "tests/verification_profile/test_map_log.py#test_conflicting_prefix_or_checkpoint"
       ],
-      "gap": "FM-S2/FM-S3 测试后端已校验签发者 checkpoint 签名、线性前缀重放/包含、预期 checkpoint 精确匹配及外部 anchor 一致性；仍缺按 `MainnetAssuranceProfile.log_backend_ref` 绑定后端、该后端的 checkpoint finality 与逐 EventRecord inclusion/consistency 证明。精确 pin 不是 finality oracle；OQ-04/OQ-05 的时钟/日志终局性合约未冻结，全相位来源认证未验收。"
+      "gap": "FM-S2/FM-S3 测试后端已校验签发者 checkpoint 签名、线性前缀重放/包含、预期 checkpoint 精确匹配及外部 anchor 一致性。§3.6.3 本地测试后端在独立提供的完整记录范围内对照 MAP 后端引用、快照事件位置和内容、前缀及撤销清单。测试确认与覆盖为带外前提。正式后端仍缺按 `MainnetAssuranceProfile.log_backend_ref` 绑定后端、该后端的 checkpoint finality 与逐 EventRecord inclusion/consistency 证明。精确 pin 不是 finality oracle；OQ-04/OQ-05 的时钟/日志终局性合约未冻结，全相位来源认证未验收。"
     },
     {
       "id": "SV-120",
@@ -2027,7 +2127,8 @@
         "tools/verification_profile/selection.py#check_event_subject"
       ],
       "tests": [
-        "tests/verification_profile/test_selection.py#test_event_subject_matrix_all_kinds"
+        "tests/verification_profile/test_selection.py#test_event_subject_matrix_all_kinds",
+        "tests/verification_profile/test_encoding_objects.py#test_schema_view_composites_and_event_matrix"
       ],
       "gap": "完整十类 event kind→subject 封闭矩阵，subject 必填、类型正确且无未知字段；此 helper 不认证日志或替代 snapshot 版本检查。"
     },

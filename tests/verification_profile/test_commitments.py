@@ -67,10 +67,22 @@ class CommitmentTests(unittest.TestCase):
 
     def test_native_declarations_compare_canonical_bytes_not_python_equality(self):
         v,pin,_=self.fixture()
-        next(x for x in v['payload']['template']['slot_decls'] if x['slot']=='soundness_class')['decl']['value_type']=True
-        next(x for x in v['payload']['profile']['verified_claim_spec']['binding_schema'] if x['slot']=='soundness_class')['decl']['value_type']=1
-        D['rebind_registration'](v)
-        with self.assertRaisesRegex(c.CodecError,'SV-06'):r.inspect(c.encode(v),pin)
+        template = next(x for x in v['payload']['template']['slot_decls'] if x['slot']=='soundness_class')['decl']
+        binding = next(x for x in v['payload']['profile']['verified_claim_spec']['binding_schema']
+                       if x['slot']=='soundness_class')['decl']
+        template['value_type'], binding['value_type'] = True, 1
+        self.assertEqual(template, binding)  # Python equates True and 1.
+        self.assertNotEqual(c.encode(template), c.encode(binding))
+        for value in (True, 1):
+            with self.assertRaisesRegex(c.CodecError, 'expected slot type'):
+                c.slot_value_type(value)
+        with self.assertRaisesRegex(c.CodecError, 'expected slot type'):
+            r.inspect(c.encode(v), pin)
+        # Reach SV-06 with two individually admissible declarations.
+        template['value_type'] = {'enum': ['SOUND', 'SOUND_AND_COMPLETE']}
+        binding['value_type'] = {'enum': ['SOUND_AND_COMPLETE', 'SOUND']}
+        with self.assertRaisesRegex(c.CodecError, 'SV-06'):
+            r.inspect(c.encode(v), pin)
 
     def test_version_range_slots_must_be_runtime(self):
         for slot in ('protocol_version','rir_version','rpr_profile_version','frontend_profile_version'):

@@ -95,15 +95,21 @@ impl Imports {
     }
 
     pub(super) fn new_mode(lock: &V, documents: &V, pin: &[u8], references: bool) -> R<Self> {
-        Self::new_inner(lock, documents, pin, references, false)
+        Self::new_inner(lock, documents, Some(pin), references, false)
     }
 
     pub(super) fn new_bindings(lock: &V, documents: &V, pin: &[u8]) -> R<Self> {
-        Self::new_inner(lock, documents, pin, true, true)
+        Self::new_inner(lock, documents, Some(pin), true, true)
     }
 
-    fn new_inner(lock: &V, documents: &V, pin: &[u8], references: bool, native: bool) -> R<Self> {
-        need(pin.len() == 32 && digest_consistency(sha256::hash(&encode(lock)?) == pin), "schema lock pin")?;
+    pub(super) fn for_view(lock: &V, documents: &V) -> R<Self> {
+        Self::new_inner(lock, documents, None, true, true)
+    }
+
+    fn new_inner(lock: &V, documents: &V, pin: Option<&[u8]>, references: bool, native: bool) -> R<Self> {
+        if let Some(pin) = pin {
+            need(pin.len() == 32 && digest_consistency(sha256::hash(&encode(lock)?) == pin), "schema lock pin")?;
+        }
         fields(lock, &["version", "entries"])?;
         need(integer(get(lock, "version")?)? == 1, "schema lock version")?;
         let mut docs = BTreeMap::new();
@@ -131,6 +137,7 @@ impl Imports {
             fields(row, &["alias", "ref"])?;
             let alias = txt(get(row, "alias")?)?;
             let reference = get(row, "ref")?;
+            versioned_ref(reference)?;
             let doc = docs.get(&encode(&reference_identity(reference)?)?).ok_or("unresolved schema document")?;
             need(txt(get(doc, "alias")?)? == alias, "schema alias binding")?;
             let id = txt(get(reference, "id")?)?;
@@ -160,7 +167,11 @@ impl Imports {
             }
             if native {
                 let representation=txt(get(doc,"representation")?)?;
-                if representation=="NATIVE_CBOR" {need(alias=="NativeValue"&&id=="acl.schema.r8-native-value@1","native schema namespace")?;}
+                let native_id = id == "acl.schema.r8-native-value@1";
+                if alias == "NativeValue" || native_id || representation == "NATIVE_CBOR" {
+                    need(alias == "NativeValue" && native_id && representation == "NATIVE_CBOR",
+                         "SV-44: R8 test-only native schema namespace")?;
+                }
                 let fixed=match alias {"NetworkID"=>Some("network-id"),"MaintenanceAuthorityRef"=>Some("maintenance-authority-ref"),"PrincipalRef"=>Some("principal-ref"),"LogicalObjectRef"=>Some("logical-object-ref"),_=>None};
                 if let Some(fixed)=fixed {need(id==format!("acl.schema.{fixed}@1")&&representation=="OPAQUE_BSTR","fixed imported alias")?;}
             }
@@ -180,11 +191,13 @@ impl Imports {
         Ok(Self { aliases, documents: docs, references })
     }
 
+    pub(super) fn resolve(&self, alias: &str) -> R<&V> {
+        self.schema_document(self.aliases.get(alias).ok_or("unresolved import")?)
+    }
+
     pub(super) fn check(&self, alias: &str, value: &V) -> R<()> {
-        need(self.aliases.contains_key(alias), "unresolved import")?;
+        let document = self.resolve(alias)?;
         if self.references {
-            let reference = self.aliases.get(alias).ok_or("unresolved import")?;
-            let document = self.documents.get(&encode(&reference_identity(reference)?)?).ok_or("unresolved schema document")?;
             Self::payload(value, txt(get(document, "representation")?)?)
         } else {
             bytes(value)?;
@@ -201,6 +214,11 @@ impl Imports {
         }
     }
 
+    pub(super) fn schema_document(&self, reference: &V) -> R<&V> {
+        self.documents.get(&encode(&reference_identity(reference)?)?)
+            .ok_or_else(|| "external payload schema not in lock".into())
+    }
+
     pub(super) fn native_schema(&self) -> Option<&V> {
         self.aliases.get("NativeValue")
     }
@@ -210,7 +228,7 @@ impl Imports {
         fields(value, &["schema_ref", "canonical_bytes", "object_digest"])?;
         let reference = get(value, "schema_ref")?;
         self.check("ExternalVersionedObjectRef", reference)?;
-        let document = self.documents.get(&encode(&reference_identity(reference)?)?).ok_or("external payload schema not in lock")?;
+        let document = self.schema_document(reference)?;
         let raw = bytes(get(value, "canonical_bytes")?)?;
         let payload = decode(raw)?;
         Self::payload(&payload, txt(get(document, "representation")?)?)?;
@@ -233,6 +251,7 @@ pub(super) fn typed(value: &V, schema: &V, types: &V, imports: &Imports) -> R<()
         }
         return match kind.as_str() {
             "native" => { encode(value)?; Ok(()) },
+            "slot-value-type" => slot_value_type(value),
             "text" => { txt(value)?; Ok(()) },
             "bool" => need(matches!(value, V::B(_)), "bool"),
             "uint" => uint(value),
@@ -333,6 +352,20 @@ pub(super) fn frontier_digest(frontier: &V) -> R<Vec<u8>> {
     Ok(domain("ACLt/P0-1/EventFrontierSnapshot/1", &encode(&content)?))
 }
 
+// EF-4a. Snapshot version checks remain with the enclosing frontier.
+pub(super) fn subject_tag(kind: &str) -> R<&'static str> {
+    Ok(match kind {
+        "PHASE_I_VALIDATION" => "PHASE_I_RECORD",
+        "PHASE_F_VALIDATION" => "PHASE_F_CALL",
+        "CLUSTER_MAPPING_FIXED" => "CLUSTER_MAPPING",
+        "SNAPSHOT_FROZEN" => "ELIGIBILITY_SNAPSHOT",
+        "FUNDING_EXHAUSTED" | "DEADLINE_REACHED" | "EXECUTION_EXHAUSTED" |
+        "VERIFICATION_STARTED" | "VERIFICATION_TERMINAL_COMMITTED" => "RECEIPT",
+        "OTHER" => "OPAQUE_IMPORTED",
+        _ => return Err("event kind".into()),
+    })
+}
+
 pub(super) fn check_frontier(frontier: &V, imports: &Imports) -> R<()> {
     let header = get(frontier, "header")?;
     let version = integer(get(header, "schema_version")?)?;
@@ -347,18 +380,10 @@ pub(super) fn check_frontier(frontier: &V, imports: &Imports) -> R<()> {
         }
         previous = Some(key.clone());
         let kind = txt(get(row, "event_kind")?)?;
-        let tag = match kind {
-            "PHASE_I_VALIDATION" => "PHASE_I_RECORD",
-            "PHASE_F_VALIDATION" => "PHASE_F_CALL",
-            "CLUSTER_MAPPING_FIXED" => "CLUSTER_MAPPING",
-            "SNAPSHOT_FROZEN" => "ELIGIBILITY_SNAPSHOT",
-            "FUNDING_EXHAUSTED" | "DEADLINE_REACHED" | "EXECUTION_EXHAUSTED" => "RECEIPT",
-            "VERIFICATION_STARTED" | "VERIFICATION_TERMINAL_COMMITTED" => {
-                need(version == 2, "event version")?; "RECEIPT"
-            },
-            "OTHER" => "OPAQUE_IMPORTED",
-            _ => return Err("event kind".into()),
-        };
+        if matches!(kind, "VERIFICATION_STARTED" | "VERIFICATION_TERMINAL_COMMITTED") {
+            need(version == 2, "event version")?;
+        }
+        let tag = subject_tag(kind)?;
         let subject = get(row, "subject_ref")?;
         need(txt(get(subject, "tag")?)? == tag, "event subject tag")?;
         need(get(subject, "schema_ref").is_ok() == (kind == "OTHER"), "event subject fields")?;
@@ -660,7 +685,8 @@ pub(super) fn common_rules(profile: &V, registry: &V, types: &V, imports: &Impor
         need(found, "SV-84: unresolved supersedes")?;
     }
     if let Ok(declaration) = get(profile, "degradation") { rule_degradation(declaration, types, imports)?; }
-    object_codec::check_profile(profile)?;
+    // R4/R5 retain the original carrier-only experiment.
+    object_codec::check_profile_containers(profile)?;
     Ok(map(vec![
         ("verification_method", s(method)), ("assumptions", V::N(arr(assumptions)?.len() as i128)),
         ("assumption_set_digest_hex", s(&hex(&assumption_set_digest(assumptions)?))),

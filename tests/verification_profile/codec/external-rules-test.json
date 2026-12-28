@@ -1,0 +1,21 @@
+[
+  {"alias":"BindingRuleRef","id":"acl.schema.test-bindingruleref@1","version":["1","0","0"],"representation":"OPAQUE_BSTR"},
+  {"alias":"ChannelRef","id":"acl.schema.channel-ref@1","version":["1","0","0"],"representation":"OPAQUE_BSTR"},
+  {"alias":"CommitmentSchemeRef","id":"acl.schema.test-commitmentschemeref@1","version":["1","0","0"],"representation":"OPAQUE_BSTR"},
+  {"alias":"DatasetRef","id":"acl.schema.dataset-ref@1","version":["1","0","0"],"representation":"OPAQUE_BSTR"},
+  {"alias":"DocBlock","id":"acl.schema.test-docblock@1","version":["1","0","0"],"representation":"OPAQUE_BSTR"},
+  {"alias":"EnvironmentClassID","id":"acl.schema.environment-class-id@1","version":["1","0","0"],"representation":"OPAQUE_BSTR"},
+  {"alias":"EvidenceIssuerRef","id":"acl.schema.evidence-issuer-ref@1","version":["1","0","0"],"representation":"OPAQUE_BSTR"},
+  {"alias":"EvidenceRef","id":"acl.schema.evidence-ref@1","version":["1","0","0"],"representation":"OPAQUE_BSTR"},
+  {"alias":"FaultDomainID","id":"acl.schema.fault-domain-id@1","version":["1","0","0"],"representation":"OPAQUE_BSTR"},
+  {"alias":"NativeValue","id":"acl.schema.r8-native-value@1","version":["1","0","0"],"representation":"NATIVE_CBOR"},
+  {"alias":"ParamsRef","id":"acl.schema.test-paramsref@1","version":["1","0","0"],"representation":"OPAQUE_BSTR"},
+  {"alias":"PopulationDefRef","id":"acl.schema.test-populationdefref@1","version":["1","0","0"],"representation":"OPAQUE_BSTR"},
+  {"alias":"PredicateSignature","id":"acl.schema.test-predicatesignature@1","version":["1","0","0"],"representation":"OPAQUE_BSTR"},
+  {"alias":"RegionID","id":"acl.schema.region-id@1","version":["1","0","0"],"representation":"OPAQUE_BSTR"},
+  {"alias":"ResourceBounds","id":"acl.schema.test-resourcebounds@1","version":["1","0","0"],"representation":"OPAQUE_BSTR"},
+  {"alias":"RetentionPolicyRef","id":"acl.schema.test-retentionpolicyref@1","version":["1","0","0"],"representation":"OPAQUE_BSTR"},
+  {"alias":"SchemaRef","id":"acl.schema.test-schemaref@1","version":["1","0","0"],"representation":"OPAQUE_BSTR"},
+  {"alias":"SystemRef","id":"acl.schema.test-systemref@1","version":["1","0","0"],"representation":"OPAQUE_BSTR"},
+  {"alias":"VerifierRef","id":"acl.schema.test-verifierref@1","version":["1","0","0"],"representation":"OPAQUE_BSTR"}
+]

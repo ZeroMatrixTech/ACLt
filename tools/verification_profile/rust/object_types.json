@@ -12,7 +12,52 @@
     "PhaseIValidationRecord": "PhaseIRecord",
     "ReceiptIntent": "ReceiptIntent"
   },
+  "additional_views": {
+    "ClaimTemplate": "template",
+    "SlotDecl": "SlotDeclR8",
+    "VerifiedClaimSpec": "ClaimSpecR8",
+    "EventFrontierSnapshot": "ReferencesFrontier",
+    "CausalEventRecord": "Event",
+    "EventSubjectRef": "Subject"
+  },
+  "profile_bound_roles": {
+    "contract_tuple_constraints.resource_bounds": "TASK_CONTRACT",
+    "method_parameters.resource_bound": "DIRECT_PREDICATE",
+    "method_parameters.verification_cost_bound": "PROOF_VERIFICATION",
+    "result_equivalence.decider_resource_bound": "EQUIVALENCE_DECIDER"
+  },
+  "profile_v2_import_checks": {
+    "BindingRuleRef": "NONEMPTY_BYTES",
+    "ChannelRef": "NONEMPTY_BYTES",
+    "CommitmentSchemeRef": "NONEMPTY_BYTES",
+    "DatasetRef": "NONEMPTY_BYTES",
+    "DocBlock": "ADVISORY_BYTES",
+    "EnvironmentClassID": "NONEMPTY_BYTES",
+    "EvidenceIssuerRef": "NONEMPTY_BYTES",
+    "EvidenceRef": "NONEMPTY_BYTES",
+    "FaultDomainID": "NONEMPTY_BYTES",
+    "NativeValue": "R8_TEST_NATIVE",
+    "ParamsRef": "NONEMPTY_BYTES",
+    "PopulationDefRef": "NONEMPTY_BYTES",
+    "PredicateSignature": "DIRECT_SIGNATURE",
+    "RegionID": "NONEMPTY_BYTES",
+    "ResourceBounds": "BOUND_BYTES",
+    "RetentionPolicyRef": "NONEMPTY_BYTES",
+    "SchemaRef": "NONEMPTY_BYTES",
+    "SystemRef": "NONEMPTY_BYTES",
+    "VerifierRef": "NONEMPTY_BYTES"
+  },
+  "subject_ids": {
+    "PHASE_I_RECORD": {"identifier": "PHASE_I_RECORD"},
+    "PHASE_F_CALL": {"import_": "EventRef"},
+    "CLUSTER_MAPPING": {"identifier": "CLUSTER_MAPPING"},
+    "ELIGIBILITY_SNAPSHOT": "text",
+    "RECEIPT": "digest",
+    "OPAQUE_IMPORTED": "text"
+  },
   "pair_arrays": {
+    "BoundedFailureMapping.entries": ["key"],
+    "BoundedParamsR5.mixture_weights": ["m"],
     "FailureMapping.entries": [
       "key"
     ],
@@ -41,6 +86,24 @@
     ]
   },
   "types": {
+    "BoundedFailureMapping": {
+      "fields": {
+        "entries": {
+          "array": {
+            "fields": {
+              "key": "text",
+              "value": {
+                "fields": {"evidence_class": "text", "attribution": "text"},
+                "optional": {}
+              }
+            },
+            "optional": {}
+          }
+        },
+        "max_invalid_samples": "uint"
+      },
+      "optional": {}
+    },
     "ProfileL2": {
       "fields": {},
       "optional": {

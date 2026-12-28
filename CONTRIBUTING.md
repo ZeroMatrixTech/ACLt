@@ -26,7 +26,7 @@ Requester 与 Provider 承担任务和资源承诺。规划、派发、验证与
 2. 实施已经获得授权的工作，保持一个文件同时只有一个写入者。
 3. 运行与本次改动相称的检查，保留命令、退出码和失败结果。
 4. 更新实际受影响的接口说明和当前入口；其余文档引用已有定义。
-5. 提交可审阅的变更，由维护者审计、签署并合并。
+5. PR 发起人在正文末尾亲自签署 DCO，由发起人以外的人审阅。满足目标分支规则后，由有合并权限的人按现有分工合并。
 
 本轮决定停用 SHA 清单校验、历史源码 pin 校验和协议摘要一致性判定；各入口的实施情况按本次改动和运行记录确认。摘要字段保留记录；`make manifests`、`make verify-source` 等旧 SHA 入口的本轮处置以[当前开发政策](docs/development-policy.md#2-sha-校验关闭)为准。普通文档修订按内容审查。
 
@@ -42,7 +42,7 @@ Remaining work:
 Documents updated:
 ```
 
-代理使用维护者指定的提交身份。代理不在提交或 PR 正文中填写 `Signed-off-by`，签署由维护者或其授权的人类协作者完成。
+代理使用维护者指定的提交身份。代理不在提交或 PR 正文中填写 `Signed-off-by`。代理协助准备 PR 后，由发起人本人核对内容并签署。
 
 ## 7. 文档同步
 
@@ -54,7 +54,13 @@ Documents updated:
 
 ## 9. 审查
 
-本轮由维护者审计。代理交付可定位的差异、运行结果和残留问题。审查重点是行为是否与当前目标一致、证据是否支持陈述、旧实现选择是否仍有必要，以及实现是否引入了未说明的输入或状态变化。
+发起人以外的任何人都可以审阅，无需登记 DCO 邮箱或被指定为 reviewer。发起人不得批准自己的 PR。签署 DCO、批准和合并各自独立，审阅人无需为这份 PR 签署，也不会因批准而获得合并权限。
+
+哪些批准计入合并条件由 [GitHub 分支规则](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)决定。`main` 至少需要一位拥有写权限的审阅人批准。只读用户可参与讨论和审阅。
+
+例如，甲发起 PR，乙有写权限并帮忙推送了最后一次代码改动。乙可以在推送后批准该 PR，无需再找第三人。新的代码改动仍会使旧批准失效，必须重新审阅。见[分支规则记录](docs/08-governance/public-repository-settings.md#pull-request-authors-and-reviewers)。
+
+代理交付可定位的差异、运行结果和残留问题。审查重点是行为是否与当前目标一致、证据是否支持陈述、旧实现选择是否仍有必要，以及实现是否引入了未说明的输入或状态变化。
 
 ## 10. 联系与安全问题
 
@@ -64,15 +70,29 @@ Documents updated:
 
 项目工件采用 [Apache License 2.0](LICENSE)，另有标注的第三方材料保留其许可。[`study/`](study/README.md) 中封版的白皮书正文保留版权，修订以新版本加入，不改写已封版文件。来源和许可随贡献记录。
 
-贡献采用 DCO。代理生成的提交由维护者或其授权的人类协作者在合并前签署，代理不代签；合并由维护者执行。组织外 PR 当前暂停接收，原 fork PR 的 DCO 路径保留在历史记录中。
+贡献采用 [DCO 1.1](https://developercertificate.org/)。同仓库 PR 由发起人本人在合并前确认整份贡献，在 PR 正文末尾另起一段填写 `Signed-off-by: 姓名 <邮箱>`。可在打开 PR 时填写，也可稍后编辑正文。请不要用独占一行的三个连字符分隔正文，以免 Git 把签名当作补丁内容。无需给同仓库的每个提交单独签署。组织外 PR 当前暂停接收。
 
-维护者可在本地核对已有 PR 正文中的 DCO 信息（不代签）：
+`dco` 从 GitHub 事件的 `pull_request.user` 读取发起人。推送、编辑或重跑检查的人不会因此成为发起人。末段须有至少一条发起人的署名，审阅人、维护者和提交作者的其他署名不能替代它。发起人可使用以下两类邮箱。
+
+- 在[目标分支的登记表](.github/dco-maintainers.txt)中与其 GitHub 数字账号 ID 对应的邮箱。新增邮箱需先在目标分支生效。账号改名后仍按 ID 核对。
+- [GitHub 带 ID 的 noreply 地址](https://docs.github.com/en/account-and-profile/reference/email-addresses-reference)，格式为 `数字ID+当前登录名@users.noreply.github.com`。无需登记。仅含登录名的旧地址不能据此确认账号。
+
+每行署名须包含非空姓名和一个邮箱。检查器按邮箱核对账号，忽略邮箱的大小写。它无法仅凭正文确认实际编辑人的身份，发起人须亲自签署。审阅人与代理均不得代填。合并前核对正文与最终改动是否一致。
+
+本地可用 Bash、GitHub CLI 和 jq 核对已有 PR。请使用目标分支的检查器和登记表。下例读取 #256 的公开数据，替换 `N` 即可核对其他 PR。
 
 ```bash
-PR_BODY="$(cat /path/to/pr-body.md)" python3 -B scripts/check-dco.py --base origin/main --head HEAD --fork false --body-env PR_BODY
+N=256
+pr=$(gh api "repos/ZeroMatrixTech/ACLt/pulls/$N") || exit 1
+export PR_AUTHOR_ID PR_AUTHOR_LOGIN PR_BODY
+PR_AUTHOR_ID=$(jq -r '.user.id' <<<"$pr")
+PR_AUTHOR_LOGIN=$(jq -r '.user.login' <<<"$pr")
+PR_BODY=$(jq -r '.body // ""' <<<"$pr")
+python3 -B scripts/check-dco.py pr --base "$(jq -r '.base.sha' <<<"$pr")" \
+  --head "$(jq -r '.head.sha' <<<"$pr")" --fork "$(jq -r '.head.repo.fork' <<<"$pr")" --body-env PR_BODY
 ```
 
-`dco` 在 PR 阶段检查的是正文，落到 `main` 的却是合并时实际提交的说明，后者由推送检查判断。合并时提交的说明须为完整正文，最后一段是签名行。两种做法任选其一：
+`dco` 在 PR 阶段检查的是正文，落到 `main` 的却是合并时实际提交的说明，推送检查只核对实际提交中是否保留签名行，无法单独还原 PR 发起人。合并时提交的说明须为完整正文，最后一段是签名行。两种做法任选其一：
 
 - 命令行：显式传入标题与正文，不依赖网页上的默认值。
 

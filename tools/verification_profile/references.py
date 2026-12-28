@@ -32,9 +32,7 @@ class Imports(r.Imports):
                'structured external reference schema required')
 
     def check(self,alias,value):
-        c.need(alias in self.refs,'unresolved schema import: '+alias)
-        representation=self.documents[c.encode(c.reference_identity(self.refs[alias]))]['representation']
-        self.payload(value,representation)
+        self.payload(value, self.resolve(alias)['representation'])
 
     @staticmethod
     def payload(value,representation):
