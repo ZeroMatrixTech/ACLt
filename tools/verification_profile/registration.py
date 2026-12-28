@@ -71,7 +71,8 @@ class Imports:
             c.fields(ref, ('id','version','digest'))
             c.text(ref['id'])
             c.semver(ref['version'])
-            c.need(ref['version']==[1,0,0],'unsupported schema version')
+            if ref['version'] != [1,0,0]:
+                raise c.UnsupportedSchemaView('unsupported schema version')
             c.digest_bytes(ref['digest'])
             c.need(type(row['content']) is bytes and c.digest_consistency(hashlib.sha256(row['content']).digest() == ref['digest']),
                    'schema document digest')
@@ -79,6 +80,9 @@ class Imports:
             c.need(key not in self.documents,'duplicate schema document')
             document = c.decode(row['content'])
             c.fields(document, ('alias','id','version','representation'))
+            # Python equality alone would accept [True, 0, 0] as SemVer [1, 0, 0].
+            c.semver(document['version'])
+            c.text(document['representation'])
             c.need(document['id']==ref['id'] and document['version']==ref['version'] and
                    document['representation'] in self.representations,'unsupported import schema')
             self.documents[key] = document
@@ -87,6 +91,11 @@ class Imports:
             c.fields(row, ('alias','ref'))
             alias,ref = row['alias'],row['ref']
             c.text(alias)
+            # Validate the record before reducing it to the lookup key (ID, version).
+            c.fields(ref, ('id','version','digest'))
+            c.text(ref['id'])
+            c.semver(ref['version'])
+            c.digest_bytes(ref['digest'])
             c.need(alias not in self.refs and c.encode(c.reference_identity(ref)) in self.documents,'duplicate or unresolved import')
             document = self.documents[c.encode(c.reference_identity(ref))]
             c.need(document['alias']==alias,'schema alias binding')
@@ -100,8 +109,13 @@ class Imports:
         c.need(aliases==sorted(set(aliases)),'schema lock order or duplicate')
         c.need(len(self.refs)==len(self.documents),'unused or extra schema document')
 
-    def check(self, alias, value):
+    def resolve(self, alias):
+        c.text(alias)
         c.need(alias in self.refs,'unresolved schema import: '+alias)
+        return self.documents[c.encode(c.reference_identity(self.refs[alias]))]
+
+    def check(self, alias, value):
+        self.resolve(alias)
         c.need(type(value) is bytes,'opaque import must be canonical bstr')
 
 
@@ -112,6 +126,8 @@ def typed(value, schema, imports, catalog=None):
             return typed(value,catalog[schema],imports,catalog)
         if schema == 'native':
             c.encode(value)
+        elif schema == 'slot-value-type':
+            c.slot_value_type(value)
         elif schema == 'text':
             c.text(value)
         elif schema == 'bool':

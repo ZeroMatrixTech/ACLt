@@ -91,12 +91,12 @@ fn manifest(v:&V,t:&V,i:&Imports)->R<()>{
  for row in arr(get(v,"file_digests")?)?{
   let path=txt(get(row,"path")?)?;let drive=path.as_bytes().get(1)==Some(&b':')&&path.as_bytes()[0].is_ascii_alphabetic();
   need(!path.is_empty()&&!path.contains('\0')&&!path.starts_with('/')&&!path.contains('\\')&&!drive,"SV-85: relative POSIX path")?;
-  if let Some(last)=previous{need(last<path,"SV-85: file path order/duplicate")?;}previous=Some(path);
+  if let Some(last)=previous{need(last.as_bytes()<path.as_bytes(),"SV-85: file path order/duplicate")?;}previous=Some(path);
  }Ok(())
 }
 fn event_subject(v:&V,t:&V,i:&Imports)->R<()>{
  typed(v,&s("Event"),t,i)?;let kind=txt(get(v,"event_kind")?)?;let sub=get(v,"subject_ref")?;
- let tag=match kind{"PHASE_I_VALIDATION"=>"PHASE_I_RECORD","PHASE_F_VALIDATION"=>"PHASE_F_CALL","CLUSTER_MAPPING_FIXED"=>"CLUSTER_MAPPING","SNAPSHOT_FROZEN"=>"ELIGIBILITY_SNAPSHOT","FUNDING_EXHAUSTED"|"DEADLINE_REACHED"|"EXECUTION_EXHAUSTED"|"VERIFICATION_STARTED"|"VERIFICATION_TERMINAL_COMMITTED"=>"RECEIPT","OTHER"=>"OPAQUE_IMPORTED",_=>return Err("SV-120: unknown kind".into())};
+ let tag=super::registration::subject_tag(kind).map_err(|_|"SV-120: unknown kind")?;
  need(txt(get(sub,"tag")?)?==tag,"SV-120: subject tag")?;need(get(sub,"schema_ref").is_ok()==(kind=="OTHER"),"SV-120: subject fields")?;
  let id=get(sub,"id")?;
  match tag{

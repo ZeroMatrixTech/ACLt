@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Simulate pull_request event fields against scripts/check-dco.py locally.
 
-The PR workflow reads the checker and signer list from the target commit.
+The PR workflow reads the checker and registered aliases from the target commit.
 This simulation exercises its checker invocation with a throwaway Git
 repository and synthetic PR fields. It does not dispatch GitHub events.
 
@@ -88,7 +88,7 @@ def scenarios(agent_head, outside_head):
            "false", agent_head, 1, "no Signed-off-by trailer")
     yield ("CRLF body", "Change: x\r\n\r\n" + SIGNOFF + "\r\n", "false", agent_head, 0, "signed off by")
     yield ("signer outside the list", "Change: x\n\n" + UNKNOWN, "false", agent_head, 1,
-           "not a sign-off identity")
+           "does not match PR author")
     yield ("empty body", "", "false", agent_head, 1, "body is empty")
     yield ("unsigned commit on a repository branch", signed, "false", outside_head, 0,
            "same-repository pull request")
@@ -106,10 +106,11 @@ def main():
                      .format(marker, B="{") + SIGNOFF)
         cases = list(scenarios(agent_head, outside_head))
         cases.append(("body characters are text", injection, "false", agent_head, 0, "signed off by"))
-        print("command shape: PR_BODY=... python3 -B scripts/check-dco.py --repo <pr> pr "
+        print("command shape: PR_AUTHOR_ID=... PR_AUTHOR_LOGIN=... PR_BODY=... python3 -B scripts/check-dco.py --repo <pr> pr "
               "--base <base> --head <head> --fork <true|false> --body-env PR_BODY")
         for name, body, fork, head, expected, needle in cases:
-            env = dict(os.environ, BASE=base, HEAD=head, FORK=fork, PR_BODY=body)
+            env = dict(os.environ, BASE=base, HEAD=head, FORK=fork, PR_BODY=body,
+                       PR_AUTHOR_ID="69467698", PR_AUTHOR_LOGIN="tenneidp")
             result = run([sys.executable, "-B", str(SCRIPT), "--repo", str(repo), "pr",
                           "--base", base, "--head", head, "--fork", fork,
                           "--body-env", "PR_BODY"], repo, env, check=False)
