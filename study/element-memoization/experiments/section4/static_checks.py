@@ -73,6 +73,19 @@ def forced(bank, shape):
     print("shape", shape, "leaves", total, "cuts", leaves - 1)
 
 
+def check_uninstalled():
+    fields = ("setup", "fee", "reject", "after", "starts", "direct")
+    for first, count, shape, bits, path, expected in (
+        (1_380_000, 512, SHAPES[0], [False] * 100, "plain-entry", (573, 0, 0, 0, 0, 573)),
+        (972_000, 64, DEEP, ALT, "whole", (558, 1181, 1056, -1740, 6, -1)),
+    ):
+        route = decide(count, bits, shape, base_only=False, builder=by_minimum)
+        assert route.path == path
+        row = run({}, range(first, first + count), shape, bits)
+        assert all(k in row for k in fields)
+        assert tuple(row[k] for k in fields) == expected
+
+
 def check(compact):
     bank = build(compact)
     print("compact", compact, "functions", len(bank),
@@ -96,5 +109,6 @@ def check(compact):
 if __name__ == "__main__":
     if not __debug__:
         sys.exit("Run with assertions enabled")
+    check_uninstalled()
     for mode in (False, True):
         check(mode)

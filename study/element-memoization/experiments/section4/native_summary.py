@@ -26,9 +26,19 @@ def read(prefix, *, paths=None):
 
 
 def compare():
+    from static_branches import by_minimum, decide, samples
+
     old, compact, rows = map(read, ("static", "compact", "native"))
     assert old.keys() == compact.keys() < rows.keys()
     assert len(old) == 169 and len(rows) == 171
+    # Reconstruct installation from the batch inputs. Both paths pay setup.
+    routes = {}
+    for label in {row["label"] for row in old.values()}:
+        for first, shape, bits, count in samples(label):
+            k = first, count, sum(bits)
+            assert k not in routes and old[k]["label"] == label
+            routes[k] = decide(count, bits, shape, base_only=False, builder=by_minimum)
+    assert routes.keys() == old.keys()
     print("batches", len(rows), "items", sum(n for _, n, _ in rows))
     for k, d in rows.items():
         total = d["setup"] + d["other"] + d["after"]
@@ -48,8 +58,16 @@ def compare():
         assert d["checks"] == a["copies"] + a["kind_exit"]
         assert d["switch"] == a["hit"] + a["kind_exit"]
         assert a["slots"] == d["ops"] * 6
-        if a["setup"]:
-            assert d["setup"] == a["setup"] + 14
+        for row in (a, b):
+            assert row["direct"] == row["setup"] + row["fee"] + row["after"], k
+            assert 0 <= row["reject"] <= row["fee"], k
+        assert a["setup"] == b["setup"], k
+        if routes[k].path == "dispatch":
+            assert d["setup"] == a["setup"] + 14, k
+        else:
+            assert d["setup"] == a["setup"] == routes[k].costs.total(), k
+            assert d["other"] == a["fee"] == b["fee"], k
+            assert d["reject"] == a["reject"] == b["reject"], k
         d.update(compact=b["direct"], traffic=a["traffic"])
 
     def report(name, test):

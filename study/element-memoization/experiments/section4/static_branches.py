@@ -203,6 +203,12 @@ def control(cls, gate):
 BIND = 2 * WORD + 2 + U.local_op(2) + 2 * U.local_op(2) + 2 * WORD
 
 
+def checked_totals(c):
+    assert c["direct"] == c["setup"] + c["fee"] + c["after"]
+    assert 0 <= c["reject"] <= c["fee"]
+    return c
+
+
 def run(bank, numbers, shape, bits):
     count = len(numbers)
     route = decide(count, bits, shape, base_only=False, builder=by_minimum)
@@ -210,11 +216,15 @@ def run(bank, numbers, shape, bits):
     wide = filtered(count, shape, bits, fork)
     if route.path != "dispatch":
         from cutoff import run as controls
-        _, base, net, _ = controls(numbers, shape, bits)
-        assert not pilot.gate and not wide.gate
+        path, base, net, _ = controls(numbers, shape, bits)
+        assert path == route.path and not pilot.gate and not wide.gate
+        # The original route still pays for the quote and may start work.
         n = net["split"]
-        return Counter(plain=base["plain"], pair=n, folded=n, direct=n, copy=n,
-                       traffic=n, guarded=net["guarded"], wide=net["wide"])
+        c = Counter(plain=base["plain"], starts=base["starts"], setup=route.costs.total(),
+                    fee=base["fee"], reject=base["reject"], after=base["delta"] - base["fee"],
+                    pair=n, folded=n, direct=n, copy=n, traffic=n,
+                    guarded=net["guarded"], wide=net["wide"])
+        return checked_totals(c)
 
     gate, depth = route.gate, shape[0]
     kind, extra = specialize(shape, gate)
@@ -289,7 +299,7 @@ def run(bank, numbers, shape, bits):
     c["traffic"] = c["copy"] + c["prefix"] + c["jump"]
     c["guarded"] = pilot.costs.total() + (bind + BIND + delta if pilot.gate else 0)
     c["wide"] = wide.costs.total() + (bind + BIND + delta if wide.gate else 0)
-    return c
+    return checked_totals(c)
 
 
 def cohort(bank, first, shape, bits, count, compact=False):
