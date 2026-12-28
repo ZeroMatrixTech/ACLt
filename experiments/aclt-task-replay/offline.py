@@ -39,12 +39,22 @@ def reduce(bundle,anchor,public,public_digest,expected_anchor_digest):
     need(authority['stream']==checkpoint['stream']==stream and checkpoint['authority_id']==authid,'checkpoint deployment/stream')
     head,anodes=chain(authority['events'],stream,objects)
     need(checkpoint['count']==len(anodes) and digest_consistency(checkpoint['head']==head),'truncated/extended checkpoint log')
+    def merge_object(key,value):
+        need(key not in objects or objects[key]==value,'conflicting object bytes')
+        objects[key]=value
+
     nodes=dict(anodes);workers=[];stream_positions={}
+    journal_objects={}
     for item in bundle['workers']:
         pack=item['journal'];wobjects=object_map(pack['objects'])
         for key,value in wobjects.items():
-            need(key not in objects or objects[key]==value,'conflicting object bytes');objects[key]=value
-        for value in item['files'].values():objects[sha(value).hex()]=value
+            merge_object(key,value)
+        # A saved file (e.g. launch.used) must never mask a conflicting journal entry.
+        for value in item['files'].values():
+            need(type(value) is bytes,'worker file bytes')
+            merge_object(sha(value).hex(),value)
+        need(type(pack['stream']) is bytes,'worker journal stream')
+        journal_objects.setdefault(pack['stream'],{}).update(wobjects)
         _,wnodes=chain(pack['events'],pack['stream'],objects)
         for key,event in wnodes.items():
             position=(event['stream'],event['seq'])
@@ -67,6 +77,11 @@ def reduce(bundle,anchor,public,public_digest,expected_anchor_digest):
     def worker_snapshot(pack):
         local=object_map(pack['objects']);wh,wn=chain(pack['events'],pack['stream'],local)
         need(all(k in nodes and nodes[k]==v for k,v in wn.items()),'referenced worker prefix missing/forked')
+        # Later events can add objects. Every byte already captured must still be present.
+        need(type(pack['stream']) is bytes,'worker snapshot stream')
+        exported=journal_objects.get(pack['stream'],{})
+        need(all(exported.get(key)==value for key,value in local.items()),
+             'worker snapshot object missing or changed')
         return wh
     def outcome_check(oref,outref,g,task):
         o=decode(blob(oref));r=o['result'];output=blob(outref) if outref!=ZERO else None
@@ -150,6 +165,7 @@ def reduce(bundle,anchor,public,public_digest,expected_anchor_digest):
             elif kind=='OUTCOME':need(phase=='INVOKED','worker outcome without invoke');outcome_check(p['outcome_ref'],p['output_ref'],grants[gid],tasks[grants[gid]['body']['experimental_task_id']]);phase='OUTCOME'
             elif kind=='PREPARED':
                 need(phase=='OUTCOME','worker prepare without outcome');rawsub=blob(p['submission_digest']);sub=decode(rawsub)
+                worker_snapshot(sub['worker'])  # A crash can leave no ACCEPT to check this copy.
                 need(digest_consistency(sha(sub['body'])==p['body_digest']) and sub['worker']['events']==item['journal']['events'][:event['seq']-1],'prepared exact prefix');prepared=p['submission_digest'];phase='PREPARED'
             elif kind=='SEND':need(phase in ['PREPARED','SENDING','ACKED','DENIED'] and digest_consistency(p['submission_digest']==prepared),'worker send without complete immutable packet');phase='SENDING'
             elif kind in ['ACK','SUBMIT_DENIED']:
