@@ -93,10 +93,18 @@ B; a later duplicate response appends ACK without modifying the submission.
 `offline.py` imports neither Ledger, Journal nor worker transition functions. It
 uses shared byte/crypto primitives, but has its own phase/state reducer. It reads
 only exported bytes plus the separate pinned checkpoint/key, rebuilds task/grant/
-consume/acceptance projections, verifies signed permissions/receipts and original
-RIR outcome hashes, worker phase order, complete attachments, sequence/prev links,
-worker-prefix references, missing parents/forks and the closed causal DAG. It
-compares the rebuilt state with the signed checkpoint and live-export projection.
+consume/acceptance projections, and checks signed permissions and receipts,
+RIR outcome fields and limits, worker phase order, required attachments,
+sequences, worker prefixes, parents, forks and the causal DAG. It compares
+the rebuilt state with the live-export projection and checks the event count
+against the checkpoint.
+
+The reducer compares the bytes of objects found under the same reference in
+journals, exported files and worker snapshots, including a prepared packet
+before its first send. A snapshot cannot supply a missing output during replay.
+For a lone copy, only the applicable structural and state checks apply.
+[Repository policy](../../docs/development-policy.md) keeps SHA consistency
+checks disabled.
 It never invokes a guest, parses a program for execution, or computes stats rows.
 This is state-reducer independence, not a second cryptographic/CBOR implementation
 or proof of all protocol recovery behavior.

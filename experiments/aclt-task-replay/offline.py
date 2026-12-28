@@ -40,11 +40,12 @@ def reduce(bundle,anchor,public,public_digest,expected_anchor_digest):
     head,anodes=chain(authority['events'],stream,objects)
     need(checkpoint['count']==len(anodes) and digest_consistency(checkpoint['head']==head),'truncated/extended checkpoint log')
     nodes=dict(anodes);workers=[];stream_positions={}
+    def add_object(key,value):
+        need(objects.setdefault(key,value)==value,'conflicting object bytes')
     for item in bundle['workers']:
         pack=item['journal'];wobjects=object_map(pack['objects'])
-        for key,value in wobjects.items():
-            need(key not in objects or objects[key]==value,'conflicting object bytes');objects[key]=value
-        for value in item['files'].values():objects[sha(value).hex()]=value
+        for key,value in wobjects.items():add_object(key,value)
+        for value in item['files'].values():add_object(sha(value).hex(),value)
         _,wnodes=chain(pack['events'],pack['stream'],objects)
         for key,event in wnodes.items():
             position=(event['stream'],event['seq'])
@@ -65,7 +66,11 @@ def reduce(bundle,anchor,public,public_digest,expected_anchor_digest):
         ap=payload(anodes[r['event_ref']]);need(digest_consistency(ap['request_ref']==sha(reqraw)) and ap['status']==r['status'],'response authority decision mismatch')
         return r
     def worker_snapshot(pack):
-        local=object_map(pack['objects']);wh,wn=chain(pack['events'],pack['stream'],local)
+        local=object_map(pack['objects'])
+        # Compare actual copies without filling gaps in the exported journal.
+        for key,value in local.items():
+            need(key not in objects or objects[key]==value,'conflicting worker snapshot bytes')
+        wh,wn=chain(pack['events'],pack['stream'],local)
         need(all(k in nodes and nodes[k]==v for k,v in wn.items()),'referenced worker prefix missing/forked')
         return wh
     def outcome_check(oref,outref,g,task):
@@ -150,6 +155,7 @@ def reduce(bundle,anchor,public,public_digest,expected_anchor_digest):
             elif kind=='OUTCOME':need(phase=='INVOKED','worker outcome without invoke');outcome_check(p['outcome_ref'],p['output_ref'],grants[gid],tasks[grants[gid]['body']['experimental_task_id']]);phase='OUTCOME'
             elif kind=='PREPARED':
                 need(phase=='OUTCOME','worker prepare without outcome');rawsub=blob(p['submission_digest']);sub=decode(rawsub)
+                worker_snapshot(sub['worker'])  # Also check a packet stopped before SEND.
                 need(digest_consistency(sha(sub['body'])==p['body_digest']) and sub['worker']['events']==item['journal']['events'][:event['seq']-1],'prepared exact prefix');prepared=p['submission_digest'];phase='PREPARED'
             elif kind=='SEND':need(phase in ['PREPARED','SENDING','ACKED','DENIED'] and digest_consistency(p['submission_digest']==prepared),'worker send without complete immutable packet');phase='SENDING'
             elif kind in ['ACK','SUBMIT_DENIED']:
