@@ -90,24 +90,23 @@ B; a later duplicate response appends ACK without modifying the submission.
 
 ## Independent offline reducer
 
-`offline.py` imports neither Ledger, Journal nor worker transition functions. It
-uses shared byte/crypto primitives, but has its own phase/state reducer. It reads
-only exported bytes plus the separate pinned checkpoint/key, rebuilds task/grant/
-consume/acceptance projections, and checks signed permissions and receipts,
-RIR outcome fields and limits, worker phase order, required attachments,
-sequences, worker prefixes, parents, forks and the causal DAG. It compares
-the rebuilt state with the live-export projection and checks the event count
-against the checkpoint.
+`offline.py` rebuilds the task, grant, consumption and acceptance records from
+exported bytes and a separate checkpoint and public key. It checks signed
+permissions and receipts, worker phases, event order, causal parents and the
+exported projection. It shares the byte and signature primitives and imports
+no Ledger, Journal or worker transition functions. It never executes the guest.
 
-The reducer compares the bytes of objects found under the same reference in
-journals, exported files and worker snapshots, including a prepared packet
-before its first send. A snapshot cannot supply a missing output during replay.
-For a lone copy, only the applicable structural and state checks apply.
-[Repository policy](../../docs/development-policy.md) keeps SHA consistency
-checks disabled.
-It never invokes a guest, parses a program for execution, or computes stats rows.
-This is state-reducer independence, not a second cryptographic/CBOR implementation
-or proof of all protocol recovery behavior.
+For each allowed CHECK or CONSUME, sealed PREPARED package and accepted
+submission, the reducer compares the snapshot objects byte for byte with the
+exported journal for that worker stream. The journal can contain later objects.
+A saved file such as `launch.used` cannot overwrite a conflicting journal entry.
+The regression test changes one object at a time in separate copies of a
+completed export and also covers interruptions before consumption and submission.
+
+Under the [repository policy](../../docs/development-policy.md#2-sha-校验关闭),
+SHA consistency checks, including the digest pins described above, are disabled.
+The byte comparisons detect disagreements between retained copies. They cannot
+establish the integrity of data for which no independent copy exists.
 
 ## Reproduce
 

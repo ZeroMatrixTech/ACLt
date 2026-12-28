@@ -100,7 +100,12 @@ class Matrix(old.Matrix):
             bad=copy.deepcopy(bundle);pin=self.authority.public_digest;ad=sha(anchor)
             if name=='truncate-authority':bad['authority']['events'].pop()
             elif name=='drop-worker':bad['workers'].pop(0)
-            elif name=='alter-object':key=next(iter(bad['workers'][0]['journal']['objects']));bad['workers'][0]['journal']['objects'][key]+=b'x'
+            elif name=='alter-object':
+                journal=bad['workers'][0]['journal']
+                dispatch=decode(journal['events'][0])
+                assert dispatch['kind']=='DISPATCH_REQUEST'
+                payload=decode(journal['objects'][dispatch['payload_ref'].hex()])
+                journal['objects'][payload['delivery_ref'].hex()]+=b'x'
             elif name=='projection':bad['authority']['projection']['tasks']=[]
             elif name=='fork-worker':
                 other=copy.deepcopy(bad['workers'][0]);obj=decode(other['journal']['events'][-1]);obj['kind']='SUBMIT_DENIED';other['journal']['events'][-1]=encode(obj);bad['workers'].append(other)

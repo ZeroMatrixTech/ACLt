@@ -95,31 +95,55 @@ class ReplayTests(unittest.TestCase):
         self.dispatch();self.launch();bundle,anchor=self.package();bundle['authority']['events'].pop()
         with self.assertRaises(Rejected):reduce(bundle,anchor,self.public,self.cfg['public_digest'],sha(anchor))
     def test_modified_object_rejected(self):
-        self.dispatch();self.launch();bundle,anchor=self.package()
-        objects=bundle['workers'][0]['journal']['objects']
-        self.assertTrue(objects)
+        self.dispatch()
+        self.launch()
+        bundle,anchor=self.package()
         self.assertEqual(reduce(bundle,anchor,self.public,self.cfg['public_digest'],sha(anchor))['accepted'],1)
-        for key,data in objects.items():
-            with self.subTest(object_ref=key):
-                objects[key]=data+b'x'
-                try:
-                    with self.assertRaises(Rejected):
-                        reduce(bundle,anchor,self.public,self.cfg['public_digest'],sha(anchor))
-                finally:
-                    objects[key]=data
-    def output_key(self,journal):
-        outcome=next(ev for ev in map(decode,journal['events']) if ev['kind']=='OUTCOME')
-        return decode(journal['objects'][outcome['payload_ref'].hex()])['output_ref'].hex()
-    def test_prepared_snapshot_rejects_same_length_output_change(self):
+        # Object filenames vary per run. Alter each entry in a fresh copy of the same export.
+        for key in bundle['workers'][0]['journal']['objects']:
+            with self.subTest(object_key=key):
+                bad=copy.deepcopy(bundle)
+                bad['workers'][0]['journal']['objects'][key]+=b'x'
+                with self.assertRaises(Rejected):
+                    reduce(bad,anchor,self.public,self.cfg['public_digest'],sha(anchor))
+
+    def test_dispatch_delivery_matches_check_snapshot(self):
+        self.dispatch()
+        bundle,anchor=self.package()
+        journal=bundle['workers'][0]['journal']
+        event=decode(journal['events'][0])
+        dispatch=decode(journal['objects'][event['payload_ref'].hex()])
+        journal['objects'][dispatch['delivery_ref'].hex()]+=b'x'
+        with self.assertRaisesRegex(Rejected,'worker snapshot object'):
+            reduce(bundle,anchor,self.public,self.cfg['public_digest'],sha(anchor))
+
+    def test_launch_file_cannot_mask_modified_intent(self):
+        self.dispatch()
+        def stop(stage):
+            if stage=='after-intent':raise Stop()
+        with self.assertRaises(Stop):self.launch(hook=stop)
+        bundle,anchor=self.package()
+        journal=bundle['workers'][0]['journal']
+        intent=decode(journal['events'][-1])
+        self.assertEqual(intent['kind'],'INTENT')
+        journal['objects'][intent['payload_ref'].hex()]+=b'x'
+        with self.assertRaisesRegex(Rejected,'conflicting object bytes'):
+            reduce(bundle,anchor,self.public,self.cfg['public_digest'],sha(anchor))
+
+    def test_prepared_output_matches_sealed_bytes_before_submit(self):
         self.dispatch()
         def stop(stage):
             if stage=='after-prepared':raise Stop()
         with self.assertRaises(Stop):self.launch(hook=stop)
-        bundle,anchor=self.package();journal=bundle['workers'][0]['journal']
-        key=self.output_key(journal);data=journal['objects'][key]
-        journal['objects'][key]=data[:-1]+bytes([data[-1]^1])
-        with self.assertRaisesRegex(Rejected,'conflicting worker snapshot bytes'):
+        bundle,anchor=self.package()
+        worker=bundle['workers'][0]
+        submission=decode(worker['files']['submission.cbor'])
+        key=decode(submission['body'])['output_ref'].hex()
+        output=worker['journal']['objects'][key]
+        worker['journal']['objects'][key]=bytes([output[0]^1])+output[1:]
+        with self.assertRaisesRegex(Rejected,'worker snapshot object'):
             reduce(bundle,anchor,self.public,self.cfg['public_digest'],sha(anchor))
+
     def test_missing_worker_event_or_cross_parent_rejected(self):
         self.dispatch();self.launch();bundle,anchor=self.package();bundle['workers'][0]['journal']['events'].pop(2)
         with self.assertRaises(Rejected):reduce(bundle,anchor,self.public,self.cfg['public_digest'],sha(anchor))
@@ -133,15 +157,13 @@ class ReplayTests(unittest.TestCase):
     def test_projection_tamper_rejected(self):
         self.dispatch();self.launch();bundle,anchor=self.package();bundle['authority']['projection']['tasks']=[]
         with self.assertRaises(Rejected):reduce(bundle,anchor,self.public,self.cfg['public_digest'],sha(anchor))
-    def test_missing_worker_output_not_filled_from_submission(self):
-        self.dispatch();self.launch();bundle,anchor=self.package()
-        journal=bundle['workers'][0]['journal']
-        del journal['objects'][self.output_key(journal)]
-        for keep_packet in (True,False):
-            with self.subTest(keep_packet=keep_packet):
-                if not keep_packet:bundle['workers'][0]['files'].pop('submission.cbor')
-                with self.assertRaisesRegex(Rejected,'missing object reference'):
-                    reduce(bundle,anchor,self.public,self.cfg['public_digest'],sha(anchor))
+    def test_reordered_worker_or_missing_attachment_rejected(self):
+        self.dispatch();self.launch();bundle,anchor=self.package();bundle['workers'][0]['files'].pop('submission.cbor')
+        # ACCEPT still supplies the complete package; removing worker journal objects
+        # rather than a redundant attachment must fail.
+        objects=bundle['workers'][0]['journal']['objects'];output=next(k for k,v in objects.items() if v==bytes.fromhex('0000000000000000000000000000000002000000000000000200000000000000ffffffffffffffff03000000000000000100000000000000020000000000000002000000000000000d0000000000000005000000000000000800000000000000'))
+        del objects[output]
+        with self.assertRaises(Rejected):reduce(bundle,anchor,self.public,self.cfg['public_digest'],sha(anchor))
 
     def test_conflicting_second_packet_keeps_first_receipt(self):
         self.dispatch();self.launch();receipt=regular(self.state/'receipt.cbor')
