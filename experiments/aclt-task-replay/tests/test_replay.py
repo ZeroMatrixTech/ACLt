@@ -95,8 +95,55 @@ class ReplayTests(unittest.TestCase):
         self.dispatch();self.launch();bundle,anchor=self.package();bundle['authority']['events'].pop()
         with self.assertRaises(Rejected):reduce(bundle,anchor,self.public,self.cfg['public_digest'],sha(anchor))
     def test_modified_object_rejected(self):
-        self.dispatch();self.launch();bundle,anchor=self.package();key=next(iter(bundle['workers'][0]['journal']['objects']));bundle['workers'][0]['journal']['objects'][key]+=b'x'
-        with self.assertRaises(Rejected):reduce(bundle,anchor,self.public,self.cfg['public_digest'],sha(anchor))
+        self.dispatch()
+        self.launch()
+        bundle,anchor=self.package()
+        self.assertEqual(reduce(bundle,anchor,self.public,self.cfg['public_digest'],sha(anchor))['accepted'],1)
+        # Object filenames vary per run. Alter each entry in a fresh copy of the same export.
+        for key in bundle['workers'][0]['journal']['objects']:
+            with self.subTest(object_key=key):
+                bad=copy.deepcopy(bundle)
+                bad['workers'][0]['journal']['objects'][key]+=b'x'
+                with self.assertRaises(Rejected):
+                    reduce(bad,anchor,self.public,self.cfg['public_digest'],sha(anchor))
+
+    def test_dispatch_delivery_matches_check_snapshot(self):
+        self.dispatch()
+        bundle,anchor=self.package()
+        journal=bundle['workers'][0]['journal']
+        event=decode(journal['events'][0])
+        dispatch=decode(journal['objects'][event['payload_ref'].hex()])
+        journal['objects'][dispatch['delivery_ref'].hex()]+=b'x'
+        with self.assertRaisesRegex(Rejected,'worker snapshot object'):
+            reduce(bundle,anchor,self.public,self.cfg['public_digest'],sha(anchor))
+
+    def test_launch_file_cannot_mask_modified_intent(self):
+        self.dispatch()
+        def stop(stage):
+            if stage=='after-intent':raise Stop()
+        with self.assertRaises(Stop):self.launch(hook=stop)
+        bundle,anchor=self.package()
+        journal=bundle['workers'][0]['journal']
+        intent=decode(journal['events'][-1])
+        self.assertEqual(intent['kind'],'INTENT')
+        journal['objects'][intent['payload_ref'].hex()]+=b'x'
+        with self.assertRaisesRegex(Rejected,'conflicting object bytes'):
+            reduce(bundle,anchor,self.public,self.cfg['public_digest'],sha(anchor))
+
+    def test_prepared_output_matches_sealed_bytes_before_submit(self):
+        self.dispatch()
+        def stop(stage):
+            if stage=='after-prepared':raise Stop()
+        with self.assertRaises(Stop):self.launch(hook=stop)
+        bundle,anchor=self.package()
+        worker=bundle['workers'][0]
+        submission=decode(worker['files']['submission.cbor'])
+        key=decode(submission['body'])['output_ref'].hex()
+        output=worker['journal']['objects'][key]
+        worker['journal']['objects'][key]=bytes([output[0]^1])+output[1:]
+        with self.assertRaisesRegex(Rejected,'worker snapshot object'):
+            reduce(bundle,anchor,self.public,self.cfg['public_digest'],sha(anchor))
+
     def test_missing_worker_event_or_cross_parent_rejected(self):
         self.dispatch();self.launch();bundle,anchor=self.package();bundle['workers'][0]['journal']['events'].pop(2)
         with self.assertRaises(Rejected):reduce(bundle,anchor,self.public,self.cfg['public_digest'],sha(anchor))
