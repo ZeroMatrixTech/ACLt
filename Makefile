@@ -7,6 +7,7 @@ CI_WORKER ?= $(CURDIR)/experiments/aclt-minimal-verifier-state3/build/worker-ci
 .PHONY: help check check-docs test test-python test-singlehost test-multinode test-authority build-worker build-worker-ci workflow status manifests check-manifests package
 
 help:
+	@printf '%s\n' 'make check-study     Replay study logs (STUDY_ARGS="--help" lists optional datasets)'
 	@printf '%s\n' 'make check           Python regression tests and metadata checks' 'make test            All local tests (includes compilers and sanitizers)' 'make test-multinode  Local admission/message ordering checks; no VMs' 'make test-claim-codec Python/Rust CBOR cross-check; SHA fields recorded' 'make test-minimal-verifier Experimental Ask/Solve/Verify loop' 'make test-minimal-verifier-multivm Local QEMU guests; MULTIVM_GUESTS=... MULTIVM_KERNEL=... MULTIVM_OUTPUT=/new/path' 'make test-rir-independent Raw-artifact Rust entry and exact outcome bytes; RIR_INDEPENDENT_REPORT=/new/report.json' 'make check-fm-s1a Pinned test identity and signature regressions' 'make test-fm-s1a Independent FM-S1a byte/signature cross-check; FM_S1A_REPORT=/new/report.json' 'make check-rir-build-probe Empty-run lowering adapter regressions' 'make test-rir-build-probe RIR_TOOLCHAIN=/prefix RIR_OUTPUT=/new/path' 'make test-rir-io-probe RIR_TOOLCHAIN=/prefix RIR_IO_OUTPUT=/new/path' 'make test-rir-stats-probe RIR_TOOLCHAIN=/prefix RIR_STATS_OUTPUT=/new/path' 'make test-rir-work1 RIR_TOOLCHAIN=/prefix RIR_WORK1_OUTPUT=/new/host-run' 'make test-task-commitment TASK_COMMITMENT_OUTPUT=/new/host-run' 'make check-task-authorization Local authorization/startup regressions; OpenSSL required' 'make check-task-replay Local causal journal/replay regressions' 'make test-task-work2 TASK_WORK2_PEER=user@B TASK_WORK2_A_HOST=A_LAN_IP TASK_WORK2_REMOTE_ROOT=/new/B/path TASK_WORK2_OUTPUT=/new/A/path' 'make check-funding-reservation Local test-asset policy/reservation regressions' 'make check-fixed-settlement Local exact-evidence/fixed test-settlement regressions' 'make check-settlement-recovery Local read-first settlement recovery regressions' 'make test-funding-work3 FUNDING_WORK3_PEER=user@B FUNDING_WORK3_A_HOST=A_LAN_IP FUNDING_WORK3_REMOTE_ROOT=/new/B/path FUNDING_WORK3_OUTPUT=/new/A/path' 'make workflow        Singlehost execution workflow' 'make status          Refresh evidence dashboard only' 'make manifests       Report SHA manifest checks DISABLED' 'make check-bq-boundaries Exact local B/Q countermodel regressions' 'make test-bq-boundaries BQ_REPORT=/new/report.json' 'make check-bq-calibration Exact local calibration/sensitivity regressions' 'make test-bq-calibration BQ_CALIBRATION_REPORT=/new/report.json' 'make check-bq-readiness Evidence review/lifecycle projection regressions' 'make test-bq-readiness BQ_READINESS_REPORT=/new/report.json' 'make test-bq-work4 BQ_WORK4_OUTPUT=/new/research-run' 'make package         Singlehost source archive; PACKAGE=/new/path.zip' 'See docs/development.md for scope and prerequisites.'
 
 check: check-phase-d-contract check-fm-s3-results check-repository-hardening check-fm-s2 check-migration-evidence check-fm-s1b check-fm-s1a test-python check-bq-boundaries check-bq-calibration check-bq-readiness check-manifests check-profile-inventory check-license-coverage check-rir-build-probe check-rir-io-probe check-rir-stats-probe check-task-commitment check-task-authorization check-task-replay check-funding-reservation check-fixed-settlement check-settlement-recovery
@@ -26,6 +27,11 @@ check-docs: check \
   test-phase-d-envelope \
   test-bound-creation \
   test-deployment-revocation
+
+.PHONY: check-study
+check-study:
+	$(PYTHON) -B -m unittest discover -s tests/study -v
+	$(PYTHON) -B scripts/check-study.py $(STUDY_ARGS)
 
 test: check check-build-environment test-test-controls test-singlehost test-multinode test-authority test-claim-codec test-fm-s1a test-fm-s1b test-rir-independent
 

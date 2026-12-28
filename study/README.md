@@ -6,6 +6,26 @@
 |---|---|---|
 | [要素记忆化](element-memoization/README.md) | 基础白皮书 1.0.3，2026-12-01，求解图修订 | 中英文 PDF、Word、Markdown；实验 E1–E6 的脚本、日志与报告 |
 
+## 回放实验日志
+
+在仓库根目录运行 `make check-study`，先测试比对工具，再并行回放 E1–E6、admission 和 §4 的 22 份基线日志。没有 Make 时可以直接运行 `python -B scripts/check-study.py --jobs 4`。默认最多并行 4 个进程，保留 Python 断言，请勿设置 `-O` 或 `PYTHONOPTIMIZE`。
+
+按检出版本中已有的实验选择附加项。指定后，缺少对应脚本或日志会使检查失败。
+
+| 参数 | 附加回放 |
+|---|---|
+| `--with-reuse-online` | §4 跨任务复用和单任务在线切换，共 2 份 |
+| `--with-section6` | §6 节点分配和联合计费，1 份 |
+| `--with-m9-counts` | M9 原始 ACCEPT 查找的结构计数，1 份 |
+
+三组附加实验都在时，可运行以下命令比对 26 份日志。
+
+```bash
+make check-study STUDY_ARGS="--jobs 4 --with-reuse-online --with-section6 --with-m9-counts"
+```
+
+工具只将 CRLF 统一为 LF，保留空格和末尾换行。输出不一致时报告首处差异及复跑命令，不改写存档。M9 完整作业另需 Linux、Unicode 16 和 Rust 执行器，运行条件见相应实验目录下的 `M9-accounting/current.md`。
+
 ## 存放规则
 
 - 封版文稿按封版时的文件保存。修订以新版本号另行加入，已封版的文件不改写。
