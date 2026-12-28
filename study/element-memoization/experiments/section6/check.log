@@ -33,5 +33,7 @@ serial_wait serial cycle 7 AB:h,BA:f 14 14 0 0 0 0 0 41 41
 late_test local cycle,-36 4 - 37 1 0 0 0 0 -36 48 12
 true local -17 4 - 37 1 1 18 0 0 -17 37 20
 false original -17,false -2 AB:t,BA:f 37 37 1 18 0 0 19 37 56
+move_true moved -11 30 AB:t,BA:z 41 23 1 6 0 0 -11 90 79
+move_false original -11,false -24 AB:add_fh,AB:t,BA:f,BA:h,BA:z 41 41 1 6 0 0 7 90 97
 empty original - 4 AB:t,BA:f 37 37 0 0 0 0 0 0 0
 full_gain local -36 4 - 37 1 0 0 0 0 -36 31 -5

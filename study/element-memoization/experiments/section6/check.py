@@ -82,7 +82,9 @@ def prepare(task, plan):
             packet = route + ":" + ("fh" if batch else src)
             packets.setdefault(packet, set()).add(src)
             deps[dst].add(packet)
-    deps.update(packets)  # A batch waits for every included producer.
+    # A packet waits for all its producers. Guard events are dependencies only.
+    for packet, sources in packets.items():
+        deps[packet] = sources.copy()
     if plan.guard:
         if plan.guard not in task.inputs:
             return "no_guard_input", search
@@ -229,6 +231,7 @@ def main():
     serial = Task(SERIAL, ("A", "AB", "A", "A"), Plan("serial", "ABAA"))
     late = replace(local, guard="f")
     guarded = replace(local, guard="t")
+    guarded_move = replace(moved, guard="t")
     for name, task, candidates, x, expected, visits, delta in [
         ("double_count", fork, [combined], 3, fork.base, ["2"], 0),
         ("first", fork, [batched, moved], 3, batched, ["-5"], -5),
@@ -240,6 +243,8 @@ def main():
         ("late_test", trip, [late, local], 3, local, ["cycle", "-36"], -36),
         ("true", trip, [guarded], 3, guarded, ["-17"], -17),
         ("false", trip, [guarded], -3, trip.base, ["-17", "false"], 19),
+        ("move_true", fork, [guarded_move], 3, guarded_move, ["-11"], -11),
+        ("move_false", fork, [guarded_move], -3, fork.base, ["-11", "false"], 7),
         ("empty", trip, [], 3, trip.base, [], 0),
         ("full_gain", trip, [local], 3, local, ["-36"], -36),
     ]:
