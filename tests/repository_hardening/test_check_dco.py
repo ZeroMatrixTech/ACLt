@@ -2,7 +2,7 @@
 """Regression tests for scripts/check-dco.py on a throwaway Git repository.
 
 The pull request check receives its untrusted input the way the workflow does:
-in the PR_BODY environment variable named by --body-env.
+in PR_BODY, separately from PR_AUTHOR_ID and PR_AUTHOR_LOGIN.
 """
 import os
 from pathlib import Path
@@ -18,6 +18,10 @@ MAINTAINERS = ROOT / ".github" / "dco-maintainers.txt"
 AUTHOR = ("Example Author", "author@example.invalid")
 AGENT = ("inPac", "tenneidp@gmail.com")
 SIGNOFF = "Signed-off-by: inpac <inpac@lingmatrix.cn>"
+INPAC = ("69467698", "tenneidp")
+ANKAR = ("142614153", "Ankarnassia")
+YUKI = ("193517802", "LateYuki")
+SIGNOFF_YUKI = "Signed-off-by: Yuki <YoshikawaYuki@lingmatrix.cn>"
 SIGNOFF_ANKAR = "Signed-off-by: Ankar <ankarnassia@lingmatrix.cn>"
 UNKNOWN_SIGNOFF = "Signed-off-by: Someone Else <other@example.invalid>"
 
@@ -31,6 +35,7 @@ class DcoTestCase(unittest.TestCase):
         self.env = dict(os.environ, GIT_AUTHOR_NAME=AUTHOR[0], GIT_AUTHOR_EMAIL=AUTHOR[1],
                         GIT_COMMITTER_NAME=AUTHOR[0], GIT_COMMITTER_EMAIL=AUTHOR[1],
                         GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull)
+        self.env.update(PR_AUTHOR_ID=INPAC[0], PR_AUTHOR_LOGIN=INPAC[1])
         self.env.pop("PR_BODY", None)
         self.git("init", "-q", "-b", "main")
 
@@ -58,7 +63,7 @@ class DcoTestCase(unittest.TestCase):
         return self.git("rev-parse", "HEAD")
 
     def trusted_checkout(self, maintainers=None, with_list=True):
-        """A trusted checkout holding the script and a maintainer list."""
+        """A trusted checkout holding the checker and account aliases."""
         root = Path(tempfile.mkdtemp())
         self.temporary.append(root)
         (root / "scripts").mkdir()
@@ -69,8 +74,8 @@ class DcoTestCase(unittest.TestCase):
                 MAINTAINERS.read_text() if maintainers is None else maintainers)
         return root / "scripts" / "check-dco.py"
 
-    def pr(self, base, head, fork, body=None, script=None):
-        environment = dict(self.env)
+    def pr(self, base, head, fork, body=None, script=None, *, author=INPAC):
+        environment = dict(self.env, PR_AUTHOR_ID=author[0], PR_AUTHOR_LOGIN=author[1])
         if body is None:
             environment.pop("PR_BODY", None)
         else:
@@ -148,11 +153,11 @@ class PullRequestBodyTests(DcoTestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertEqual(self.pr(base, head, "false", "Change: x\n\n" + SIGNOFF + "\n").returncode, 0)
 
-    def test_signer_outside_the_list_fails(self):
+    def test_unregistered_ordinary_email_fails(self):
         base, head = self.agent_pr()
         result = self.pr(base, head, "false", "Change: x\n\n" + UNKNOWN_SIGNOFF)
         self.assertEqual(result.returncode, 1)
-        self.assertIn("not a sign-off identity", result.stdout)
+        self.assertIn("does not match PR author", result.stdout)
 
     def test_empty_body_fails(self):
         base, head = self.agent_pr()
@@ -179,19 +184,19 @@ class PullRequestBodyTests(DcoTestCase):
         base, head = self.agent_pr()
         pr_list = self.dir / ".github" / "dco-maintainers.txt"
         pr_list.parent.mkdir(exist_ok=True)
-        pr_list.write_text("signoff attacker <attacker@example.invalid>\n")
+        pr_list.write_text("signoff 69467698 attacker <attacker@example.invalid>\n")
         body = "Change: x\n\nSigned-off-by: attacker <attacker@example.invalid>"
         with_real_list = self.pr(base, head, "false", body)
         self.assertEqual(with_real_list.returncode, 1)
         # The same body passes once the trusted checkout lists the signer, which
         # proves the verdict follows the trusted list rather than the PR copy.
-        trusted = self.trusted_checkout("signoff attacker <attacker@example.invalid>\n")
+        trusted = self.trusted_checkout("signoff 69467698 attacker <attacker@example.invalid>\n")
         with_pr_list = self.pr(base, head, "false", body, script=trusted)
         self.assertEqual(with_pr_list.returncode, 0, with_pr_list.stdout)
 
 
 class PullRequestTemplateTests(DcoTestCase):
-    def test_template_alone_fails_and_with_the_maintainer_signoff_passes(self):
+    def test_template_alone_fails_and_with_the_pr_author_signoff_passes(self):
         template = (ROOT / ".github" / "pull_request_template.md").read_text()
         base = self.commit("a", "base", author=AGENT)
         head = self.commit("b", "agent", author=AGENT)
@@ -201,14 +206,14 @@ class PullRequestTemplateTests(DcoTestCase):
         self.assertEqual(signed.returncode, 0, signed.stdout)
 
 
-class MaintainerListTests(DcoTestCase):
+class AuthorAliasTests(DcoTestCase):
     def test_malformed_entry_fails_closed(self):
         base = self.commit("a", "base", author=AGENT)
         head = self.commit("b", "agent", author=AGENT)
         trusted = self.trusted_checkout("signoff no-address-here\n")
         result = self.pr(base, head, "false", "Change: x\n\n" + SIGNOFF, script=trusted)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("expected 'name <e-mail>'", result.stderr)
+        self.assertIn("expected 'account-id name <e-mail>'", result.stderr)
 
     def test_missing_list_fails_closed(self):
         base = self.commit("a", "base", author=AGENT)
@@ -218,50 +223,63 @@ class MaintainerListTests(DcoTestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("cannot read the sign-off list", result.stderr)
 
-    def test_list_without_a_signoff_identity_fails_closed(self):
-        base = self.commit("a", "base", author=AGENT)
-        head = self.commit("b", "agent", author=AGENT)
-        trusted = self.trusted_checkout("# no identities yet\n")
-        result = self.pr(base, head, "false", "Change: x\n\n" + SIGNOFF, script=trusted)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("no signoff identity", result.stderr)
+    def test_bad_aliases_fail_even_when_the_author_has_another_valid_address(self):
+        base = self.commit("a", "base")
+        head = self.commit("b", "work")
+        for extra in ("author 1 Other <other@example.invalid>", "signoff 0 Other <o@example.invalid>",
+                      "signoff 1 Other <InPac@lingmatrix.cn>",
+                      "signoff 1 Other <999+other@users.noreply.github.com>"):
+            with self.subTest(extra=extra):
+                script = self.trusted_checkout("signoff 69467698 inpac <inpac@lingmatrix.cn>\n" + extra)
+                result = self.pr(base, head, "false", "Change\n\n" + SIGNOFF, script=script)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("dco-maintainers.txt:2:", result.stderr)
 
-    def test_author_role_is_unknown(self):
-        base = self.commit("a", "base", author=AGENT)
-        head = self.commit("b", "agent work", author=AGENT)
-        trusted = self.trusted_checkout("signoff inpac <inpac@lingmatrix.cn>\n"
-                                        "author inPac <tenneidp@gmail.com>\n")
-        result = self.pr(base, head, "false", "Change: x\n\n" + SIGNOFF, script=trusted)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("unknown role 'author'; expected signoff", result.stderr)
-
-    def test_repository_list_keeps_the_initial_identities(self):
-        text = MAINTAINERS.read_text()
-        self.assertIn("signoff inpac <inpac@lingmatrix.cn>", text)
-
-    def test_repository_list_carries_the_authorised_collaborator(self):
-        text = MAINTAINERS.read_text()
-        self.assertIn("signoff Ankar <ankarnassia@lingmatrix.cn>", text)
-
-    def test_repository_list_registers_signers_only(self):
-        entries = [line for line in MAINTAINERS.read_text().splitlines()
-                   if line.strip() and not line.strip().startswith("#")]
-        self.assertEqual(len(entries), 2)
-        for line in entries:
-            self.assertTrue(line.startswith("signoff "), line)
-
-    def test_two_signoff_identities_either_may_sign_the_body(self):
+    def test_each_author_must_sign_their_own_body(self):
         base = self.commit("a", "base", author=AGENT)
         head = self.commit("b", "agent work", author=AGENT)
-        trusted = self.trusted_checkout(
-            "signoff inpac <inpac@lingmatrix.cn>\n"
-            "signoff Ankar <ankarnassia@lingmatrix.cn>\n")
-        for signoff, signer in ((SIGNOFF, "inpac <inpac@lingmatrix.cn>"),
-                                (SIGNOFF_ANKAR, "Ankar <ankarnassia@lingmatrix.cn>")):
-            with self.subTest(signer=signer):
-                result = self.pr(base, head, "false", "Change: x\n\n" + signoff, script=trusted)
-                self.assertEqual(result.returncode, 0, result.stdout)
-                self.assertIn("signed off by " + signer, result.stdout)
+        identities = ((INPAC, SIGNOFF), (ANKAR, SIGNOFF_ANKAR), (YUKI, SIGNOFF_YUKI))
+        for author, own in identities:
+            for _, trailer in identities:
+                with self.subTest(author=author, trailer=trailer):
+                    result = self.pr(base, head, "false", "Change\n\n" + trailer, author=author)
+                    self.assertEqual(result.returncode, int(own != trailer), result.stdout)
+
+    def test_id_binding_survives_rename_but_not_login_reassignment(self):
+        base = self.commit("a", "base")
+        head = self.commit("b", "work")
+        body = "Change\n\n" + SIGNOFF
+        self.assertEqual(self.pr(base, head, "false", body, author=(INPAC[0], "renamed")).returncode, 0)
+        self.assertEqual(self.pr(base, head, "false", body, author=("987", INPAC[1])).returncode, 1)
+
+    def test_unlisted_author_can_use_only_their_own_id_based_noreply(self):
+        base = self.commit("a", "base")
+        head = self.commit("b", "work")
+        script = self.trusted_checkout("# No aliases\n")
+        for address, expected in (("765+NewUser", 0), ("765+newuser", 0),
+                                  ("766+NewUser", 1), ("765+Other", 1), ("newuser", 1)):
+            with self.subTest(address=address):
+                body = f"Change\n\nSigned-off-by: New User <{address}@users.noreply.github.com>"
+                result = self.pr(base, head, "false", body, script=script, author=("765", "NewUser"))
+                self.assertEqual(result.returncode, expected, result.stdout)
+
+    def test_missing_or_invalid_author_data_never_falls_back_to_sender(self):
+        base = self.commit("a", "base")
+        head = self.commit("b", "work")
+        self.env.update(GITHUB_ACTOR=INPAC[1], GITHUB_ACTOR_ID=INPAC[0])
+        for author in (("", INPAC[1]), (INPAC[0], ""), ("0", "valid"), (" 42", "valid"),
+                       ("123", "invalid@example.org"), ("1", "bot[bot]")):
+            with self.subTest(author=author):
+                result = self.pr(base, head, "false", "Change\n\n" + SIGNOFF, author=author)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("missing or invalid PR author", result.stdout)
+
+    def test_other_trailers_cannot_substitute_for_the_author(self):
+        base = self.commit("a", "base")
+        head = self.commit("b", "work")
+        body = "Change\n\n" + SIGNOFF_ANKAR + "\n" + SIGNOFF_YUKI
+        self.assertEqual(self.pr(base, head, "false", body).returncode, 1)
+        self.assertEqual(self.pr(base, head, "false", body + "\n" + SIGNOFF).returncode, 0)
 
 
 class SameRepositoryCommitTests(DcoTestCase):
@@ -274,9 +292,9 @@ class SameRepositoryCommitTests(DcoTestCase):
     def test_commits_of_any_author_need_no_per_commit_signoff(self):
         base = self.commit("a", "base", author=AGENT)
         head = self.commit("b", "agent work", author=("dsh", "dsh@localhost"))
-        for signoff in (SIGNOFF, SIGNOFF_ANKAR):
-            with self.subTest(signoff=signoff):
-                result = self.pr(base, head, "false", self.body(signoff))
+        for author, signoff in ((INPAC, SIGNOFF), (ANKAR, SIGNOFF_ANKAR)):
+            with self.subTest(author=author):
+                result = self.pr(base, head, "false", self.body(signoff), author=author)
                 self.assertEqual(result.returncode, 0, result.stdout)
                 self.assertIn("same-repository pull request", result.stdout)
 
@@ -369,8 +387,7 @@ class PushTests(DcoTestCase):
         self.assertIn(unsigned[:12], result.stdout)
 
     def test_body_check_and_push_check_parse_the_same_text(self):
-        # Only the parsing is shared: the body must also be signed by a listed
-        # sign-off identity, while the push fallback accepts any sign-off.
+        # The PR check matches the author. A push only checks for the trailer.
         cases = {
             "signed": "Change: x\n\n" + SIGNOFF,
             "unsigned": "Change: x",
@@ -665,15 +682,15 @@ class CoauthorSuffixTests(DcoTestCase):
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("no Signed-off-by trailer", result.stdout)
 
-    def test_the_signer_must_still_be_on_the_list(self):
+    def test_the_signer_must_still_match_the_pr_author(self):
         base = self.commit("a", "base", author=AGENT)
         head = self.commit("b", "agent work", author=AGENT)
         body = "Change: x\n\n" + UNKNOWN_SIGNOFF + self.SUFFIX
         result = self.pr(base, head, "false", body)
         self.assertEqual(result.returncode, 1)
-        self.assertIn("not a sign-off identity", result.stdout)
+        self.assertIn("does not match PR author", result.stdout)
 
-    def test_a_listed_signer_passes_the_body_check_through_the_suffix(self):
+    def test_author_signoff_passes_the_body_check_through_the_suffix(self):
         base = self.commit("a", "base", author=AGENT)
         head = self.commit("b", "agent work", author=AGENT)
         body = "Change: x\n\n" + SIGNOFF + self.SUFFIX
@@ -855,12 +872,12 @@ class PlainCoauthorParagraphTests(DcoTestCase):
     def test_prose_after_the_plain_paragraph_keeps_the_earlier_verdict(self):
         self.assert_no_signoff(self.SIGNED + self.PLAIN + "\nmore prose")
 
-    def test_the_signer_must_still_be_on_the_list(self):
+    def test_the_signer_must_still_match_the_pr_author(self):
         base = self.commit("a", "base", author=AGENT)
         head = self.commit("b", "agent work", author=AGENT)
         result = self.pr(base, head, "false", "Change: x\n\n" + UNKNOWN_SIGNOFF + self.PLAIN)
         self.assertEqual(result.returncode, 1)
-        self.assertIn("not a sign-off identity", result.stdout)
+        self.assertIn("does not match PR author", result.stdout)
 
     def test_the_committed_fixture_is_kept_verbatim(self):
         head = self.commit_verbatim("c", PR220_DEFAULT_MESSAGE)
@@ -938,6 +955,13 @@ class DcoWorkflowTrustTests(unittest.TestCase):
             self.assertNotIn("${{", command, command)
             self.assertNotIn("PR_BODY", command.replace("--body-env PR_BODY", ""), command)
 
+    def test_identity_comes_from_the_pr_author_even_on_push_and_edit(self):
+        step = self.step("Check pull request sign-offs")
+        self.assertIn("PR_AUTHOR_ID: ${{ github.event.pull_request.user.id }}", step)
+        self.assertIn("PR_AUTHOR_LOGIN: ${{ github.event.pull_request.user.login }}", step)
+        self.assertNotIn("github.actor", step)
+        self.assertNotIn("github.event.sender", step)
+
     def test_an_edited_body_reruns_the_check(self):
         self.assertIn("  pull_request:\n    types: [opened, synchronize, reopened, edited]", self.workflow)
         self.assertIn("  push:\n    branches: [main]", self.workflow)
@@ -974,10 +998,14 @@ class DcoWorkflowTrustTests(unittest.TestCase):
 
 
 class DocumentationConsistencyTests(unittest.TestCase):
-    def test_local_verification_command_carries_the_body_environment(self):
+    def test_local_verification_passes_pr_data_from_one_response(self):
         contributing = (ROOT / "CONTRIBUTING.md").read_text()
+        self.assertIn("export PR_AUTHOR_ID PR_AUTHOR_LOGIN PR_BODY", contributing)
+        for key, field in (("PR_AUTHOR_ID", ".user.id"), ("PR_AUTHOR_LOGIN", ".user.login"),
+                           ("PR_BODY", '.body // ""')):
+            self.assertIn(f"""{key}=$(jq -r '{field}' <<<"$pr")""", contributing)
+        self.assertIn("scripts/check-dco.py pr --base", contributing)
         self.assertIn("--body-env PR_BODY", contributing)
-        self.assertIn('PR_BODY="$(cat', contributing)
 
 
 if __name__ == "__main__":

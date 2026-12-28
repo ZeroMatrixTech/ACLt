@@ -2,20 +2,18 @@
 # SPDX-License-Identifier: Apache-2.0
 """Check Developer Certificate of Origin sign-offs (CONTRIBUTING section 11).
 
-Only the signer is checked; commit authors on a branch of this repository are
-not.  Pull requests (`pr` mode) are checked in two parts:
+The PR author signs the whole pull request in the body's final trailer block.
+The workflow supplies the account ID and login from pull_request.user. A push
+or edit by another user must not transfer authorship to the event sender.
 
-* The pull request body must end with a trailer block carrying a
-  `Signed-off-by` whose e-mail is a sign-off identity in the list.  The
-  squash merge takes its commit message from the body
-  (`squash_merge_commit_message = PR_BODY`), so this is the pre-merge gate
-  for the commit that lands on `main`, and it confirms the whole pull
-  request.  The body is untrusted data: the workflow hands it over in an
-  environment variable, and this script only ever parses it as text.
+* The author may use a registered e-mail or their ID-based GitHub noreply
+  address. Neither a reviewer nor a commit author can sign in their place.
+  The checker only checks the declared address. Squash merges
+  must retain the body so the sign-off also reaches main.
 * Commits on a pull request from a fork, merge commits included, must carry a
   `Signed-off-by` trailer whose e-mail matches the commit author.  That is
   the outside contributor's own DCO confirmation.  Commits on a branch of this
-  repository (agents and the maintainer) are not inspected per commit: the
+  repository need no per-commit sign-off because the
   body sign-off covers them whatever their authors are.
 
 `push` mode keeps the fallback check: every first-parent commit pushed to
@@ -35,9 +33,8 @@ the body, with no separator.  Those exact suffixes are stripped before
 parsing, so the sign-off written above them is read as the last trailer
 paragraph again.
 
-The sign-off identities live in `.github/dco-maintainers.txt` next to the
-checkout that holds this script.  The workflow runs the script from the trusted
-checkout of the target branch. The checker reads PR commits as data.
+The target branch supplies both the checker and the e-mail alias table
+in .github/dco-maintainers.txt. The checker reads PR commits as data.
 Changes to the calling pull_request workflow itself require human review.
 """
 import argparse
@@ -48,13 +45,15 @@ import subprocess
 import sys
 
 SCRIPT = "scripts/check-dco.py"
-MAINTAINERS = ".github/dco-maintainers.txt"
+ALIASES = ".github/dco-maintainers.txt"
 SIGNOFF = re.compile(r"^Signed-off-by:\s*(.+?)\s*<([^<>\s]+@[^<>\s]+)>\s*$", re.MULTILINE)
 IDENTITY = re.compile(r"^(?P<name>.+?)\s*<(?P<email>[^<>\s]+@[^<>\s]+)>$")
 SEPARATOR = "-" * 9
 DASHES = re.compile(r"^\s*-+\s*$")
 COAUTHOR = re.compile(r"^Co-authored-by:\s*(?P<name>.+?)\s*<(?P<email>[^<>\s]+@[^<>\s]+)>$")
-ROLES = {"signoff"}
+ACCOUNT_ID = re.compile(r"[1-9][0-9]*")
+LOGIN = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_-]*")
+NOREPLY = "@users.noreply.github.com"
 REPO = "."
 ZERO = "0" * 40
 
@@ -167,41 +166,41 @@ def adopted(commit):
     return git("cat-file", "-e", f"{parents[0]}:{SCRIPT}", check=False).returncode == 0
 
 
-class Maintainers:
-    """The sign-off identities that may sign a pull request body."""
-
-    def __init__(self, signoff):
-        self.signoff = signoff
-
-
-def load_maintainers():
-    """Read the list from the checkout that holds this script, never from --repo."""
-    path = Path(__file__).resolve().parent.parent / MAINTAINERS
+def load_aliases():
+    """Only the target checkout can bind an ordinary e-mail to a GitHub account."""
+    path = Path(__file__).resolve().parent.parent / ALIASES
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
     except OSError as error:
-        raise SystemExit(f"cannot read the sign-off list {MAINTAINERS}: {error.strerror}")
-    signoff = {}
+        raise SystemExit(f"cannot read the sign-off list {ALIASES}: {error.strerror}")
+    owners = {}
     for number, raw in enumerate(lines, 1):
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
+        where = f"{ALIASES}:{number}"
         role, _, rest = line.partition(" ")
-        if role not in ROLES:
-            raise SystemExit(f"{MAINTAINERS}:{number}: unknown role {role!r}; expected signoff")
-        match = IDENTITY.match(rest.strip())
-        if not match:
-            raise SystemExit(f"{MAINTAINERS}:{number}: expected 'name <e-mail>' after the role")
+        if role != "signoff":
+            raise SystemExit(f"{where}: unknown role {role!r}; expected signoff")
+        account, _, identity = rest.strip().partition(" ")
+        match = IDENTITY.fullmatch(identity.strip())
+        if not ACCOUNT_ID.fullmatch(account) or not match:
+            raise SystemExit(f"{where}: expected 'account-id name <e-mail>' after the role")
         email = match.group("email").lower()
-        signoff[email] = f"{match.group('name')} <{match.group('email')}>"
-    if not signoff:
-        raise SystemExit(f"{MAINTAINERS}: no signoff identity, so no merge could be signed")
-    return Maintainers(signoff)
+        if email.endswith(NOREPLY):
+            raise SystemExit(f"{where}: GitHub noreply addresses are derived from the PR author")
+        if email in owners:
+            raise SystemExit(f"{where}: duplicate sign-off e-mail")
+        owners[email] = account
+    return owners
 
 
-def check_body(body, maintainers):
+def check_body(body, account, login, aliases):
+    if not ACCOUNT_ID.fullmatch(account) or not LOGIN.fullmatch(login):
+        print("FAIL: missing or invalid PR author ID or login (pull_request.user)")
+        return False
     if not body.strip():
-        print('FAIL: the pull request body is empty; the maintainer adds '
+        print('FAIL: the pull request body is empty; the PR author adds '
               '"Signed-off-by: <name> <e-mail>" as its last paragraph (CONTRIBUTING section 11)')
         return False
     identities = trailers(body)
@@ -214,15 +213,14 @@ def check_body(body, maintainers):
               'add "Signed-off-by: <name> <e-mail>" as a standalone final paragraph '
               "(CONTRIBUTING section 11)" + hint)
         return False
-    matched = [(name, email) for name, email in identities if email in maintainers.signoff]
-    if not matched:
-        signed = ", ".join(f"{name} <{email}>" for name, email in identities)
-        print(f"FAIL: the pull request body is signed off by {signed}, which is not a sign-off "
-              f"identity in {MAINTAINERS}")
-        return False
-    name, email = matched[-1]
-    print(f"PASS: the pull request body is signed off by {name} <{email}>")
-    return True
+    noreply = f"{account}+{login.lower()}{NOREPLY}"
+    for name, email in identities:
+        if email == noreply or aliases.get(email) == account:
+            print(f"PASS: the pull request body is signed off by {name} <{email}> for @{login}")
+            return True
+    print(f"FAIL: the sign-off does not match PR author @{login}. "
+          f"Use the author's registered e-mail or {noreply} (CONTRIBUTING section 11).")
+    return False
 
 
 def check_commits(base, head, fork):
@@ -251,8 +249,8 @@ def check_commits(base, head, fork):
     return True
 
 
-def check_pr(base, head, fork, body, maintainers):
-    body_ok = check_body(body, maintainers)
+def check_pr(base, head, fork, body, account, login):
+    body_ok = check_body(body, account, login, load_aliases())
     commits_ok = check_commits(base, head, fork)
     return 0 if body_ok and commits_ok else 1
 
@@ -298,7 +296,8 @@ def main(argv=None):
     if args.mode == "pr":
         # A missing variable is an empty body, which fails closed.
         body = os.environ.get(args.body_env, "")
-        return check_pr(args.base, args.head, args.fork == "true", body, load_maintainers())
+        return check_pr(args.base, args.head, args.fork == "true", body,
+                        os.environ.get("PR_AUTHOR_ID", ""), os.environ.get("PR_AUTHOR_LOGIN", ""))
     return check_push(args.before, args.after)
 
 
