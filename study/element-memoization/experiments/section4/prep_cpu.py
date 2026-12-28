@@ -2,17 +2,47 @@
 """Paired process CPU, including the complete lifetime of each cache."""
 
 import sys
+from collections import Counter
 from importlib import import_module
 from time import process_time_ns
 from types import MethodType
 
+from batch import SharedWhole
+from construction import baseline_run
 from cutoff import specialize
+from discovery import WORD, replay
 from native import One
 from preparation import Preparation, fresh
 from prep_streams import streams, timing_streams
 from root_arms import Raw, attach
 from static_branches import Stream, build
 from static_cpu import execute
+
+
+def fallback(path, gate, numbers, shape, bits):
+    """Time the chosen non-table route, including Whole observation and execution."""
+    if path != "whole":
+        assert path in ("plain-small", "plain-entry", "plain-price") and gate is None
+        return execute(None, "recursive", numbers, shape, bits)
+    assert isinstance(gate, SharedWhole)
+    depth, outer, single = shape
+    values = []
+    for i in numbers:
+        # Only the record summary is shared. As in batch.paired, a leaf marked
+        # on one program must not prevent starting the next one.
+        gate.clean = True
+        gate.costs = Counter(init=WORD, dispatch=1)
+        root, result, _, _ = gate.run(i, bits, depth, outer, single=single)
+        if isinstance(result, dict):
+            values.append(result["acc"])
+        else:
+            x = gate.receipt[1]
+            if result.chosen is None:
+                values.append(baseline_run(root, x, bits)["acc"])
+            else:
+                outputs, *_ = replay(root, x, bits, result, result.chosen)
+                values.append(sum(outputs))
+    return values
 
 
 def run(stream, arm, bank, module, *, fixed=False, setup_only=False):
@@ -40,8 +70,7 @@ def run(stream, arm, bank, module, *, fixed=False, setup_only=False):
                 results.append(plan.path)
                 continue
             if plan.path != "dispatch":
-                assert plan.gate is None  # Whole is outside the timing sets.
-                results.extend(execute(bank, "recursive", numbers, shape, bits))
+                results.extend(fallback(plan.path, plan.gate, numbers, shape, bits))
                 continue
             kind, _ = specialize(shape, plan.gate)
             if arm in ("static", "static_last"):

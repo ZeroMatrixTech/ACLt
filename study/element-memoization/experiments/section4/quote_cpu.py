@@ -14,7 +14,7 @@ from prep_streams import streams
 from quote_inputs import changing, fixed
 from quote_structure import PRICERS, Scalar
 from root_arms import attach
-from static_cpu import execute
+from prep_cpu import fallback
 from targets import by_minimum
 
 
@@ -56,8 +56,7 @@ def timed(inputs, arm, module):
             path, g, cost = p.path, p.gate, p.costs
         q.account(cost)
         if path != "dispatch":
-            assert g is None
-            values.extend(execute(None, "recursive", numbers, b.shape, b.bits))
+            values.extend(fallback(path, g, numbers, b.shape, b.bits))
             continue
         if not keep:
             g = attach(One(g), specialize(b.shape, g)[0], module)

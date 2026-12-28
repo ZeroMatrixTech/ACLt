@@ -15,7 +15,7 @@ from discovery import E2, U
 from native import bind
 from native_compare import (BIND, BIND_PAIR, CONFIG, EDGE, Both, Source, Stream, WORD,
                             build, control, emit, growth, plain, recipe, signature, specialize)
-from prep_streams import holdout, streams
+from prep_streams import binding, holdout, long_runs, parts, streams
 from preparation import Preparation, fresh, snapshot
 from root_compare import EXITS, One, attach, pattern
 from root_code import Audit
@@ -118,7 +118,7 @@ def compare(j, suite):
     # only under identical source numbers, ordered bits and complete plans.
     seen = {}
     print("stream batch first n depth hits path plain starts install after other control",
-          "wide replace unit static early fresh exact last index")
+          "wide replace unit static early fresh exact last index binding")
     for label, inputs in suite(j):
         caches = {mode: Preparation(mode) for mode in ("exact", "last", "index")}
         for k, b in enumerate(inputs):
@@ -137,9 +137,8 @@ def compare(j, suite):
             s, e, install = charges(b.shape, ref)
             setup = ref.costs.total()
             c = Counter()
-            for offset in range(0, b.count, 128):
-                part = b._replace(first=b.first + offset, count=min(b.count-offset, 128))
-                ident = (*part[:3], tuple(b.bits), outcome(ref))
+            for part in parts(b):
+                ident = binding(part, ref)
                 if ident not in seen:
                     seen[ident] = execute(bank, audit, part, ref, plans["last"])
                 c.update(seen[ident])
@@ -156,11 +155,12 @@ def compare(j, suite):
                   c["plain"], c["starts"], install,
                   *(c[x] for x in ("after", "other", "control", "wide",
                                    "replace", "unit", "static", "early")),
-                  setup, *(p.costs.total() for p in plans.values()), flush=True)
+                  setup, *(p.costs.total() for p in plans.values()), binding(b, ref), flush=True)
 
 
 if __name__ == "__main__":
-    if (not __debug__ or len(sys.argv) < 2 or sys.argv[1] not in ("single", "tall")
-            or sys.argv[2:] not in ([], ["--new"])):
-        sys.exit("python3 -B prep_compare.py single|tall [--new]")
-    compare(1 if sys.argv[1] == "single" else 3, holdout if sys.argv[2:] else streams)
+    suites = {(): streams, ("--new",): holdout, ("--long",): long_runs}
+    option = tuple(sys.argv[2:])
+    if not __debug__ or sys.argv[1:2] not in (["single"], ["tall"]) or option not in suites:
+        sys.exit("python3 -B prep_compare.py single|tall [--new|--long]")
+    compare(1 if sys.argv[1] == "single" else 3, suites[option])

@@ -12,9 +12,10 @@ import _fused_source
 import _root_source
 from native import One, bind
 from native_compare import (ALT, SHAPES, U, Both, build, by_minimum, control, decide,
-                            run as old_run, samples, signature, specialize)
+                            run as old_run, signature, specialize)
 from root_arms import attach
 from root_code import Audit
+from root_summary import cases
 
 EXITS = 2 * (U.local_op(4) - U.local_op(2))
 
@@ -31,7 +32,9 @@ def run(bank, audit, numbers, shape, bits):
     c = Counter()
     if plan.path != "dispatch":
         prev = old_run(bank, numbers, shape, bits)
-        c.update(setup=prev["setup"], flat=prev["early"], root=prev["early"], fused=prev["early"])
+        # Whole has fees even without a native root loop. Reject is part of other.
+        c.update(setup=prev["setup"], other=prev["other"], reject=prev["reject"],
+                 flat=prev["early"], root=prev["early"], fused=prev["early"])
     else:
         gate = plan.gate
         kind, _ = specialize(shape, gate)
@@ -91,21 +94,13 @@ def run(bank, audit, numbers, shape, bits):
         assert prev["roots"] == c["count0"] + c["count1"] + c["count2"]
     for field in ("plain", "starts", "after", "pair", "folded", "direct", "split_early", "split_late"):
         c[field] = prev[field]
+    common = c["setup"] + c["other"] + c["after"]
+    assert c["root"] == common + c["control"]
+    assert c["fused"] == common + c["shared"]
     c["root_all"] = c["root"] + c["replace"]
     c["fused_all"] = c["fused"] + c["replace"]
     c["wide"] = c["fused_all"] + c["near_fused"] + c["near_replace"]
     return c
-
-
-def cases(label):
-    if label in ("extra", "next", "reserve"):
-        first = {"extra": 1_900_000, "next": 2_000_000, "reserve": 2_100_000}[label]
-        for offset, j in enumerate((1, 3)):
-            yield first + offset * 20000, SHAPES[j], ALT, 20000
-    else:
-        for args in samples(label):
-            if args[1][2]:
-                yield args
 
 
 def cohort(bank, audit, first, shape, bits, count):

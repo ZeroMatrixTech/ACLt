@@ -15,8 +15,8 @@ from before import key
 from prep_compare import build, charges, outcome, signature
 from prep_held import Installed, VOLATILE
 from prep_report import POLICIES, records
-from prep_streams import streams, holdout
-from preparation import Preparation, WORD, snapshot
+from prep_streams import check_binding, holdout, parts, streams
+from preparation import Preparation, WORD, fresh, snapshot
 from targets import by_minimum
 
 HERE = Path(__file__).parent
@@ -47,29 +47,35 @@ def data(j, name, extra):
 
 def read_blocks(path, inputs):
     lines = path.read_text().splitlines()
-    assert lines[0].split()[5:] == FIELDS
+    header = ["first", "n", "depth", "hits", "path", *FIELDS, "binding"]
+    if not lines or lines[0].split() != header:
+        raise ValueError(f"{path}: expected work log with full bindings, regenerate it")
     blocks = {}
-    raw = chain.from_iterable(inputs)
-    expected = ((b, i) for b in raw for i in range(b.first, b.first + b.count, 128))
-    for line, (b, i) in zip(lines[1:], expected, strict=True):
-        first, n, depth, hits, path, *values = line.split()
-        assert tuple(map(int, (first, n, depth, hits))) == (i, 128, b.shape[0], sum(b.bits))
-        assert i not in blocks
+    expected = (part for b in chain.from_iterable(inputs) for part in parts(b))
+    for line, b in zip(lines[1:], expected, strict=True):
+        first, n, depth, hits, arm, *values, recorded = line.split()
+        ref = fresh(b.count, b.bits, b.shape)
+        if (b.first in blocks or b.count != 128 or arm != ref.path or
+                tuple(map(int, (first, n, depth, hits))) != (b.first, 128, b.shape[0], sum(b.bits))):
+            raise ValueError(f"{path}: unexpected or duplicate block at {b.first}")
+        check_binding(b, ref, recorded)
         costs = dict(zip(FIELDS, map(int, values), strict=True))
-        blocks[i] = (b.shape, b.bits, path, Counter(costs))
+        # Never retain mutable request bits as evidence of what the log priced.
+        blocks[b.first] = recorded, Counter(costs)
     return blocks
 
 
-def downstream(b, path, blocks, old, setup, fees):
+def downstream(b, plan, blocks, old, setup, fees):
     if old is not None:
+        check_binding(b, plan, old.get("binding"))
         assert (old["first"], old["n"], old["depth"], old["hits"], old["path"]) == (
-            b.first, b.count, b.shape[0], sum(b.bits), path)
+            b.first, b.count, b.shape[0], sum(b.bits), plan.path)
         assert setup == old["fresh"] and old["install"] == fees[2]
         return Counter({k: old[k] for k in FIELDS})
     c = Counter()
-    for i in range(b.first, b.first + b.count, 128):
-        shape, bits, arm, piece = blocks[i]
-        assert (b.shape, b.bits, path) == (shape, bits, arm)
+    for part in parts(b):
+        recorded, piece = blocks[part.first]
+        check_binding(part, plan, recorded)
         c.update(piece)
     c["static"] += setup + fees[0]
     c["early"] += setup + fees[1]
@@ -116,11 +122,12 @@ def run(label, inputs, bank, blocks, archive):
         old = prev = None
         if archive is not None:
             old, prev = next(archive)
+            check_binding(b, ref, prev.get("binding"))
             assert old["stream"] == prev["stream"] == label
             assert old["batch"] == prev["batch"] == i
         fees = charges(b.shape, ref)
         setup = ref.costs.total()
-        work = downstream(b, ref.path, blocks, old, setup, fees)
+        work = downstream(b, ref, blocks, old, setup, fees)
         cost = {}
         for m, state in chain(controls.items(), caches.items()):
             r = state.prepare(b.count, b.bits, b.shape)

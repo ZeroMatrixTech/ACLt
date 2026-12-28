@@ -8,6 +8,7 @@ import sys
 import _count_fused
 import _count_tail
 import _tail_source
+from batch import paired
 from root_compare import (Audit, Both, One, attach, by_minimum, cases, control, decide,
                           pattern, specialize)
 
@@ -17,7 +18,13 @@ LABELS = "single tall single_full grid short fresh holdout new new_single new_ta
 def replay(audit, first, shape, bits, count):
     plan = decide(count, bits, shape, base_only=False, builder=by_minimum)
     c = Counter()
-    if plan.path == "dispatch":
+    if plan.path == "whole":
+        # No tail calls, but still measure this route independently of root_compare.
+        rows = {"plain": Counter(), "whole": Counter()}
+        for i in range(first, first + count):
+            paired(i, bits, shape, None, {"whole": plan.gate}, rows)
+        c.update(starts=rows["whole"]["starts"], other=rows["whole"]["fee"])
+    elif plan.path == "dispatch":
         gate = plan.gate
         kind, _ = specialize(shape, gate)
         raw = attach(control(One, gate), None, _tail_source)

@@ -8,6 +8,7 @@ import _tail_source
 from action_streams import sources
 from action_table import Actions
 from prep_compare import Audit, build, execute, fresh, outcome
+from prep_streams import binding, parts
 
 FIELDS = "plain starts after other control wide replace unit static early".split()
 
@@ -15,23 +16,24 @@ FIELDS = "plain starts after other control wide replace unit static early".split
 def replay(groups):
     compiled = build()
     audit = Audit(Path(_tail_source.__file__).parent)
-    print("first n depth hits path", *FIELDS)
+    print("first n depth hits path", *FIELDS, "binding")
     for inputs in groups:
         shared = Actions("span")
         for b in inputs:
+            if b.count <= 0 or b.count % 128:
+                raise ValueError("expected full 128-item blocks")
             ref = fresh(b.count, b.bits, b.shape)
             chosen = shared.prepare(b.count, b.bits, b.shape)
             assert outcome(chosen) == outcome(ref)
             # Charge setup later at the actual batch width. Split only
             # identical downstream work into disjoint 128-item intervals.
-            for i in range(b.first, b.first + b.count, 128):
-                part = b._replace(first=i, count=128)
+            for part in parts(b):
                 assert outcome(fresh(128, b.bits, b.shape)) == outcome(ref)
                 if ref.path == "dispatch":
                     assert ref.gate.summary == (len(b.bits), sum(b.bits))
                 c = execute(compiled, audit, part, ref, chosen)
-                print(i, part.count, b.shape[0], sum(b.bits), ref.path,
-                      *(c[k] for k in FIELDS), flush=True)
+                print(part.first, part.count, b.shape[0], sum(b.bits), ref.path,
+                      *(c[k] for k in FIELDS), binding(part, chosen), flush=True)
         shared.close()
 
 

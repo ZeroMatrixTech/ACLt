@@ -15,6 +15,7 @@ from entry_inputs import OFFSET, samples, short_jobs, sources
 import handoff_compare as prior
 import joint_compare as joint
 from prep_compare import Audit, execute, fresh
+from prep_streams import binding
 from quote_compare import bill, measured, traced
 import quote_inputs
 
@@ -67,7 +68,7 @@ def short_sources(j, bank, blocks, *, source=short_jobs):
             ref = fresh(b.count, b.bits, b.shape)
             work = execute(bank, audit, b, ref, fresh(b.count, b.bits, b.shape))
             assert b.first not in blocks
-            blocks[b.first] = b.shape, b.bits, ref.path, work
+            blocks[b.first] = binding(b, ref), work
         yield label, jobs, None
 
 

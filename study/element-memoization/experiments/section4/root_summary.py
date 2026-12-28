@@ -11,6 +11,19 @@ from native_summary import HERE, read
 UNIT = (-30, -3, 24)
 
 
+def cases(label):
+    from static_branches import ALT, SHAPES, samples
+
+    if label in ("extra", "next", "reserve"):
+        first = {"extra": 1_900_000, "next": 2_000_000, "reserve": 2_100_000}[label]
+        for offset, j in enumerate((1, 3)):
+            yield first + offset * 20000, SHAPES[j], ALT, 20000
+    else:
+        for args in samples(label):
+            if args[1][2]:
+                yield args
+
+
 def ledger():
     groups = ("root", "root-full", "root-grid", "root-short", "root-repeat",
               "root-blind", "root-extra", "root-next", "root-reserve")

@@ -7,7 +7,7 @@ from pathlib import Path
 from statistics import median
 import sys
 
-from prep_streams import Batch, SHAPES, ALT, holdout, streams
+from prep_streams import check_binding, holdout, long_runs, streams
 from preparation import Preparation, U, WORD, fresh, snapshot
 from root_summary import ledger
 
@@ -20,18 +20,23 @@ FIELDS = ("static", "early", "fresh", *POLICIES, "held", "static_last", "early_l
 
 def records(name):
     lines = (HERE / ("prep-" + name + ".log")).read_text().splitlines()
-    fields = lines[0].split()
+    fields = lines[0].split() if lines else []
+    if fields[-1:] != ["binding"]:
+        raise ValueError(f"{name}: expected full batch bindings, regenerate the log")
     for line in lines[1:]:
-        yield {k: v if k in ("stream", "path") else int(v)
+        yield {k: v if k in ("stream", "path", "binding") else int(v)
                for k, v in zip(fields, line.split(), strict=True)}
 
 
-def bill(batch, label, i, size, caches):
+def bill(batch, label, i, size, caches, row):
     fresh_route = fresh(batch.count, batch.bits, batch.shape)
+    check_binding(batch, fresh_route, row["binding"])
+    assert (row["first"], row["n"], row["depth"], row["hits"], row["path"]) == (
+        batch.first, batch.count, batch.shape[0], sum(batch.bits), fresh_route.path)
     out = {"fresh": fresh_route.costs}
     for mode, state in caches.items():
         plan = state.prepare(batch.count, batch.bits, batch.shape)
-        assert plan.path == fresh_route.path
+        check_binding(batch, plan, row["binding"])
         c = out[mode] = plan.costs
         if mode == "exact" and label.startswith("fixed"):
             if not i:
@@ -40,7 +45,9 @@ def bill(batch, label, i, size, caches):
                 c["close"] += WORD
         if i == size-1:
             c.update(state.close())
-    return fresh_route.path, out
+    for arm, c in out.items():
+        assert row[arm] == c.total()
+    return out
 
 
 def series(j):
@@ -55,12 +62,11 @@ def series(j):
         for i, b in enumerate(inputs):
             r, h = next(jobs), next(held)
             assert r["stream"] == h["stream"] == label and r["batch"] == h["batch"] == i
-            assert (r["first"], r["n"], r["depth"], r["hits"]) == (
-                b.first, b.count, b.shape[0], sum(b.bits))
-            path, paid = bill(b, label, i, len(inputs), caches)
-            assert r["path"] == path
+            paid = bill(b, label, i, len(inputs), caches, r)
+            if h["binding"] != r["binding"]:
+                raise ValueError(f"held record mismatch at {label} batch {i}")
+            path = r["path"]
             for arm, c in paid.items():
-                assert r[arm] == c.total()
                 costs[arm].update(c)
             assert h["total"] == sum(h[k] for k in (
                 "install", "probe", "retain", "clear", "release", "other"))
@@ -94,7 +100,7 @@ def series(j):
                 costs[mode + "_events"].update(hit=bool(paid[mode]["restore"]),
                     miss=bool(paid[mode]["build"]), invalid=bool(paid[mode]["invalidate"]))
             costs["held"].update({k: v for k, v in h.items()
-                                  if k not in ("stream", "batch", "starts")})
+                                  if k not in ("stream", "batch", "starts", "binding")})
         if label.startswith(("alt", "fixed", "reverse")) or label == "shuffle":
             family = "new" if label.startswith("fixed_new") else "initial"
             totals = tuple(sum(r[k] for r in rows) for k in
@@ -104,16 +110,25 @@ def series(j):
     assert next(jobs, None) is next(held, None) is None
 
 
-def archived(j):
-    # Reprice only the common batch preparation on the six archived ALT runs.
-    old = [(k, r) for k, r in sorted(ledger().items()) if k[1:] == (20000, 50)]
-    cases = old[(j-1)//2::2]
-    assert len(cases) == 6
+def long_records(j):
+    # Reprice only freshly reproduced, fully bound work. Root totals serve
+    # as a cross-check, never as the source for a new input.
+    name = "single" if j == 1 else "tall"
+    (label, inputs), = long_runs(j)
+    prior = ledger()
     caches = {m: Preparation(m) for m in POLICIES}
-    for i, ((first, n, _), r) in enumerate(cases):
-        _, cost = bill(Batch(first, n, SHAPES[j], list(ALT)), "long", i, len(cases), caches)
-        print("archive", first, "fresh", r["fused"],
-              *(f"{m}={r['fused']+cost[m].total()-cost['fresh'].total()}" for m in POLICIES))
+    for i, (b, r) in enumerate(zip(inputs, records("long-" + name), strict=True)):
+        assert (r["stream"], r["batch"]) == (label, i)
+        bill(b, label, i, len(inputs), caches, r)
+        total = r["fresh"] + r["install"] + r["other"] + r["control"] + r["after"]
+        assert total == prior[b.first, b.count, sum(b.bits)]["fused"]
+        yield b, r, total
+
+
+def archived(j):
+    for b, r, total in long_records(j):
+        print("archive", b.first, "fresh", total,
+              *(f"{m}={total+r[m]-r['fresh']}" for m in POLICIES))
 
 
 def timing(name, source):

@@ -8,9 +8,8 @@ from statistics import median
 import sys
 
 from action_table import Actions, MODES
-from prep_streams import ALT, SHAPES
-from preparation import fresh
-from root_summary import ledger
+from prep_report import long_records
+from prep_streams import check_binding
 
 HERE = Path(__file__).parent
 
@@ -91,18 +90,16 @@ def verify(name):
 
 
 def archive(j, name):
-    long = [(k, r) for k, r in sorted(ledger().items()) if k[1:] == (20000, 50)]
-    stream = long[(j-1)//2::2]
-    assert len(stream) == 6
+    stream = list(long_records(j))
     states = {m: Actions(m) for m in MODES}
     costs = Counter()
-    for (first, n, _), r in stream:
-        plan = fresh(n, ALT, SHAPES[j])
-        assert r["setup"] == 1360
-        costs["fresh"] += r["fused"]
+    for b, r, total in stream:
+        assert r["fresh"] + r["install"] == 1360
+        costs["fresh"] += total
         for m, state in states.items():
-            current = state.prepare(n, list(ALT), SHAPES[j])
-            costs[m] += r["fused"] + current.costs.total() - plan.costs.total()
+            current = state.prepare(b.count, b.bits, b.shape)
+            check_binding(b, current, r["binding"])
+            costs[m] += total + current.costs.total() - r["fresh"]
     for m, state in states.items():
         costs[m] += state.close().total()
     print("archive", name, len(stream), *(f"{m}={v}" for m, v in costs.items()))

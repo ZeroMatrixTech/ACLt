@@ -10,7 +10,7 @@ from count_inputs import changing, draws, fixed, plain
 from count_record import Producer
 from quote_cpu import timed
 from quote_structure import Scalar
-from static_cpu import execute
+from prep_cpu import fallback
 from targets import by_minimum
 
 
@@ -49,8 +49,7 @@ def run(jobs, arm, module, setup, *, pricer_type=Scalar):
             continue
         numbers = range(b.first, b.first+b.count)
         if path != "dispatch":
-            assert g is None
-            values.extend(execute(None, "recursive", numbers, b.shape, b.bits))
+            values.extend(fallback(path, g, numbers, b.shape, b.bits))
             continue
         for i in numbers:
             r = g.run(i, b.bits, b.shape)

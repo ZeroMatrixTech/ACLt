@@ -17,6 +17,33 @@ class Batch(NamedTuple):
     bits: list | tuple
 
 
+def binding(b, plan):
+    """Lossless, immutable replay key for this generator and minimum-action table."""
+    depth, outer, single = b.shape
+    if type(single) is not bool or not all(type(bit) is bool for bit in b.bits):
+        raise ValueError("expected a Boolean shape flag and ordered Boolean record")
+    bits = "".join("1" if bit else "0" for bit in b.bits)
+    g = plan.gate
+    if g is not None and g.summary != (len(b.bits), sum(b.bits)):
+        raise ValueError("gate summary does not match the record")
+    action = "-"
+    if plan.path == "dispatch":
+        action = f"{int(g.possible)},{g.zero},{g.one},{g.two}"
+    elif (plan.path == "whole") != (g is not None):
+        raise ValueError("unexpected gate for non-table path")
+    return f"v2/{b.first}+{b.count}/{depth},{outer},{int(single)}/{bits}/{plan.path}/{action}"
+
+
+def check_binding(b, plan, recorded):
+    if recorded != binding(b, plan):
+        raise ValueError(f"missing or incompatible work record at {b.first} ({b.count} items)")
+
+
+def parts(b):
+    for offset in range(0, b.count, 128):
+        yield b._replace(first=b.first + offset, count=min(b.count - offset, 128))
+
+
 def rates(j):
     for first, shape, bits, n in batches("grid"):
         if shape == SHAPES[j]:
@@ -64,6 +91,17 @@ def streams(j):
                     for k in range(16)]
     yield "budget", [Batch(start + k*256, n, shape, list(ALT))
                      for k, n in enumerate((58, 59, 113, 114, 128, 64, 128, 256))]
+
+
+def long_runs(j):
+    from root_summary import cases
+
+    name = "single" if j == 1 else "tall"
+    labels = (name, "new_" + name, "blind_" + name, "extra", "next", "reserve")
+    batches = [Batch(first, n, shape, list(bits)) for label in labels
+               for first, shape, bits, n in cases(label) if shape == SHAPES[j]]
+    assert len(batches) == 6 and all(b.count == 20_000 for b in batches)
+    yield "old_long", batches
 
 
 def timing_streams(j):

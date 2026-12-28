@@ -9,7 +9,7 @@ from count_cpu import run
 from count_record import Producer
 from handoff_inputs import samples
 from joint_pricing import Walk
-from static_cpu import execute
+from prep_cpu import fallback
 
 
 def timed(jobs, arm, module, first_only):
@@ -32,8 +32,7 @@ def timed(jobs, arm, module, first_only):
             b, path, g, c = state.begin(job)
         numbers = range(b.first, b.first + (1 if first_only else b.count))
         if path != "dispatch":
-            assert g is None
-            values.extend(execute(None, "recursive", numbers, b.shape, b.bits))
+            values.extend(fallback(path, g, numbers, b.shape, b.bits))
             continue
         for i in numbers:
             r = g.run(i, b.bits, b.shape)

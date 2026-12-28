@@ -61,7 +61,7 @@ def paired(label, jobs, archive, blocks, j):
             old, _ = next(archive)
             assert old["stream"] == label and old["batch"] == i
         setup, fees = plan.costs.total(), charges(b.shape, plan)
-        w = downstream(b, plan.path, blocks, old, setup, fees)
+        w = downstream(b, plan, blocks, old, setup, fees)
         body = w["other"] + w["control"] + w["after"]
         expose = None
         if label == "last_bit":

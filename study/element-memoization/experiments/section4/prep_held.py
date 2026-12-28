@@ -10,12 +10,11 @@ import _tail_source
 from cutoff import specialize
 from native import One
 from prep_compare import charges, outcome
-from prep_cpu import run
-from prep_streams import holdout, streams
+from prep_cpu import fallback, run
+from prep_streams import binding, holdout, streams
 from preparation import Preparation, U, WORD, fresh, snapshot
 from root_arms import attach
 from static_branches import Stream, build
-from static_cpu import execute
 
 # These are all the fields added during run(), including the last source.
 VOLATILE = ("outer", "single", "rng", "bits", "costs", "receipt")
@@ -107,7 +106,7 @@ class Installed:
 
 
 def verify(j):
-    print("stream batch starts install probe retain clear release other total")
+    print("stream batch starts install probe retain clear release other total binding")
     for suite in (streams, holdout):
         for label, inputs in suite(j):
             ready = Installed()
@@ -140,7 +139,8 @@ def verify(j):
                     if label.startswith("fixed"):
                         costs["close"] += WORD
                 fees = [costs[f] for f in ("install", "probe", "retain", "clear", "release")]
-                print(label, k, starts, *fees, costs.total()-sum(fees), costs.total(), flush=True)
+                print(label, k, starts, *fees, costs.total()-sum(fees), costs.total(),
+                      binding(b, before), flush=True)
 
 
 def timed(inputs, bank, fixed):
@@ -152,9 +152,8 @@ def timed(inputs, bank, fixed):
             b = b._replace(bits=record)
         path, g, costs = held.begin(b)
         if path != "dispatch":
-            assert g is None
-            outputs.extend(execute(None, "recursive", range(b.first, b.first+b.count),
-                                   b.shape, b.bits))
+            numbers = range(b.first, b.first + b.count)
+            outputs.extend(fallback(path, g, numbers, b.shape, b.bits))
             continue
         for i in range(b.first, b.first+b.count):
             r = g.run(i, b.bits, b.shape)

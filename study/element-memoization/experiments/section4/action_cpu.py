@@ -9,11 +9,10 @@ from action_streams import cases, timing_sets
 from action_table import Actions, MODES
 from cutoff import specialize
 from native import One
-from prep_cpu import run
+from prep_cpu import fallback, run
 from prep_streams import streams
 from root_arms import attach
 from static_branches import build
-from static_cpu import execute
 
 
 def action_run(inputs, arm, module, bank, setup):
@@ -38,8 +37,7 @@ def action_run(inputs, arm, module, bank, setup):
                 values.append(path)
                 continue
         if path != "dispatch":
-            assert g is None
-            values.extend(execute(bank, "recursive", numbers, b.shape, b.bits))
+            values.extend(fallback(path, g, numbers, b.shape, b.bits))
             continue
         if not keep:
             kind, _ = specialize(b.shape, g)

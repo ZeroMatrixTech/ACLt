@@ -14,7 +14,7 @@ from count_record import Producer
 from discovery import WORD
 from prep_compare import Audit, execute, fresh
 from prep_report import records
-from prep_streams import streams
+from prep_streams import binding, streams
 from quote_compare import bill, measured
 import quote_inputs
 from quote_structure import Scalar
@@ -95,7 +95,7 @@ def short(j, bank, blocks, *, offset=0):
             ref = fresh(n, b.bits, b.shape)
             work = execute(bank, audit, b, ref, fresh(n, b.bits, b.shape))
             assert b.first not in blocks
-            blocks[b.first] = b.shape, b.bits, ref.path, work
+            blocks[b.first] = binding(b, ref), work
         yield f"tiny{n}", jobs, None
 
 
