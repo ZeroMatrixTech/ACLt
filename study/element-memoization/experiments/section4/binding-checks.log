@@ -1,0 +1,45 @@
+batch checks
+full none plain 214016 fixed=-52444 minimum=-52859 slot=-51175 tagged=-52696 checks 21 switch 0
+full 1 plain 214016 fixed=4004 minimum=3461 slot=3993 tagged=2984 checks 3 switch 3
+full 2 plain 214016 fixed=4004 minimum=3461 slot=4121 tagged=2984 checks 4 switch 2
+full 3 plain 214016 fixed=4004 minimum=3461 slot=4505 tagged=3240 checks 6 switch 2
+full 4 plain 214016 fixed=4004 minimum=3461 slot=4633 tagged=3240 checks 7 switch 1
+full 5 plain 214016 fixed=4004 minimum=3461 slot=5273 tagged=3752 checks 10 switch 2
+full 6 plain 214016 fixed=4004 minimum=3461 slot=5401 tagged=3752 checks 11 switch 1
+full 7 plain 214016 fixed=4004 minimum=3461 slot=5785 tagged=4008 checks 13 switch 1
+full 8 plain 214016 fixed=4004 minimum=3461 slot=5913 tagged=4008 checks 14 switch 0
+full 9 plain 214016 fixed=4004 minimum=5125 slot=7449 tagged=5416 checks 17 switch 2
+full 10 plain 214016 fixed=4004 minimum=5125 slot=7577 tagged=5416 checks 18 switch 1
+full 11 plain 214016 fixed=4004 minimum=5125 slot=7961 tagged=5672 checks 20 switch 1
+full 12 plain 214016 fixed=4004 minimum=5125 slot=8089 tagged=5672 checks 21 switch 0
+full all plain 214016 fixed=6820 minimum=5253 slot=3993 tagged=2984 checks 3 switch 3
+record 50 120000 start False 15 15 9
+record 50 120001 start True 20 27 20
+record 50 120009 start False 6 6 6
+record 50 120035 start False 6 6 6
+record 50 120072 start False 13 9 5
+record 50 120256 start False 24 31 20
+record 50 120074 start True 19 14 11
+record 50 120086 start False 25 34 22
+record 100 120000 start False 15 15 9
+record 100 120001 start True 20 27 20
+record 100 120009 start True 15 13 11
+record 100 120035 start False 18 26 18
+record 100 120072 start False 13 9 5
+record 100 120256 start False 24 31 20
+record 100 120074 start True 19 14 11
+record 100 120086 start False 25 34 22
+reverse and common execution matched earlier 128
+reverse and common execution matched deep 128
+reverse and common execution matched full 128
+reverse and common execution matched middle 128
+reverse and common execution matched single 128
+unchanged 1 plain-small 10
+unchanged 32 plain-small 10
+unchanged 64 whole 558
+unchanged 100 whole 558
+unchanged 113 whole 558
+prefix 120000 114 plain 103599 free 976 fixed=-549 minimum=-960 slot=-427 tagged=-1160
+prefix 120000 512 plain 455933 free 3704 fixed=-3309 minimum=-4689 slot=-2447 tagged=-5681
+prefix 520000 114 plain 101115 free 572 fixed=1999 minimum=1693 slot=2215 tagged=1454
+prefix 520000 512 plain 453932 free 2556 fixed=1767 minimum=571 slot=2997 tagged=-361

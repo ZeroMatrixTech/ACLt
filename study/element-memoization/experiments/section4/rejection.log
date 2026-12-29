@@ -1,0 +1,37 @@
+source and decisions matched 2400 depth controls
+first_seed 20281226 count 20000 record all
+plain 24104510 starts 1059 fallback 0 before_gate -425791
+inline fee 358065 rejected 331811 paid 1050 total 24036784 delta -67726
+early fee 213766 rejected 193566 paid 1050 total 23892485 delta -212025
+early breakdown {'fee.dispatch': 20000, 'fee.form': 13883, 'fee.init': 22296, 'fee.left_kind': 14974, 'fee.mark': 22530, 'fee.read_test': 16653, 'fee.right_kind': 11148, 'fee.root_kind': 20000, 'fee.tail_children': 2574, 'fee.tail_kind': 1608, 'fee.test_leaf': 68100}
+sensitivity delta free_pairs -157257 separate_write -198640 both -143872 per_task_observer -92025 all_three -23872
+first_seed 20301226 count 20000 record all
+plain 24162463 starts 1019 fallback 0 before_gate -423025
+inline fee 358477 rejected 333219 paid 1013 total 24097915 delta -64548
+early fee 213728 rejected 194270 paid 1013 total 23953166 delta -209297
+early breakdown {'fee.dispatch': 20000, 'fee.form': 13940, 'fee.init': 22158, 'fee.left_kind': 14906, 'fee.mark': 22680, 'fee.read_test': 16734, 'fee.right_kind': 11079, 'fee.root_kind': 20000, 'fee.tail_children': 2606, 'fee.tail_kind': 1591, 'fee.test_leaf': 68034}
+sensitivity delta free_pairs -156069 separate_write -196266 both -143038 per_task_observer -89297 all_three -23038
+first_seed 20321226 count 20000 record all
+plain 24201376 starts 1033 fallback 0 before_gate -421427
+inline fee 358895 rejected 333385 paid 1027 total 24138844 delta -62532
+early fee 214719 rejected 195112 paid 1027 total 23994668 delta -206708
+early breakdown {'fee.dispatch': 20000, 'fee.form': 13907, 'fee.init': 22506, 'fee.left_kind': 14986, 'fee.mark': 22848, 'fee.read_test': 16692, 'fee.right_kind': 11253, 'fee.root_kind': 20000, 'fee.tail_children': 2328, 'fee.tail_kind': 1549, 'fee.test_leaf': 68650}
+sensitivity delta free_pairs -153140 separate_write -193589 both -140021 per_task_observer -86708 all_three -20021
+first_seed 20321226 count 20000 record one_miss
+plain 24070272 starts 1033 fallback 0 before_gate -413473
+inline fee 358895 rejected 333385 paid 1027 total 24015694 delta -54578
+early fee 214719 rejected 195112 paid 1027 total 23871518 delta -198754
+early breakdown {'fee.dispatch': 20000, 'fee.form': 13907, 'fee.init': 22506, 'fee.left_kind': 14986, 'fee.mark': 22848, 'fee.read_test': 16692, 'fee.right_kind': 11253, 'fee.root_kind': 20000, 'fee.tail_children': 2328, 'fee.tail_kind': 1549, 'fee.test_leaf': 68650}
+sensitivity delta free_pairs -145186 separate_write -185635 both -132067 per_task_observer -78754 all_three -12067
+first_seed 20321226 count 20000 record alternate
+plain 17646176 starts 1033 fallback 0 before_gate -23727
+inline fee 358895 rejected 333385 paid 594 total 17981344 delta 335168
+early fee 214719 rejected 195112 paid 622 total 17837168 delta 190992
+early breakdown {'fee.dispatch': 20000, 'fee.form': 13907, 'fee.init': 22506, 'fee.left_kind': 14986, 'fee.mark': 22848, 'fee.read_test': 16692, 'fee.right_kind': 11253, 'fee.root_kind': 20000, 'fee.tail_children': 2328, 'fee.tail_kind': 1549, 'fee.test_leaf': 68650}
+sensitivity delta free_pairs 244560 separate_write 204111 both 257679 per_task_observer 310992 all_three 377679
+first_seed 20261226 count 20000 record generated
+plain 3994111 starts 1052 fallback 688 before_gate 1005380
+inline fee 361403 rejected 335487 paid 0 total 5360894 delta 1366783
+early fee 216508 rejected 196554 paid 0 total 5215999 delta 1221888
+early breakdown {'fee.dispatch': 20000, 'fee.form': 14218, 'fee.init': 22496, 'fee.left_kind': 14989, 'fee.mark': 23156, 'fee.read_test': 17271, 'fee.right_kind': 11248, 'fee.root_kind': 20000, 'fee.tail_children': 2611, 'fee.tail_kind': 1631, 'fee.test_leaf': 68888}
+sensitivity delta free_pairs 1275996 separate_write 1235146 both 1289254 per_task_observer 1341888 all_three 1409254

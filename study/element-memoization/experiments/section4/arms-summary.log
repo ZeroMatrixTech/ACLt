@@ -1,0 +1,130 @@
+batches 81 items 308944
+1320000 20000 50 flat=149924 root=33528 fused=-5928 same_wide=-2183 fused_all=41960 plain_tail=-95615 tail=-101543 tail_wide=-18312 unit=154113
+1320000 20000 100 flat=-516233 root=-480683 fused=-523376 same_wide=-455054 fused_all=-475488 plain_tail=-95615 tail=-618991 tail_wide=-471183 unit=-363335
+1360000 20000 50 flat=-85925 root=-34360 fused=-86739 same_wide=-11449 fused_all=-243184 plain_tail=-297881 tail=-384620 tail_wide=-181357 unit=68775
+1381000 512 0 flat=565 root=565 fused=565 same_wide=565 fused_all=565 plain_tail=0 tail=565 tail_wide=565 unit=565
+1381000 512 20 flat=546 root=546 fused=546 same_wide=546 fused_all=546 plain_tail=0 tail=546 tail_wide=546 unit=546
+1381000 512 25 flat=546 root=546 fused=546 same_wide=546 fused_all=546 plain_tail=0 tail=546 tail_wide=546 unit=546
+1381000 512 30 flat=546 root=546 fused=546 same_wide=546 fused_all=546 plain_tail=0 tail=546 tail_wide=546 unit=546
+1381000 512 35 flat=546 root=546 fused=546 same_wide=546 fused_all=546 plain_tail=0 tail=546 tail_wide=546 unit=546
+1381000 512 40 flat=546 root=546 fused=546 same_wide=546 fused_all=546 plain_tail=0 tail=546 tail_wide=546 unit=546
+1381000 512 45 flat=6179 root=3182 fused=2127 same_wide=2212 fused_all=4219 plain_tail=-1734 tail=393 tail_wide=2607 unit=6765
+1381000 512 50 flat=4874 root=1877 fused=822 same_wide=907 fused_all=2914 plain_tail=-1734 tail=-912 tail_wide=1302 unit=5460
+1381000 512 60 flat=2144 root=-853 fused=-1908 same_wide=-1823 fused_all=184 plain_tail=-1734 tail=-3642 tail_wide=-1428 unit=2730
+1381000 512 75 flat=-4802 root=-3854 fused=-4979 same_wide=-3262 fused_all=-2887 plain_tail=-1734 tail=-6713 tail_wide=-2867 unit=-341
+1381000 512 100 flat=-13352 root=-12404 fused=-13529 same_wide=-11812 fused_all=-11437 plain_tail=-1734 tail=-15263 tail_wide=-11417 unit=-8891
+1383000 512 0 flat=565 root=565 fused=565 same_wide=565 fused_all=565 plain_tail=0 tail=565 tail_wide=565 unit=565
+1383000 512 20 flat=546 root=546 fused=546 same_wide=546 fused_all=546 plain_tail=0 tail=546 tail_wide=546 unit=546
+1383000 512 25 flat=546 root=546 fused=546 same_wide=546 fused_all=546 plain_tail=0 tail=546 tail_wide=546 unit=546
+1383000 512 30 flat=9552 root=5794 fused=4398 same_wide=4481 fused_all=655 plain_tail=-7709 tail=-3311 tail_wide=404 unit=9114
+1383000 512 35 flat=7862 root=4104 fused=2708 same_wide=2791 fused_all=-1035 plain_tail=-7709 tail=-5001 tail_wide=-1286 unit=7424
+1383000 512 40 flat=1995 root=3560 fused=1993 same_wide=3998 fused_all=-1750 plain_tail=-7709 tail=-5716 tail_wide=-79 unit=6709
+1383000 512 45 flat=-320 root=1245 fused=-322 same_wide=1683 fused_all=-4065 plain_tail=-7709 tail=-8031 tail_wide=-2394 unit=4394
+1383000 512 50 flat=-2515 root=-950 fused=-2517 same_wide=-512 fused_all=-6260 plain_tail=-7709 tail=-10226 tail_wide=-4589 unit=2199
+1383000 512 60 flat=-7025 root=-5460 fused=-7027 same_wide=-5022 fused_all=-10770 plain_tail=-7709 tail=-14736 tail_wide=-9099 unit=-2311
+1383000 512 75 flat=-13730 root=-12165 fused=-13732 same_wide=-11727 fused_all=-17475 plain_tail=-7709 tail=-21441 tail_wide=-15804 unit=-9016
+1383000 512 100 flat=-24705 root=-23140 fused=-24707 same_wide=-22702 fused_all=-28450 plain_tail=-7709 tail=-32416 tail_wide=-26779 unit=-19991
+1404000 128 50 flat=2292 root=1525 fused=1245 same_wide=1269 fused_all=1681 plain_tail=-455 tail=790 tail_wide=1307 unit=2298
+1404128 256 50 flat=3324 root=1900 fused=1420 same_wide=1464 fused_all=2065 plain_tail=-1145 tail=275 tail_wide=1303 unit=3424
+1404384 128 50 flat=2124 root=1469 fused=1258 same_wide=1283 fused_all=1289 plain_tail=-765 tail=493 tail_wide=959 unit=2044
+1404512 256 50 flat=3579 root=2091 fused=1587 same_wide=1643 fused_all=2062 plain_tail=-1327 tail=260 tail_wide=1301 unit=3519
+1404768 128 50 flat=2363 root=1705 fused=1488 same_wide=1512 fused_all=1648 plain_tail=-677 tail=811 tail_wide=1304 unit=2379
+1404896 256 50 flat=3200 root=1607 fused=1029 same_wide=1076 fused_all=2016 plain_tail=-903 tail=126 tail_wide=1223 unit=3297
+1405152 128 50 flat=2156 root=1399 fused=1143 same_wide=1169 fused_all=1259 plain_tail=-779 tail=364 tail_wide=887 unit=2064
+1405280 256 50 flat=3203 root=1661 fused=1113 same_wide=1152 fused_all=2321 plain_tail=-818 tail=295 tail_wide=1449 unit=3591
+1405536 128 50 flat=1994 root=1391 fused=1179 same_wide=1204 fused_all=1281 plain_tail=-612 tail=567 tail_wide=988 unit=1917
+1405664 256 50 flat=3391 root=1816 fused=1270 same_wide=1325 fused_all=2096 plain_tail=-1119 tail=151 tail_wide=1277 unit=3505
+1405920 128 50 flat=2382 root=1502 fused=1186 same_wide=1212 fused_all=1472 plain_tail=-674 tail=512 tail_wide=1063 unit=2230
+1406048 256 50 flat=3203 root=1812 fused=1344 same_wide=1375 fused_all=1929 plain_tail=-1167 tail=177 tail_wide=1183 unit=3306
+1406304 128 50 flat=2075 root=1338 fused=1095 same_wide=1123 fused_all=1239 plain_tail=-732 tail=363 tail_wide=869 unit=1995
+1406432 256 50 flat=3255 root=1851 fused=1376 same_wide=1414 fused_all=1999 plain_tail=-1177 tail=199 tail_wide=1223 unit=3374
+1406688 128 50 flat=2307 root=1615 fused=1394 same_wide=1416 fused_all=1436 plain_tail=-807 tail=587 tail_wide=1066 unit=2213
+1406816 256 50 flat=3257 root=1835 fused=1340 same_wide=1378 fused_all=2004 plain_tail=-1064 tail=276 tail_wide=1259 unit=3284
+1407072 128 50 flat=2179 root=1464 fused=1224 same_wide=1253 fused_all=1254 plain_tail=-761 tail=463 tail_wide=935 unit=2013
+1407200 256 50 flat=3202 root=1710 fused=1204 same_wide=1253 fused_all=1563 plain_tail=-1462 tail=-258 tail_wide=817 unit=3157
+1407456 128 50 flat=2385 root=1695 fused=1461 same_wide=1481 fused_all=1942 plain_tail=-453 tail=1008 tail_wide=1532 unit=2553
+1407584 256 50 flat=3307 root=1827 fused=1299 same_wide=1342 fused_all=2041 plain_tail=-1013 tail=286 tail_wide=1301 unit=3324
+1412000 128 50 flat=154 root=484 fused=129 same_wide=639 fused_all=-1234 plain_tail=-2247 tail=-2118 tail_wide=-812 unit=927
+1412128 256 50 flat=-681 root=46 fused=-732 same_wide=202 fused_all=-3138 plain_tail=-4149 tail=-4881 tail_wide=-2333 unit=1041
+1412384 128 50 flat=1364 root=1678 fused=1368 same_wide=1851 fused_all=283 plain_tail=-1937 tail=-569 tail_wide=689 unit=2250
+1412512 256 50 flat=-1039 root=-371 fused=-1060 same_wide=-88 fused_all=-3007 plain_tail=-3812 tail=-4872 tail_wide=-2201 unit=1061
+1412768 128 50 flat=1431 root=1696 fused=1428 same_wide=1884 fused_all=554 plain_tail=-1683 tail=-255 tail_wide=901 unit=2271
+1412896 256 50 flat=93 root=747 fused=84 same_wide=1037 fused_all=-1872 plain_tail=-3777 tail=-3693 tail_wide=-1042 unit=2199
+1413152 128 50 flat=1162 root=1469 fused=1183 same_wide=1696 fused_all=409 plain_tail=-1750 tail=-567 tail_wide=805 unit=2347
+1413280 256 50 flat=433 root=1090 fused=459 same_wide=1456 fused_all=-1880 plain_tail=-4132 tail=-3673 tail_wide=-1003 unit=2364
+1413536 128 50 flat=1236 root=1586 fused=1248 same_wide=1733 fused_all=175 plain_tail=-1980 tail=-732 tail_wide=599 unit=2259
+1413664 256 50 flat=-68 root=579 fused=-63 same_wide=897 fused_all=-1798 plain_tail=-3633 tail=-3696 tail_wide=-971 unit=2265
+1413920 128 50 flat=1060 root=1354 fused=1079 same_wide=1582 fused_all=43 plain_tail=-1930 tail=-851 tail_wide=456 unit=2033
+1414048 256 50 flat=769 root=1434 fused=775 same_wide=1786 fused_all=-1671 plain_tail=-4281 tail=-3506 tail_wide=-754 unit=2752
+1414304 128 50 flat=695 root=1032 fused=705 same_wide=1165 fused_all=-218 plain_tail=-1820 tail=-1115 tail_wide=157 unit=1722
+1414432 256 50 flat=-353 root=267 fused=-376 same_wide=556 fused_all=-2107 plain_tail=-3538 tail=-3914 tail_wide=-1354 unit=1715
+1414688 128 50 flat=459 root=772 fused=456 same_wide=926 fused_all=-648 plain_tail=-1942 tail=-1486 tail_wide=-250 unit=1314
+1414816 256 50 flat=-2 root=671 fused=8 same_wide=980 fused_all=-1664 plain_tail=-3587 tail=-3579 tail_wide=-901 unit=2261
+1415072 128 50 flat=358 root=675 fused=346 same_wide=844 fused_all=-924 plain_tail=-2156 tail=-1810 tail_wide=-484 unit=1240
+1415200 256 50 flat=358 root=1031 fused=336 same_wide=1319 fused_all=-1809 plain_tail=-3985 tail=-3649 tail_wide=-1002 unit=2310
+1415456 128 50 flat=693 root=1073 fused=694 same_wide=1192 fused_all=-404 plain_tail=-2039 tail=-1345 tail_wide=12 unit=1717
+1415584 256 50 flat=1298 root=1958 fused=1316 same_wide=2255 fused_all=-430 plain_tail=-3557 tail=-2241 tail_wide=347 unit=3437
+1455000 5000 50 flat=39056 root=10109 fused=457 same_wide=1399 fused_all=10441 plain_tail=-25322 tail=-24865 tail_wide=-4572 unit=38695
+1465000 5000 50 flat=-23235 root=-10187 fused=-23513 same_wide=-4512 fused_all=-64056 plain_tail=-76245 tail=-99758 tail_wide=-48372 unit=15427
+1505000 5000 50 flat=37636 root=8786 fused=-965 same_wide=-55 fused_all=9035 plain_tail=-25144 tail=-26109 tail_wide=-5758 unit=37435
+1515000 5000 50 flat=-25510 root=-12198 fused=-25785 same_wide=-7024 fused_all=-64177 plain_tail=-74084 tail=-99869 tail_wide=-48791 unit=13971
+1605000 5000 50 flat=37738 root=8956 fused=-747 same_wide=154 fused_all=10278 plain_tail=-24419 tail=-25166 tail_wide=-4719 unit=38283
+1615000 5000 50 flat=-23818 root=-10261 fused=-23941 same_wide=-5076 fused_all=-62420 plain_tail=-74438 tail=-98379 tail_wide=-46933 unit=16238
+1700000 20000 50 flat=147399 root=31155 fused=-8076 same_wide=-4264 fused_all=35865 plain_tail=-98619 tail=-106695 tail_wide=-24169 unit=148902
+1720000 20000 50 flat=-94670 root=-42253 fused=-95294 same_wide=-19298 fused_all=-250335 plain_tail=-299202 tail=-394496 tail_wide=-187449 unit=66199
+1800000 20000 50 flat=145250 root=28805 fused=-10542 same_wide=-6789 fused_all=33843 plain_tail=-98372 tail=-108914 tail_wide=-26198 unit=147063
+1820000 20000 50 flat=-80513 root=-28531 fused=-80902 same_wide=-4691 fused_all=-240093 plain_tail=-302126 tail=-383028 tail_wide=-176985 unit=76661
+1900000 20000 50 flat=148812 root=33902 fused=-4795 same_wide=-986 fused_all=36900 plain_tail=-99148 tail=-103943 tail_wide=-22365 unit=149552
+1920000 20000 50 flat=-98877 root=-46350 fused=-99662 same_wide=-24107 fused_all=-256064 plain_tail=-299821 tail=-399483 tail_wide=-193452 unit=60235
+2000000 20000 50 flat=147195 root=31922 fused=-6796 same_wide=-2918 fused_all=32782 plain_tail=-101717 tail=-108513 tail_wide=-26812 unit=146729
+2020000 20000 50 flat=-88971 root=-36598 fused=-89687 same_wide=-13673 fused_all=-248652 plain_tail=-301943 tail=-391630 tail_wide=-185725 unit=68077
+2100000 20000 50 flat=145626 root=31737 fused=-6337 same_wide=-2651 fused_all=37435 plain_tail=-97908 tail=-104245 tail_wide=-22334 unit=149711
+2120000 20000 50 flat=-89080 root=-37427 fused=-89933 same_wide=-14585 fused_all=-249469 plain_tail=-301004 tail=-390937 tail_wide=-186985 unit=65335
+default 128 direct=0/12434 split_early=0/25181 flat=0/22257 root=0/15103 fused=0/12673 same_wide=0/12922 fused_all=0/14501 plain_tail=10/-6715 tail=0/5958 tail_wide=0/10910 unit=0/21706
+default 256 direct=0/12614 split_early=0/39003 flat=0/32921 root=0/18110 fused=0/12982 same_wide=0/13422 fused_all=0/20096 plain_tail=10/-11195 tail=1/1787 tail_wide=0/12336 unit=0/33781
+default 512 direct=3/-14339 split_early=2/4752 flat=2/-1662 root=3/-8757 fused=3/-14172 same_wide=3/-10483 fused_all=2/-3712 plain_tail=5/-8670 tail=4/-22842 tail_wide=3/-8508 unit=2/9018
+deep 128 direct=0/8250 split_early=0/12606 flat=0/8612 root=0/11819 fused=0/8636 same_wide=0/13512 fused_all=5/-1964 plain_tail=10/-19484 tail=10/-10848 tail_wide=3/2073 unit=0/18080
+deep 256 direct=5/217 split_early=1/9102 flat=5/808 root=1/7452 fused=4/747 same_wide=1/10400 fused_all=10/-19376 plain_tail=10/-38451 tail=10/-37704 tail_wide=9/-11214 unit=0/21405
+deep 512 direct=5/-38391 split_early=4/-12535 flat=5/-27229 root=4/-25355 fused=5/-37549 same_wide=4/-25353 fused_all=7/-67493 plain_tail=8/-61672 tail=8/-99221 tail_wide=7/-57969 unit=3/179
+fused 1381000 512 45 median_ms recursive=214.4 static=207.5 old_raw=219.9 early=212.3 flat=232.3 raw=242.1 root=208.8 fused=204.5 faster recursive=3/4 static=2/4 old_raw=4/4 early=2/4 flat=4/4 raw=4/4 root=3/4
+fused 1381000 512 50 median_ms recursive=235.3 static=224.9 old_raw=251.4 early=255.6 flat=228.5 raw=251.1 root=237.8 fused=225.6 faster recursive=3/4 static=1/4 old_raw=4/4 early=4/4 flat=4/4 raw=4/4 root=2/4
+fused 1381000 512 60 median_ms recursive=255.7 static=248.7 old_raw=269.5 early=251.8 flat=280.3 raw=271.7 root=253.8 fused=247.8 faster recursive=4/4 static=1/4 old_raw=4/4 early=2/4 flat=4/4 raw=3/4 root=3/4
+fused 1381000 512 75 median_ms recursive=310.0 static=284.8 old_raw=348.3 early=268.6 flat=283.1 raw=308.9 root=271.5 fused=271.4 faster recursive=4/4 static=3/4 old_raw=4/4 early=2/4 flat=3/4 raw=4/4 root=2/4
+fused 1381000 512 100 median_ms recursive=374.4 static=340.9 old_raw=380.7 early=338.8 flat=333.1 raw=404.2 root=339.3 fused=330.0 faster recursive=4/4 static=3/4 old_raw=4/4 early=2/4 flat=2/4 raw=4/4 root=2/4
+fused 1383000 512 30 median_ms recursive=250.4 static=262.6 old_raw=276.1 early=274.1 flat=266.4 raw=264.7 root=261.3 fused=282.0 faster recursive=0/4 static=0/4 old_raw=2/4 early=1/4 flat=1/4 raw=2/4 root=1/4
+fused 1383000 512 35 median_ms recursive=279.6 static=291.5 old_raw=299.3 early=289.0 flat=270.5 raw=295.6 root=278.9 fused=268.1 faster recursive=4/4 static=4/4 old_raw=4/4 early=4/4 flat=2/4 raw=2/4 root=2/4
+fused 1383000 512 40 median_ms recursive=311.6 static=317.3 old_raw=330.3 early=306.6 flat=297.3 raw=320.5 root=310.1 fused=319.3 faster recursive=2/4 static=1/4 old_raw=3/4 early=1/4 flat=0/4 raw=3/4 root=1/4
+fused 1383000 512 45 median_ms recursive=349.7 static=313.1 old_raw=333.9 early=345.3 flat=343.8 raw=347.5 root=331.9 fused=331.4 faster recursive=3/4 static=2/4 old_raw=2/4 early=3/4 flat=3/4 raw=4/4 root=2/4
+fused 1383000 512 50 median_ms recursive=355.3 static=344.0 old_raw=371.1 early=346.2 flat=344.7 raw=373.2 root=353.7 fused=365.2 faster recursive=2/4 static=1/4 old_raw=3/4 early=1/4 flat=1/4 raw=3/4 root=1/4
+fused 1383000 512 60 median_ms recursive=450.0 static=380.2 old_raw=416.9 early=411.1 flat=443.1 raw=446.6 root=419.5 fused=427.8 faster recursive=3/4 static=1/4 old_raw=2/4 early=2/4 flat=3/4 raw=3/4 root=0/4
+fused 1383000 512 75 median_ms recursive=511.4 static=454.1 old_raw=481.3 early=468.1 flat=450.8 raw=479.4 root=461.0 fused=467.6 faster recursive=3/4 static=2/4 old_raw=3/4 early=1/4 flat=1/4 raw=3/4 root=3/4
+fused 1383000 512 100 median_ms recursive=632.0 static=549.7 old_raw=594.9 early=553.9 flat=543.3 raw=619.8 root=563.5 fused=544.6 faster recursive=4/4 static=2/4 old_raw=4/4 early=3/4 flat=2/4 raw=4/4 root=3/4
+fused 2000000 128 50 median_ms recursive=57.1 static=57.8 old_raw=59.2 early=55.6 flat=57.1 raw=58.0 root=55.1 fused=58.1 faster recursive=1/4 static=1/4 old_raw=3/4 early=1/4 flat=2/4 raw=2/4 root=1/4
+fused 2000000 256 50 median_ms recursive=125.4 static=119.1 old_raw=126.7 early=122.5 flat=112.3 raw=120.4 root=122.8 fused=118.3 faster recursive=2/4 static=2/4 old_raw=2/4 early=2/4 flat=1/4 raw=2/4 root=2/4
+fused 2000000 20000 50 median_ms recursive=9199.9 static=8879.2 old_raw=9490.1 early=8972.7 flat=9021.9 raw=9573.0 root=9109.3 fused=8967.0 faster recursive=3/4 static=1/4 old_raw=4/4 early=2/4 flat=2/4 raw=4/4 root=3/4
+fused 2000000 20000 50 with_build_ms recursive=9199.9 static=9395.2 old_raw=10065.4 early=9547.9 flat=9565.0 raw=10159.7 root=9696.0 fused=9520.1 faster_than_recursive 0/4
+tail 1381000 512 45 median_ms recursive=240.0 static=232.2 early=228.2 fused=220.3 tail_raw=242.1 tail=231.9 faster recursive=3/4 static=1/4 early=1/4 fused=1/4 tail_raw=4/4
+tail 1381000 512 50 median_ms recursive=248.8 static=234.5 early=242.2 fused=240.1 tail_raw=255.7 tail=236.2 faster recursive=3/4 static=2/4 early=2/4 fused=3/4 tail_raw=4/4
+tail 1381000 512 60 median_ms recursive=266.7 static=244.6 early=270.4 fused=281.5 tail_raw=284.7 tail=259.5 faster recursive=4/4 static=1/4 early=4/4 fused=3/4 tail_raw=3/4
+tail 1381000 512 75 median_ms recursive=328.0 static=282.6 early=270.6 fused=282.5 tail_raw=332.3 tail=292.2 faster recursive=4/4 static=1/4 early=2/4 fused=1/4 tail_raw=4/4
+tail 1381000 512 100 median_ms recursive=386.5 static=336.7 early=351.6 fused=329.5 tail_raw=394.8 tail=339.5 faster recursive=3/4 static=2/4 early=3/4 fused=2/4 tail_raw=4/4
+tail 1383000 512 30 median_ms recursive=265.2 static=262.4 early=260.1 fused=263.8 tail_raw=271.3 tail=256.6 faster recursive=1/4 static=2/4 early=2/4 fused=3/4 tail_raw=3/4
+tail 1383000 512 35 median_ms recursive=279.3 static=294.2 early=306.0 fused=289.2 tail_raw=300.7 tail=277.7 faster recursive=2/4 static=4/4 early=4/4 fused=3/4 tail_raw=4/4
+tail 1383000 512 40 median_ms recursive=305.6 static=286.1 early=314.6 fused=299.1 tail_raw=316.0 tail=292.9 faster recursive=3/4 static=1/4 early=2/4 fused=3/4 tail_raw=3/4
+tail 1383000 512 45 median_ms recursive=349.0 static=330.1 early=317.3 fused=319.5 tail_raw=328.0 tail=324.6 faster recursive=3/4 static=3/4 early=2/4 fused=2/4 tail_raw=3/4
+tail 1383000 512 50 median_ms recursive=365.4 static=341.3 early=340.4 fused=352.7 tail_raw=355.3 tail=327.4 faster recursive=4/4 static=4/4 early=4/4 fused=3/4 tail_raw=4/4
+tail 1383000 512 60 median_ms recursive=400.8 static=375.2 early=387.0 fused=387.0 tail_raw=415.3 tail=383.7 faster recursive=3/4 static=2/4 early=3/4 fused=2/4 tail_raw=4/4
+tail 1383000 512 75 median_ms recursive=471.7 static=438.3 early=433.8 fused=432.0 tail_raw=484.3 tail=430.5 faster recursive=4/4 static=3/4 early=3/4 fused=2/4 tail_raw=4/4
+tail 1383000 512 100 median_ms recursive=631.7 static=554.6 early=550.8 fused=536.8 tail_raw=625.3 tail=552.2 faster recursive=4/4 static=2/4 early=1/4 fused=1/4 tail_raw=4/4
+tail 2100000 128 50 median_ms recursive=59.0 static=52.9 early=53.9 fused=58.8 tail_raw=53.8 tail=51.8 faster recursive=4/4 static=3/4 early=3/4 fused=4/4 tail_raw=4/4
+tail 2100000 256 50 median_ms recursive=114.2 static=119.7 early=118.2 fused=111.4 tail_raw=125.7 tail=114.4 faster recursive=2/4 static=2/4 early=2/4 fused=1/4 tail_raw=4/4
+tail 2100000 20000 50 median_ms recursive=9418.3 static=8863.2 early=8894.8 fused=9074.8 tail_raw=9567.6 tail=9046.8 faster recursive=4/4 static=1/4 early=1/4 fused=3/4 tail_raw=4/4
+tail 2100000 20000 50 with_build_ms recursive=9418.3 static=9365.2 early=9469.9 fused=9628.0 tail_raw=10124.8 tail=9603.9 faster_than_recursive 1/4
+tail 2120000 128 50 median_ms recursive=77.7 static=80.4 early=73.2 fused=77.4 tail_raw=79.3 tail=71.0 faster recursive=3/4 static=3/4 early=2/4 fused=3/4 tail_raw=4/4
+tail 2120000 256 50 median_ms recursive=162.7 static=145.7 early=157.2 fused=154.7 tail_raw=161.8 tail=149.8 faster recursive=3/4 static=2/4 early=2/4 fused=2/4 tail_raw=3/4
+tail 2120000 20000 50 median_ms recursive=13360.5 static=12314.2 early=12470.4 fused=13050.1 tail_raw=13970.9 tail=12718.1 faster recursive=4/4 static=1/4 early=1/4 fused=4/4 tail_raw=4/4
+tail 2120000 20000 50 with_build_ms recursive=13360.5 static=12823.9 early=13045.5 fused=13603.2 tail_raw=14528.0 tail=13275.2 faster_than_recursive 2/4
+fused 2020000 128 50 median_ms recursive=94.5 static=97.2 old_raw=99.6 early=91.1 flat=90.2 raw=93.5 root=89.7 fused=94.5 faster recursive=1/4 static=2/4 old_raw=3/4 early=1/4 flat=1/4 raw=1/4 root=1/4
+fused 2020000 256 50 median_ms recursive=170.0 static=167.9 old_raw=164.0 early=157.6 flat=165.1 raw=164.5 root=164.4 fused=161.3 faster recursive=3/4 static=2/4 old_raw=2/4 early=2/4 flat=2/4 raw=3/4 root=3/4
+fused 2020000 20000 50 median_ms recursive=13834.3 static=12736.3 old_raw=13693.8 early=13035.4 flat=13051.2 raw=13604.4 root=13149.4 fused=13313.3 faster recursive=4/4 static=1/4 old_raw=3/4 early=1/4 flat=1/4 raw=3/4 root=2/4
+fused 2020000 20000 50 with_build_ms recursive=13834.3 static=13239.9 old_raw=14268.9 early=13610.6 flat=13594.1 raw=14190.9 root=13736.0 fused=13866.4 faster_than_recursive 3/4

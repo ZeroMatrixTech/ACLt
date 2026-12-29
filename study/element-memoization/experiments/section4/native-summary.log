@@ -1,0 +1,51 @@
+batches 171 items 369152
+short 80 pair=39/-41490 folded=38/-16287 direct=44/-79487 compact=38/-19992 traffic=34/40416 early=43/-48981 late=43/-22825 split_early=39/-2434 split_late=39/25111 bridge=14/202532
+grid 66 pair=28/-250641 folded=28/-264500 direct=30/-312988 compact=25/-210123 traffic=21/-110730 early=29/-289765 late=29/-275831 split_early=25/-213694 split_late=25/-198692 bridge=15/101324
+fresh 4 pair=3/-190480 folded=3/-239231 direct=3/-242391 compact=2/-163296 traffic=2/-84310 early=3/-204020 late=3/-167464 split_early=3/-142644 split_late=3/-104149 bridge=2/128148
+holdout 4 pair=3/-186369 folded=4/-234803 direct=4/-237963 compact=3/-159503 traffic=2/-80815 early=3/-199576 late=3/-164911 split_early=3/-138615 split_late=3/-102065 bridge=2/130179
+new 4 pair=3/-185486 folded=4/-234265 direct=4/-237425 compact=3/-158385 traffic=2/-78545 early=3/-199081 late=3/-164083 split_early=3/-137433 split_late=3/-100470 bridge=2/132909
+short_depth3_128 10 pair=0/16476 folded=0/17394 direct=0/12434 compact=0/16449 traffic=0/18839 early=0/22112 late=0/30790 split_early=0/25181 split_late=0/34310 bridge=0/41777
+short_depth3_256 10 pair=0/21156 folded=0/17574 direct=0/12614 compact=0/20774 traffic=0/26018 early=0/32602 late=0/50080 split_early=0/39003 split_late=0/57419 bridge=0/73131
+1381000 512 0 direct=565 early=565 split_early=565
+1381000 512 20 direct=546 early=546 split_early=546
+1381000 512 25 direct=546 early=546 split_early=546
+1381000 512 30 direct=546 early=546 split_early=546
+1381000 512 35 direct=546 early=546 split_early=546
+1381000 512 40 direct=546 early=546 split_early=546
+1381000 512 45 direct=2054 early=6113 split_early=7423
+1381000 512 50 direct=749 early=4808 split_early=6118
+1381000 512 60 direct=-1981 early=2078 split_early=3388
+1381000 512 75 direct=-4953 early=-4939 split_early=-3461
+1381000 512 100 direct=-13503 early=-13489 split_early=-12011
+short_depth4_128 10 pair=0/11968 folded=0/19050 direct=0/8250 compact=0/14640 traffic=0/20366 early=0/8390 late=0/8390 split_early=0/12606 split_late=0/12606 bridge=0/29814
+short_depth4_256 10 pair=1/8033 folded=1/11017 direct=5/217 compact=0/12962 traffic=0/25526 early=5/357 late=5/357 split_early=1/9102 split_late=1/9102 bridge=0/43428
+1383000 512 0 direct=565 early=565 split_early=565
+1383000 512 20 direct=546 early=546 split_early=546
+1383000 512 25 direct=546 early=546 split_early=546
+1383000 512 30 direct=4277 early=9513 split_early=11214
+1383000 512 35 direct=2587 early=7823 split_early=9524
+1383000 512 40 direct=1893 early=1907 split_early=3890
+1383000 512 45 direct=-422 early=-408 split_early=1575
+1383000 512 50 direct=-2617 early=-2603 split_early=-620
+1383000 512 60 direct=-7127 early=-7113 split_early=-5130
+1383000 512 75 direct=-13832 early=-13818 split_early=-11835
+1383000 512 100 direct=-24807 early=-24793 split_early=-22810
+1900000 128 median_ms recursive=58.7 static=59.1 plain=67.1 early=63.8 late=68.8 early_faster recursive=2/5 plain=4/5 static=2/5
+1900000 256 median_ms recursive=120.4 static=113.2 plain=127.8 early=119.9 late=116.8 early_faster recursive=1/5 plain=4/5 static=2/5
+1900000 20000 median_ms recursive=9252.0 static=8837.6 plain=9844.3 early=9122.1 late=9430.7 early_faster recursive=3/5 plain=5/5 static=2/5
+1920000 128 median_ms recursive=88.5 static=83.5 plain=83.8 early=82.3 early_faster recursive=3/4 plain=2/4 static=2/4
+1920000 256 median_ms recursive=177.5 static=167.2 plain=167.7 early=182.0 early_faster recursive=1/4 plain=1/4 static=1/4
+1920000 20000 median_ms recursive=13443.4 static=12935.8 plain=13976.6 early=13174.5 early_faster recursive=4/4 plain=3/4 static=2/4
+1381000 512 45 median_ms recursive=229.3 static=220.5 plain=246.0 early=222.2 late=220.7 early_faster recursive=4/5 plain=5/5 static=1/5
+1381000 512 50 median_ms recursive=231.7 static=222.0 plain=244.3 early=222.1 late=223.9 early_faster recursive=4/5 plain=5/5 static=3/5
+1381000 512 60 median_ms recursive=246.2 static=242.4 plain=264.0 early=260.4 late=255.3 early_faster recursive=2/5 plain=3/5 static=2/5
+1381000 512 75 median_ms recursive=337.0 static=280.2 plain=341.9 early=290.3 early_faster recursive=4/4 plain=3/4 static=2/4
+1381000 512 100 median_ms recursive=378.4 static=305.7 plain=391.1 early=325.2 early_faster recursive=4/4 plain=4/4 static=0/4
+1383000 512 30 median_ms recursive=255.6 static=262.8 plain=273.2 early=253.4 late=256.5 early_faster recursive=3/5 plain=4/5 static=2/5
+1383000 512 35 median_ms recursive=288.8 static=283.8 plain=296.2 early=299.7 late=290.8 early_faster recursive=3/5 plain=3/5 static=2/5
+1383000 512 40 median_ms recursive=302.6 static=291.0 plain=321.0 early=296.4 early_faster recursive=3/4 plain=4/4 static=0/4
+1383000 512 45 median_ms recursive=336.6 static=323.8 plain=348.9 early=333.2 early_faster recursive=2/4 plain=2/4 static=1/4
+1383000 512 50 median_ms recursive=348.3 static=322.4 plain=359.0 early=325.5 early_faster recursive=2/4 plain=4/4 static=2/4
+1383000 512 60 median_ms recursive=405.5 static=360.4 plain=420.5 early=391.2 early_faster recursive=4/4 plain=4/4 static=1/4
+1383000 512 75 median_ms recursive=468.0 static=423.7 plain=487.8 early=450.1 early_faster recursive=4/4 plain=4/4 static=1/4
+1383000 512 100 median_ms recursive=596.4 static=546.4 plain=634.9 early=561.4 early_faster recursive=3/4 plain=4/4 static=2/4

@@ -1,0 +1,5 @@
+batch deep
+first 1340000 count 20000 shape 4 3 False hits 50 path Edge plain 24349526 starts 2744 free 123952 fixed=-106665 minimum=-143740 tagged=-176796 closed=-248134 pop=-242638 reduce=-304614 spine=-248087 tail=-248082 fork=-248086 moving=-237150 spine_old=-237100 spine_new=-237099 tail_old=-237095 tail_new=-237094 fork_old=-237099 fork_new=-237098 edge=-292051 split=-292044 guarded=-291997 wide=-291996
+closed fee 327838 reject 261692 after -577294
+edge setup=1311 fee=283932 reject=217786 after=-577294 child=147156 tag=31176 switch=25917 kind_left=0 kind_right=0 kinds=7018 cut=10527 outer=7978 leaf=1609 possible=4827 tail_kind=1339 inspect=1673 read_child=1178 grandchildren=3534 fetch -240217 header -167347 branch -144895 free_pairs -168099 stress -48099
+split setup=1318 fee=283932 reject=217786 after=-577294 child=147156 tag=31176 switch=25917 kind_left=0 kind_right=0 kinds=7018 cut=10527 outer=7978 leaf=1609 possible=4827 tail_kind=1339 inspect=1673 read_child=1178 grandchildren=3534 fetch -240210 header -167340 branch -144888 free_pairs -168092 stress -48092

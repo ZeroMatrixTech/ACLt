@@ -1,0 +1,5 @@
+root expansion
+batch deep
+first 1340000 count 20000 hits 50 plain=24349526 starts=2744 setup=1328 fee=218789 reject=162948 reject_saved=54838 after=-577294 returns=45507 marks=19636 split=-292044 pair=-357177 guarded=-291997 combined=-357130 wide=-357129 jump -311670 spill -175149
+batch tall
+first 1360000 count 20000 hits 50 plain=15544781 starts=2658 setup=1323 fee=182325 reject=132658 reject_saved=49468 after=-211299 returns=42398 marks=18303 split=33040 pair=-27651 guarded=460 combined=460 wide=-27605 jump 14747 spill 141941

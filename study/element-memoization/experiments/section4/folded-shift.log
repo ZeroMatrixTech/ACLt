@@ -1,0 +1,5 @@
+folded destinations
+batch sparse
+first 1300000 count 20000 hits 30 plain=15029829 starts=1763 setup=2463 emit=523 slots=44 peak=7 stack=1285110 fetch=954302 test=56866 hit=9521 kind_exit=0 move=0 fee=153363 reject=124591 after=-76904 pair=114358 tape=78922 strict=78922 combined=462 wide=78970
+batch single_full
+first 1320000 count 20000 hits 100 plain=14754799 starts=4681 setup=1606 emit=523 slots=44 peak=7 stack=1290978 fetch=977858 test=57164 hit=9512 kind_exit=0 move=0 fee=117648 reject=58419 after=-640511 pair=-465570 tape=-521257 strict=-501257 combined=41 wide=-521211

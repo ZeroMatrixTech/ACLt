@@ -1,0 +1,4 @@
+batch mix
+first 1300000 count 20000 hits 50 plain=17654249 starts=3501 setup=1351 emit=523 fee=156887 reject=103594 after=-575523 slots=428370 copies=56866 prefix=74303 jump=-2323 hit=9521 kind_exit=0 legacy=0 pair=-381345 folded=-416781 direct=-417285 copy=-360419 traffic=-288439 guarded=-417238 wide=-417237
+batch single
+first 1320000 count 20000 hits 50 plain=12168749 starts=2385 setup=1342 emit=515 fee=77402 reject=58687 after=-86250 slots=430326 copies=44761 prefix=66424 jump=-6311 hit=7454 kind_exit=5187 legacy=41063 pair=60951 folded=-7010 direct=-7506 copy=37255 traffic=97368 guarded=41 wide=461

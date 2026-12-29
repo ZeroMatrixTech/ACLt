@@ -1,0 +1,5 @@
+root expansion
+batch sparse
+first 1300000 count 20000 hits 30 plain=15029829 starts=1763 setup=1940 fee=189322 reject=156200 reject_saved=24682 after=-76904 returns=19699 marks=8973 split=143020 pair=114358 guarded=462 combined=462 wide=114406 jump 134057 spill 193154
+batch single_full
+first 1320000 count 20000 hits 100 plain=14754799 starts=4681 setup=1083 fee=173858 reject=99558 reject_saved=19631 after=-640511 returns=18172 marks=8525 split=-438883 pair=-465570 guarded=41 combined=41 wide=-465524 jump -447398 spill -392882

@@ -1,0 +1,18 @@
+depth 2..5 outer 0..4 ordered pairs 5180 same actions across floors 1770
+current decisions 6090 individual quote calls checked 9834 dispatch plain-entry plain-price plain-small whole
+Bound live tasks 2304 starts 320 warm installations 10
+Inline live tasks 2304 starts 320 warm installations 11
+depth 3 prefix 1047 table 230 install 83 including installation: cold warm close
+row 1410 1219 21
+bank 1432 1216 51
+direct 1308 1306 2
+span 1355 1219 21
+bound 1421 1185 48
+inline 1385 1113 34
+depth 4 prefix 1047 table 226 install 87 including installation: cold warm close
+row 1410 1223 21
+bank 1448 1220 83
+direct 1301 1299 2
+span 1346 1223 21
+bound 1412 1185 48
+inline 1376 1113 34

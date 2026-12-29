@@ -1,0 +1,3 @@
+folded destinations
+batch full
+first 1300000 count 20000 hits 100 plain=24215299 starts=4860 setup=1611 emit=523 slots=44 peak=7 stack=1285110 fetch=954302 test=56866 hit=9521 kind_exit=0 move=0 fee=173224 reject=96156 after=-2049042 pair=-1838771 tape=-1874207 strict=-1874207 combined=-1874160 wide=-1874159

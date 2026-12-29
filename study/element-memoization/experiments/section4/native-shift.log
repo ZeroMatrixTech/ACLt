@@ -1,0 +1,6 @@
+batch sparse
+first 1300000 count 20000 hits 30 plain=15029829 starts=1763 setup=1973 ops=71395 roots=15024 leaves=86419 checks=56866 switch=9521 extra=0 later=56866 exit_late=9521 wrapper=0 first=0 second=0 other=86976 reject=124591 after=-76904 pair=114358 folded=78922 direct=78418 early=78432 late=78432 split_early=135298 split_late=135298 bridge=405730
+batch single_full
+first 1320000 count 20000 hits 100 plain=14754799 starts=4681 setup=1116 ops=71721 roots=15026 leaves=86747 checks=57164 switch=9512 extra=0 later=57164 exit_late=9512 wrapper=0 first=0 second=0 other=50972 reject=58419 after=-640511 pair=-465570 folded=-521257 direct=-521761 early=-521747 late=-521747 split_early=-464583 split_late=-464583 bridge=-194115
+batch full
+first 1300000 count 20000 hits 100 plain=24215299 starts=4860 setup=1121 ops=71395 roots=15024 leaves=86419 checks=56866 switch=9521 extra=0 later=56866 exit_late=9521 wrapper=0 first=0 second=0 other=106837 reject=96156 after=-2049042 pair=-1838771 folded=-1874207 direct=-1874711 early=-1874697 late=-1874697 split_early=-1817831 split_late=-1817831 bridge=-1547399

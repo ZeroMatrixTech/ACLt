@@ -1,0 +1,2 @@
+batch single_full
+first 1320000 count 20000 hits 100 plain=14754799 starts=4681 setup=1120 other=39944 after=-640511 reject=62682 tests=56405 hits_i=9389 kind_exit=759 control=118764 shared=76071 calls=37649 near=73708 near_fused=68322 count0=917 count1=5595 count2=8514 side0=-52269 side1=-95045 side2=195202 replace=47888 near_replace=56863 pair=-465570 folded=-521257 direct=-521761 split_early=-464583 split_late=-464583 flat=-516233 root=-480683 fused=-523376 root_all=-432795 fused_all=-475488 wide=-350303

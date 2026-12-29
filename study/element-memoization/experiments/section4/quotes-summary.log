@@ -1,0 +1,150 @@
+single streams 76 batches 3906 items 994584 calls 15804
+floor single forward128 6 45 53 fresh=0/11550 inline=0/9593 inline_scalar=0/6083 bank_scalar=0/6954
+floor single forward128 5 54 72 fresh=4/8243 inline=6/3854 inline_scalar=11/-2055 bank_scalar=9/-205
+floor single forward128 4 73 100 fresh=25/-29201 inline=27/-35789 inline_scalar=28/-42273 bank_scalar=28/-39351
+floor single forward128 0 0 44 fresh=0/24646 inline=0/24967 inline_scalar=0/21855 bank_scalar=0/21675
+floor single forward256 6 45 53 fresh=0/11065 inline=0/9108 inline_scalar=0/5598 bank_scalar=0/6469
+floor single forward256 5 54 72 fresh=12/-6354 inline=15/-10743 inline_scalar=18/-16652 bank_scalar=17/-14802
+floor single forward256 4 73 100 fresh=28/-93253 inline=28/-99841 inline_scalar=28/-106325 bank_scalar=28/-103403
+floor single forward256 0 0 44 fresh=0/24646 inline=0/24967 inline_scalar=0/21855 bank_scalar=0/21675
+live single block0_256 8192 988 23631
+live single block1_256 8192 966 23631
+live single block2_256 8192 946 23631
+live single block3_256 8192 946 23631
+live single shuffle256 14336 2553 67691
+alt single reserve 128 batches 512 profitable_streams/batches/net fresh=0/0/670361 held=0/1/257577 bank=0/0/597701 inline=0/0/545121 scalar=0/0/471437 inline_local=0/0/442209 inline_scalar=0/0/346197 bank_scalar=0/0/398777 static_inline_scalar=0/0/343432 scalar_wide=0/0/358472 scalar_unit=0/0/858609 free_quotes=0/1/250721 scan_only=0/9/183449
+alt single reserve 256 batches 256 profitable_streams/batches/net fresh=0/0/322201 held=0/10/117801 bank=0/0/286405 inline=0/0/260193 scalar=0/0/223117 inline_local=0/0/208737 inline_scalar=0/0/161109 bank_scalar=0/0/187321 static_inline_scalar=0/0/157320 scalar_wide=0/0/173384 scalar_unit=0/0/673521 free_quotes=0/10/112993 scan_only=0/26/78745
+alt single reserve 512 batches 128 profitable_streams/batches/net fresh=0/0/148121 held=0/20/47913 bank=0/0/130757 inline=0/0/117729 scalar=0/1/98957 inline_local=0/2/92001 inline_scalar=0/7/68565 bank_scalar=0/4/81593 static_inline_scalar=0/9/64264 scalar_wide=0/4/80840 scalar_unit=0/0/580977 free_quotes=0/20/44129 scan_only=0/29/26393
+alt single block 128 batches 256 profitable_streams/batches/net fresh=0/0/335158 held=0/0/130758 bank=0/0/299362 inline=0/0/273150 scalar=0/0/236074 inline_local=0/0/221694 inline_scalar=0/0/174066 bank_scalar=0/0/200278 static_inline_scalar=0/0/172476 scalar_wide=0/0/180172 scalar_unit=0/0/429654 free_quotes=0/0/125950 scan_only=0/6/91702
+alt single block 256 batches 128 profitable_streams/batches/net fresh=0/0/161078 held=0/1/60870 bank=0/0/143714 inline=0/0/130686 scalar=0/0/111914 inline_local=0/0/104958 inline_scalar=0/0/81522 bank_scalar=0/0/94550 static_inline_scalar=0/0/79420 scalar_wide=0/0/87628 scalar_unit=0/0/337110 free_quotes=0/1/57086 scan_only=0/8/39350
+alt single block 512 batches 64 profitable_streams/batches/net fresh=0/0/74038 held=0/5/25926 bank=0/0/65890 inline=0/0/59454 scalar=0/0/49834 inline_local=0/0/46590 inline_scalar=0/1/35250 bank_scalar=0/0/41686 static_inline_scalar=0/2/32892 scalar_wide=0/0/41356 scalar_unit=0/0/290838 free_quotes=0/5/22654 scan_only=0/10/13174
+alt single block 1024 batches 32 profitable_streams/batches/net fresh=0/0/30518 held=0/9/8454 bank=0/0/26978 inline=0/0/23838 scalar=0/1/18794 inline_local=0/3/17406 inline_scalar=0/5/12114 bank_scalar=0/5/15254 static_inline_scalar=0/8/9628 scalar_wide=0/3/18220 scalar_unit=0/0/267702 free_quotes=0/10/5438 scan_only=1/12/86
+alt single block 2048 batches 16 profitable_streams/batches/net fresh=0/0/8758 held=2/7/-282 bank=0/2/7522 inline=0/4/6030 scalar=1/7/3274 inline_local=1/7/2814 inline_scalar=1/7/546 bank_scalar=1/7/2038 static_inline_scalar=3/9/-2004 scalar_wide=0/5/6652 scalar_unit=0/0/256134 free_quotes=3/11/-3170 scan_only=4/13/-6458
+alt single block 8192 batches 4 profitable_streams/batches/net fresh=4/4/-7562 held=4/4/-6834 bank=4/4/-7070 inline=4/4/-7326 scalar=4/4/-8366 inline_local=4/4/-8130 inline_scalar=4/4/-8130 bank_scalar=4/4/-7874 static_inline_scalar=4/4/-10728 scalar_wide=3/3/-2024 scalar_unit=0/0/247458 free_quotes=4/4/-9626 scan_only=4/4/-11366
+bill single block0_256 original=18400 stub=18424 common=9289 columns=7194 scalar=6109 local=11968
+bill single budget original=2645 stub=2683 common=1494 columns=1454 scalar=1054 local=2195
+bill single shape original=9200 stub=9224 common=4729 columns=4013 scalar=3149 local=5984
+bill single last_bit original=36800 stub=36824 common=18409 columns=13914 scalar=12029 local=23936
+bill single forward128 original=28838 stub=29117 common=14803 columns=11358 scalar=9823 local=28726
+bill single descending128 original=28838 stub=29117 common=14802 columns=11357 scalar=9822 local=28726
+bill single shuffle128 original=28838 stub=29117 common=14803 columns=11358 scalar=9823 local=28726
+setup single alt128 64 8192 median_ms fresh=20.488 last=2.181 index=2.044 stub=19.965 common=8.812 columns=8.226 scalar=7.668 local=12.521
+faster_than_fresh setup single alt128 last=4/4 index=4/4 stub=2/4 common=4/4 columns=4/4 scalar=4/4 local=4/4
+setup single alt256 32 8192 median_ms fresh=9.810 last=1.260 index=1.299 stub=9.801 common=4.557 columns=4.594 scalar=4.179 local=6.291
+faster_than_fresh setup single alt256 last=4/4 index=4/4 stub=2/4 common=4/4 columns=4/4 scalar=4/4 local=4/4
+setup single alt512 16 8192 median_ms fresh=4.374 last=0.692 index=0.742 stub=4.659 common=2.242 columns=2.001 scalar=1.855 local=2.840
+faster_than_fresh setup single alt512 last=4/4 index=4/4 stub=0/4 common=4/4 columns=4/4 scalar=4/4 local=4/4
+setup single budget 8 920 median_ms fresh=1.335 last=1.024 index=1.222 stub=1.342 common=0.713 columns=0.758 scalar=0.668 local=1.069
+faster_than_fresh setup single budget last=4/4 index=4/4 stub=1/4 common=4/4 columns=4/4 scalar=4/4 local=4/4
+setup single last_bit 64 16384 median_ms fresh=17.813 last=20.011 index=2.113 stub=17.145 common=7.630 columns=7.422 scalar=6.973 local=11.651
+faster_than_fresh setup single last_bit last=0/4 index=4/4 stub=3/4 common=4/4 columns=4/4 scalar=4/4 local=4/4
+setup single shape 16 4096 median_ms fresh=4.283 last=4.904 index=6.015 stub=4.575 common=2.167 columns=2.034 scalar=1.770 local=2.783
+faster_than_fresh setup single shape last=0/4 index=0/4 stub=0/4 common=4/4 columns=4/4 scalar=4/4 local=4/4
+setup single forward 101 25856 median_ms fresh=14.514 last=18.505 index=18.305 stub=15.098 common=7.738 columns=7.034 scalar=6.641 local=13.507
+faster_than_fresh setup single forward last=0/4 index=0/4 stub=1/4 common=4/4 columns=4/4 scalar=4/4 local=4/4
+setup single reverse 101 25856 median_ms fresh=15.792 last=18.819 index=18.312 stub=17.553 common=7.866 columns=8.198 scalar=7.824 local=14.551
+faster_than_fresh setup single reverse last=0/4 index=0/4 stub=1/4 common=4/4 columns=4/4 scalar=4/4 local=4/4
+setup single shuffle 101 25856 median_ms fresh=14.493 last=18.229 index=17.883 stub=15.492 common=7.694 columns=7.969 scalar=7.315 local=13.845
+faster_than_fresh setup single shuffle last=0/4 index=0/4 stub=1/4 common=4/4 columns=4/4 scalar=4/4 local=3/4
+cpu single alt128 8 1024 median_ms recursive=512.219 raw=511.025 fresh=472.425 held=460.325 bank=494.945 inline=486.066 bank_scalar=475.409 inline_scalar=455.875
+faster_than_recursive cpu single alt128 raw=2/4 fresh=2/4 held=2/4 bank=1/4 inline=2/4 bank_scalar=3/4 inline_scalar=3/4
+faster_than_raw cpu single alt128 recursive=2/4 fresh=2/4 held=3/4 bank=2/4 inline=2/4 bank_scalar=3/4 inline_scalar=4/4
+faster_than_fresh cpu single alt128 recursive=2/4 raw=2/4 held=2/4 bank=2/4 inline=2/4 bank_scalar=3/4 inline_scalar=3/4
+faster_than_bank cpu single alt128 recursive=3/4 raw=2/4 fresh=2/4 held=3/4 inline=2/4 bank_scalar=3/4 inline_scalar=4/4
+faster_than_inline cpu single alt128 recursive=2/4 raw=2/4 fresh=2/4 held=3/4 bank=2/4 bank_scalar=3/4 inline_scalar=3/4
+with_build_ms single alt128 recursive=512.219 raw=1125.284 fresh=1086.683 held=1074.583 bank=1109.203 inline=1100.325 bank_scalar=1089.668 inline_scalar=1070.133
+cpu single alt256 8 2048 median_ms recursive=919.385 raw=1072.754 fresh=1027.683 held=974.808 bank=960.640 inline=953.092 bank_scalar=921.800 inline_scalar=959.908
+faster_than_recursive cpu single alt256 raw=0/4 fresh=1/4 held=2/4 bank=1/4 inline=2/4 bank_scalar=1/4 inline_scalar=1/4
+faster_than_raw cpu single alt256 recursive=4/4 fresh=3/4 held=3/4 bank=4/4 inline=3/4 bank_scalar=4/4 inline_scalar=4/4
+faster_than_fresh cpu single alt256 recursive=3/4 raw=1/4 held=2/4 bank=3/4 inline=3/4 bank_scalar=4/4 inline_scalar=4/4
+faster_than_bank cpu single alt256 recursive=3/4 raw=0/4 fresh=1/4 held=2/4 inline=2/4 bank_scalar=4/4 inline_scalar=2/4
+faster_than_inline cpu single alt256 recursive=2/4 raw=1/4 fresh=1/4 held=1/4 bank=2/4 bank_scalar=3/4 inline_scalar=1/4
+with_build_ms single alt256 recursive=919.385 raw=1687.013 fresh=1641.941 held=1589.066 bank=1574.899 inline=1567.350 bank_scalar=1536.058 inline_scalar=1574.167
+cpu single shuffle 101 12928 median_ms recursive=6015.833 raw=6157.808 fresh=5782.477 held=5506.091 bank=5544.481 inline=5583.875 bank_scalar=5720.738 inline_scalar=5592.836
+faster_than_recursive cpu single shuffle raw=2/4 fresh=3/4 held=4/4 bank=3/4 inline=3/4 bank_scalar=4/4 inline_scalar=4/4
+faster_than_raw cpu single shuffle recursive=2/4 fresh=4/4 held=4/4 bank=4/4 inline=4/4 bank_scalar=3/4 inline_scalar=4/4
+faster_than_fresh cpu single shuffle recursive=1/4 raw=0/4 held=3/4 bank=4/4 inline=4/4 bank_scalar=3/4 inline_scalar=4/4
+faster_than_bank cpu single shuffle recursive=1/4 raw=0/4 fresh=0/4 held=3/4 inline=2/4 bank_scalar=1/4 inline_scalar=2/4
+faster_than_inline cpu single shuffle recursive=1/4 raw=0/4 fresh=0/4 held=2/4 bank=2/4 bank_scalar=1/4 inline_scalar=1/4
+with_build_ms single shuffle recursive=6015.833 raw=6772.066 fresh=6396.735 held=6120.349 bank=6158.739 inline=6198.133 bank_scalar=6334.996 inline_scalar=6207.095
+tall streams 76 batches 3906 items 994584 calls 17358
+floor tall forward128 12 29 29 fresh=0/2721 inline=0/2742 inline_scalar=0/1878 bank_scalar=0/1939
+floor tall forward128 11 30 30 fresh=0/2500 inline=0/2253 inline_scalar=0/1468 bank_scalar=0/1768
+floor tall forward128 10 31 32 fresh=0/4682 inline=0/4188 inline_scalar=0/2776 bank_scalar=0/3179
+floor tall forward128 9 33 35 fresh=0/6259 inline=0/5518 inline_scalar=0/3637 bank_scalar=0/4143
+floor tall forward128 8 36 39 fresh=0/8598 inline=0/7903 inline_scalar=0/5711 bank_scalar=0/6039
+floor tall forward128 7 40 44 fresh=0/8308 inline=0/7365 inline_scalar=0/5020 bank_scalar=0/5456
+floor tall forward128 6 45 53 fresh=1/7564 inline=1/5341 inline_scalar=2/1831 bank_scalar=2/2987
+floor tall forward128 5 54 72 fresh=11/-8679 inline=15/-13079 inline_scalar=16/-18988 bank_scalar=16/-17055
+floor tall forward128 4 73 100 fresh=26/-60741 inline=28/-67623 inline_scalar=28/-74107 bank_scalar=28/-70829
+floor tall forward128 0 0 28 fresh=0/15891 inline=0/16100 inline_scalar=0/14162 bank_scalar=0/14046
+floor tall forward256 12 29 29 fresh=0/3474 inline=0/3495 inline_scalar=0/2631 bank_scalar=0/2692
+floor tall forward256 11 30 30 fresh=0/3068 inline=0/2821 inline_scalar=0/2036 bank_scalar=0/2336
+floor tall forward256 10 31 32 fresh=0/5413 inline=0/4919 inline_scalar=0/3507 bank_scalar=0/3910
+floor tall forward256 9 33 35 fresh=0/7555 inline=0/6814 inline_scalar=0/4933 bank_scalar=0/5439
+floor tall forward256 8 36 39 fresh=0/10877 inline=0/10182 inline_scalar=0/7990 bank_scalar=0/8318
+floor tall forward256 7 40 44 fresh=0/9277 inline=0/8334 inline_scalar=0/5989 bank_scalar=0/6425
+floor tall forward256 6 45 53 fresh=4/2927 inline=4/704 inline_scalar=5/-2806 bank_scalar=5/-1650
+floor tall forward256 5 54 72 fresh=19/-42570 inline=19/-46970 inline_scalar=19/-52879 bank_scalar=19/-50946
+floor tall forward256 4 73 100 fresh=28/-167120 inline=28/-174002 inline_scalar=28/-180486 bank_scalar=28/-177208
+floor tall forward256 0 0 28 fresh=0/15891 inline=0/16100 inline_scalar=0/14162 bank_scalar=0/14046
+live tall block0_256 8192 1084 23622
+live tall block1_256 8192 1054 23622
+live tall block2_256 8192 1135 23622
+live tall block3_256 8192 1108 23622
+live tall shuffle256 18432 2259 76053
+alt tall reserve 128 batches 512 profitable_streams/batches/net fresh=0/32/397580 held=3/258/-15204 bank=0/46/327144 inline=0/69/272304 scalar=0/104/198656 inline_local=0/119/169392 inline_scalar=0/187/73380 bank_scalar=0/141/128220 static_inline_scalar=0/190/66344 scalar_wide=0/51/321081 scalar_unit=0/7/587232 free_quotes=3/262/-22096 scan_only=4/318/-89332
+alt tall reserve 256 batches 256 profitable_streams/batches/net fresh=0/93/49420 held=4/204/-154980 bank=1/113/14824 inline=3/133/-12624 scalar=4/152/-49664 inline_local=4/163/-64080 inline_scalar=4/181/-111708 bank_scalar=4/168/-84260 static_inline_scalar=4/186/-119768 scalar_wide=0/56/135993 scalar_unit=0/4/402144 free_quotes=4/206/-159824 scan_only=4/220/-194036
+alt tall reserve 512 batches 128 profitable_streams/batches/net fresh=4/104/-124660 held=4/125/-224868 bank=4/114/-141336 inline=4/117/-155088 scalar=4/117/-173824 inline_local=4/120/-180816 inline_scalar=4/122/-204252 bank_scalar=4/122/-190500 static_inline_scalar=4/125/-212824 scalar_wide=0/47/43449 scalar_unit=0/0/309600 free_quotes=4/125/-228688 scan_only=4/126/-246388
+alt tall block 128 batches 256 profitable_streams/batches/net fresh=0/14/202341 held=2/128/-2059 bank=0/25/167745 inline=0/35/140297 scalar=0/54/103257 inline_local=0/57/88841 inline_scalar=0/93/41213 bank_scalar=0/70/68661 static_inline_scalar=0/93/37356 scalar_wide=0/26/165249 scalar_unit=0/2/299495 free_quotes=3/128/-6903 scan_only=4/150/-41115
+alt tall block 256 batches 128 profitable_streams/batches/net fresh=0/47/28261 held=4/101/-71947 bank=1/55/11585 inline=2/58/-2167 scalar=4/75/-20903 inline_local=4/78/-27895 inline_scalar=4/90/-51331 bank_scalar=4/82/-37579 static_inline_scalar=4/93/-55700 scalar_wide=0/25/72705 scalar_unit=0/2/206951 free_quotes=4/104/-75767 scan_only=4/109/-93467
+alt tall block 512 batches 64 profitable_streams/batches/net fresh=4/53/-58779 held=4/64/-106891 bank=4/57/-66495 inline=4/58/-73399 scalar=4/59/-82983 inline_local=4/61/-86263 inline_scalar=4/63/-97603 bank_scalar=4/61/-90699 static_inline_scalar=4/63/-102228 scalar_wide=0/19/26433 scalar_unit=0/0/160679 free_quotes=4/64/-110199 scan_only=4/64/-119643
+alt tall block 1024 batches 32 profitable_streams/batches/net fresh=4/32/-102299 held=4/32/-124363 bank=4/32/-105535 inline=4/32/-109015 scalar=4/32/-114023 inline_local=4/32/-115447 inline_scalar=4/32/-120739 bank_scalar=4/32/-117259 static_inline_scalar=4/32/-125492 scalar_wide=2/18/3297 scalar_unit=0/0/137543 free_quotes=4/32/-127415 scan_only=4/32/-132731
+alt tall block 2048 batches 16 profitable_streams/batches/net fresh=4/16/-124059 held=4/16/-133099 bank=4/16/-125055 inline=4/16/-126823 scalar=4/16/-129543 inline_local=4/16/-130039 inline_scalar=4/16/-132307 bank_scalar=4/16/-130539 static_inline_scalar=4/16/-137124 scalar_wide=3/11/-8271 scalar_unit=0/0/125975 free_quotes=4/16/-136023 scan_only=4/16/-139275
+alt tall block 8192 batches 4 profitable_streams/batches/net fresh=4/4/-140379 held=4/4/-139651 bank=4/4/-139695 inline=4/4/-140179 scalar=4/4/-141183 inline_local=4/4/-140983 inline_scalar=4/4/-140983 bank_scalar=4/4/-140499 static_inline_scalar=4/4/-145848 scalar_wide=3/3/-16947 scalar_unit=0/0/117299 free_quotes=4/4/-142479 scan_only=4/4/-144183
+bill tall block0_256 original=18400 stub=18424 common=9289 columns=7242 scalar=6109 local=11968
+bill tall budget original=2645 stub=2683 common=1494 columns=1502 scalar=1054 local=2195
+bill tall shape original=9200 stub=9224 common=4729 columns=3922 scalar=3149 local=5984
+bill tall last_bit original=36800 stub=36824 common=18409 columns=13962 scalar=12029 local=23936
+bill tall forward128 original=40891 stub=41065 common=20651 columns=15919 scalar=13571 local=32473
+bill tall descending128 original=40891 stub=41065 common=20650 columns=15918 scalar=13570 local=32473
+bill tall shuffle128 original=40891 stub=41065 common=20650 columns=15918 scalar=13570 local=32473
+setup tall alt128 64 8192 median_ms fresh=18.384 last=1.878 index=1.924 stub=18.245 common=8.509 columns=8.822 scalar=7.811 local=11.980
+faster_than_fresh setup tall alt128 last=4/4 index=4/4 stub=1/4 common=4/4 columns=4/4 scalar=4/4 local=4/4
+setup tall alt256 32 8192 median_ms fresh=8.283 last=1.037 index=1.074 stub=8.745 common=3.975 columns=4.036 scalar=3.856 local=6.186
+faster_than_fresh setup tall alt256 last=4/4 index=4/4 stub=2/4 common=4/4 columns=4/4 scalar=4/4 local=4/4
+setup tall alt512 16 8192 median_ms fresh=4.523 last=0.704 index=0.736 stub=4.376 common=2.125 columns=2.269 scalar=1.900 local=3.028
+faster_than_fresh setup tall alt512 last=4/4 index=4/4 stub=2/4 common=4/4 columns=4/4 scalar=4/4 local=4/4
+setup tall budget 8 920 median_ms fresh=1.430 last=1.003 index=1.247 stub=1.463 common=0.788 columns=0.816 scalar=0.697 local=1.118
+faster_than_fresh setup tall budget last=4/4 index=4/4 stub=0/4 common=4/4 columns=4/4 scalar=4/4 local=4/4
+setup tall last_bit 64 16384 median_ms fresh=20.232 last=23.374 index=2.429 stub=20.201 common=8.694 columns=8.690 scalar=7.715 local=12.390
+faster_than_fresh setup tall last_bit last=0/4 index=4/4 stub=2/4 common=4/4 columns=4/4 scalar=4/4 local=4/4
+setup tall shape 16 4096 median_ms fresh=4.897 last=5.336 index=6.603 stub=4.833 common=2.117 columns=2.020 scalar=1.823 local=2.865
+faster_than_fresh setup tall shape last=0/4 index=0/4 stub=3/4 common=4/4 columns=4/4 scalar=4/4 local=4/4
+setup tall forward 101 25856 median_ms fresh=20.396 last=23.930 index=23.086 stub=21.210 common=10.172 columns=9.409 scalar=9.104 local=15.176
+faster_than_fresh setup tall forward last=0/4 index=0/4 stub=2/4 common=4/4 columns=4/4 scalar=4/4 local=4/4
+setup tall reverse 101 25856 median_ms fresh=24.760 last=29.237 index=27.494 stub=23.327 common=10.764 columns=10.113 scalar=9.574 local=16.937
+faster_than_fresh setup tall reverse last=0/4 index=0/4 stub=3/4 common=4/4 columns=4/4 scalar=4/4 local=4/4
+setup tall shuffle 101 25856 median_ms fresh=20.729 last=24.056 index=24.626 stub=20.855 common=9.243 columns=9.121 scalar=8.311 local=16.689
+faster_than_fresh setup tall shuffle last=0/4 index=0/4 stub=3/4 common=4/4 columns=4/4 scalar=4/4 local=4/4
+cpu tall alt128 8 1024 median_ms recursive=671.678 raw=746.954 fresh=651.364 held=630.013 bank=638.282 inline=651.392 bank_scalar=672.428 inline_scalar=634.298
+faster_than_recursive cpu tall alt128 raw=1/4 fresh=4/4 held=4/4 bank=3/4 inline=3/4 bank_scalar=2/4 inline_scalar=4/4
+faster_than_raw cpu tall alt128 recursive=3/4 fresh=4/4 held=4/4 bank=4/4 inline=4/4 bank_scalar=4/4 inline_scalar=4/4
+faster_than_fresh cpu tall alt128 recursive=0/4 raw=0/4 held=3/4 bank=2/4 inline=2/4 bank_scalar=2/4 inline_scalar=3/4
+faster_than_bank cpu tall alt128 recursive=1/4 raw=0/4 fresh=2/4 held=3/4 inline=2/4 bank_scalar=2/4 inline_scalar=2/4
+faster_than_inline cpu tall alt128 recursive=1/4 raw=0/4 fresh=2/4 held=2/4 bank=2/4 bank_scalar=2/4 inline_scalar=2/4
+with_build_ms tall alt128 recursive=671.678 raw=1361.144 fresh=1265.554 held=1244.203 bank=1252.472 inline=1265.581 bank_scalar=1286.617 inline_scalar=1248.487
+cpu tall alt256 8 2048 median_ms recursive=1331.630 raw=1353.710 fresh=1339.687 held=1376.880 bank=1284.935 inline=1384.137 bank_scalar=1281.886 inline_scalar=1275.491
+faster_than_recursive cpu tall alt256 raw=1/4 fresh=2/4 held=1/4 bank=2/4 inline=1/4 bank_scalar=2/4 inline_scalar=4/4
+faster_than_raw cpu tall alt256 recursive=3/4 fresh=2/4 held=2/4 bank=4/4 inline=2/4 bank_scalar=3/4 inline_scalar=4/4
+faster_than_fresh cpu tall alt256 recursive=2/4 raw=2/4 held=0/4 bank=3/4 inline=1/4 bank_scalar=3/4 inline_scalar=3/4
+faster_than_bank cpu tall alt256 recursive=2/4 raw=0/4 fresh=1/4 held=1/4 inline=0/4 bank_scalar=3/4 inline_scalar=3/4
+faster_than_inline cpu tall alt256 recursive=3/4 raw=2/4 fresh=3/4 held=2/4 bank=4/4 bank_scalar=4/4 inline_scalar=4/4
+with_build_ms tall alt256 recursive=1331.630 raw=1967.899 fresh=1953.877 held=1991.070 bank=1899.125 inline=1998.326 bank_scalar=1896.075 inline_scalar=1889.681
+cpu tall shuffle 101 12928 median_ms recursive=8676.485 raw=8857.618 fresh=8515.697 held=8535.468 bank=8265.818 inline=8418.120 bank_scalar=8387.363 inline_scalar=8165.584
+faster_than_recursive cpu tall shuffle raw=1/4 fresh=3/4 held=4/4 bank=4/4 inline=4/4 bank_scalar=4/4 inline_scalar=3/4
+faster_than_raw cpu tall shuffle recursive=3/4 fresh=3/4 held=4/4 bank=4/4 inline=4/4 bank_scalar=4/4 inline_scalar=4/4
+faster_than_fresh cpu tall shuffle recursive=1/4 raw=1/4 held=1/4 bank=3/4 inline=3/4 bank_scalar=3/4 inline_scalar=3/4
+faster_than_bank cpu tall shuffle recursive=0/4 raw=0/4 fresh=1/4 held=0/4 inline=1/4 bank_scalar=2/4 inline_scalar=3/4
+faster_than_inline cpu tall shuffle recursive=0/4 raw=0/4 fresh=1/4 held=1/4 bank=3/4 bank_scalar=2/4 inline_scalar=2/4
+with_build_ms tall shuffle recursive=8676.485 raw=9471.808 fresh=9129.886 held=9149.658 bank=8880.007 inline=9032.310 bank_scalar=9001.553 inline_scalar=8779.773

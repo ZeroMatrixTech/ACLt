@@ -1,0 +1,28 @@
+batch clean_a
+first 520000 first_seed 20781226 count 20000 shape (3, 2, False) record 100 50 plain 17589527
+common starts=3577 fallback=0 build_extra=648936 search=175273 rewrite=35770 run=-1342355 free=139364
+shared True codes 16834 builder_visits 27254
+fixed setup 1444 fee 333318 reject 245395 total 17441913 net -147614 free_pairs -8250 decode -147614 live_op -147614 stress 111750
+fees children=24210 dispatch=20000 flag=60000 init=40000 inspect=3577 kind=8486 leaf=110004 lookup=24210 mark=36702 outer=3644 possible=1662 tail=823
+minimum setup 1285 fee 286270 reject 211500 total 17394706 net -194821 free_pairs -55457 decode -194821 live_op -194821 stress 64543
+fees cut=16713 dispatch=20000 flag=45003 init=30002 inspect=1717 kinds=11142 leaf=91434 mark=30520 outer=9305 possible=4878 root=20000 tail_flag=5556
+tagged setup 1320 fee 248790 reject 180014 total 17357261 net -232266 free_pairs -92902 decode -232266 live_op -232266 stress 27098
+fees check=105866 cut=16713 decode=26993 dispatch=20000 inspect=1717 kinds=11142 outer=9305 possible=4878 root=20000 switch=15342 tag=16834
+alias setup 1321 fee 417017 reject 278924 total 17525489 net -64038 free_pairs 75326 decode -36784 live_op -153392 stress 195326
+fees cut=16713 dispatch=20000 encode=16834 inspect=1717 kind=105866 kinds=11142 leaf=61189 op_read=89354 op_test=44677 outer=9305 possible=4878 root=20000 switch=15342
+restore setup 1315 fee 595516 reject 457423 total 17703982 net 114455 free_pairs 253819 decode 114455 live_op 25101 stress 373819
+fees cut=16713 dispatch=20000 encode=16834 inspect=1717 kind=105866 kinds=11142 leaf=61189 op_read=89354 op_test=44677 outer=9305 payload=26993 possible=4878 restore=151506 root=20000 switch=15342
+batch clean_b
+first 540000 first_seed 20801226 count 20000 shape (3, 2, False) record 100 50 plain 17664323
+common starts=3600 fallback=0 build_extra=658223 search=176400 rewrite=36000 run=-1366567 free=141532
+shared True codes 16875 builder_visits 27330
+fixed setup 1444 fee 332841 reject 244396 total 17502664 net -161659 free_pairs -20127 decode -161659 live_op -161659 stress 99873
+fees children=24035 dispatch=20000 flag=60000 init=40000 inspect=3600 kind=8395 leaf=110292 lookup=24035 mark=36556 outer=3588 possible=1533 tail=807
+minimum setup 1285 fee 285749 reject 210606 total 17455413 net -208910 free_pairs -67378 decode -208910 live_op -208910 stress 52622
+fees cut=16590 dispatch=20000 flag=44973 init=29982 inspect=1686 kinds=11060 leaf=91509 mark=30198 outer=9332 possible=4917 root=20000 tail_flag=5502
+tagged setup 1320 fee 249237 reject 180093 total 17418936 net -245387 free_pairs -103855 decode -245387 live_op -245387 stress 16145
+fees check=106359 cut=16590 decode=27059 dispatch=20000 inspect=1686 kinds=11060 outer=9332 possible=4917 root=20000 switch=15359 tag=16875
+alias setup 1321 fee 418439 reject 279648 total 17588139 net -76184 free_pairs 65348 decode -48854 live_op -166086 stress 185348
+fees cut=16590 dispatch=20000 encode=16875 inspect=1686 kind=106359 kinds=11060 leaf=61408 op_read=89902 op_test=44951 outer=9332 possible=4917 root=20000 switch=15359
+restore setup 1315 fee 597373 reject 458582 total 17767067 net 102744 free_pairs 244276 decode 102744 live_op 12842 stress 364276
+fees cut=16590 dispatch=20000 encode=16875 inspect=1686 kind=106359 kinds=11060 leaf=61408 op_read=89902 op_test=44951 outer=9332 payload=27059 possible=4917 restore=151875 root=20000 switch=15359

@@ -172,29 +172,49 @@ def mixed():
     print("N 100 alternating", sparse.chosen, "full", sparse.search + sparse.chosen.adopt)
 
 
-def sample(number, builder=None):
-    # Independent RNG per index, so a failure can be replayed directly.
-    rng = random.Random(SEED + number)
-    b = E2["ASTBuilder"]() if builder is None else builder
+class Source:
+    """Source expressions are drawn before the choice of AST builder."""
 
-    def tree(depth):
+    def leaf(self, rng):
+        return rng.choice(("x", "i", -1, 0, 1, 2))
+
+    def tree(self, rng, depth):
         if not depth or rng.randrange(4) == 0:
-            return rng.choice(("x", "i", -1, 0, 1, 2))
-        return rng.choice(("add", "mul")), tree(depth - 1), tree(depth - 1)
+            return self.leaf(rng)
+        op = rng.choice(("add", "mul"))
+        return op, self.tree(rng, depth - 1), self.tree(rng, depth - 1)
 
-    def build(t):
+    def recipe(self, number):
+        rng = random.Random(SEED + number)
+        t = self.tree(rng, 3)
+        form = rng.randrange(3)
+        # The optional observer on T must never see the independent suffix.
+        tail = Source().tree(rng, 2) if form == 2 else None
+        return (t, form, tail), rng.randint(-3, 3), [bool(rng.getrandbits(1)) for _ in range(rng.randrange(13))]
+
+
+def materialize(source, b, *, repeat=None):
+    t, form, tail = source
+
+    def build(t, receiver=b):
         if isinstance(t, tuple):
             op, left, right = t
-            return getattr(b, op)(build(left), build(right))
-        return b.var(t) if isinstance(t, str) else b.const(t)
+            return getattr(receiver, op)(build(left, receiver), build(right, receiver))
+        return receiver.var(t) if isinstance(t, str) else receiver.const(t)
 
-    t = tree(3)
-    form = rng.randrange(3)
-    if form:
-        t = ("add", t, t)
-        if form == 2:
-            t = ("mul", t, tree(2))
-    return build(t), rng.randint(-3, 3), [bool(rng.getrandbits(1)) for _ in range(rng.randrange(13))]
+    if not form:
+        return build(t)
+    # Only the explicit T+T in the source can supply a template.
+    root = (b.add(build(t), build(t)) if repeat is None
+            else repeat(lambda receiver: build(t, receiver)))
+    return b.mul(root, build(tail)) if form == 2 else root
+
+
+def sample(number, builder=None, *, repeat=None):
+    # Independent RNG per index, so a failure can be replayed directly.
+    b = E2["ASTBuilder"]() if builder is None else builder
+    source, x, trace = Source().recipe(number)
+    return materialize(source, b, repeat=repeat), x, trace
 
 
 def compare(body, x, trace):

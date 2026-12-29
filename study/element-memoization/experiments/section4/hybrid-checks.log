@@ -1,0 +1,6 @@
+depth 2..8 outer 0..6 legal floors 3409 ordered pairs 590737
+Hybrid checks 2020 quotes 3244 zero 14 misses 48 ('dispatch', 516) ('plain-entry', 48) ('plain-price', 536) ('plain-small', 404) ('whole', 516)
+Hybrid resize 60 copy record/seed [(0, 0), (405, 0), (0, 0), (3, 14), (3, 0), (409, 0)] refresh 112 invalidate 714
+Hybrid forced screen only, excluded 64 smaller quotes 36 misses
+Hybrid lifecycle and alias checked
+Hybrid alternating shape tasks 684 starts 76 changes 5

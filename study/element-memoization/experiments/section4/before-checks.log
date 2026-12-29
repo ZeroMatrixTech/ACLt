@@ -1,0 +1,14 @@
+batch checks
+plain-small 32 (3, 2, False) 50 reads 0 setup 10 [('budget', 5), ('lengths', 4), ('route', 1)]
+no-table 113 (3, 2, False) 50 reads 0 setup 14 [('budget', 5), ('lengths', 4), ('route', 1), ('table_test', 4)]
+dispatch 114 (3, 2, False) 50 reads 1 setup 1373 [('adapter', 7), ('arguments', 12), ('bill', 60), ('bind', 12), ('budget', 5), ('chain_bill', 14), ('chain_test', 10), ('compare', 4), ('describe', 85), ('fixed', 4), ('form', 10), ('install', 41), ('lengths', 4), ('limits', 9), ('maximum', 2), ('next', 12), ('outer', 8), ('possible', 5), ('prefix', 140), ('prefix_test', 24), ('producer', 2), ('publish', 8), ('rate', 1), ('record', 409), ('resume', 4), ('route', 1), ('score', 395), ('select', 8), ('shape', 8), ('slots', 26), ('table', 4), ('table_test', 4), ('test', 35)]
+no-headroom 20000 (3, 2, True) 100 reads 0 setup 41 [('budget', 5), ('chain_bill', 14), ('form', 7), ('lengths', 4), ('maximum', 2), ('producer', 3), ('rate', 1), ('route', 1), ('table_test', 4)]
+no-margin 20000 (3, 2, False) 30 reads 1 setup 462 [('budget', 5), ('chain_bill', 14), ('chain_test', 10), ('form', 10), ('lengths', 4), ('maximum', 2), ('producer', 2), ('rate', 1), ('record', 409), ('route', 1), ('table_test', 4)]
+no-margin 20000 (4, 2, True) 50 reads 1 setup 460 [('budget', 5), ('chain_bill', 14), ('chain_test', 10), ('form', 7), ('lengths', 4), ('maximum', 2), ('producer', 3), ('rate', 1), ('record', 409), ('route', 1), ('table_test', 4)]
+probe checks [('priced', 1170), ('rejected', 102), ('tie', 3)]
+full trees 1 starts 128 net {'fixed': -52444, 'minimum': -52859, 'tagged': -52696, 'closed': -56018, 'pop': -55754, 'reduce': -60618, 'spine': -55971, 'tail': -55966, 'fork': -55970}
+full trees i starts 0 net {'fixed': 6820, 'minimum': 5253, 'tagged': 2984, 'closed': 2990, 'pop': 2998, 'reduce': 2998, 'spine': 3037, 'tail': 3042, 'fork': 3038}
+reverse and clustered matched (3, 2, False)
+reverse and clustered matched (3, 2, True)
+reverse and clustered matched (4, 3, False)
+reverse and clustered matched (4, 2, True)

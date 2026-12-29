@@ -1,0 +1,18 @@
+batch checks
+fold False (3, 2, False) leaves 12 cuts 7
+fold True (3, 2, False) leaves 12 cuts 7
+fold False (3, 2, True) leaves 8 cuts 7
+fold True (3, 2, True) leaves 8 cuts 7
+fold False (4, 3, False) leaves 24 cuts 15
+fold True (4, 3, False) leaves 24 cuts 15
+fold False (4, 2, True) leaves 16 cuts 15
+fold True (4, 2, True) leaves 16 cuts 15
+reverse and clustered (3, 2, False)
+reverse and clustered (3, 2, True)
+reverse and clustered (4, 3, False)
+reverse and clustered (4, 2, True)
+reverse and clustered (2, 1, False)
+reverse and clustered (5, 4, False)
+first 972000 count 64 hits 50 plain=74785 starts=0 setup=0 emit=0 slots=0 peak=0 stack=0 fetch=0 test=0 hit=0 kind_exit=0 move=0 fee=0 reject=0 after=0 pair=-1 tape=-1 strict=-1 combined=14 wide=14
+first 1002000 count 1024 hits 100 plain=747102 starts=220 setup=1606 emit=523 slots=44 peak=7 stack=64836 fetch=49148 test=2749 hit=493 kind_exit=0 move=0 fee=5708 reject=2932 after=-28003 pair=-18357 tape=-20689 strict=-19665 combined=41 wide=-20643
+first 1006000 count 1024 hits 50 plain=775453 starts=129 setup=2422 emit=1099 slots=92 peak=9 stack=105858 fetch=78310 test=3406 hit=561 kind_exit=0 move=0 fee=6053 reject=4008 after=-9520 pair=928 tape=-1045 strict=-21 combined=460 wide=-999

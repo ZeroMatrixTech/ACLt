@@ -1,0 +1,33 @@
+batch recent
+first 320000 first_seed 20581226 count 20000 shape (3, 2, False) record 100 50 plain 17595116
+common starts=3558 fallback=0 build_extra=648579 search=174342 rewrite=35580 run=-1341745 free=139156
+fixed setup 1444 fee 333109 reject 245703 total 17446425 net -148691 free_pairs -9535 header -148691 separate -148691 fetch -148691 stress 110465
+fees children=24215 dispatch=20000 flag=60000 init=40000 inspect=3558 kind=8387 leaf=109983 lookup=24215 mark=36822 outer=3544 possible=1575 tail=810
+minimum setup 1285 fee 286250 reject 211752 total 17399407 net -195709 free_pairs -56553 header -195709 separate -195709 fetch -195709 stress 63447
+fees cut=16704 dispatch=20000 flag=45060 init=30040 inspect=1704 kinds=11136 leaf=91359 mark=30400 outer=9263 possible=4914 root=20000 tail_flag=5670
+slot setup 1305 fee 374140 reject 282484 total 17487317 net -107799 free_pairs 31357 header -107799 separate 316365 fetch -77349 stress 151357
+fees check=106041 cut=16704 dispatch=20000 inspect=1704 kinds=11136 leaf=61373 outer=9263 possible=4914 read=53890 root=20000 switch=15225 write=53890
+tagged setup 1320 fee 248700 reject 180406 total 17361892 net -233224 free_pairs -94068 header -166152 separate 190940 fetch -202774 stress 25932
+fees check=106041 cut=16704 decode=26945 dispatch=20000 inspect=1704 kinds=11136 outer=9263 possible=4914 root=20000 switch=15225 tag=16768
+batch fresh
+first 360000 first_seed 20621226 count 20000 shape (3, 2, False) record 100 50 plain 17617748
+common starts=3432 fallback=0 build_extra=627426 search=168168 rewrite=34320 run=-1295405 free=134324
+fixed setup 1444 fee 331687 reject 247364 total 17485388 net -132360 free_pairs 1964 header -132360 separate -132360 fetch -132360 stress 121964
+fees children=23195 dispatch=20000 flag=60000 init=40000 inspect=3432 kind=8336 leaf=110294 lookup=23195 mark=36928 outer=3697 possible=1746 tail=864
+minimum setup 1285 fee 285080 reject 213419 total 17438622 net -179126 free_pairs -44802 header -179126 separate -179126 fetch -179126 stress 75198
+fees cut=16155 dispatch=20000 flag=44778 init=29852 inspect=1642 kinds=10770 leaf=91380 mark=30790 outer=9252 possible=5049 root=20000 tail_flag=5412
+slot setup 1305 fee 373774 reject 285275 total 17527336 net -90412 free_pairs 43912 header -90412 separate 331316 fetch -59460 stress 163912
+fees check=105432 cut=16155 dispatch=20000 inspect=1642 kinds=10770 leaf=60806 outer=9252 possible=5049 read=54596 root=20000 switch=15476 write=54596
+tagged setup 1320 fee 248085 reject 182133 total 17401662 net -216086 free_pairs -81762 header -148042 separate 205642 fetch -185134 stress 38238
+fees check=105432 cut=16155 decode=27298 dispatch=20000 inspect=1642 kinds=10770 outer=9252 possible=5049 root=20000 switch=15476 tag=17011
+batch new
+first 380000 first_seed 20641226 count 20000 shape (3, 2, False) record 100 50 plain 17609054
+common starts=3482 fallback=0 build_extra=632349 search=170618 rewrite=34820 run=-1307602 free=135736
+fixed setup 1444 fee 332313 reject 246888 total 17472996 net -136058 free_pairs -322 header -136058 separate -136058 fetch -136058 stress 119678
+fees children=23640 dispatch=20000 flag=60000 init=40000 inspect=3482 kind=8360 leaf=110195 lookup=23640 mark=36790 outer=3632 possible=1701 tail=873
+minimum setup 1285 fee 285611 reject 213064 total 17426135 net -182919 free_pairs -47183 header -182919 separate -182919 fetch -182919 stress 72817
+fees cut=16371 dispatch=20000 flag=44958 init=29972 inspect=1645 kinds=10914 leaf=91465 mark=30570 outer=9225 possible=5091 root=20000 tail_flag=5400
+slot setup 1305 fee 373932 reject 284545 total 17514476 net -94578 free_pairs 41158 header -94578 separate 325966 fetch -63298 stress 161158
+fees check=105136 cut=16371 dispatch=20000 inspect=1645 kinds=10914 leaf=60634 outer=9225 possible=5091 read=54638 root=20000 switch=15640 write=54638
+tagged setup 1320 fee 248402 reject 181764 total 17388961 net -220093 free_pairs -84357 header -151849 separate 200451 fetch -188813 stress 35643
+fees check=105136 cut=16371 decode=27319 dispatch=20000 inspect=1645 kinds=10914 outer=9225 possible=5091 root=20000 switch=15640 tag=17061

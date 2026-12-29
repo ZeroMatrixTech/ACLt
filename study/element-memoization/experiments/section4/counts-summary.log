@@ -1,0 +1,144 @@
+single streams 65 batches 1870 items 559104 calls 7519
+floor single forward128 6 45 53 inline_scalar=0/6766 count=0/3634
+floor single forward128 5 54 72 inline_scalar=8/-2023 count=17/-8635
+floor single forward128 4 73 100 inline_scalar=28/-48354 count=28/-58092
+floor single forward128 0 0 44 inline_scalar=0/21855 count=0/6201
+draws single draws128 min 39 max 63
+floor single forward256 6 45 53 inline_scalar=0/6536 count=3/3404
+floor single forward256 5 54 72 inline_scalar=17/-17530 count=18/-24142
+floor single forward256 4 73 100 inline_scalar=28/-108410 count=28/-118148
+floor single forward256 0 0 44 inline_scalar=0/21855 count=0/6201
+draws single draws256 min 39 max 63
+live single block0_256 8192 975 12398
+live single block1_256 8192 936 12398
+live single block2_256 8192 994 12398
+live single block3_256 8192 992 12398
+live single shuffle256 14336 2522 34346
+live single draws256 13824 1676 34620
+alt single prior_block 128 batches 256 profitable_streams/batches/net fresh=0/0/335158 held=0/0/130758 inline=0/0/273150 bank_scalar=0/0/200278 inline_scalar=0/0/174066 count=0/6/84078 once=0/6/85642 half=0/2/137070 exposed=0/0/190062 spill=0/6/84078 wide=0/6/90184 unit=0/0/339666 cold_scan=0/0/298806 cold_count=0/0/216630
+alt single prior_block 256 batches 128 profitable_streams/batches/net fresh=0/0/161078 held=0/1/60870 inline=0/0/130686 bank_scalar=0/0/94550 inline_scalar=0/0/81522 count=0/8/36590 once=0/8/38154 half=0/4/63086 exposed=0/0/89582 spill=0/8/36590 wide=0/6/42696 unit=0/0/292178 cold_scan=0/0/142902 cold_count=0/0/101814
+alt single prior_block 512 batches 64 profitable_streams/batches/net fresh=0/0/74038 held=0/5/25926 inline=0/0/59454 bank_scalar=0/0/41686 inline_scalar=0/1/35250 count=0/15/12846 once=0/15/14410 half=0/5/26094 exposed=0/0/39342 spill=0/15/12846 wide=0/7/18952 unit=0/0/268434 cold_scan=0/0/64950 cold_count=0/0/44406
+alt single prior_block 1024 batches 32 profitable_streams/batches/net fresh=0/0/30518 held=0/9/8454 inline=0/0/23838 bank_scalar=0/5/15254 inline_scalar=0/5/12114 count=1/13/974 once=1/12/2538 half=0/8/7598 exposed=0/5/14222 spill=1/13/974 wide=0/9/7080 unit=0/0/256562 cold_scan=0/0/25974 cold_count=0/4/15702
+alt single prior_block 2048 batches 16 profitable_streams/batches/net fresh=0/0/8758 held=2/7/-282 inline=0/4/6030 bank_scalar=1/7/2038 inline_scalar=1/7/546 count=4/13/-4962 once=3/11/-3398 half=3/10/-1650 exposed=1/7/1662 spill=4/13/-4962 wide=1/7/1144 unit=0/0/250626 cold_scan=0/4/6486 cold_count=1/9/1350
+alt single prior_block 8192 batches 4 profitable_streams/batches/net fresh=4/4/-7562 held=4/4/-6834 inline=4/4/-7326 bank_scalar=4/4/-7874 inline_scalar=4/4/-8130 count=4/4/-9414 once=4/4/-7850 half=4/4/-9414 exposed=4/4/-7758 spill=4/4/-9414 wide=3/3/-3308 unit=0/0/246174 cold_scan=4/4/-8130 cold_count=4/4/-9414
+alt single block 128 batches 256 profitable_streams/batches/net fresh=0/0/332668 held=0/0/128268 inline=0/0/270660 bank_scalar=0/0/197788 inline_scalar=0/0/171576 count=0/8/81588 once=0/8/83152 half=0/5/134580 exposed=0/0/187572 spill=0/8/81588 wide=0/7/87658 unit=0/0/340431 cold_scan=0/0/296316 cold_count=0/0/214140
+alt single block 256 batches 128 profitable_streams/batches/net fresh=0/0/158588 held=0/7/58380 inline=0/0/128196 bank_scalar=0/0/92060 inline_scalar=0/1/79032 count=0/15/34100 once=0/15/35664 half=0/9/60596 exposed=0/0/87092 spill=0/15/34100 wide=0/11/40170 unit=0/0/292943 cold_scan=0/0/140412 cold_count=0/0/99324
+alt single block 512 batches 64 profitable_streams/batches/net fresh=0/0/71548 held=0/8/23436 inline=0/1/56964 bank_scalar=0/2/39196 inline_scalar=0/5/32760 count=0/24/10356 once=0/23/11920 half=0/11/23604 exposed=0/3/36852 spill=0/24/10356 wide=0/17/16426 unit=0/0/269199 cold_scan=0/1/62460 cold_count=0/2/41916
+alt single block 1024 batches 32 profitable_streams/batches/net fresh=0/2/28028 held=0/14/5964 inline=0/3/21348 bank_scalar=0/7/12764 inline_scalar=0/8/9624 count=3/18/-1516 once=3/18/48 half=0/13/5108 exposed=0/7/11732 spill=3/18/-1516 wide=1/13/4554 unit=0/0/257327 cold_scan=0/3/23484 cold_count=0/7/13212
+alt single block 2048 batches 16 profitable_streams/batches/net fresh=0/5/6268 held=3/10/-2772 inline=1/6/3540 bank_scalar=3/10/-452 inline_scalar=3/10/-1944 count=3/11/-7452 once=3/10/-5888 half=3/11/-4140 exposed=3/10/-828 spill=3/11/-7452 wide=3/10/-1382 unit=0/0/251391 cold_scan=1/6/3996 cold_count=3/11/-1140
+alt single block 8192 batches 4 profitable_streams/batches/net fresh=4/4/-10052 held=4/4/-9324 inline=4/4/-9816 bank_scalar=4/4/-10364 inline_scalar=4/4/-10620 count=4/4/-11904 once=4/4/-10340 half=4/4/-11904 exposed=4/4/-10248 spill=4/4/-11904 wide=3/3/-5834 unit=0/0/246939 cold_scan=4/4/-10620 cold_count=4/4/-11904
+stream single last_bit calls 320 batches 64 fresh=0/78623 held=0/90649 inline=0/63121 bank_scalar=0/44903 inline_scalar=0/38350 count=0/42349 once=0/42740 half=0/42349 exposed=0/42349 spill=0/42349 wide=0/45458 unit=0/172705 cold_scan=0/69535 cold_count=0/75487
+stream single shape calls 80 batches 16 fresh=4/10390 held=3/12972 inline=4/11127 bank_scalar=5/6706 inline_scalar=7/5076 count=7/-525 once=7/-134 half=5/2787 exposed=5/6099 spill=7/-525 wide=3/7560 unit=0/32100 cold_scan=5/8046 cold_count=7/2910
+stream single budget calls 23 batches 8 fresh=0/13208 held=0/12160 inline=0/12554 bank_scalar=0/11320 inline_scalar=0/10963 count=0/8564 once=0/8955 half=0/10220 exposed=0/11475 spill=0/8564 wide=0/8699 unit=0/13628 cold_scan=0/13082 cold_count=0/10900
+stream single tiny1 calls 0 batches 8 fresh=0/80 held=0/211 inline=0/151 bank_scalar=0/140 inline_scalar=0/174 count=0/477 once=0/868 half=0/529 exposed=0/581 spill=0/477 wide=0/477 unit=0/477 cold_scan=0/328 cold_count=0/848
+stream single tiny58 calls 0 batches 8 fresh=0/80 held=0/211 inline=0/151 bank_scalar=0/140 inline_scalar=0/174 count=0/477 once=0/868 half=0/529 exposed=0/581 spill=0/477 wide=0/477 unit=0/477 cold_scan=0/328 cold_count=0/848
+stream single tiny59 calls 8 batches 8 fresh=0/15337 held=0/15196 inline=0/15408 bank_scalar=0/14971 inline_scalar=0/15005 count=0/12220 once=0/12611 half=0/13876 exposed=0/15532 spill=0/12220 wide=0/12220 unit=0/12220 cold_scan=0/16433 cold_count=0/13865
+stream single tiny100 calls 8 batches 8 fresh=0/21639 held=0/21498 inline=0/21710 bank_scalar=0/21273 inline_scalar=0/21307 count=0/18522 once=0/18913 half=0/20178 exposed=0/21834 spill=0/18522 wide=0/18522 unit=0/18522 cold_scan=0/22735 cold_count=0/20167
+stream single tiny113 calls 8 batches 8 fresh=0/25336 held=0/25195 inline=0/25407 bank_scalar=0/24970 inline_scalar=0/25004 count=0/22219 once=0/22610 half=0/23875 exposed=0/25531 spill=0/22219 wide=0/22219 unit=0/22219 cold_scan=0/26432 cold_count=0/23864
+stream single tiny114 calls 40 batches 8 fresh=0/10446 held=0/4930 inline=0/8776 bank_scalar=0/6630 inline_scalar=0/5845 count=0/3060 once=0/3451 half=0/4716 exposed=0/6372 spill=0/3060 wide=0/3242 unit=0/10692 cold_scan=0/9310 cold_count=0/6742
+stream single forward128 calls 250 batches 101 fresh=30/9872 held=27/25659 inline=31/-2741 bank_scalar=35/-16293 inline_scalar=36/-21756 count=45/-56892 once=45/-56892 half=42/-36192 exposed=36/-15078 spill=45/-56892 wide=45/-44075 unit=28/1158 cold_scan=30/13915 cold_count=34/-20021
+stream single reverse128 calls 250 batches 101 fresh=30/9872 held=27/25659 inline=31/-2737 bank_scalar=35/-16294 inline_scalar=36/-21753 count=45/-56889 once=45/-56889 half=42/-36189 exposed=36/-15075 spill=45/-56889 wide=45/-44072 unit=28/1161 cold_scan=30/13915 cold_count=34/-20021
+stream single shuffle128 calls 250 batches 101 fresh=30/9872 held=27/25659 inline=31/6564 bank_scalar=35/-16294 inline_scalar=35/-12452 count=39/-47588 once=39/-47588 half=36/-26888 exposed=35/-5774 spill=39/-47588 wide=39/-34771 unit=25/10462 cold_scan=30/13915 cold_count=34/-20021
+stream single draws128 calls 266 batches 64 fresh=1/71062 held=1/76486 inline=1/65083 bank_scalar=1/43280 inline_scalar=1/44578 count=5/28462 once=5/28462 half=3/41710 exposed=1/54958 spill=1/54062 wide=3/29763 unit=0/81019 cold_scan=1/65912 cold_count=1/50552
+stream single forward256 calls 250 batches 101 fresh=38/-65921 held=36/-50134 inline=42/-78534 bank_scalar=44/-92086 inline_scalar=45/-97549 count=49/-132685 once=49/-132685 half=47/-111985 exposed=44/-90871 spill=49/-132685 wide=46/-106932 unit=31/-18097 cold_scan=39/-61878 cold_count=43/-95814
+stream single reverse256 calls 250 batches 101 fresh=38/-65921 held=36/-50134 inline=42/-78530 bank_scalar=44/-92087 inline_scalar=45/-97546 count=48/-132682 once=48/-132682 half=47/-111982 exposed=44/-90868 spill=48/-132682 wide=47/-106929 unit=31/-18094 cold_scan=39/-61878 cold_count=43/-95814
+stream single shuffle256 calls 250 batches 101 fresh=38/-65921 held=36/-50134 inline=38/-69229 bank_scalar=44/-92087 inline_scalar=44/-88245 count=46/-123381 once=46/-123381 half=43/-102681 exposed=43/-81567 spill=46/-123381 wide=46/-97628 unit=29/-8793 cold_scan=39/-61878 cold_count=43/-95814
+stream single draws256 calls 266 batches 64 fresh=5/63489 held=3/68913 inline=4/57510 bank_scalar=7/35707 inline_scalar=7/37005 count=10/20889 once=10/20889 half=8/34137 exposed=6/47385 spill=6/46489 wide=10/23444 unit=0/130662 cold_scan=5/58339 cold_count=7/42979
+setup single alt128 64 8192 median_ms scan=7.891 count=9.844 once=9.305 exposed=9.998
+count_faster setup single alt128 scan=0/4 once=1/4 exposed=2/4
+setup single alt256 32 8192 median_ms scan=3.985 count=4.702 once=4.694 exposed=4.593
+count_faster setup single alt256 scan=0/4 once=1/4 exposed=2/4
+setup single shuffle 101 12928 median_ms scan=16.611 count=18.945 once=19.958 exposed=19.199
+count_faster setup single shuffle scan=0/4 once=4/4 exposed=4/4
+setup single draws 64 8192 median_ms scan=10.446 count=12.159 once=11.612 exposed=12.967
+count_faster setup single draws scan=1/4 once=2/4 exposed=3/4
+cpu single alt128 8 1024 median_ms recursive=490.355 raw=492.754 fresh=482.153 scan=490.219 count=469.041
+count_faster cpu single alt128 recursive=3/4 raw=3/4 fresh=3/4 scan=2/4
+with_build_ms single alt128 recursive=490.355 raw=1083.423 fresh=1072.823 scan=1080.889 count=1059.711
+cpu single alt256 8 2048 median_ms recursive=970.899 raw=995.698 fresh=923.052 scan=965.293 count=953.603
+count_faster cpu single alt256 recursive=4/4 raw=3/4 fresh=1/4 scan=2/4
+with_build_ms single alt256 recursive=970.899 raw=1586.367 fresh=1513.721 scan=1555.963 count=1544.272
+cpu single shuffle 101 12928 median_ms recursive=6000.497 raw=6062.065 fresh=5646.078 scan=5572.815 count=5777.336
+count_faster cpu single shuffle recursive=3/4 raw=4/4 fresh=1/4 scan=1/4
+with_build_ms single shuffle recursive=6000.497 raw=6652.734 fresh=6236.748 scan=6163.484 count=6368.006
+cpu single draws 64 8192 median_ms recursive=3822.506 raw=3966.872 fresh=3873.172 scan=3826.344 count=3751.131
+count_faster cpu single draws recursive=2/4 raw=3/4 fresh=3/4 scan=3/4
+with_build_ms single draws recursive=3822.506 raw=4557.541 fresh=4463.842 scan=4417.014 count=4341.800
+tall streams 65 batches 1870 items 559104 calls 8249
+floor tall forward128 12 29 29 inline_scalar=0/1811 count=0/1463
+floor tall forward128 11 30 30 inline_scalar=0/1409 count=0/1061
+floor tall forward128 10 31 32 inline_scalar=0/2681 count=0/1985
+floor tall forward128 9 33 35 inline_scalar=0/3833 count=0/2789
+floor tall forward128 8 36 39 inline_scalar=0/5013 count=0/3621
+floor tall forward128 7 40 44 inline_scalar=0/6341 count=0/4601
+floor tall forward128 6 45 53 inline_scalar=3/1758 count=5/-1374
+floor tall forward128 5 54 72 inline_scalar=19/-21805 count=19/-28417
+floor tall forward128 4 73 100 inline_scalar=28/-89912 count=28/-99650
+floor tall forward128 0 0 28 inline_scalar=0/14162 count=0/4076
+draws tall draws128 min 41 max 60
+floor tall forward256 12 29 29 inline_scalar=0/2505 count=0/2157
+floor tall forward256 11 30 30 inline_scalar=0/1950 count=0/1602
+floor tall forward256 10 31 32 inline_scalar=0/3631 count=0/2935
+floor tall forward256 9 33 35 inline_scalar=0/4761 count=0/3717
+floor tall forward256 8 36 39 inline_scalar=0/7699 count=0/6307
+floor tall forward256 7 40 44 inline_scalar=0/7075 count=0/5335
+floor tall forward256 6 45 53 inline_scalar=4/-1236 count=6/-4368
+floor tall forward256 5 54 72 inline_scalar=19/-55736 count=19/-62348
+floor tall forward256 4 73 100 inline_scalar=28/-199032 count=28/-208770
+floor tall forward256 0 0 28 inline_scalar=0/14162 count=0/4076
+draws tall draws256 min 41 max 60
+live tall block0_256 8192 1086 12389
+live tall block1_256 8192 1067 12389
+live tall block2_256 8192 1090 12389
+live tall block3_256 8192 1073 12389
+live tall shuffle256 18432 2348 40340
+live tall draws256 16384 2218 37230
+alt tall prior_block 128 batches 256 profitable_streams/batches/net fresh=0/14/202341 held=2/128/-2059 inline=0/35/140297 bank_scalar=0/70/68661 inline_scalar=0/93/41213 count=4/159/-48775 once=4/159/-47211 half=2/117/4217 exposed=0/76/57209 spill=4/159/-48775 wide=0/66/75261 unit=0/10/209507 cold_scan=0/26/163685 cold_count=0/61/81509
+alt tall prior_block 256 batches 128 profitable_streams/batches/net fresh=0/47/28261 held=4/101/-71947 inline=2/58/-2167 bank_scalar=4/82/-37579 inline_scalar=4/90/-51331 count=4/113/-96263 once=4/110/-94699 half=4/97/-69767 exposed=4/84/-43271 spill=4/113/-96263 wide=0/47/27773 unit=0/3/162019 cold_scan=1/56/8933 cold_count=4/82/-32155
+alt tall prior_block 512 batches 64 profitable_streams/batches/net fresh=4/53/-58779 held=4/64/-106891 inline=4/58/-73399 bank_scalar=4/61/-90699 inline_scalar=4/63/-97603 count=4/64/-120007 once=4/64/-118443 half=4/64/-106759 exposed=4/62/-93511 spill=4/64/-120007 wide=2/27/4029 unit=0/0/138275 cold_scan=4/57/-68443 cold_count=4/62/-88987
+alt tall prior_block 1024 batches 32 profitable_streams/batches/net fresh=4/32/-102299 held=4/32/-124363 inline=4/32/-109015 bank_scalar=4/32/-117259 inline_scalar=4/32/-120739 count=4/32/-131879 once=4/32/-130315 half=4/32/-125255 exposed=4/32/-118631 spill=4/32/-131879 wide=3/22/-7843 unit=0/0/126403 cold_scan=4/32/-107131 cold_count=4/32/-117403
+alt tall prior_block 2048 batches 16 profitable_streams/batches/net fresh=4/16/-124059 held=4/16/-133099 inline=4/16/-126823 bank_scalar=4/16/-130539 inline_scalar=4/16/-132307 count=4/16/-137815 once=4/16/-136251 half=4/16/-134503 exposed=4/16/-131191 spill=4/16/-137815 wide=3/11/-13779 unit=0/0/120467 cold_scan=4/16/-126475 cold_count=4/16/-131611
+alt tall prior_block 8192 batches 4 profitable_streams/batches/net fresh=4/4/-140379 held=4/4/-139651 inline=4/4/-140179 bank_scalar=4/4/-140499 inline_scalar=4/4/-140983 count=4/4/-142267 once=4/4/-140703 half=4/4/-142267 exposed=4/4/-140611 spill=4/4/-142267 wide=4/4/-18231 unit=0/0/116015 cold_scan=4/4/-140983 cold_count=4/4/-142267
+alt tall block 128 batches 256 profitable_streams/batches/net fresh=0/16/192234 held=3/131/-12166 inline=0/36/130190 bank_scalar=0/78/58554 inline_scalar=0/97/31106 count=4/166/-58882 once=4/166/-57318 half=2/128/-5890 exposed=0/87/47102 spill=4/166/-58882 wide=0/75/65203 unit=0/13/199874 cold_scan=0/26/153578 cold_count=0/70/71402
+alt tall block 256 batches 128 profitable_streams/batches/net fresh=0/50/18154 held=4/107/-82054 inline=3/69/-12274 bank_scalar=4/89/-47686 inline_scalar=4/98/-61438 count=4/116/-106370 once=4/113/-104806 half=4/107/-79874 exposed=4/91/-53378 spill=4/116/-106370 wide=0/51/17715 unit=0/6/152386 cold_scan=2/62/-1174 cold_count=4/83/-42262
+alt tall block 512 batches 64 profitable_streams/batches/net fresh=4/57/-68886 held=4/62/-116998 inline=4/59/-83506 bank_scalar=4/59/-100806 inline_scalar=4/62/-107710 count=4/62/-130114 once=4/62/-128550 half=4/60/-116866 exposed=4/60/-103618 spill=4/62/-130114 wide=2/34/-6029 unit=0/1/128642 cold_scan=4/59/-78550 cold_count=4/59/-99094
+alt tall block 1024 batches 32 profitable_streams/batches/net fresh=4/32/-112406 held=4/32/-134470 inline=4/32/-119122 bank_scalar=4/32/-127366 inline_scalar=4/32/-130846 count=4/32/-141986 once=4/32/-140422 half=4/32/-135362 exposed=4/32/-128738 spill=4/32/-141986 wide=4/21/-17901 unit=0/0/116770 cold_scan=4/32/-117238 cold_count=4/32/-127510
+alt tall block 2048 batches 16 profitable_streams/batches/net fresh=4/16/-134166 held=4/16/-143206 inline=4/16/-136930 bank_scalar=4/16/-140646 inline_scalar=4/16/-142414 count=4/16/-147922 once=4/16/-146358 half=4/16/-144610 exposed=4/16/-141298 spill=4/16/-147922 wide=4/14/-23837 unit=0/0/110834 cold_scan=4/16/-136582 cold_count=4/16/-141718
+alt tall block 8192 batches 4 profitable_streams/batches/net fresh=4/4/-150486 held=4/4/-149758 inline=4/4/-150286 bank_scalar=4/4/-150606 inline_scalar=4/4/-151090 count=4/4/-152374 once=4/4/-150810 half=4/4/-152374 exposed=4/4/-150718 spill=4/4/-152374 wide=4/4/-28289 unit=0/0/106382 cold_scan=4/4/-151090 cold_count=4/4/-152374
+stream tall last_bit calls 320 batches 64 fresh=29/11465 held=21/23491 inline=37/-4046 bank_scalar=43/-21955 inline_scalar=48/-28817 count=43/-24818 once=43/-24427 half=43/-24818 exposed=43/-24818 spill=43/-24818 wide=14/37861 unit=0/103135 cold_scan=33/1801 cold_count=31/7753
+stream tall shape calls 80 batches 16 fresh=2/14302 held=2/16884 inline=2/15039 bank_scalar=2/10618 inline_scalar=2/8988 count=6/3387 once=6/3778 half=6/6699 exposed=2/10011 spill=6/3387 wide=1/11725 unit=0/36303 cold_scan=2/11958 cold_count=2/6822
+stream tall budget calls 23 batches 8 fresh=0/8428 held=1/7380 inline=0/7765 bank_scalar=1/6600 inline_scalar=1/6174 count=2/3775 once=2/4166 half=2/5431 exposed=1/6686 spill=2/3775 wide=1/6121 unit=0/8581 cold_scan=0/8266 cold_count=1/6084
+stream tall tiny1 calls 0 batches 8 fresh=0/80 held=0/211 inline=0/151 bank_scalar=0/140 inline_scalar=0/174 count=0/477 once=0/868 half=0/529 exposed=0/581 spill=0/477 wide=0/477 unit=0/477 cold_scan=0/328 cold_count=0/848
+stream tall tiny58 calls 0 batches 8 fresh=0/80 held=0/211 inline=0/151 bank_scalar=0/140 inline_scalar=0/174 count=0/477 once=0/868 half=0/529 exposed=0/581 spill=0/477 wide=0/477 unit=0/477 cold_scan=0/328 cold_count=0/848
+stream tall tiny59 calls 8 batches 8 fresh=0/8566 held=0/8425 inline=0/8637 bank_scalar=0/8200 inline_scalar=0/8234 count=1/5449 once=1/5840 half=1/7105 exposed=0/8761 spill=1/5449 wide=1/5449 unit=1/5449 cold_scan=0/9662 cold_count=0/7094
+stream tall tiny100 calls 8 batches 8 fresh=0/15956 held=0/15815 inline=0/16027 bank_scalar=0/15590 inline_scalar=0/15624 count=0/12839 once=0/13230 half=0/14495 exposed=0/16151 spill=0/12839 wide=0/12839 unit=0/12839 cold_scan=0/17052 cold_count=0/14484
+stream tall tiny113 calls 8 batches 8 fresh=0/15109 held=0/14968 inline=0/15180 bank_scalar=0/14743 inline_scalar=0/14777 count=0/11992 once=0/12383 half=0/13648 exposed=0/15304 spill=0/11992 wide=0/11992 unit=0/11992 cold_scan=0/16205 cold_count=0/13637
+stream tall tiny114 calls 40 batches 8 fresh=0/6910 held=3/1394 inline=0/5231 bank_scalar=1/3170 inline_scalar=3/2300 count=5/-485 once=4/-94 half=4/1171 exposed=1/2827 spill=5/-485 wide=1/3025 unit=0/6856 cold_scan=0/5702 cold_count=2/3134
+stream tall forward128 calls 355 batches 101 fresh=44/-30994 held=42/-14071 inline=45/-47389 bank_scalar=50/-66424 inline_scalar=50/-74709 count=52/-109845 once=52/-109845 half=50/-89145 exposed=49/-68031 spill=52/-109845 wide=49/-77658 unit=43/-37263 cold_scan=44/-35046 cold_count=49/-68982
+stream tall reverse128 calls 355 batches 101 fresh=44/-30994 held=42/-14071 inline=46/-47383 bank_scalar=50/-66425 inline_scalar=50/-74704 count=51/-109840 once=51/-109840 half=50/-89140 exposed=50/-68026 spill=51/-109840 wide=50/-77653 unit=43/-37258 cold_scan=44/-35046 cold_count=49/-68982
+stream tall shuffle128 calls 355 batches 101 fresh=44/-30994 held=42/-14071 inline=44/-37928 bank_scalar=48/-66425 inline_scalar=48/-65249 count=51/-100385 once=51/-100385 half=49/-79685 exposed=47/-58571 spill=51/-100385 wide=46/-68198 unit=41/-27803 cold_scan=44/-35046 cold_count=49/-68982
+stream tall draws128 calls 316 batches 64 fresh=5/63375 held=3/72395 inline=5/54616 bank_scalar=12/30667 inline_scalar=11/30161 count=19/14045 once=19/14045 half=17/27293 exposed=9/40541 spill=9/39645 wide=7/45224 unit=0/79031 cold_scan=6/54045 cold_count=9/38685
+stream tall forward256 calls 355 batches 101 fresh=49/-170506 held=49/-153583 inline=50/-186901 bank_scalar=51/-205936 inline_scalar=51/-214221 count=53/-249357 once=53/-249357 half=51/-228657 exposed=51/-207543 spill=53/-249357 wide=49/-185202 unit=44/-102771 cold_scan=50/-174558 cold_count=51/-208494
+stream tall reverse256 calls 355 batches 101 fresh=49/-170506 held=49/-153583 inline=50/-186895 bank_scalar=50/-205937 inline_scalar=50/-214216 count=53/-249352 once=53/-249352 half=50/-228652 exposed=50/-207538 spill=53/-249352 wide=49/-185197 unit=44/-102766 cold_scan=50/-174558 cold_count=51/-208494
+stream tall shuffle256 calls 355 batches 101 fresh=49/-170506 held=49/-153583 inline=49/-177440 bank_scalar=51/-205937 inline_scalar=51/-204761 count=52/-239897 once=52/-239897 half=52/-219197 exposed=51/-198083 spill=52/-239897 wide=49/-175742 unit=44/-93311 cold_scan=50/-174558 cold_count=51/-208494
+stream tall draws256 calls 316 batches 64 fresh=20/28034 held=20/37054 inline=23/19275 bank_scalar=33/-4674 inline_scalar=33/-5180 count=37/-21296 once=37/-21296 half=33/-8048 exposed=29/5200 spill=31/4304 wide=16/41075 unit=3/105250 cold_scan=23/18704 cold_count=30/3344
+setup tall alt128 64 8192 median_ms scan=7.767 count=9.503 once=9.715 exposed=10.089
+count_faster setup tall alt128 scan=0/4 once=3/4 exposed=3/4
+setup tall alt256 32 8192 median_ms scan=4.259 count=4.939 once=4.892 exposed=4.948
+count_faster setup tall alt256 scan=0/4 once=1/4 exposed=1/4
+setup tall shuffle 101 12928 median_ms scan=18.447 count=21.054 once=21.147 exposed=21.325
+count_faster setup tall shuffle scan=0/4 once=2/4 exposed=3/4
+setup tall draws 64 8192 median_ms scan=10.764 count=12.723 once=13.007 exposed=14.886
+count_faster setup tall draws scan=0/4 once=3/4 exposed=4/4
+cpu tall alt128 8 1024 median_ms recursive=676.237 raw=676.073 fresh=666.510 scan=670.250 count=659.212
+count_faster cpu tall alt128 recursive=2/4 raw=2/4 fresh=1/4 scan=2/4
+with_build_ms tall alt128 recursive=676.237 raw=1266.698 fresh=1257.134 scan=1260.875 count=1249.836
+cpu tall alt256 8 2048 median_ms recursive=1368.024 raw=1342.933 fresh=1295.419 scan=1268.177 count=1255.700
+count_faster cpu tall alt256 recursive=4/4 raw=3/4 fresh=3/4 scan=2/4
+with_build_ms tall alt256 recursive=1368.024 raw=1933.558 fresh=1886.044 scan=1858.801 count=1846.324
+cpu tall shuffle 101 12928 median_ms recursive=8621.314 raw=8814.480 fresh=8454.677 scan=8276.079 count=8276.567
+count_faster cpu tall shuffle recursive=2/4 raw=4/4 fresh=2/4 scan=2/4
+with_build_ms tall shuffle recursive=8621.314 raw=9405.104 fresh=9045.302 scan=8866.704 count=8867.191
+cpu tall draws 64 8192 median_ms recursive=5483.834 raw=5894.159 fresh=5109.104 scan=5266.445 count=5513.053
+count_faster cpu tall draws recursive=3/4 raw=4/4 fresh=1/4 scan=1/4
+with_build_ms tall draws recursive=5483.834 raw=6484.784 fresh=5699.728 scan=5857.069 count=6103.678

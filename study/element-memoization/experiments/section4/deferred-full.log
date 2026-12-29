@@ -1,0 +1,5 @@
+batch full
+first 1300000 count 20000 hits 100 plain 24215299 old 4 floor 4 potential 1829 local SmallTail
+split setup=1078 fee=239973 after=-2049042 pruned=0 avoided=0 net -1807991
+defer setup=1120 fee=530223 after=-2050871 pruned=374 avoided=1829 net -1519528
+local setup=1107 fee=246174 after=-2049247 pruned=40 avoided=205 net -1801966

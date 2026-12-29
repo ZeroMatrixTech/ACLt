@@ -1,0 +1,17 @@
+batch replay
+anchor starts 3626 fee 287728 reject 211645 setup 1285 saving_vs_late 271
+repeat starts 3638 fee 287987 reject 211893 setup 1285 saving_vs_late 271
+earlier starts 3552 fee 285298 reject 211295 setup 1285 saving_vs_late 271
+later starts 3481 fee 285949 reject 213416 setup 1285 saving_vs_late 271
+prior starts 3548 fee 286412 reject 212319 setup 1285 saving_vs_late 271
+recent starts 3558 fee 286250 reject 211752 setup 1285 saving_vs_late 271
+fresh starts 3432 fee 285080 reject 213419 setup 1285 saving_vs_late 271
+new starts 3482 fee 285611 reject 213064 setup 1285 saving_vs_late 271
+single starts 2446 fee 265231 reject 216627 setup 1277 saving_vs_late 271
+deep starts 2715 fee 362104 reject 298352 setup 1281 saving_vs_late 275
+middle starts 1834 fee 283722 reject 242366 setup 1893 saving_vs_late 263
+full starts 4909 fee 308456 reject 204167 setup 1041 saving_vs_late 275
+unseen starts 3635 fee 287715 reject 211444 setup 1285 saving_vs_late 271
+next starts 3537 fee 285847 reject 211805 setup 1285 saving_vs_late 271
+fresh_a starts 3603 fee 286679 reject 211592 setup 1285 saving_vs_late 271
+fresh_b starts 3448 fee 284538 reject 212332 setup 1285 saving_vs_late 271
