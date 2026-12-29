@@ -90,16 +90,23 @@ B; a later duplicate response appends ACK without modifying the submission.
 
 ## Independent offline reducer
 
-`offline.py` imports neither Ledger, Journal nor worker transition functions. It
-uses shared byte/crypto primitives, but has its own phase/state reducer. It reads
-only exported bytes plus the separate pinned checkpoint/key, rebuilds task/grant/
-consume/acceptance projections, verifies signed permissions/receipts and original
-RIR outcome hashes, worker phase order, complete attachments, sequence/prev links,
-worker-prefix references, missing parents/forks and the closed causal DAG. It
-compares the rebuilt state with the signed checkpoint and live-export projection.
-It never invokes a guest, parses a program for execution, or computes stats rows.
-This is state-reducer independence, not a second cryptographic/CBOR implementation
-or proof of all protocol recovery behavior.
+`offline.py` rebuilds the task, grant, consumption and acceptance records from
+exported bytes and a separate checkpoint and public key. It checks signed
+permissions and receipts, worker phases, event order, causal parents and the
+exported projection. It shares the byte and signature primitives and imports
+no Ledger, Journal or worker transition functions. It never executes the guest.
+
+For each allowed CHECK or CONSUME, sealed PREPARED package and accepted
+submission, the reducer compares the snapshot objects byte for byte with the
+exported journal for that worker stream. The journal can contain later objects.
+A saved file such as `launch.used` cannot overwrite a conflicting journal entry.
+The regression test changes one object at a time in separate copies of a
+completed export and also covers interruptions before consumption and submission.
+
+Under the [repository policy](../../docs/development-policy.md#2-sha-校验关闭),
+SHA consistency checks, including the digest pins described above, are disabled.
+The byte comparisons detect disagreements between retained copies. They cannot
+establish the integrity of data for which no independent copy exists.
 
 ## Reproduce
 
