@@ -157,40 +157,102 @@ def _build_index(body, costs, *, grouped, position_check="legacy", construction=
     return ids, groups, len(ids)
 
 
+# Exhaustive variants in the #249 experiment. Pruning is a separate scan.
+LOOP_TIMINGS = {
+    "original": ("entry", "first"),
+    "append": ("entry", "first", "inside"),
+    "prefer": ("inside", "entry", "first"),
+    "replace": ("inside",),
+}
+
+
 def discover(body, rounds, hits, *, stop_on_first=False, grouped=False, reverse=False,
-             position_check="legacy"):
+             position_check="legacy", loop_policy="original"):
     """Score in fixed order, optionally returning on the first negative adoption cost.
 
     Search charges the full index, visited regions and the arithmetic/comparisons
     below. Only the chosen plan incurs the actual rewrite and planning once.
     Legacy keeps historical billing. Probe and cardinality also charge position
-    validation and E2's position lookups during the rewrite.
+    validation and E2's position lookups during the rewrite. In the optional
+    loop policies, inside means an unconditional fill on the taken branch.
+    "prune" keeps replace's choice, but only records fully scored plans.
     """
     if type(rounds) is not int or type(hits) is not int or not 0 <= hits <= rounds:
         raise ValueError("invalid loop record")
+    if loop_policy != "prune" and loop_policy not in LOOP_TIMINGS:
+        raise ValueError("unknown loop policy")
     costs = Counter()
     ids, groups, node_count = _build_index(body, costs, grouped=grouped,
                                            position_check=position_check)
+    if loop_policy == "prune":
+        return _prune(ids, groups, node_count, hits, costs, position_check,
+                      stop_on_first=stop_on_first, reverse=reverse)
     return _score(ids, groups, node_count, rounds, hits, costs, position_check,
-                  stop_on_first=stop_on_first, reverse=reverse)
+                  stop_on_first=stop_on_first, reverse=reverse, loop_policy=loop_policy)
 
 
-def _score(ids, groups, node_count, rounds, hits, costs, position_check, *, stop_on_first, reverse):
+def _rewrite_cost(node_count, copies, sigma, costs, position_check):
+    # Every op is binary. E2 skips descendants of replaced roots.
+    visits = node_count - copies * (2 * sigma)
+    rewrite = WORD + visits + copies * WORD
+    if position_check != "legacy":
+        costs["position_estimate"] += WORD + 2
+        rewrite += visits * POSITION_TEST
+    costs["estimate"] += 6
+    return rewrite
+
+
+def _prune(ids, groups, node_count, hits, costs, position_check, *, stop_on_first, reverse):
+    """Exact for one strict then-expression. Validate the index even at zero hits."""
+    plans, chosen = [], None
+    costs["hit_test"] += 1
+    if not hits:
+        return Search(ids, groups, plans, chosen, costs, position_check)
+
+    items = groups.items()
+    best = 0
+    for sid, group in (reversed(items) if reverse else items):
+        sigma = group.sigma
+        costs["sigma_test"] += 1
+        if sigma <= WORD:  # reading a slot already costs at least as much
+            continue
+        # With a nonempty hit set an invariant only needs one root fill.
+        # A variant needs one fill per hit. A singleton cannot save work.
+        loop = "i" in group.inputs
+        costs["region"] += 2
+        copies = len(group.positions)
+        reads = hits * copies
+        saved = reads * (sigma - WORD)
+        costs["estimate"] += 3
+        delta = (hits if loop else 1) * (sigma + WORD) - saved
+        costs["score"] += 4
+        costs["bound"] += 1
+        if delta >= best:  # rewrite and planning can only increase the cost
+            continue
+        rewrite = _rewrite_cost(node_count, copies, sigma, costs, position_check)
+        adopt = delta + rewrite + WORD
+        plan = Plan(sid, "loop" if loop else "root", "inside" if loop else "entry",
+                    reads, 0, delta, rewrite, WORD, adopt)
+        plans.append(plan)
+        costs["select"] += 3
+        if adopt < best:
+            best, chosen = adopt, plan
+            if stop_on_first:
+                break
+    return Search(ids, groups, plans, chosen, costs, position_check)
+
+
+def _score(ids, groups, node_count, rounds, hits, costs, position_check, *, stop_on_first, reverse,
+           loop_policy="original"):
     """Score an already built index without traversing or rebuilding the tree."""
     plans, chosen = [], None
     items = groups.items()
     for sid, group in (reversed(items) if reverse else items):
         copies, sigma = len(group.positions), group.sigma
-        # Every op is binary. E2 stops at the replaced roots and skips their
-        # descendants (two outgoing edges per op). Predict without rewriting.
-        visits = node_count - copies * (2 * sigma)
-        rewrite = WORD + visits + copies * WORD
-        if position_check != "legacy":
-            costs["position_estimate"] += WORD + 2  # read group length, multiply, add
-            rewrite += visits * POSITION_TEST
+        rewrite = _rewrite_cost(node_count, copies, sigma, costs, position_check)
         reads = hits * copies
         saved = reads * (sigma - WORD)
-        costs["estimate"] += 6 + 1 + 2
+        costs["estimate"] += 3
         for region in ("root", "loop"):
             costs["region"] += 2  # dispatch + input or multiplicity test
             if region == "root":
@@ -203,11 +265,13 @@ def _score(ids, groups, node_count, rounds, hits, costs, position_check, *, stop
                     continue
                 activations, used = rounds, hits
 
-            for timing in ("entry", "first"):
+            timings = ("entry", "first") if region == "root" else LOOP_TIMINGS[loop_policy]
+            for timing in timings:
                 costs["score"] += 1
-                if timing == "entry":
+                if timing != "first":
                     checks, planning = 0, WORD
-                    delta = activations * (sigma + WORD) - saved
+                    fills = hits if timing == "inside" else activations
+                    delta = fills * (sigma + WORD) - saved
                     costs["score"] += 3
                 else:
                     # One ready check per taken branch can cover several reads.
@@ -246,8 +310,8 @@ class Slot(dict):
         return super().__getitem__(key)
 
 
-def replay(body, x, trace, result, plan):
-    """Execute one rewrite. Loop entry precedes the branch, even on a miss."""
+def replay(body, x, trace, result, plan, *, start=0, deferred=False):
+    """Run on bits or on deferred conditions, preserving the original loop index."""
     group = result.groups[plan.sid]
     expr = group.expr
     ids = result.ids if result.ids is not None else group.positions
@@ -255,6 +319,7 @@ def replay(body, x, trace, result, plan):
     rewritten, rewrite = E2["rewrite_replace_sid"](body, plan.sid, lookup, "t", U)
     slot = Slot()
     first = plan.timing == "first"
+    inside = plan.timing == "inside"
     actions = Counter()
     if result.position_check != "legacy":
         actions["position_probes"] = lookup.probes
@@ -274,18 +339,21 @@ def replay(body, x, trace, result, plan):
         if first:
             actions["inits"] += 1
             steps += WORD
-        else:
+        elif not inside:
             fill(env)
 
     if plan.region == "root":
         reset({"x": x})
-    for i, taken in enumerate(trace):
+    for i, condition in enumerate(trace, start):
         env = {"x": x, "i": i}
         if plan.region == "loop":
             reset(env)
         steps += 2
+        taken = condition() if deferred else condition
         if taken:
-            if first:
+            if inside:
+                fill(env)
+            elif first:
                 actions["checks"] += 1
                 steps += WORD
                 if not slot:

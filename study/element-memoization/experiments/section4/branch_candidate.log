@@ -1,0 +1,63 @@
+positions grouped reverse replace_search prune_search rewrite planning
+legacy 0 0 1296 1073 13 2
+legacy 1 0 1130 907 13 2
+legacy 1 1 1130 889 13 2
+cardinality 0 0 1440 1157 34 2
+cardinality 1 0 1406 1123 34 2
+cardinality 1 1 1406 1097 34 2
+probe 0 0 1839 1556 34 2
+probe 1 0 1604 1321 34 2
+probe 1 1 1604 1295 34 2
+prefix_hits policy plans search timing adopt
+0 original 32 1476 direct 0
+0 append 47 1581 direct 0
+0 prefer 47 1581 direct 0
+0 replace 17 1296 direct 0
+0 prune 0 938 direct 0
+2 append 47 1581 inside -3
+2 prefer 47 1581 inside -3
+2 replace 17 1296 inside -3
+2 prune 3 1073 inside -3
+30 original 32 1476 first -5
+46 original 32 1476 entry -93
+64 original 32 1476 entry -561
+64 append 47 1581 entry -561
+64 prefer 47 1581 inside -561
+64 replace 17 1296 inside -561
+64 prune 3 1073 inside -561
+prefixes 65 inside_replays 975
+suffix dispatch original append prefer replace prune
+stop 0 -130 -130 -130 -130 -130
+stop 1 -130 -130 -130 -130 -130
+miss6 0 -1726 -1831 -1729 -1444 -1221
+miss6 1 -1732 -1837 -1735 -1450 -1227
+miss7 0 -1743 -1848 -1729 -1444 -1221
+miss7 1 -1750 -1855 -1736 -1451 -1228
+miss960 0 -17944 -18049 -1729 -1444 -1221
+miss960 1 -18904 -19009 -2689 -2404 -2181
+hit436 0 2300 2195 2195 2480 2703
+hit436 1 1864 1759 1759 2044 2267
+mixed 0 0 -105 -37 248 471
+mixed 1 -192 -297 -229 56 279
+front_miss 0 0 -105 -37 248 471
+front_miss 1 -192 -297 -229 56 279
+first_profitable_all_hits 0 181 193 193 161 136
+first_profitable_all_hits 1 204 217 217 181 153
+competition original root entry -235 2180 -2398
+competition append loop inside -251 2285 -2455
+competition prefer loop inside -251 2285 -2455
+competition replace loop inside -251 2000 -2170
+competition prune loop inside -251 1543 -1713
+competition_hits 684 4442 3701 3701 3986 4443
+competition_hits 685 4452 3710 3710 3995 4452
+competition_hits 686 4462 3719 3719 4004 4461
+competition_hits 1000 7602 6545 6545 6830 7287
+short_seed 20261226 records 20000 inside_replays 48146
+improved_adopt 0 newly_adopted 0
+prune_vs_replace cheaper 18346 costlier 1654
+policy repaid search total_cost_over_direct
+original 0 8105535 8064554
+append 0 8442557 8401576
+prefer 0 8442557 8401576
+replace 0 7527783 7486802
+prune 0 5288903 5247922

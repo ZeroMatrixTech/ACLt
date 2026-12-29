@@ -94,8 +94,9 @@ class RunnerTests(unittest.TestCase):
             (self.folder / "required.log").write_bytes(b"")
             status, out, err = self.replay("--with-reuse-online", "--with-section6")
             self.assertEqual(status, 1)
-            self.assertIn("0/4 matched", out)
-            for path in ("required.py", "reuse.log", "online.log", "section6/check.log"):
+            self.assertIn("0/5 matched", out)
+            for path in ("required.py", "reuse.log", "online.log", "branch_candidate.log",
+                         "section6/check.log"):
                 self.assertIn(path, err)
 
 

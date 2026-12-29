@@ -54,7 +54,8 @@ BASE = (
     case("section4/finite/memory"),
 )
 EXTRA = {
-    "with-reuse-online": (case("section4/reuse"), case("section4/online")),
+    "with-reuse-online": (case("section4/reuse"), case("section4/online"),
+                          case("section4/branch_candidate")),
     "with-section6": (case("section6/check"),),
     "with-m9-counts": (case("M9-accounting/current", "--counts-only", log="M9-accounting/counts"),),
 }

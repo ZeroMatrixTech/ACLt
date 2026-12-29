@@ -14,11 +14,11 @@
 
 | 参数 | 附加回放 |
 |---|---|
-| `--with-reuse-online` | §4 跨任务复用和单任务在线切换，共 2 份 |
+| `--with-reuse-online` | §4 跨任务复用、单任务在线切换和分支内候选，共 3 份 |
 | `--with-section6` | §6 节点分配和联合计费，1 份 |
 | `--with-m9-counts` | M9 原始 ACCEPT 查找的结构计数，1 份 |
 
-三组附加实验都在时，可运行以下命令比对 26 份日志。
+三组附加实验都在时，可运行以下命令比对 27 份日志。
 
 ```bash
 make check-study STUDY_ARGS="--jobs 4 --with-reuse-online --with-section6 --with-m9-counts"
