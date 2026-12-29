@@ -1,0 +1,10 @@
+batch deep
+first 1340000 count 20000 hits 50 plain 24349526 old 6 floor 5 potential 7313 local SmallTail
+split setup=1318 fee=283932 after=-577294 pruned=0 avoided=0 net -292044
+defer setup=1398 fee=492275 after=-584537 pruned=223 avoided=7243 net -90864
+local setup=1347 fee=287171 after=-579515 pruned=41 avoided=2221 net -290997
+batch tall
+first 1360000 count 20000 hits 50 plain 15544781 old 6 floor 5 potential 12320 local OneMore
+split setup=1313 fee=243026 after=-211299 pruned=0 avoided=0 net 33040
+defer setup=1393 fee=570483 after=-223574 pruned=418 avoided=12275 net 348302
+local setup=1339 fee=249234 after=-214751 pruned=62 avoided=3452 net 35822

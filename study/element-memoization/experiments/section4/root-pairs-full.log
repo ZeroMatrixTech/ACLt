@@ -1,0 +1,3 @@
+root expansion
+batch full
+first 1300000 count 20000 hits 100 plain=24215299 starts=4860 setup=1088 fee=209183 reject=123071 reject_saved=22640 after=-2049042 returns=21337 marks=9453 split=-1807991 pair=-1838771 guarded=-1807944 combined=-1838724 wide=-1838723 jump -1817434 spill -1753423

@@ -1,0 +1,7 @@
+keep_next0_512 tasks=8192 starts=1052 fee=3342 cold=1 hit=15 keep=0 rebind=0 skip=0
+keep_next1_512 tasks=8192 starts=1056 fee=3342 cold=1 hit=15 keep=0 rebind=0 skip=0
+keep_next2_512 tasks=8192 starts=1087 fee=3342 cold=1 hit=15 keep=0 rebind=0 skip=0
+keep_next3_512 tasks=8192 starts=1130 fee=3342 cold=1 hit=15 keep=0 rebind=0 skip=0
+keep_new_shuffle256 tasks=18432 starts=2370 fee=21066 cold=1 hit=34 keep=24 rebind=13 skip=29
+keep_new_draws256 tasks=16384 starts=2206 fee=20662 cold=1 hit=37 keep=26 rebind=0 skip=0
+keep_new_shuffle512 tasks=36864 starts=4578 fee=21066 cold=1 hit=34 keep=24 rebind=13 skip=29

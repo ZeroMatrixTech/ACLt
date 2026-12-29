@@ -1,0 +1,5 @@
+folded destinations
+batch mix
+first 1300000 count 20000 hits 50 plain=17654249 starts=3501 setup=1855 emit=523 slots=44 peak=7 stack=1285110 fetch=954302 test=56866 hit=9521 kind_exit=0 move=0 fee=156887 reject=103594 after=-575523 pair=-381345 tape=-416781 strict=-416781 combined=-416734 wide=-416733
+batch single
+first 1320000 count 20000 hits 50 plain=12168749 starts=2385 setup=1838 emit=515 slots=44 peak=7 stack=1290978 fetch=977858 test=44761 hit=7454 kind_exit=5187 move=0 fee=77402 reject=58687 after=-86250 pair=60951 tape=-7010 strict=34053 combined=41 wide=461

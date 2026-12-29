@@ -1,0 +1,10 @@
+controls 140 passed
+batch holdout
+first_seed 20461226 count 20000 shape (3, 2, False) rounds/hits (100, 50) plain 17694062 floor 6
+setup {'chain': 62, 'choice': 12, 'compare': 48, 'limits': 14, 'meter': 1072, 'probe': 1002, 'publish': 8, 'record': 409, 'tiny': 6, 'totals': 300} table 140 actions 249
+old setup 0 fee=307694 reject=217826 starts=5138 excluded=0 missed=0 avoided=0 losing_starts=1925 fallback=0 build_extra=780714 search=251762 rewrite=51380 run=-1493695 total 17591917 delta -102145 free_pairs 62571 stress 182571
+exact setup 2933 fee=785613 reject=396902 starts=3215 excluded=1923 missed=0 avoided=96224 losing_starts=2 fallback=0 build_extra=620321 search=157535 rewrite=32150 run=-1316069 total 17976545 delta 282483 free_pairs 416687 stress 536687
+prefix setup 3073 fee=348993 reject=255583 starts=3584 excluded=1554 missed=0 avoided=86859 losing_starts=371 fallback=0 build_extra=655929 search=175616 rewrite=35840 run=-1364083 total 17549430 delta -144632 free_pairs -3436 stress 116564
+dispatch setup 3322 fee=334192 reject=245988 starts=3584 excluded=1554 missed=0 avoided=86859 losing_starts=371 fallback=0 build_extra=655929 search=175616 rewrite=35840 run=-1364083 total 17534878 delta -159184 free_pairs -17988 stress 102012
+prefix fees {'both': 1622, 'children': 24420, 'dispatch': 20000, 'flag': 60000, 'form': 3584, 'init': 40000, 'kind': 8458, 'leaf': 110725, 'lookup': 43600, 'mark': 36584}
+dispatch fees {'children': 24420, 'dispatch': 20000, 'flag': 60000, 'init': 40000, 'inspect': 3584, 'kind': 8458, 'leaf': 110725, 'lookup': 24420, 'mark': 36584, 'outer': 3574, 'possible': 1605, 'tail': 822}

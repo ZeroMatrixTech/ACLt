@@ -1,0 +1,22 @@
+batch anchor
+first 120000 first_seed 20381226 count 20000 shape (3, 2, False) record 100 50 plain 17704619 setup 1444
+common starts=3626 fallback=0 build_extra=669620 search=177674 rewrite=36260 run=-1393413 free=143940
+fixed bind 0 fee 334551 reject 245208 less 0 more 0 total 17530755 net -173864 free_pairs -29924 stress 90076 spill -173864 spill_free -29924
+fees children=24310 dispatch=20000 flag=60000 init=40000 inspect=3626 kind=8448 leaf=110881 lookup=24310 mark=36814 outer=3586 possible=1710 tail=866
+root bind 12 fee 317065 reject 224096 less 4942 more 15058 total 17513281 net -191338 free_pairs -47398 stress 72602 spill -191338 spill_free -47398
+fees children=24310 dispatch=20000 flag=45174 init=30116 inspect=3626 kind=4862 leaf=101067 lookup=24310 mark=33588 outer=4942 possible=5070 root=20000
+direct bind 12 fee 301522 reject 215939 less 11066 more 8291 total 17497738 net -206881 free_pairs -62941 stress 57059 spill -173425 spill_free -29485
+fees dispatch=20000 flag=45174 init=30116 inspect=4340 kinds=11152 leaf=92248 lookup=27880 mark=30626 outer=9282 possible=5070 root=20000 tail_flag=5634
+opened bind 12 fee 320759 reject 227924 less 8882 more 8104 total 17516975 net -187644 free_pairs -43704 stress 76296 spill -154188 spill_free -10248
+fees dispatch=20000 flag=41457 init=28772 inspect=4340 kinds=11152 leaf=90258 left_kind=15058 lookup=27880 mark=27470 outer=9282 possible=5070 right_kind=14386 root=20000 tail_flag=5634
+batch repeat
+first 220000 first_seed 20481226 count 20000 shape (3, 2, False) record 100 50 plain 17780519 setup 1444
+common starts=3638 fallback=0 build_extra=665907 search=178262 rewrite=36380 run=-1380772 free=143008
+fixed bind 0 fee 334966 reject 245428 less 0 more 0 total 17616706 net -163813 free_pairs -20805 stress 99195 spill -163813 spill_free -20805
+fees children=24280 dispatch=20000 flag=60000 init=40000 inspect=3638 kind=8458 leaf=111278 lookup=24280 mark=36954 outer=3602 possible=1650 tail=826
+root bind 12 fee 317722 reject 224546 less 4931 more 15069 total 17599474 net -181045 free_pairs -38037 stress 81963 spill -181045 spill_free -38037
+fees children=24280 dispatch=20000 flag=45207 init=30138 inspect=3638 kind=4856 leaf=101709 lookup=24280 mark=33862 outer=4931 possible=4821 root=20000
+direct bind 12 fee 301875 reject 216214 less 11205 more 8157 total 17583627 net -196892 free_pairs -53884 stress 66116 spill -163364 spill_free -20356
+fees dispatch=20000 flag=45207 init=30138 inspect=4370 kinds=11176 leaf=92471 lookup=27940 mark=30856 outer=9301 possible=4821 root=20000 tail_flag=5595
+opened bind 12 fee 321830 reject 228893 less 8890 more 8006 total 17603582 net -176937 free_pairs -33929 stress 86071 spill -143409 spill_free -401
+fees dispatch=20000 flag=41622 init=28932 inspect=4370 kinds=11176 leaf=90718 left_kind=15069 lookup=27940 mark=27820 outer=9301 possible=4821 right_kind=14466 root=20000 tail_flag=5595

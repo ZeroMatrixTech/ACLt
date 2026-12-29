@@ -1,0 +1,18 @@
+batch deep
+first 1140000 seed 21401226 count 20000 shape 4 3 False hits 50 plain 24240437 starts 2801 free 128844 fixed=-136175 minimum=-172786 tagged=-206759 closed=-279579 pop=-273969 reduce=-338391 spine=-279532 tail=-279527 fork=-279531 moving=-268367 spine_old=-268317 spine_new=-268316 tail_old=-268312 tail_new=-268311 fork_old=-268316 fork_new=-268315
+execution reference_moves=70024 starts=2801 fee=326707 reject=259688 guard=562993 up=35012 down=35012 binding=40807 search=70025 fallback=0 rewrite=22408 run=-1292637 delta=-269697
+spine_old dispatch setup 1380 total 23972120 container -338341 cursor 11779 free_pairs -139473 stress -19473 missed 0
+spine_new dispatch setup 1381 total 23972121 container -338340 cursor 11780 free_pairs -139472 stress -19472 missed 0
+tail_old dispatch setup 1385 total 23972125 container -338336 cursor 11784 free_pairs -139468 stress -19468 missed 0
+tail_new dispatch setup 1386 total 23972126 container -338335 cursor 11785 free_pairs -139467 stress -19467 missed 0
+fork_old dispatch setup 1381 total 23972121 container -338340 cursor 11780 free_pairs -139472 stress -19472 missed 0
+fork_new dispatch setup 1382 total 23972122 container -338339 cursor 11781 free_pairs -139471 stress -19471 missed 0
+batch tall
+first 1160000 seed 21421226 count 20000 shape 4 2 True hits 50 plain 15743087 starts 2654 free 76796 fixed=229255 minimum=197132 tagged=162125 closed=93127 pop=98443 reduce=60045 spine=460 tail=460 fork=93173 moving=103751 spine_old=463 spine_new=464 tail_old=463 tail_new=464 fork_old=103800 fork_new=103801
+execution reference_moves=43706 starts=2654 fee=305485 reject=232247 guard=352302 up=21853 down=21853 binding=27103 search=66350 fallback=0 rewrite=21232 run=-670043 delta=102429
+spine_old no-margin setup 463 total 15743550 container 463 cursor 463 free_pairs 463 stress 463 missed 0
+spine_new no-margin setup 464 total 15743551 container 464 cursor 464 free_pairs 464 stress 464 missed 0
+tail_old no-margin setup 463 total 15743550 container 463 cursor 463 free_pairs 463 stress 463 missed 0
+tail_new no-margin setup 464 total 15743551 container 464 cursor 464 free_pairs 464 stress 464 missed 0
+fork_old dispatch setup 1371 total 15846887 container 60094 cursor 278624 free_pairs 180596 stress 300596 missed 0
+fork_new dispatch setup 1372 total 15846888 container 60095 cursor 278625 free_pairs 180597 stress 300597 missed 0

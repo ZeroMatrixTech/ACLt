@@ -1,0 +1,12 @@
+gate_next0_256 span dispatched 8192 starts 951 bill 6265
+gate_next0_256 emit dispatched 8192 starts 951 bill 7512
+gate_next1_256 span dispatched 8192 starts 1026 bill 6265
+gate_next1_256 emit dispatched 8192 starts 1026 bill 7512
+gate_next2_256 span dispatched 8192 starts 943 bill 6265
+gate_next2_256 emit dispatched 8192 starts 943 bill 7512
+gate_next3_256 span dispatched 8192 starts 1014 bill 6265
+gate_next3_256 emit dispatched 8192 starts 1014 bill 7512
+gate_new_shuffle256 span dispatched 14336 starts 2485 bill 23413
+gate_new_shuffle256 emit dispatched 14336 starts 2485 bill 17724
+gate_new_draws256 span dispatched 13824 starts 1645 bill 23873
+gate_new_draws256 emit dispatched 13824 starts 1645 bill 19197

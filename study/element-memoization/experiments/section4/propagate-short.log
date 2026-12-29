@@ -1,0 +1,401 @@
+batch short
+first 1400000 count 128 shape 3 2 False hits 50 path Edge plain 112586 split=-1162 old=1207 literal=1249 carry=-1162 guarded=-1115 wide=-1114
+split setup=1322 fee=1464 reject=997 after=-3948 starts=24 floor=0 shrink=0 cuts=0 switch=104 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1354 fee=3814 reject=2516 after=-3961 starts=20 floor=6 shrink=800 cuts=4 switch=104 required=0 pruned=4 avoided=38 wins_lost=3 missed=25
+literal setup=1424 fee=3811 reject=2330 after=-3986 starts=23 floor=5 shrink=800 cuts=1 switch=104 required=0 pruned=1 avoided=38 wins_lost=0 missed=0
+carry setup=1322 fee=1464 reject=997 after=-3948 starts=24 floor=0 shrink=0 cuts=0 switch=104 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1400128 count 256 shape 3 2 False hits 50 path Edge plain 224275 split=-4329 old=-27 literal=-6 carry=-4329 guarded=-4282 wide=-4281
+split setup=1322 fee=2858 reject=1973 after=-8509 starts=43 floor=0 shrink=0 cuts=0 switch=202 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1354 fee=7106 reject=4772 after=-8487 starts=38 floor=6 shrink=1350 cuts=5 switch=202 required=0 pruned=5 avoided=23 wins_lost=4 missed=45
+literal setup=1424 fee=7102 reject=4524 after=-8532 starts=42 floor=5 shrink=1350 cuts=1 switch=202 required=0 pruned=1 avoided=23 wins_lost=0 missed=0
+carry setup=1322 fee=2858 reject=1973 after=-8509 starts=43 floor=0 shrink=0 cuts=0 switch=202 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1400384 count 128 shape 3 2 False hits 50 path Edge plain 120866 split=-1076 old=1385 literal=1438 carry=-1076 guarded=-1029 wide=-1028
+split setup=1322 fee=1492 reject=1049 after=-3890 starts=24 floor=0 shrink=0 cuts=0 switch=107 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1354 fee=3934 reject=2664 after=-3903 starts=21 floor=6 shrink=780 cuts=3 switch=107 required=0 pruned=3 avoided=28 wins_lost=2 missed=15
+literal setup=1424 fee=3932 reject=2536 after=-3918 starts=23 floor=5 shrink=780 cuts=1 switch=107 required=0 pruned=1 avoided=28 wins_lost=0 missed=0
+carry setup=1322 fee=1492 reject=1049 after=-3890 starts=24 floor=0 shrink=0 cuts=0 switch=107 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1400512 count 256 shape 3 2 False hits 50 path Edge plain 230554 split=-4990 old=32 literal=51 carry=-4990 guarded=-4943 wide=-4942
+split setup=1322 fee=2946 reject=1835 after=-9258 starts=57 floor=0 shrink=0 cuts=0 switch=184 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1354 fee=7891 reject=4782 after=-9213 starts=51 floor=6 shrink=1730 cuts=6 switch=184 required=0 pruned=6 avoided=0 wins_lost=5 missed=45
+literal setup=1424 fee=7885 reject=4406 after=-9258 starts=57 floor=5 shrink=1730 cuts=0 switch=184 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+carry setup=1322 fee=2946 reject=1835 after=-9258 starts=57 floor=0 shrink=0 cuts=0 switch=184 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1400768 count 128 shape 3 2 False hits 50 path Edge plain 119624 split=-1165 old=1262 literal=1318 carry=-1165 guarded=-1118 wide=-1117
+split setup=1322 fee=1514 reject=1099 after=-4001 starts=20 floor=0 shrink=0 cuts=0 switch=108 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1354 fee=3899 reject=2851 after=-3991 starts=17 floor=6 shrink=770 cuts=3 switch=108 required=0 pruned=3 avoided=0 wins_lost=2 missed=10
+literal setup=1424 fee=3895 reject=2642 after=-4001 starts=20 floor=5 shrink=770 cuts=0 switch=108 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+carry setup=1322 fee=1514 reject=1099 after=-4001 starts=20 floor=0 shrink=0 cuts=0 switch=108 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1400896 count 256 shape 3 2 False hits 50 path Edge plain 224620 split=-2859 old=2195 literal=2249 carry=-2859 guarded=-2812 wide=-2811
+split setup=1322 fee=2937 reject=2036 after=-7118 starts=49 floor=0 shrink=0 cuts=0 switch=183 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1354 fee=8140 reject=5770 after=-7299 starts=37 floor=6 shrink=1910 cuts=13 switch=183 required=0 pruned=12 avoided=211 wins_lost=4 missed=30
+literal setup=1424 fee=8134 reject=5382 after=-7309 starts=43 floor=5 shrink=1910 cuts=7 switch=183 required=0 pruned=6 avoided=191 wins_lost=0 missed=0
+carry setup=1322 fee=2937 reject=2036 after=-7118 starts=49 floor=0 shrink=0 cuts=0 switch=183 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1401152 count 128 shape 3 2 False hits 50 path Edge plain 108791 split=-924 old=1424 literal=1493 carry=-924 guarded=-877 wide=-876
+split setup=1322 fee=1429 reject=1009 after=-3675 starts=22 floor=0 shrink=0 cuts=0 switch=83 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1354 fee=3763 reject=2511 after=-3693 starts=20 floor=6 shrink=820 cuts=2 switch=83 required=0 pruned=2 avoided=18 wins_lost=0 missed=0
+literal setup=1424 fee=3762 reject=2449 after=-3693 starts=21 floor=5 shrink=820 cuts=1 switch=83 required=0 pruned=1 avoided=18 wins_lost=0 missed=0
+carry setup=1322 fee=1429 reject=1009 after=-3675 starts=22 floor=0 shrink=0 cuts=0 switch=83 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1401280 count 256 shape 3 2 False hits 50 path Edge plain 217099 split=-2819 old=1686 literal=1727 carry=-2819 guarded=-2772 wide=-2771
+split setup=1322 fee=2766 reject=1929 after=-6907 starts=45 floor=0 shrink=0 cuts=0 switch=187 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1354 fee=7268 reject=4931 after=-6936 starts=38 floor=6 shrink=1560 cuts=8 switch=187 required=0 pruned=7 avoided=59 wins_lost=3 missed=30
+literal setup=1424 fee=7264 reject=4675 after=-6961 starts=42 floor=5 shrink=1560 cuts=4 switch=187 required=0 pruned=3 avoided=54 wins_lost=0 missed=0
+carry setup=1322 fee=2766 reject=1929 after=-6907 starts=45 floor=0 shrink=0 cuts=0 switch=187 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1401536 count 128 shape 3 2 False hits 50 path Edge plain 113207 split=-1328 old=1067 literal=1108 carry=-1328 guarded=-1281 wide=-1280
+split setup=1322 fee=1452 reject=922 after=-4102 starts=27 floor=0 shrink=0 cuts=0 switch=100 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1354 fee=3790 reject=2419 after=-4077 starts=23 floor=6 shrink=770 cuts=4 switch=100 required=0 pruned=4 avoided=0 wins_lost=2 missed=25
+literal setup=1424 fee=3786 reject=2167 after=-4102 starts=27 floor=5 shrink=770 cuts=0 switch=100 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+carry setup=1322 fee=1452 reject=922 after=-4102 starts=27 floor=0 shrink=0 cuts=0 switch=100 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1401664 count 256 shape 3 2 False hits 50 path Edge plain 224758 split=-1171 old=3221 literal=3274 carry=-1171 guarded=-1124 wide=-1123
+split setup=1322 fee=2811 reject=2004 after=-5304 starts=42 floor=0 shrink=0 cuts=0 switch=205 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1354 fee=7238 reject=5017 after=-5371 starts=36 floor=6 shrink=1500 cuts=6 switch=205 required=0 pruned=6 avoided=82 wins_lost=2 missed=15
+literal setup=1424 fee=7236 reject=4893 after=-5386 starts=38 floor=5 shrink=1500 cuts=4 switch=205 required=0 pruned=4 avoided=82 wins_lost=0 missed=0
+carry setup=1322 fee=2811 reject=2004 after=-5304 starts=42 floor=0 shrink=0 cuts=0 switch=205 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1401920 count 128 shape 3 2 False hits 50 path Edge plain 112655 split=-1297 old=835 literal=905 carry=-1297 guarded=-1250 wide=-1249
+split setup=1322 fee=1408 reject=966 after=-4027 starts=22 floor=0 shrink=0 cuts=0 switch=80 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1354 fee=3559 reject=2264 after=-4078 starts=20 floor=6 shrink=710 cuts=2 switch=80 required=0 pruned=2 avoided=51 wins_lost=0 missed=0
+literal setup=1424 fee=3559 reject=2264 after=-4078 starts=20 floor=5 shrink=710 cuts=2 switch=80 required=0 pruned=2 avoided=51 wins_lost=0 missed=0
+carry setup=1322 fee=1408 reject=966 after=-4027 starts=22 floor=0 shrink=0 cuts=0 switch=80 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1402048 count 256 shape 3 2 False hits 50 path Edge plain 222481 split=-4978 old=-353 literal=-301 carry=-4978 guarded=-4931 wide=-4930
+split setup=1322 fee=2751 reject=1780 after=-9051 starts=50 floor=0 shrink=0 cuts=0 switch=169 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1354 fee=7329 reject=4428 after=-9036 starts=47 floor=6 shrink=1650 cuts=3 switch=169 required=0 pruned=3 avoided=0 wins_lost=3 missed=15
+literal setup=1424 fee=7326 reject=4238 after=-9051 starts=50 floor=5 shrink=1650 cuts=0 switch=169 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+carry setup=1322 fee=2751 reject=1780 after=-9051 starts=50 floor=0 shrink=0 cuts=0 switch=169 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1402304 count 128 shape 3 2 False hits 50 path Edge plain 116036 split=-1583 old=813 literal=855 carry=-1583 guarded=-1536 wide=-1535
+split setup=1322 fee=1482 reject=1000 after=-4387 starts=25 floor=0 shrink=0 cuts=0 switch=110 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1354 fee=3839 reject=2568 after=-4380 starts=21 floor=6 shrink=780 cuts=4 switch=110 required=0 pruned=4 avoided=18 wins_lost=3 missed=25
+literal setup=1424 fee=3836 reject=2378 after=-4405 starts=24 floor=5 shrink=780 cuts=1 switch=110 required=0 pruned=1 avoided=18 wins_lost=0 missed=0
+carry setup=1322 fee=1482 reject=1000 after=-4387 starts=25 floor=0 shrink=0 cuts=0 switch=110 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1402432 count 256 shape 3 2 False hits 50 path Edge plain 216892 split=-1953 old=2394 literal=2448 carry=-1953 guarded=-1906 wide=-1905
+split setup=1322 fee=2691 reject=1976 after=-5966 starts=38 floor=0 shrink=0 cuts=0 switch=204 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1354 fee=7014 reject=4778 after=-5974 starts=36 floor=6 shrink=1540 cuts=2 switch=204 required=0 pruned=2 avoided=23 wins_lost=1 missed=15
+literal setup=1424 fee=7013 reject=4716 after=-5989 starts=37 floor=5 shrink=1540 cuts=1 switch=204 required=0 pruned=1 avoided=23 wins_lost=0 missed=0
+carry setup=1322 fee=2691 reject=1976 after=-5966 starts=38 floor=0 shrink=0 cuts=0 switch=204 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1402688 count 128 shape 3 2 False hits 50 path Edge plain 114035 split=-613 old=1413 literal=1483 carry=-613 guarded=-566 wide=-565
+split setup=1322 fee=1388 reject=964 after=-3323 starts=23 floor=0 shrink=0 cuts=0 switch=112 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1354 fee=3405 reject=2103 after=-3346 starts=22 floor=6 shrink=630 cuts=1 switch=112 required=0 pruned=1 avoided=23 wins_lost=0 missed=0
+literal setup=1424 fee=3405 reject=2103 after=-3346 starts=22 floor=5 shrink=630 cuts=1 switch=112 required=0 pruned=1 avoided=23 wins_lost=0 missed=0
+carry setup=1322 fee=1388 reject=964 after=-3323 starts=23 floor=0 shrink=0 cuts=0 switch=112 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1402816 count 256 shape 3 2 False hits 50 path Edge plain 228001 split=-3833 old=928 literal=979 carry=-3833 guarded=-3786 wide=-3785
+split setup=1322 fee=2815 reject=1831 after=-7970 starts=53 floor=0 shrink=0 cuts=0 switch=194 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1354 fee=7580 reject=4630 after=-8006 starts=47 floor=6 shrink=1690 cuts=6 switch=194 required=0 pruned=6 avoided=51 wins_lost=3 missed=15
+literal setup=1424 fee=7576 reject=4374 after=-8021 starts=51 floor=5 shrink=1690 cuts=2 switch=194 required=0 pruned=2 avoided=51 wins_lost=0 missed=0
+carry setup=1322 fee=2815 reject=1831 after=-7970 starts=53 floor=0 shrink=0 cuts=0 switch=194 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1403072 count 128 shape 3 2 False hits 50 path Edge plain 111206 split=-369 old=1830 literal=1846 carry=-369 guarded=-322 wide=-321
+split setup=1322 fee=1354 reject=948 after=-3045 starts=21 floor=0 shrink=0 cuts=0 switch=99 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1354 fee=3471 reject=2436 after=-2995 starts=17 floor=6 shrink=710 cuts=4 switch=99 required=0 pruned=4 avoided=0 wins_lost=4 missed=50
+literal setup=1424 fee=3467 reject=2180 after=-3045 starts=21 floor=5 shrink=710 cuts=0 switch=99 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+carry setup=1322 fee=1354 reject=948 after=-3045 starts=21 floor=0 shrink=0 cuts=0 switch=99 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1403200 count 256 shape 3 2 False hits 50 path Edge plain 223930 split=-1533 old=2786 literal=2824 carry=-1533 guarded=-1486 wide=-1485
+split setup=1322 fee=2727 reject=2045 after=-5582 starts=35 floor=0 shrink=0 cuts=0 switch=226 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1354 fee=6984 reject=4973 after=-5552 starts=33 floor=6 shrink=1410 cuts=2 switch=226 required=0 pruned=2 avoided=0 wins_lost=2 missed=30
+literal setup=1424 fee=6982 reject=4849 after=-5582 starts=35 floor=5 shrink=1410 cuts=0 switch=226 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+carry setup=1322 fee=2727 reject=2045 after=-5582 starts=35 floor=0 shrink=0 cuts=0 switch=226 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1403456 count 128 shape 3 2 False hits 50 path Edge plain 113690 split=-1028 old=1448 literal=1491 carry=-1028 guarded=-981 wide=-980
+split setup=1322 fee=1456 reject=1014 after=-3806 starts=23 floor=0 shrink=0 cuts=0 switch=83 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1354 fee=3898 reject=2655 after=-3804 starts=20 floor=6 shrink=880 cuts=3 switch=83 required=0 pruned=3 avoided=23 wins_lost=2 missed=25
+literal setup=1424 fee=3896 reject=2527 after=-3829 starts=22 floor=5 shrink=880 cuts=1 switch=83 required=0 pruned=1 avoided=23 wins_lost=0 missed=0
+carry setup=1322 fee=1456 reject=1014 after=-3806 starts=23 floor=0 shrink=0 cuts=0 switch=83 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1403584 count 256 shape 3 2 False hits 50 path Edge plain 210268 split=-4052 old=505 literal=545 carry=-4052 guarded=-4005 wide=-4004
+split setup=1322 fee=2741 reject=1772 after=-8115 starts=50 floor=0 shrink=0 cuts=0 switch=174 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1354 fee=7295 reject=4796 after=-8144 starts=42 floor=6 shrink=1630 cuts=8 switch=174 required=0 pruned=8 avoided=54 wins_lost=4 missed=25
+literal setup=1424 fee=7290 reject=4478 after=-8169 starts=47 floor=5 shrink=1630 cuts=3 switch=174 required=0 pruned=3 avoided=54 wins_lost=0 missed=0
+carry setup=1322 fee=2741 reject=1772 after=-8115 starts=50 floor=0 shrink=0 cuts=0 switch=174 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1404000 count 128 shape 3 2 True hits 50 path Both plain 76292 split=1799 old=3580 literal=3752 carry=1799 guarded=41 wide=461
+split setup=1317 fee=1112 reject=844 after=-630 starts=17 floor=0 shrink=0 cuts=0 switch=87 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1342 fee=2856 reject=2358 after=-618 starts=10 floor=6 shrink=650 cuts=35 switch=95 required=0 pruned=7 avoided=18 wins_lost=3 missed=30
+literal setup=1412 fee=2988 reject=2124 after=-648 starts=16 floor=5 shrink=670 cuts=25 switch=87 required=0 pruned=1 avoided=18 wins_lost=0 missed=0
+carry setup=1317 fee=1112 reject=844 after=-630 starts=17 floor=0 shrink=0 cuts=0 switch=87 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1404128 count 256 shape 3 2 True hits 50 path Both plain 153550 split=2527 old=5799 literal=5979 carry=2527 guarded=41 wide=461
+split setup=1317 fee=2133 reject=1727 after=-923 starts=26 floor=0 shrink=0 cuts=0 switch=206 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1342 fee=5409 reject=4540 after=-952 starts=17 floor=6 shrink=1110 cuts=60 switch=215 required=0 pruned=9 avoided=74 wins_lost=5 missed=45
+literal setup=1412 fee=5564 reject=4329 after=-997 starts=23 floor=5 shrink=1160 cuts=54 switch=207 required=0 pruned=3 avoided=74 wins_lost=0 missed=0
+carry setup=1317 fee=2133 reject=1727 after=-923 starts=26 floor=0 shrink=0 cuts=0 switch=206 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1404384 count 128 shape 3 2 True hits 50 path Both plain 74705 split=1763 old=3486 literal=3577 carry=1763 guarded=41 wide=461
+split setup=1317 fee=999 reject=753 after=-553 starts=16 floor=0 shrink=0 cuts=0 switch=103 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1342 fee=2650 reject=2124 after=-506 starts=10 floor=6 shrink=580 cuts=34 switch=108 required=0 pruned=6 avoided=18 wins_lost=5 missed=65
+literal setup=1412 fee=2736 reject=1905 after=-571 starts=15 floor=5 shrink=590 cuts=28 switch=103 required=0 pruned=1 avoided=18 wins_lost=0 missed=0
+carry setup=1317 fee=999 reject=753 after=-553 starts=16 floor=0 shrink=0 cuts=0 switch=103 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1404512 count 256 shape 3 2 True hits 50 path Both plain 154447 split=2752 old=6188 literal=6523 carry=2752 guarded=41 wide=461
+split setup=1317 fee=2213 reject=1733 after=-778 starts=32 floor=0 shrink=0 cuts=0 switch=214 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1342 fee=5672 reject=5033 after=-826 starts=13 floor=6 shrink=1360 cuts=82 switch=230 required=0 pruned=19 avoided=138 wins_lost=11 missed=90
+literal setup=1412 fee=6027 reject=4595 after=-916 starts=26 floor=5 shrink=1430 cuts=63 switch=216 required=0 pruned=6 avoided=138 wins_lost=0 missed=0
+carry setup=1317 fee=2213 reject=1733 after=-778 starts=32 floor=0 shrink=0 cuts=0 switch=214 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1404768 count 128 shape 3 2 True hits 50 path Both plain 75878 split=2019 old=3610 literal=3720 carry=2019 guarded=41 wide=461
+split setup=1317 fee=1041 reject=885 after=-339 starts=10 floor=0 shrink=0 cuts=0 switch=110 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1342 fee=2610 reject=2246 after=-342 starts=7 floor=6 shrink=560 cuts=33 switch=113 required=0 pruned=3 avoided=23 wins_lost=2 missed=20
+literal setup=1412 fee=2670 reject=2184 after=-362 starts=9 floor=5 shrink=570 cuts=28 switch=110 required=0 pruned=1 avoided=23 wins_lost=0 missed=0
+carry setup=1317 fee=1041 reject=885 after=-339 starts=10 floor=0 shrink=0 cuts=0 switch=110 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1404896 count 256 shape 3 2 True hits 50 path Both plain 156172 split=2238 old=5906 literal=6133 carry=2238 guarded=41 wide=461
+split setup=1317 fee=2310 reject=1684 after=-1389 starts=40 floor=0 shrink=0 cuts=0 switch=196 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1342 fee=5937 reject=4664 after=-1373 starts=25 floor=6 shrink=1280 cuts=71 switch=202 required=0 pruned=15 avoided=84 wins_lost=11 missed=100
+literal setup=1412 fee=6194 reject=4189 after=-1473 starts=37 floor=5 shrink=1320 cuts=54 switch=197 required=0 pruned=3 avoided=84 wins_lost=0 missed=0
+carry setup=1317 fee=2310 reject=1684 after=-1389 starts=40 floor=0 shrink=0 cuts=0 switch=196 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1405152 count 128 shape 3 2 True hits 50 path Both plain 77948 split=1709 old=3499 literal=3597 carry=1709 guarded=41 wide=461
+split setup=1317 fee=1114 reject=866 after=-722 starts=15 floor=0 shrink=0 cuts=0 switch=110 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1342 fee=2877 reject=2285 after=-720 starts=12 floor=6 shrink=580 cuts=33 switch=112 required=0 pruned=3 avoided=23 wins_lost=2 missed=25
+literal setup=1412 fee=2930 reject=2216 after=-745 starts=14 floor=5 shrink=590 cuts=31 switch=110 required=0 pruned=1 avoided=23 wins_lost=0 missed=0
+carry setup=1317 fee=1114 reject=866 after=-722 starts=15 floor=0 shrink=0 cuts=0 switch=110 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1405280 count 256 shape 3 2 True hits 50 path Both plain 159553 split=2350 old=6076 literal=6263 carry=2350 guarded=41 wide=461
+split setup=1317 fee=2346 reject=1794 after=-1313 starts=35 floor=0 shrink=0 cuts=0 switch=231 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1342 fee=6023 reject=4790 after=-1289 starts=24 floor=6 shrink=1320 cuts=69 switch=237 required=0 pruned=11 avoided=61 wins_lost=9 missed=85
+literal setup=1412 fee=6225 reject=4382 after=-1374 starts=34 floor=5 shrink=1330 cuts=49 switch=232 required=0 pruned=1 avoided=61 wins_lost=0 missed=0
+carry setup=1317 fee=2346 reject=1794 after=-1313 starts=35 floor=0 shrink=0 cuts=0 switch=231 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1405536 count 128 shape 3 2 True hits 50 path Both plain 71462 split=1677 old=3109 literal=3189 carry=1677 guarded=41 wide=461
+split setup=1317 fee=980 reject=782 after=-620 starts=12 floor=0 shrink=0 cuts=0 switch=93 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1342 fee=2362 reject=1857 after=-595 starts=10 floor=6 shrink=420 cuts=20 switch=94 required=0 pruned=2 avoided=0 wins_lost=2 missed=25
+literal setup=1412 fee=2397 reject=1770 after=-620 starts=12 floor=5 shrink=420 cuts=17 switch=93 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+carry setup=1317 fee=980 reject=782 after=-620 starts=12 floor=0 shrink=0 cuts=0 switch=93 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1405664 count 256 shape 3 2 True hits 50 path Both plain 158380 split=2511 old=6184 literal=6426 carry=2511 guarded=41 wide=461
+split setup=1317 fee=2347 reject=1791 after=-1153 starts=36 floor=0 shrink=0 cuts=0 switch=226 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1342 fee=5990 reject=4987 after=-1148 starts=20 floor=6 shrink=1330 cuts=70 switch=238 required=0 pruned=16 avoided=115 wins_lost=12 missed=120
+literal setup=1412 fee=6282 reject=4547 after=-1268 starts=32 floor=5 shrink=1400 cuts=54 switch=228 required=0 pruned=4 avoided=115 wins_lost=0 missed=0
+carry setup=1317 fee=2347 reject=1791 after=-1153 starts=36 floor=0 shrink=0 cuts=0 switch=226 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1405920 count 128 shape 3 2 True hits 50 path Both plain 79121 split=1790 old=3848 literal=3986 carry=1790 guarded=41 wide=461
+split setup=1317 fee=1197 reject=909 after=-724 starts=18 floor=0 shrink=0 cuts=0 switch=94 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1342 fee=3208 reject=2609 after=-702 starts=12 floor=6 shrink=770 cuts=44 switch=102 required=0 pruned=6 avoided=28 wins_lost=5 missed=50
+literal setup=1412 fee=3326 reject=2422 after=-752 starts=17 floor=5 shrink=780 cuts=35 switch=94 required=0 pruned=1 avoided=28 wins_lost=0 missed=0
+carry setup=1317 fee=1197 reject=909 after=-724 starts=18 floor=0 shrink=0 cuts=0 switch=94 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1406048 count 256 shape 3 2 True hits 50 path Both plain 153067 split=2396 old=5830 literal=6029 carry=2396 guarded=41 wide=461
+split setup=1317 fee=2043 reject=1549 after=-964 starts=32 floor=0 shrink=0 cuts=0 switch=193 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1342 fee=5436 reject=4459 after=-948 starts=19 floor=6 shrink=1240 cuts=72 switch=204 required=0 pruned=13 avoided=74 wins_lost=9 missed=90
+literal setup=1412 fee=5655 reject=4068 after=-1038 starts=29 floor=5 shrink=1270 cuts=59 switch=195 required=0 pruned=3 avoided=74 wins_lost=0 missed=0
+carry setup=1317 fee=2043 reject=1549 after=-964 starts=32 floor=0 shrink=0 cuts=0 switch=193 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1406304 count 128 shape 3 2 True hits 50 path Both plain 76706 split=1639 old=3512 literal=3617 carry=1639 guarded=41 wide=461
+split setup=1317 fee=1083 reject=811 after=-761 starts=17 floor=0 shrink=0 cuts=0 switch=105 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1342 fee=2901 reject=2166 after=-731 starts=14 floor=6 shrink=620 cuts=34 switch=108 required=0 pruned=3 avoided=0 wins_lost=3 missed=30
+literal setup=1412 fee=2966 reject=2048 after=-761 starts=17 floor=5 shrink=630 cuts=30 switch=105 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+carry setup=1317 fee=1083 reject=811 after=-761 starts=17 floor=0 shrink=0 cuts=0 switch=105 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1406432 count 256 shape 3 2 True hits 50 path Both plain 153826 split=2493 old=5905 literal=6103 carry=2493 guarded=41 wide=461
+split setup=1317 fee=2134 reject=1700 after=-958 starts=28 floor=0 shrink=0 cuts=0 switch=215 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1342 fee=5515 reject=4707 after=-952 starts=16 floor=6 shrink=1220 cuts=71 switch=223 required=0 pruned=12 avoided=59 wins_lost=8 missed=65
+literal setup=1412 fee=5708 reject=4351 after=-1017 starts=25 floor=5 shrink=1260 cuts=58 switch=216 required=0 pruned=3 avoided=59 wins_lost=0 missed=0
+carry setup=1317 fee=2134 reject=1700 after=-958 starts=28 floor=0 shrink=0 cuts=0 switch=215 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1406688 count 128 shape 3 2 True hits 50 path Both plain 75878 split=1909 old=3722 literal=3835 carry=1909 guarded=41 wide=461
+split setup=1317 fee=1025 reject=835 after=-433 starts=12 floor=0 shrink=0 cuts=0 switch=105 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1342 fee=2841 reject=2315 after=-461 starts=10 floor=6 shrink=690 cuts=37 switch=107 required=0 pruned=2 avoided=28 wins_lost=0 missed=0
+literal setup=1412 fee=2884 reject=2297 after=-461 starts=11 floor=5 shrink=710 cuts=34 switch=105 required=0 pruned=1 avoided=28 wins_lost=0 missed=0
+carry setup=1317 fee=1025 reject=835 after=-433 starts=12 floor=0 shrink=0 cuts=0 switch=105 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1406816 count 256 shape 3 2 True hits 50 path Both plain 150997 split=2441 old=5912 literal=6131 carry=2441 guarded=41 wide=461
+split setup=1317 fee=2107 reject=1589 after=-983 starts=34 floor=0 shrink=0 cuts=0 switch=193 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1342 fee=5540 reject=4556 after=-970 starts=19 floor=6 shrink=1270 cuts=75 switch=204 required=0 pruned=15 avoided=92 wins_lost=11 missed=105
+literal setup=1412 fee=5794 reject=4139 after=-1075 starts=30 floor=5 shrink=1330 cuts=61 switch=194 required=0 pruned=4 avoided=92 wins_lost=0 missed=0
+carry setup=1317 fee=2107 reject=1589 after=-983 starts=34 floor=0 shrink=0 cuts=0 switch=193 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1407072 count 128 shape 3 2 True hits 50 path Both plain 74774 split=1754 old=3464 literal=3565 carry=1754 guarded=41 wide=461
+split setup=1317 fee=1042 reject=816 after=-605 starts=14 floor=0 shrink=0 cuts=0 switch=94 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1342 fee=2740 reject=2181 after=-618 starts=11 floor=6 shrink=590 cuts=34 switch=97 required=0 pruned=3 avoided=33 wins_lost=2 missed=20
+literal setup=1412 fee=2791 reject=2110 after=-638 starts=13 floor=5 shrink=610 cuts=32 switch=94 required=0 pruned=1 avoided=33 wins_lost=0 missed=0
+carry setup=1317 fee=1042 reject=816 after=-605 starts=14 floor=0 shrink=0 cuts=0 switch=94 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1407200 count 256 shape 3 2 True hits 50 path Both plain 157207 split=2395 old=5777 literal=5912 carry=2395 guarded=41 wide=461
+split setup=1317 fee=2255 reject=1819 after=-1177 starts=27 floor=0 shrink=0 cuts=0 switch=230 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1342 fee=5600 reject=4468 after=-1165 starts=22 floor=6 shrink=1040 cuts=60 switch=236 required=0 pruned=5 avoided=23 wins_lost=4 missed=35
+literal setup=1412 fee=5700 reject=4324 after=-1200 starts=26 floor=5 shrink=1050 cuts=55 switch=230 required=0 pruned=1 avoided=23 wins_lost=0 missed=0
+carry setup=1317 fee=2255 reject=1819 after=-1177 starts=27 floor=0 shrink=0 cuts=0 switch=230 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1407456 count 128 shape 3 2 True hits 50 path Both plain 76982 split=2005 old=3676 literal=3826 carry=2005 guarded=41 wide=461
+split setup=1317 fee=1082 reject=870 after=-394 starts=14 floor=0 shrink=0 cuts=0 switch=113 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1342 fee=2734 reject=2316 after=-400 starts=8 floor=6 shrink=590 cuts=33 switch=118 required=0 pruned=6 avoided=36 wins_lost=4 missed=30
+literal setup=1412 fee=2844 reject=2182 after=-430 starts=12 floor=5 shrink=620 cuts=27 switch=114 required=0 pruned=2 avoided=36 wins_lost=0 missed=0
+carry setup=1317 fee=1082 reject=870 after=-394 starts=14 floor=0 shrink=0 cuts=0 switch=113 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1407584 count 256 shape 3 2 True hits 50 path Both plain 152239 split=2422 old=5966 literal=6169 carry=2422 guarded=41 wide=461
+split setup=1317 fee=2166 reject=1706 after=-1061 starts=29 floor=0 shrink=0 cuts=0 switch=180 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1342 fee=5648 reject=4685 after=-1024 starts=19 floor=6 shrink=1310 cuts=70 switch=192 required=0 pruned=10 avoided=38 wins_lost=8 missed=75
+literal setup=1412 fee=5851 reject=4339 after=-1094 starts=28 floor=5 shrink=1350 cuts=56 switch=181 required=0 pruned=1 avoided=33 wins_lost=0 missed=0
+carry setup=1317 fee=2166 reject=1706 after=-1061 starts=29 floor=0 shrink=0 cuts=0 switch=180 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1408000 count 128 shape 4 3 False hits 50 path Edge plain 160334 split=604 old=3502 literal=3550 carry=604 guarded=651 wide=652
+split setup=1318 fee=1823 reject=1478 after=-2537 starts=15 floor=0 shrink=0 cuts=0 switch=169 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1350 fee=4743 reject=3905 after=-2591 starts=11 floor=6 shrink=1270 cuts=8 switch=169 required=0 pruned=4 avoided=74 wins_lost=2 missed=20
+literal setup=1420 fee=4741 reject=3768 after=-2611 starts=13 floor=5 shrink=1270 cuts=6 switch=169 required=0 pruned=2 avoided=74 wins_lost=0 missed=0
+carry setup=1318 fee=1823 reject=1478 after=-2537 starts=15 floor=0 shrink=0 cuts=0 switch=169 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1408128 count 256 shape 4 3 False hits 50 path Edge plain 309214 split=-4332 old=1473 literal=1518 carry=-4332 guarded=-4285 wide=-4284
+split setup=1318 fee=3706 reject=2826 after=-9356 starts=38 floor=0 shrink=0 cuts=0 switch=330 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1350 fee=9459 reject=6851 after=-9336 starts=34 floor=6 shrink=2550 cuts=5 switch=330 required=0 pruned=4 avoided=5 wins_lost=3 missed=25
+literal setup=1420 fee=9454 reject=6586 after=-9356 starts=38 floor=5 shrink=2550 cuts=1 switch=330 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+carry setup=1318 fee=3706 reject=2826 after=-9356 starts=38 floor=0 shrink=0 cuts=0 switch=330 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1408384 count 128 shape 4 3 False hits 50 path Edge plain 156125 split=802 old=3179 literal=3243 carry=802 guarded=849 wide=850
+split setup=1318 fee=1730 reject=1406 after=-2246 starts=13 floor=0 shrink=0 cuts=0 switch=179 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1350 fee=4139 reject=3351 after=-2310 starts=10 floor=6 shrink=980 cuts=5 switch=179 required=0 pruned=3 avoided=69 wins_lost=1 missed=5
+literal setup=1420 fee=4138 reject=3280 after=-2315 starts=11 floor=5 shrink=980 cuts=4 switch=179 required=0 pruned=2 avoided=69 wins_lost=0 missed=0
+carry setup=1318 fee=1730 reject=1406 after=-2246 starts=13 floor=0 shrink=0 cuts=0 switch=179 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1408512 count 256 shape 4 3 False hits 50 path Edge plain 314527 split=-4422 old=1253 literal=1268 carry=-4422 guarded=-4375 wide=-4374
+split setup=1318 fee=3543 reject=2610 after=-9283 starts=40 floor=0 shrink=0 cuts=0 switch=328 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1350 fee=9136 reject=6424 after=-9233 starts=35 floor=6 shrink=2400 cuts=10 switch=328 required=0 pruned=5 avoided=0 wins_lost=5 missed=50
+literal setup=1420 fee=9131 reject=6027 after=-9283 starts=40 floor=5 shrink=2400 cuts=5 switch=328 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+carry setup=1318 fee=3543 reject=2610 after=-9283 starts=40 floor=0 shrink=0 cuts=0 switch=328 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1408768 count 128 shape 4 3 False hits 50 path Edge plain 157712 split=-565 old=2333 literal=2388 carry=-565 guarded=-518 wide=-517
+split setup=1318 fee=1807 reject=1397 after=-3690 starts=17 floor=0 shrink=0 cuts=0 switch=162 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1350 fee=4658 reject=3442 after=-3675 starts=15 floor=6 shrink=1240 cuts=5 switch=163 required=0 pruned=2 avoided=0 wins_lost=2 missed=15
+literal setup=1420 fee=4658 reject=3322 after=-3690 starts=17 floor=5 shrink=1240 cuts=3 switch=162 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+carry setup=1318 fee=1807 reject=1397 after=-3690 starts=17 floor=0 shrink=0 cuts=0 switch=162 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1408896 count 256 shape 4 3 False hits 50 path Edge plain 313147 split=-3563 old=1748 literal=1785 carry=-3563 guarded=-3516 wide=-3515
+split setup=1318 fee=3553 reject=2635 after=-8434 starts=38 floor=0 shrink=0 cuts=0 switch=321 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1350 fee=8914 reject=6607 after=-8516 starts=31 floor=6 shrink=2300 cuts=13 switch=322 required=0 pruned=7 avoided=122 wins_lost=4 missed=40
+literal setup=1420 fee=8921 reject=6333 after=-8556 starts=35 floor=5 shrink=2310 cuts=9 switch=321 required=0 pruned=3 avoided=122 wins_lost=0 missed=0
+carry setup=1318 fee=3553 reject=2635 after=-8434 starts=38 floor=0 shrink=0 cuts=0 switch=321 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1409152 count 128 shape 4 3 False hits 50 path Edge plain 164267 split=-1223 old=2067 literal=2093 carry=-1223 guarded=-1176 wide=-1175
+split setup=1318 fee=1938 reject=1404 after=-4479 starts=22 floor=0 shrink=0 cuts=0 switch=167 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1350 fee=5184 reject=3742 after=-4467 starts=17 floor=6 shrink=1500 cuts=7 switch=167 required=0 pruned=5 avoided=28 wins_lost=4 missed=40
+literal setup=1420 fee=5180 reject=3457 after=-4507 starts=21 floor=5 shrink=1500 cuts=3 switch=167 required=0 pruned=1 avoided=28 wins_lost=0 missed=0
+carry setup=1318 fee=1938 reject=1404 after=-4479 starts=22 floor=0 shrink=0 cuts=0 switch=167 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1409280 count 256 shape 4 3 False hits 50 path Edge plain 295621 split=-1559 old=4099 literal=4140 carry=-1559 guarded=-1512 wide=-1511
+split setup=1318 fee=3608 reject=2755 after=-6485 starts=35 floor=0 shrink=0 cuts=0 switch=304 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1350 fee=9291 reject=7177 after=-6542 starts=27 floor=6 shrink=2540 cuts=11 switch=305 required=0 pruned=8 avoided=92 wins_lost=4 missed=35
+literal setup=1420 fee=9297 reject=6890 after=-6577 starts=31 floor=5 shrink=2550 cuts=7 switch=304 required=0 pruned=4 avoided=92 wins_lost=0 missed=0
+carry setup=1318 fee=3608 reject=2755 after=-6485 starts=35 floor=0 shrink=0 cuts=0 switch=304 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1409536 count 128 shape 4 3 False hits 50 path Edge plain 168200 split=-3220 old=7 literal=47 carry=-3220 guarded=-3173 wide=-3172
+split setup=1318 fee=1985 reject=1350 after=-6523 starts=24 floor=0 shrink=0 cuts=0 switch=164 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1350 fee=5173 reject=3532 after=-6516 starts=19 floor=6 shrink=1360 cuts=8 switch=164 required=0 pruned=5 avoided=18 wins_lost=3 missed=25
+literal setup=1420 fee=5168 reject=3247 after=-6541 starts=23 floor=5 shrink=1360 cuts=4 switch=164 required=0 pruned=1 avoided=18 wins_lost=0 missed=0
+carry setup=1318 fee=1985 reject=1350 after=-6523 starts=24 floor=0 shrink=0 cuts=0 switch=164 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1409664 count 256 shape 4 3 False hits 50 path Edge plain 284926 split=-3008 old=2957 literal=2931 carry=-3008 guarded=-2961 wide=-2960
+split setup=1318 fee=3512 reject=2556 after=-7838 starts=42 floor=0 shrink=0 cuts=0 switch=265 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1350 fee=9450 reject=7092 after=-7843 starts=29 floor=6 shrink=2670 cuts=20 switch=267 required=0 pruned=13 avoided=105 wins_lost=8 missed=100
+literal setup=1420 fee=9454 reject=6563 after=-7943 starts=37 floor=5 shrink=2680 cuts=11 switch=265 required=0 pruned=5 avoided=105 wins_lost=0 missed=0
+carry setup=1318 fee=3512 reject=2556 after=-7838 starts=42 floor=0 shrink=0 cuts=0 switch=265 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1409920 count 128 shape 4 3 False hits 50 path Edge plain 155849 split=-1652 old=1067 literal=1107 carry=-1652 guarded=-1605 wide=-1604
+split setup=1318 fee=1825 reject=1321 after=-4795 starts=22 floor=0 shrink=0 cuts=0 switch=152 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1350 fee=4632 reject=3381 after=-4915 starts=16 floor=6 shrink=1190 cuts=9 switch=152 required=0 pruned=6 avoided=145 wins_lost=2 missed=25
+literal setup=1420 fee=4627 reject=3196 after=-4940 starts=19 floor=5 shrink=1190 cuts=6 switch=152 required=0 pruned=3 avoided=145 wins_lost=0 missed=0
+carry setup=1318 fee=1825 reject=1321 after=-4795 starts=22 floor=0 shrink=0 cuts=0 switch=152 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1410048 count 256 shape 4 3 False hits 50 path Edge plain 301141 split=-1337 old=4027 literal=4070 carry=-1337 guarded=-1290 wide=-1289
+split setup=1318 fee=3564 reject=2706 after=-6219 starts=37 floor=0 shrink=0 cuts=0 switch=327 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1350 fee=8935 reject=6742 after=-6258 starts=29 floor=6 shrink=2290 cuts=14 switch=328 required=0 pruned=8 avoided=64 wins_lost=2 missed=25
+literal setup=1420 fee=8933 reject=6420 after=-6283 starts=34 floor=5 shrink=2290 cuts=8 switch=327 required=0 pruned=3 avoided=64 wins_lost=0 missed=0
+carry setup=1318 fee=3564 reject=2706 after=-6219 starts=37 floor=0 shrink=0 cuts=0 switch=327 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1410304 count 128 shape 4 3 False hits 50 path Edge plain 140324 split=-418 old=2498 literal=2503 carry=-418 guarded=-371 wide=-370
+split setup=1318 fee=1725 reject=1244 after=-3461 starts=21 floor=0 shrink=0 cuts=0 switch=147 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1350 fee=4577 reject=3311 after=-3429 starts=15 floor=6 shrink=1260 cuts=7 switch=148 required=0 pruned=6 avoided=28 wins_lost=5 missed=60
+literal setup=1420 fee=4572 reject=2966 after=-3489 starts=20 floor=5 shrink=1260 cuts=2 switch=147 required=0 pruned=1 avoided=28 wins_lost=0 missed=0
+carry setup=1318 fee=1725 reject=1244 after=-3461 starts=21 floor=0 shrink=0 cuts=0 switch=147 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1410432 count 256 shape 4 3 False hits 50 path Edge plain 302590 split=-4123 old=1957 literal=1928 carry=-4123 guarded=-4076 wide=-4075
+split setup=1318 fee=3829 reject=2683 after=-9270 starts=48 floor=0 shrink=0 cuts=0 switch=295 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1350 fee=9953 reject=7243 after=-9346 starts=35 floor=6 shrink=2640 cuts=20 switch=297 required=0 pruned=13 avoided=166 wins_lost=8 missed=90
+literal setup=1420 fee=9944 reject=6694 after=-9436 starts=43 floor=5 shrink=2640 cuts=11 switch=295 required=0 pruned=5 avoided=166 wins_lost=0 missed=0
+carry setup=1318 fee=3829 reject=2683 after=-9270 starts=48 floor=0 shrink=0 cuts=0 switch=295 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1410688 count 128 shape 4 3 False hits 50 path Edge plain 137909 split=-1293 old=1578 literal=1616 carry=-1293 guarded=-1246 wide=-1245
+split setup=1318 fee=1881 reject=1312 after=-4492 starts=22 floor=0 shrink=0 cuts=0 switch=151 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1350 fee=4708 reject=3231 after=-4480 starts=19 floor=6 shrink=1160 cuts=7 switch=151 required=0 pruned=3 avoided=18 wins_lost=2 missed=30
+literal setup=1420 fee=4706 reject=3094 after=-4510 starts=21 floor=5 shrink=1160 cuts=5 switch=151 required=0 pruned=1 avoided=18 wins_lost=0 missed=0
+carry setup=1318 fee=1881 reject=1312 after=-4492 starts=22 floor=0 shrink=0 cuts=0 switch=151 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1410816 count 256 shape 4 3 False hits 50 path Edge plain 303694 split=-3861 old=1655 literal=1680 carry=-3861 guarded=-3814 wide=-3813
+split setup=1318 fee=3567 reject=2590 after=-8746 starts=40 floor=0 shrink=0 cuts=0 switch=299 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1350 fee=9118 reject=6714 after=-8813 starts=31 floor=6 shrink=2400 cuts=12 switch=300 required=0 pruned=9 avoided=112 wins_lost=5 missed=45
+literal setup=1420 fee=9113 reject=6304 after=-8853 starts=37 floor=5 shrink=2400 cuts=6 switch=299 required=0 pruned=3 avoided=107 wins_lost=0 missed=0
+carry setup=1318 fee=3567 reject=2590 after=-8746 starts=40 floor=0 shrink=0 cuts=0 switch=299 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1411072 count 128 shape 4 3 False hits 50 path Edge plain 157022 split=-1918 old=1371 literal=1358 carry=-1918 guarded=-1871 wide=-1870
+split setup=1318 fee=1865 reject=1305 after=-5101 starts=25 floor=0 shrink=0 cuts=0 switch=149 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1350 fee=5167 reject=3871 after=-5146 starts=15 floor=6 shrink=1480 cuts=14 switch=149 required=0 pruned=10 avoided=120 wins_lost=6 missed=75
+literal setup=1420 fee=5159 reject=3455 after=-5221 starts=21 floor=5 shrink=1480 cuts=8 switch=149 required=0 pruned=4 avoided=120 wins_lost=0 missed=0
+carry setup=1318 fee=1865 reject=1305 after=-5101 starts=25 floor=0 shrink=0 cuts=0 switch=149 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1411200 count 256 shape 4 3 False hits 50 path Edge plain 310594 split=-1389 old=4051 literal=4070 carry=-1389 guarded=-1342 wide=-1341
+split setup=1318 fee=3598 reject=2874 after=-6305 starts=28 floor=0 shrink=0 cuts=0 switch=336 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1350 fee=9035 reject=7238 after=-6334 starts=21 floor=6 shrink=2280 cuts=14 switch=337 required=0 pruned=7 avoided=74 wins_lost=4 missed=45
+literal setup=1420 fee=9029 reject=6997 after=-6379 starts=25 floor=5 shrink=2280 cuts=10 switch=336 required=0 pruned=3 avoided=74 wins_lost=0 missed=0
+carry setup=1318 fee=3598 reject=2874 after=-6305 starts=28 floor=0 shrink=0 cuts=0 switch=336 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1411456 count 128 shape 4 3 False hits 50 path Edge plain 156815 split=-603 old=2354 literal=2402 carry=-603 guarded=-556 wide=-555
+split setup=1318 fee=1965 reject=1488 after=-3886 starts=18 floor=0 shrink=0 cuts=0 switch=163 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1350 fee=4870 reject=3601 after=-3866 starts=16 floor=6 shrink=1190 cuts=5 switch=163 required=0 pruned=2 avoided=0 wins_lost=2 missed=20
+literal setup=1420 fee=4868 reject=3459 after=-3886 starts=18 floor=5 shrink=1190 cuts=3 switch=163 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+carry setup=1318 fee=1965 reject=1488 after=-3886 starts=18 floor=0 shrink=0 cuts=0 switch=163 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1411584 count 256 shape 4 3 False hits 50 path Edge plain 305212 split=-1679 old=3916 literal=3906 carry=-1679 guarded=-1632 wide=-1631
+split setup=1318 fee=3541 reject=2771 after=-6538 starts=32 floor=0 shrink=0 cuts=0 switch=334 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1350 fee=9075 reject=7124 after=-6509 starts=24 floor=6 shrink=2400 cuts=13 switch=334 required=0 pruned=8 avoided=41 wins_lost=6 missed=70
+literal setup=1420 fee=9065 reject=6749 after=-6579 starts=30 floor=5 shrink=2400 cuts=7 switch=334 required=0 pruned=2 avoided=41 wins_lost=0 missed=0
+carry setup=1318 fee=3541 reject=2771 after=-6538 starts=32 floor=0 shrink=0 cuts=0 switch=334 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1412000 count 128 shape 4 2 True hits 50 path Single plain 99752 split=867 old=3493 literal=3637 carry=917 guarded=460 wide=913
+split setup=1313 fee=1586 reject=1138 after=-2032 starts=19 floor=0 shrink=0 cuts=0 switch=148 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1338 fee=4223 reject=3161 after=-2068 starts=13 floor=6 shrink=1290 cuts=17 switch=150 required=0 pruned=6 avoided=56 wins_lost=2 missed=20
+literal setup=1408 fee=4317 reject=2953 after=-2088 starts=17 floor=5 shrink=1300 cuts=13 switch=149 required=0 pruned=2 avoided=56 wins_lost=0 missed=0
+carry setup=1317 fee=1632 reject=1214 after=-2032 starts=19 floor=0 shrink=0 cuts=0 switch=148 required=16 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1412128 count 256 shape 4 2 True hits 50 path Single plain 199021 split=787 old=5906 literal=6151 carry=829 guarded=460 wide=833
+split setup=1313 fee=3243 reject=2287 after=-3769 starts=42 floor=0 shrink=0 cuts=0 switch=263 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1338 fee=8483 reject=5965 after=-3915 starts=31 floor=6 shrink=2550 cuts=25 switch=270 required=0 pruned=11 avoided=171 wins_lost=2 missed=25
+literal setup=1408 fee=8683 reject=5795 after=-3940 starts=36 floor=5 shrink=2620 cuts=20 switch=266 required=0 pruned=6 avoided=171 wins_lost=0 missed=0
+carry setup=1317 fee=3281 reject=2418 after=-3769 starts=42 floor=0 shrink=0 cuts=0 switch=263 required=41 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1412384 count 128 shape 4 2 True hits 50 path Single plain 97199 split=2051 old=4183 literal=4353 carry=2062 guarded=460 wide=2097
+split setup=1313 fee=1536 reject=1188 after=-798 starts=15 floor=0 shrink=0 cuts=0 switch=150 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1338 fee=3715 reject=3007 after=-870 starts=9 floor=6 shrink=1040 cuts=15 switch=154 required=0 pruned=6 avoided=97 wins_lost=2 missed=25
+literal setup=1408 fee=3840 reject=2922 after=-895 starts=12 floor=5 shrink=1080 cuts=11 switch=150 required=0 pruned=3 avoided=97 wins_lost=0 missed=0
+carry setup=1317 fee=1543 reject=1242 after=-798 starts=15 floor=0 shrink=0 cuts=0 switch=150 required=21 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1412512 count 256 shape 4 2 True hits 50 path Single plain 202264 split=439 old=5201 literal=5334 carry=521 guarded=460 wide=485
+split setup=1313 fee=3098 reject=2232 after=-3972 starts=37 floor=0 shrink=0 cuts=0 switch=302 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1338 fee=7940 reject=5551 after=-4077 starts=30 floor=6 shrink=2190 cuts=20 switch=306 required=0 pruned=7 avoided=125 wins_lost=2 missed=20
+literal setup=1408 fee=8023 reject=5494 after=-4097 starts=32 floor=5 shrink=2210 cuts=17 switch=302 required=0 pruned=5 avoided=125 wins_lost=0 missed=0
+carry setup=1317 fee=3176 reject=2380 after=-3972 starts=37 floor=0 shrink=0 cuts=0 switch=302 required=36 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1412768 count 128 shape 4 2 True hits 50 path Single plain 92093 split=2058 old=4014 literal=4192 carry=2070 guarded=460 wide=2104
+split setup=1313 fee=1388 reject=1102 after=-643 starts=13 floor=0 shrink=0 cuts=0 switch=142 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1338 fee=3447 reject=2957 after=-771 starts=6 floor=6 shrink=1050 cuts=17 switch=147 required=0 pruned=7 avoided=138 wins_lost=2 missed=10
+literal setup=1408 fee=3565 reject=2935 after=-781 starts=8 floor=5 shrink=1100 cuts=14 switch=143 required=0 pruned=5 avoided=138 wins_lost=0 missed=0
+carry setup=1317 fee=1396 reject=1164 after=-643 starts=13 floor=0 shrink=0 cuts=0 switch=142 required=22 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1412896 count 256 shape 4 2 True hits 50 path Single plain 201919 split=1605 old=6071 literal=6295 carry=1658 guarded=460 wide=1651
+split setup=1313 fee=3107 reject=2355 after=-2815 starts=32 floor=0 shrink=0 cuts=0 switch=317 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1338 fee=7600 reject=5825 after=-2867 starts=22 floor=6 shrink=2050 cuts=22 switch=322 required=0 pruned=10 avoided=92 wins_lost=5 missed=40
+literal setup=1408 fee=7794 reject=5599 after=-2907 starts=28 floor=5 shrink=2080 cuts=16 switch=317 required=0 pruned=4 avoided=92 wins_lost=0 missed=0
+carry setup=1317 fee=3156 reject=2497 after=-2815 starts=32 floor=0 shrink=0 cuts=0 switch=317 required=35 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1413152 count 128 shape 4 2 True hits 50 path Single plain 101063 split=1884 old=3925 literal=4123 carry=1933 guarded=460 wide=1930
+split setup=1313 fee=1516 reject=1162 after=-945 starts=16 floor=0 shrink=0 cuts=0 switch=171 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1338 fee=3599 reject=2987 after=-1012 starts=8 floor=6 shrink=940 cuts=14 switch=174 required=0 pruned=8 avoided=117 wins_lost=5 missed=50
+literal setup=1408 fee=3777 reject=2734 after=-1062 starts=14 floor=5 shrink=970 cuts=8 switch=173 required=0 pruned=2 avoided=117 wins_lost=0 missed=0
+carry setup=1317 fee=1561 reject=1244 after=-945 starts=16 floor=0 shrink=0 cuts=0 switch=171 required=22 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1413280 count 256 shape 4 2 True hits 50 path Single plain 202126 split=1946 old=6429 literal=6613 carry=2042 guarded=460 wide=1992
+split setup=1313 fee=3100 reject=2352 after=-2467 starts=31 floor=0 shrink=0 cuts=0 switch=331 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1338 fee=7582 reject=5827 after=-2491 starts=22 floor=6 shrink=1990 cuts=18 switch=333 required=0 pruned=9 avoided=64 wins_lost=5 missed=40
+literal setup=1408 fee=7736 reject=5521 after=-2531 starts=28 floor=5 shrink=1990 cuts=9 switch=331 required=0 pruned=3 avoided=64 wins_lost=0 missed=0
+carry setup=1317 fee=3192 reject=2531 after=-2467 starts=31 floor=0 shrink=0 cuts=0 switch=331 required=37 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1413536 count 128 shape 4 2 True hits 50 path Single plain 101201 split=1971 old=4230 literal=4405 carry=2034 guarded=460 wide=2017
+split setup=1313 fee=1562 reject=1248 after=-904 starts=14 floor=0 shrink=0 cuts=0 switch=153 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1338 fee=3797 reject=3177 after=-905 starts=8 floor=6 shrink=1070 cuts=14 switch=155 required=0 pruned=6 avoided=46 wins_lost=4 missed=45
+literal setup=1408 fee=3947 reject=3027 after=-950 starts=12 floor=5 shrink=1090 cuts=7 switch=153 required=0 pruned=2 avoided=46 wins_lost=0 missed=0
+carry setup=1317 fee=1621 reject=1329 after=-904 starts=14 floor=0 shrink=0 cuts=0 switch=153 required=20 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1413664 count 256 shape 4 2 True hits 50 path Single plain 204955 split=1394 old=5688 literal=5892 carry=1476 guarded=460 wide=1440
+split setup=1313 fee=3038 reject=2278 after=-2957 starts=32 floor=0 shrink=0 cuts=0 switch=311 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1338 fee=7326 reject=5502 after=-2976 starts=23 floor=6 shrink=1860 cuts=22 switch=314 required=0 pruned=9 avoided=64 wins_lost=5 missed=45
+literal setup=1408 fee=7505 reject=5261 after=-3021 starts=29 floor=5 shrink=1870 cuts=15 switch=311 required=0 pruned=3 avoided=64 wins_lost=0 missed=0
+carry setup=1317 fee=3116 reject=2425 after=-2957 starts=32 floor=0 shrink=0 cuts=0 switch=311 required=24 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1413920 count 128 shape 4 2 True hits 50 path Single plain 98786 split=1748 old=3864 literal=3981 carry=1808 guarded=460 wide=1794
+split setup=1313 fee=1442 reject=1196 after=-1007 starts=10 floor=0 shrink=0 cuts=0 switch=165 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1338 fee=3523 reject=2862 after=-997 starts=8 floor=6 shrink=920 cuts=11 switch=167 required=0 pruned=2 avoided=5 wins_lost=1 missed=15
+literal setup=1408 fee=3580 reject=2779 after=-1007 starts=10 floor=5 shrink=930 cuts=7 switch=165 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+carry setup=1317 fee=1498 reject=1276 after=-1007 starts=10 floor=0 shrink=0 cuts=0 switch=165 required=16 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1414048 count 256 shape 4 2 True hits 50 path Single plain 206404 split=2312 old=6719 literal=6922 carry=2403 guarded=460 wide=2358
+split setup=1313 fee=3161 reject=2435 after=-2162 starts=32 floor=0 shrink=0 cuts=0 switch=334 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1338 fee=7661 reject=5985 after=-2280 starts=21 floor=6 shrink=2010 cuts=23 switch=338 required=0 pruned=11 avoided=163 wins_lost=5 missed=45
+literal setup=1408 fee=7839 reject=5692 after=-2325 starts=27 floor=5 shrink=2030 cuts=15 switch=336 required=0 pruned=5 avoided=163 wins_lost=0 missed=0
+carry setup=1317 fee=3248 reject=2606 after=-2162 starts=32 floor=0 shrink=0 cuts=0 switch=334 required=33 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1414304 count 128 shape 4 2 True hits 50 path Single plain 98717 split=1388 old=3634 literal=3755 carry=1459 guarded=460 wide=1434
+split setup=1313 fee=1500 reject=1160 after=-1425 starts=14 floor=0 shrink=0 cuts=0 switch=145 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1338 fee=3775 reject=2981 after=-1479 starts=10 floor=6 shrink=1080 cuts=12 switch=148 required=0 pruned=4 avoided=59 wins_lost=1 missed=5
+literal setup=1408 fee=3831 reject=2967 after=-1484 starts=11 floor=5 shrink=1090 cuts=8 switch=145 required=0 pruned=3 avoided=59 wins_lost=0 missed=0
+carry setup=1317 fee=1567 reject=1243 after=-1425 starts=14 floor=0 shrink=0 cuts=0 switch=145 required=15 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1414432 count 256 shape 4 2 True hits 50 path Single plain 197227 split=1061 old=5461 literal=5701 carry=1110 guarded=460 wide=1107
+split setup=1313 fee=3013 reject=2127 after=-3265 starts=39 floor=0 shrink=0 cuts=0 switch=295 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1338 fee=7512 reject=5522 after=-3389 starts=24 floor=6 shrink=2100 cuts=27 switch=302 required=0 pruned=15 avoided=194 wins_lost=7 missed=70
+literal setup=1408 fee=7752 reject=5169 after=-3459 starts=32 floor=5 shrink=2160 cuts=19 switch=297 required=0 pruned=7 avoided=194 wins_lost=0 missed=0
+carry setup=1317 fee=3058 reject=2249 after=-3265 starts=39 floor=0 shrink=0 cuts=0 switch=295 required=31 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1414688 count 128 shape 4 2 True hits 50 path Single plain 96716 split=1134 old=3310 literal=3494 carry=1165 guarded=460 wide=1180
+split setup=1313 fee=1500 reject=1078 after=-1679 starts=17 floor=0 shrink=0 cuts=0 switch=146 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1338 fee=3664 reject=2631 after=-1692 starts=13 floor=6 shrink=960 cuts=11 switch=150 required=0 pruned=4 avoided=18 wins_lost=1 missed=5
+literal setup=1408 fee=3783 reject=2540 after=-1697 starts=16 floor=5 shrink=980 cuts=6 switch=147 required=0 pruned=1 avoided=18 wins_lost=0 missed=0
+carry setup=1317 fee=1527 reject=1150 after=-1679 starts=17 floor=0 shrink=0 cuts=0 switch=146 required=20 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1414816 count 256 shape 4 2 True hits 50 path Single plain 201781 split=1573 old=6134 literal=6338 carry=1677 guarded=460 wide=1619
+split setup=1313 fee=3218 reject=2412 after=-2958 starts=34 floor=0 shrink=0 cuts=0 switch=349 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1338 fee=7771 reject=5874 after=-2975 starts=24 floor=6 shrink=2040 cuts=23 switch=352 required=0 pruned=10 avoided=82 wins_lost=6 missed=65
+literal setup=1408 fee=7970 reject=5622 after=-3040 starts=30 floor=5 shrink=2080 cuts=13 switch=351 required=0 pruned=4 avoided=82 wins_lost=0 missed=0
+carry setup=1317 fee=3318 reject=2574 after=-2958 starts=34 floor=0 shrink=0 cuts=0 switch=349 required=36 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1415072 count 128 shape 4 2 True hits 50 path Single plain 100994 split=1061 old=3387 literal=3547 carry=1098 guarded=460 wide=1107
+split setup=1313 fee=1546 reject=1084 after=-1798 starts=20 floor=0 shrink=0 cuts=0 switch=157 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1338 fee=3810 reject=2754 after=-1761 starts=13 floor=6 shrink=1000 cuts=14 switch=158 required=0 pruned=7 avoided=28 wins_lost=6 missed=65
+literal setup=1408 fee=3965 reject=2469 after=-1826 starts=19 floor=5 shrink=1010 cuts=8 switch=157 required=0 pruned=1 avoided=28 wins_lost=0 missed=0
+carry setup=1317 fee=1579 reject=1156 after=-1798 starts=20 floor=0 shrink=0 cuts=0 switch=157 required=14 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1415200 count 256 shape 4 2 True hits 50 path Single plain 201160 split=1843 old=6741 literal=7008 carry=1905 guarded=460 wide=1889
+split setup=1313 fee=3227 reject=2311 after=-2697 starts=40 floor=0 shrink=0 cuts=0 switch=304 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1338 fee=8110 reject=6261 after=-2707 starts=23 floor=6 shrink=2370 cuts=31 switch=310 required=0 pruned=17 avoided=125 wins_lost=11 missed=115
+literal setup=1408 fee=8422 reject=5691 after=-2822 starts=35 floor=5 shrink=2400 cuts=19 switch=304 required=0 pruned=5 avoided=125 wins_lost=0 missed=0
+carry setup=1317 fee=3285 reject=2446 after=-2697 starts=40 floor=0 shrink=0 cuts=0 switch=304 required=35 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1415456 count 128 shape 4 2 True hits 50 path Single plain 102236 split=1455 old=4025 literal=4195 carry=1498 guarded=460 wide=1501
+split setup=1313 fee=1683 reject=1207 after=-1541 starts=20 floor=0 shrink=0 cuts=0 switch=155 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1338 fee=4211 reject=3016 after=-1524 starts=15 floor=6 shrink=1170 cuts=10 switch=157 required=0 pruned=5 avoided=23 wins_lost=4 missed=40
+literal setup=1408 fee=4351 reject=2876 after=-1564 starts=19 floor=5 shrink=1190 cuts=4 switch=155 required=0 pruned=1 avoided=23 wins_lost=0 missed=0
+carry setup=1317 fee=1722 reject=1292 after=-1541 starts=20 floor=0 shrink=0 cuts=0 switch=155 required=20 pruned=0 avoided=0 wins_lost=0 missed=0
+first 1415584 count 256 shape 4 2 True hits 50 path Single plain 198400 split=2826 old=7429 literal=7573 carry=2983 guarded=460 wide=2872
+split setup=1313 fee=3021 reject=2557 after=-1508 starts=21 floor=0 shrink=0 cuts=0 switch=316 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1338 fee=7646 reject=6531 after=-1555 starts=14 floor=6 shrink=2300 cuts=21 switch=316 required=0 pruned=7 avoided=97 wins_lost=4 missed=50
+literal setup=1408 fee=7770 reject=6355 after=-1605 starts=18 floor=5 shrink=2310 cuts=14 switch=317 required=0 pruned=3 avoided=97 wins_lost=0 missed=0
+carry setup=1317 fee=3174 reject=2741 after=-1508 starts=21 floor=0 shrink=0 cuts=0 switch=316 required=31 pruned=0 avoided=0 wins_lost=0 missed=0

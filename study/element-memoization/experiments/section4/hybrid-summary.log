@@ -1,0 +1,342 @@
+single streams 229 batches 7112 items 1932266 calls 26107
+calls single mix_new_forward128 1 batches 45 body=0 fused=5030 early=4939 span=4084 emit=4084 hybrid=4084
+calls single mix_new_forward128 3 batches 28 body=-68723 fused=-62707 early=-62766 span=-63966 emit=-63066 hybrid=-64030
+calls single mix_new_forward128 4 batches 19 body=-18756 fused=-14375 early=-14413 span=-15245 emit=-14709 hybrid=-15319
+calls single mix_new_forward128 5 batches 9 body=-144 fused=2148 early=2130 span=1729 emit=1969 hybrid=1653
+draws single mix_new_draws128 min 35 max 65
+calls single mix_new_forward256 1 batches 45 body=0 fused=5030 early=4939 span=4084 emit=4084 hybrid=4084
+calls single mix_new_forward256 3 batches 28 body=-134832 fused=-128816 early=-128875 span=-130075 emit=-129175 hybrid=-130139
+calls single mix_new_forward256 4 batches 19 body=-34112 fused=-29731 early=-29769 span=-30601 emit=-30065 hybrid=-30675
+calls single mix_new_forward256 5 batches 9 body=-69 fused=2223 early=2205 span=1804 emit=2044 hybrid=1728
+draws single mix_new_draws256 min 35 max 65
+single streams 3 batches 303 items 155136 calls 750
+calls single mix_new_forward512 1 batches 45 body=0 fused=5030 early=4939 span=4084 emit=4084 hybrid=4084
+calls single mix_new_forward512 3 batches 28 body=-249929 fused=-243913 early=-243972 span=-245172 emit=-244272 hybrid=-245236
+calls single mix_new_forward512 4 batches 19 body=-63859 fused=-59478 early=-59516 span=-60348 emit=-59812 hybrid=-60422
+calls single mix_new_forward512 5 batches 9 body=1362 fused=3654 early=3636 span=3235 emit=3475 hybrid=3159
+combined single batches=7415 n=2087402 calls=26857
+live single mix_next0_512 8192 973 3341
+live single mix_next1_512 8192 968 3341
+live single mix_next2_512 8192 945 3341
+live single mix_next3_512 8192 1017 3341
+live single mix_new_shuffle256 14336 2543 21693
+live single mix_new_draws256 15104 1788 22210
+live single mix_new_shuffle512 28672 5099 21693
+whole single mix_next0_8192 plain 4938509 starts 973 body -2656 hybrid_fee 671 hybrid -1985
+whole single mix_next1_8192 plain 4974803 starts 968 body -3282 hybrid_fee 671 hybrid -2611
+whole single mix_next2_8192 plain 4977287 starts 945 body -443 hybrid_fee 671 hybrid 228
+whole single mix_next3_8192 plain 4983566 starts 1017 body -5120 hybrid_fee 671 hybrid -4449
+alt single initial 128 batches 1024 body -54865 profitable_streams/batches/net fresh=0/0/1337775 held=0/2/520175 walk=0/92/229551 fused=0/149/183375 early=0/151/182527 span=0/228/136511 emit=0/152/178991 hybrid=0/228/135295 cold_span=0/0/710063 cold_emit=0/1/590255 cold_hybrid=0/1/632239 exposed_hybrid=0/2/553743 half_hybrid=0/116/344703 stored_hybrid=0/157/176255 spill_hybrid=0/157/176255 wide_hybrid=0/179/159746 unit_hybrid=0/0/1170340
+spread single initial 128 min 6830 max 9878 one_extra_per_batch 136319
+alt single previous 128 batches 1280 body -72660 profitable_streams/batches/net fresh=0/0/1668140 held=0/3/646140 walk=0/122/282860 fused=0/191/225140 early=0/193/224080 span=0/290/166560 emit=0/194/219660 hybrid=0/290/165040 cold_span=0/0/883500 cold_emit=0/1/733740 cold_hybrid=0/1/786220 exposed_hybrid=0/2/688100 half_hybrid=0/148/426800 stored_hybrid=0/199/216240 spill_hybrid=0/199/216240 wide_hybrid=0/229/195730 unit_hybrid=0/0/1455505
+spread single previous 128 min 5871 max 9878 one_extra_per_batch 166320
+alt single new 128 batches 256 body -11501 profitable_streams/batches/net fresh=0/0/336659 held=0/0/132259 walk=0/23/59603 fused=0/31/48059 early=0/31/47847 span=0/43/36343 emit=0/31/46963 hybrid=0/43/36039 cold_span=0/0/179731 cold_emit=0/0/149779 cold_hybrid=0/0/160275 exposed_hybrid=0/0/140651 half_hybrid=0/23/88391 stored_hybrid=0/31/46279 spill_hybrid=0/31/46279 wide_hybrid=0/36/42170 unit_hybrid=0/0/293934
+spread single new 128 min 6765 max 11442 one_extra_per_batch 36295
+alt single all 128 batches 1536 body -84161 profitable_streams/batches/net fresh=0/0/2004799 held=0/3/778399 walk=0/145/342463 fused=0/222/273199 early=0/224/271927 span=0/333/202903 emit=0/225/266623 hybrid=0/333/201079 cold_span=0/0/1063231 cold_emit=0/1/883519 cold_hybrid=0/1/946495 exposed_hybrid=0/2/828751 half_hybrid=0/171/515191 stored_hybrid=0/230/262519 spill_hybrid=0/230/262519 wide_hybrid=0/265/237900 unit_hybrid=0/0/1749439
+spread single all 128 min 5871 max 11442 one_extra_per_batch 202615
+alt single initial 256 batches 512 body -54865 profitable_streams/batches/net fresh=0/0/641455 held=0/18/240623 walk=0/116/91823 fused=0/143/68687 early=0/146/68351 span=0/178/45375 emit=0/148/65327 hybrid=0/180/44159 cold_span=0/2/327599 cold_emit=0/9/267695 cold_hybrid=0/6/288687 exposed_hybrid=0/11/253199 half_hybrid=0/94/148863 stored_hybrid=0/149/64639 spill_hybrid=0/149/64639 wide_hybrid=0/143/68610 unit_hybrid=0/0/1079204
+spread single initial 256 min 1134 max 4182 one_extra_per_batch 44671
+alt single previous 256 batches 640 body -72660 profitable_streams/batches/net fresh=0/0/797740 held=0/22/296700 walk=0/155/110700 fused=0/184/81780 early=0/187/81360 span=0/227/52640 emit=0/189/77580 hybrid=0/229/51120 cold_span=0/3/405420 cold_emit=0/11/330540 cold_hybrid=0/7/356780 exposed_hybrid=0/13/312420 half_hybrid=0/115/182000 stored_hybrid=0/191/76720 spill_hybrid=0/191/76720 wide_hybrid=0/184/81810 unit_hybrid=0/0/1341585
+spread single previous 256 min 175 max 4182 one_extra_per_batch 51760
+alt single new 256 batches 128 body -11501 profitable_streams/batches/net fresh=0/0/162579 held=0/1/62371 walk=0/22/25171 fused=0/26/19387 early=0/26/19303 span=0/34/13559 emit=0/26/18547 hybrid=0/34/13255 cold_span=0/0/84115 cold_emit=0/1/69139 cold_hybrid=0/1/74387 exposed_hybrid=0/1/65515 half_hybrid=0/16/39431 stored_hybrid=0/26/18375 spill_hybrid=0/26/18375 wide_hybrid=0/26/19386 unit_hybrid=0/0/271150
+spread single new 256 min 1069 max 5746 one_extra_per_batch 13383
+alt single all 256 batches 768 body -84161 profitable_streams/batches/net fresh=0/0/960319 held=0/23/359071 walk=0/177/135871 fused=0/210/101167 early=0/213/100663 span=0/261/66199 emit=0/215/96127 hybrid=0/263/64375 cold_span=0/3/489535 cold_emit=0/12/399679 cold_hybrid=0/8/431167 exposed_hybrid=0/14/377935 half_hybrid=0/131/221431 stored_hybrid=0/217/95095 spill_hybrid=0/217/95095 wide_hybrid=0/210/101196 unit_hybrid=0/0/1612735
+spread single all 256 min 175 max 5746 one_extra_per_batch 65143
+segment single prior_block0_512 body=-3240 span=177 emit=720 hybrid=101 stored_hybrid=741 first 301 225
+segment single prior_block1_512 body=-4511 span=-1094 emit=-551 hybrid=-1170 stored_hybrid=-530 first 356 280
+segment single prior_block2_512 body=-2109 span=1308 emit=1851 hybrid=1232 stored_hybrid=1872 first 869 793
+segment single prior_block3_512 body=-3142 span=275 emit=818 hybrid=199 stored_hybrid=839 first 544 468
+segment single block0_512 body=-4063 span=-646 emit=-103 hybrid=-722 stored_hybrid=-82 first 888 812
+segment single block1_512 body=-2007 span=1410 emit=1953 hybrid=1334 stored_hybrid=1974 first 394 318
+segment single block2_512 body=-5055 span=-1638 emit=-1095 hybrid=-1714 stored_hybrid=-1074 first -289 -365
+segment single block3_512 body=-4367 span=-950 emit=-407 hybrid=-1026 stored_hybrid=-386 first 210 134
+segment single next0_512 body=-2208 span=1209 emit=1752 hybrid=1133 stored_hybrid=1773 first 713 637
+segment single next1_512 body=-2884 span=533 emit=1076 hybrid=457 stored_hybrid=1097 first 678 602
+segment single next2_512 body=-2727 span=690 emit=1233 hybrid=614 stored_hybrid=1254 first 982 906
+segment single next3_512 body=-4482 span=-1065 emit=-522 hybrid=-1141 stored_hybrid=-501 first 444 368
+segment single trial_next0_512 body=-3883 span=-466 emit=77 hybrid=-542 stored_hybrid=98 first 835 759
+segment single trial_next1_512 body=-3076 span=341 emit=884 hybrid=265 stored_hybrid=905 first 539 463
+segment single trial_next2_512 body=-4041 span=-624 emit=-81 hybrid=-700 stored_hybrid=-60 first 867 791
+segment single trial_next3_512 body=-3070 span=347 emit=890 hybrid=271 stored_hybrid=911 first 574 498
+segment single gate_next0_512 body=-3757 span=-340 emit=203 hybrid=-416 stored_hybrid=224 first 172 96
+segment single gate_next1_512 body=-5934 span=-2517 emit=-1974 hybrid=-2593 stored_hybrid=-1953 first 226 150
+segment single gate_next2_512 body=-2090 span=1327 emit=1870 hybrid=1251 stored_hybrid=1891 first 392 316
+segment single gate_next3_512 body=-6014 span=-2597 emit=-2054 hybrid=-2673 stored_hybrid=-2033 first 112 36
+segment single mix_next0_512 body=-2656 span=761 emit=1304 hybrid=685 stored_hybrid=1325 first 168 92
+segment single mix_next1_512 body=-3282 span=135 emit=678 hybrid=59 stored_hybrid=699 first 496 420
+segment single mix_next2_512 body=-443 span=2974 emit=3517 hybrid=2898 stored_hybrid=3538 first 228 152
+segment single mix_next3_512 body=-5120 span=-1703 emit=-1160 hybrid=-1779 stored_hybrid=-1139 first -94 -170
+alt single initial 512 batches 256 body -54865 profitable_streams/batches/net fresh=0/0/293295 held=0/28/100847 walk=1/103/22959 fused=4/110/11343 early=4/111/11263 span=7/124/-193 emit=6/111/8495 hybrid=7/124/-1409 cold_span=0/14/136367 cold_emit=0/23/106415 cold_hybrid=0/21/116911 exposed_hybrid=0/24/102927 half_hybrid=0/72/50943 stored_hybrid=6/113/8831 spill_hybrid=6/113/8831 wide_hybrid=1/101/23042 unit_hybrid=0/0/1033636
+spread single initial 512 min -1714 max 1334 one_extra_per_batch -1153
+alt single previous 512 batches 320 body -72660 profitable_streams/batches/net fresh=0/0/362540 held=0/35/121980 walk=3/128/24620 fused=6/141/10100 early=6/142/10000 span=10/163/-4320 emit=8/142/6540 hybrid=10/163/-5840 cold_span=0/18/166380 cold_emit=0/28/128940 cold_hybrid=0/26/142060 exposed_hybrid=0/30/124580 half_hybrid=0/92/59600 stored_hybrid=8/145/6960 spill_hybrid=8/145/6960 wide_hybrid=3/125/24850 unit_hybrid=0/0/1284625
+spread single previous 512 min -2673 max 1334 one_extra_per_batch -5520
+alt single new 512 batches 64 body -11501 profitable_streams/batches/net fresh=0/0/75539 held=0/8/27427 walk=1/20/7955 fused=1/23/5051 early=1/23/5031 span=1/27/2167 emit=1/23/4339 hybrid=1/27/1863 cold_span=0/4/36307 cold_emit=0/5/28819 cold_hybrid=0/5/31443 exposed_hybrid=0/7/27947 half_hybrid=0/17/14951 stored_hybrid=1/24/4423 spill_hybrid=1/24/4423 wide_hybrid=1/18/7994 unit_hybrid=0/0/259758
+spread single new 512 min -1779 max 2898 one_extra_per_batch 1927
+alt single all 512 batches 384 body -84161 profitable_streams/batches/net fresh=0/0/438079 held=0/43/149407 walk=4/148/32575 fused=7/164/15151 early=7/165/15031 span=11/190/-2153 emit=9/165/10879 hybrid=11/190/-3977 cold_span=0/22/202687 cold_emit=0/33/157759 cold_hybrid=0/31/173503 exposed_hybrid=0/37/152527 half_hybrid=0/109/74551 stored_hybrid=9/169/11383 spill_hybrid=9/169/11383 wide_hybrid=4/143/32844 unit_hybrid=0/0/1544383
+spread single all 512 min -2673 max 2898 one_extra_per_batch -3593
+alt single initial 1024 batches 128 body -54865 profitable_streams/batches/net fresh=0/3/119215 held=0/42/30959 walk=13/73/-11473 fused=13/81/-17329 early=13/81/-17281 span=16/85/-22977 emit=14/81/-19921 hybrid=16/85/-24193 cold_span=0/28/40751 cold_emit=1/38/25775 cold_hybrid=0/33/31023 exposed_hybrid=0/38/27791 half_hybrid=7/57/1983 stored_hybrid=13/82/-19073 spill_hybrid=13/82/-19073 wide_hybrid=7/63/258 unit_hybrid=0/0/1010852
+spread single initial 1024 min -3138 max -90 one_extra_per_batch -24065
+alt single previous 1024 batches 160 body -72660 profitable_streams/batches/net fresh=0/4/144940 held=2/55/34620 walk=16/93/-18420 fused=16/104/-25740 early=16/104/-25680 span=20/110/-32800 emit=17/104/-28980 hybrid=20/110/-34320 cold_span=1/39/46860 cold_emit=3/53/28140 cold_hybrid=2/45/34700 exposed_hybrid=2/49/30660 half_hybrid=10/75/-1600 stored_hybrid=16/105/-27920 spill_hybrid=16/105/-27920 wide_hybrid=10/80/-3630 unit_hybrid=0/0/1256145
+spread single previous 1024 min -4097 max -90 one_extra_per_batch -34160
+alt single new 1024 batches 32 body -11501 profitable_streams/batches/net fresh=0/2/32019 held=0/8/9955 walk=2/16/-653 fused=3/16/-2117 early=3/16/-2105 span=3/16/-3529 emit=3/17/-2765 hybrid=3/17/-3833 cold_span=0/6/12403 cold_emit=1/9/8659 cold_hybrid=0/7/9971 exposed_hybrid=0/8/9163 half_hybrid=1/12/2711 stored_hybrid=3/17/-2553 spill_hybrid=3/17/-2553 wide_hybrid=1/13/2298 unit_hybrid=0/0/254062
+spread single new 1024 min -3203 max 1474 one_extra_per_batch -3801
+alt single all 1024 batches 192 body -84161 profitable_streams/batches/net fresh=0/6/176959 held=2/63/44575 walk=18/109/-19073 fused=19/120/-27857 early=19/120/-27785 span=23/126/-36329 emit=20/121/-31745 hybrid=23/127/-38153 cold_span=1/45/59263 cold_emit=4/62/36799 cold_hybrid=2/52/44671 exposed_hybrid=2/57/39823 half_hybrid=11/87/1111 stored_hybrid=19/122/-30473 spill_hybrid=19/122/-30473 wide_hybrid=11/93/-1332 unit_hybrid=0/0/1510207
+spread single all 1024 min -4097 max 1474 one_extra_per_batch -37961
+alt single initial 2048 batches 64 body -54865 profitable_streams/batches/net fresh=0/7/32175 held=8/33/-3985 walk=16/50/-28689 fused=16/54/-31665 early=16/54/-31553 span=16/56/-34369 emit=16/55/-34129 hybrid=16/56/-35585 cold_span=11/37/-7057 cold_emit=13/43/-14545 cold_hybrid=13/42/-11921 exposed_hybrid=12/38/-9777 half_hybrid=15/48/-22497 stored_hybrid=16/55/-33025 spill_hybrid=16/55/-33025 wide_hybrid=12/40/-11134 unit_hybrid=0/0/999460
+spread single initial 2048 min -3850 max -802 one_extra_per_batch -35521
+alt single previous 2048 batches 80 body -72660 profitable_streams/batches/net fresh=2/12/36140 held=11/44/-9060 walk=20/64/-39940 fused=20/68/-43660 early=20/68/-43520 span=20/70/-47040 emit=20/69/-46740 hybrid=20/70/-48560 cold_span=14/48/-12900 cold_emit=16/55/-22260 cold_hybrid=16/53/-18980 exposed_hybrid=15/50/-16300 half_hybrid=19/61/-32200 stored_hybrid=20/69/-45360 spill_hybrid=20/69/-45360 wide_hybrid=15/53/-17870 unit_hybrid=0/0/1241905
+spread single previous 2048 min -4809 max -802 one_extra_per_batch -48480
+alt single new 2048 batches 16 body -11501 profitable_streams/batches/net fresh=0/4/10259 held=2/5/1219 walk=3/12/-4957 fused=3/13/-5701 early=3/13/-5673 span=3/13/-6377 emit=3/13/-6317 hybrid=3/13/-6681 cold_span=2/8/451 cold_emit=3/8/-1421 cold_hybrid=2/8/-765 exposed_hybrid=2/6/-229 half_hybrid=3/9/-3409 stored_hybrid=3/13/-6041 spill_hybrid=3/13/-6041 wide_hybrid=2/6/-550 unit_hybrid=0/0/251214
+spread single new 2048 min -3915 max 762 one_extra_per_batch -6665
+alt single all 2048 batches 96 body -84161 profitable_streams/batches/net fresh=2/16/46399 held=13/49/-7841 walk=23/76/-44897 fused=23/81/-49361 early=23/81/-49193 span=23/83/-53417 emit=23/82/-53057 hybrid=23/83/-55241 cold_span=16/56/-12449 cold_emit=19/63/-23681 cold_hybrid=18/61/-19745 exposed_hybrid=17/56/-16529 half_hybrid=22/70/-35609 stored_hybrid=23/82/-51401 spill_hybrid=23/82/-51401 wide_hybrid=17/59/-18420 unit_hybrid=0/0/1493119
+spread single all 2048 min -4809 max 762 one_extra_per_batch -55145
+alt single initial 8192 batches 16 body -54865 profitable_streams/batches/net fresh=16/16/-33105 held=16/16/-30193 walk=16/16/-41601 fused=16/16/-42417 early=16/16/-42257 span=16/16/-42913 emit=16/16/-44785 hybrid=16/16/-44129 cold_span=16/16/-42913 cold_emit=16/16/-44785 cold_hybrid=16/16/-44129 exposed_hybrid=16/16/-37953 half_hybrid=16/16/-44129 stored_hybrid=16/16/-43489 spill_hybrid=16/16/-43489 wide_hybrid=14/14/-19678 unit_hybrid=0/0/990916
+spread single initial 8192 min -4384 max -1336 one_extra_per_batch -44113
+alt single previous 8192 batches 20 body -72660 profitable_streams/batches/net fresh=20/20/-45460 held=20/20/-41820 walk=20/20/-56080 fused=20/20/-57100 early=20/20/-56900 span=20/20/-57720 emit=20/20/-60060 hybrid=20/20/-59240 cold_span=20/20/-57720 cold_emit=20/20/-60060 cold_hybrid=20/20/-59240 exposed_hybrid=20/20/-51520 half_hybrid=20/20/-59240 stored_hybrid=20/20/-58440 spill_hybrid=20/20/-58440 wide_hybrid=17/17/-28550 unit_hybrid=0/0/1231225
+spread single previous 8192 min -5343 max -1336 one_extra_per_batch -59220
+alt single new 8192 batches 4 body -11501 profitable_streams/batches/net fresh=3/3/-6061 held=3/3/-5333 walk=3/3/-8185 fused=3/3/-8389 early=3/3/-8349 span=3/3/-8513 emit=3/3/-8981 hybrid=3/3/-8817 cold_span=3/3/-8513 cold_emit=3/3/-8981 cold_hybrid=3/3/-8817 exposed_hybrid=3/3/-7273 half_hybrid=3/3/-8817 stored_hybrid=3/3/-8657 spill_hybrid=3/3/-8657 wide_hybrid=3/3/-2686 unit_hybrid=0/0/249078
+spread single new 8192 min -4449 max 228 one_extra_per_batch -8813
+alt single all 8192 batches 24 body -84161 profitable_streams/batches/net fresh=23/23/-51521 held=23/23/-47153 walk=23/23/-64265 fused=23/23/-65489 early=23/23/-65249 span=23/23/-66233 emit=23/23/-69041 hybrid=23/23/-68057 cold_span=23/23/-66233 cold_emit=23/23/-69041 cold_hybrid=23/23/-68057 exposed_hybrid=23/23/-58793 half_hybrid=23/23/-68057 stored_hybrid=23/23/-67097 spill_hybrid=23/23/-67097 wide_hybrid=20/20/-31236 unit_hybrid=0/0/1480303
+spread single all 8192 min -5343 max 228 one_extra_per_batch -68033
+stream single last_bit calls 320 batches 64 hits 63 drops 0 emit_changes 0 fresh=0/78623 held=0/90649 walk=1/35855 fused=1/32905 early=1/32573 span=3/29697 emit=1/32352 hybrid=3/29621 cold_span=0/64095 cold_emit=0/56607 cold_hybrid=0/59231 exposed_hybrid=3/29621 half_hybrid=3/29621 stored_hybrid=1/32181 spill_hybrid=1/32181 wide_hybrid=1/32730 unit_hybrid=0/159977
+stream single shape calls 80 batches 16 hits 0 drops 15 emit_changes 15 fresh=4/10390 held=3/12972 walk=8/-2123 fused=8/-2969 early=8/-2974 span=8/-3630 emit=10/-6345 hybrid=8/-4766 cold_span=7/510 cold_emit=7/-1290 cold_hybrid=7/-626 exposed_hybrid=7/1755 half_hybrid=8/-1494 stored_hybrid=8/-4126 spill_hybrid=8/-4126 wide_hybrid=5/3319 unit_hybrid=0/27859
+stream single budget calls 23 batches 8 hits 3 drops 0 emit_changes 0 fresh=0/13208 held=0/12160 walk=0/8202 fused=0/7907 early=0/7911 span=0/7678 emit=0/7693 hybrid=0/7602 cold_span=0/10278 cold_emit=0/9810 cold_hybrid=0/9974 exposed_hybrid=0/10450 half_hybrid=0/9238 stored_hybrid=0/7762 spill_hybrid=0/7762 wide_hybrid=0/7737 unit_hybrid=0/12666
+stream single draws128 calls 266 batches 64 hits 30 drops 23 emit_changes 0 fresh=1/71062 held=1/76486 walk=6/23420 fused=6/20493 early=6/20297 span=7/17787 emit=10/13111 hybrid=8/15987 cold_span=1/41972 cold_emit=2/35612 cold_hybrid=1/37896 exposed_hybrid=1/35955 half_hybrid=6/25971 stored_hybrid=8/18035 spill_hybrid=1/43635 wide_hybrid=8/17288 unit_hybrid=1/68544
+stream single draws256 calls 266 batches 64 hits 30 drops 23 emit_changes 0 fresh=5/63489 held=3/68913 walk=14/15847 fused=18/12920 early=18/12724 span=20/10214 emit=24/5538 hybrid=21/8414 cold_span=8/34399 cold_emit=9/28039 cold_hybrid=8/30323 exposed_hybrid=9/28382 half_hybrid=17/18398 stored_hybrid=20/10462 spill_hybrid=8/36062 wide_hybrid=19/10969 unit_hybrid=0/118187
+stream single new_draws128 calls 285 batches 64 hits 35 drops 23 emit_changes 0 fresh=0/75663 held=0/83326 walk=6/24748 fused=7/21751 early=7/21555 span=8/18916 emit=10/14460 hybrid=8/17116 cold_span=2/44534 cold_emit=4/37586 cold_hybrid=3/40080 exposed_hybrid=2/37084 half_hybrid=7/27100 stored_hybrid=7/19356 spill_hybrid=1/44956 wide_hybrid=8/18517 unit_hybrid=0/77239
+stream single new_draws256 calls 285 batches 64 hits 35 drops 23 emit_changes 0 fresh=1/68126 held=1/75789 walk=18/17211 fused=20/14214 early=21/14018 span=21/11379 emit=23/6923 hybrid=21/9579 cold_span=8/36997 cold_emit=12/30049 cold_hybrid=11/32543 exposed_hybrid=15/29547 half_hybrid=20/19563 stored_hybrid=21/11819 spill_hybrid=8/37419 wide_hybrid=21/12413 unit_hybrid=0/128007
+stream single trial_new_draws128 calls 250 batches 64 hits 24 drops 27 emit_changes 0 fresh=0/64485 held=1/71622 walk=7/20265 fused=10/17334 early=10/17138 span=10/14704 emit=18/8742 hybrid=13/12604 cold_span=1/37143 cold_emit=2/30993 cold_hybrid=1/33235 exposed_hybrid=5/32572 half_hybrid=10/22588 stored_hybrid=11/14508 spill_hybrid=1/40108 wide_hybrid=12/13836 unit_hybrid=0/65158
+stream single trial_new_draws256 calls 250 batches 64 hits 24 drops 27 emit_changes 0 fresh=6/53846 held=5/60983 walk=21/9626 fused=22/6695 early=22/6499 span=22/4065 emit=26/-1897 hybrid=25/1965 cold_span=12/26504 cold_emit=15/20354 cold_hybrid=15/22596 exposed_hybrid=15/21933 half_hybrid=21/11949 stored_hybrid=24/3869 spill_hybrid=11/29469 wide_hybrid=24/4430 unit_hybrid=0/107508
+stream single gate_new_draws128 calls 260 batches 64 hits 30 drops 23 emit_changes 0 fresh=0/67672 held=0/77104 walk=7/20672 fused=10/17745 early=10/17549 span=10/15045 emit=15/10369 hybrid=11/13245 cold_span=3/39248 cold_emit=4/32870 cold_hybrid=4/35184 exposed_hybrid=5/33213 half_hybrid=7/23229 stored_hybrid=10/15245 spill_hybrid=3/40845 wide_hybrid=11/14565 unit_hybrid=1/67776
+stream single gate_new_draws256 calls 260 batches 64 hits 30 drops 23 emit_changes 0 fresh=4/58084 held=3/67516 walk=17/11084 fused=20/8157 early=20/7961 span=25/5457 emit=25/781 hybrid=25/3657 cold_span=10/29660 cold_emit=13/23282 cold_hybrid=11/25596 exposed_hybrid=11/23625 half_hybrid=15/13641 stored_hybrid=21/5657 spill_hybrid=9/31257 wide_hybrid=20/6292 unit_hybrid=1/113436
+stream single mix_new_tiny1 calls 0 batches 8 hits 0 drops 0 emit_changes 0 fresh=0/80 held=0/211 walk=0/477 fused=0/352 early=0/340 span=0/340 emit=0/340 hybrid=0/340 cold_span=0/648 cold_emit=0/648 cold_hybrid=0/648 exposed_hybrid=0/404 half_hybrid=0/372 stored_hybrid=0/340 spill_hybrid=0/340 wide_hybrid=0/340 unit_hybrid=0/340
+stream single mix_new_tiny58 calls 0 batches 8 hits 0 drops 0 emit_changes 0 fresh=0/80 held=0/211 walk=0/477 fused=0/352 early=0/340 span=0/340 emit=0/340 hybrid=0/340 cold_span=0/648 cold_emit=0/648 cold_hybrid=0/648 exposed_hybrid=0/404 half_hybrid=0/372 stored_hybrid=0/340 spill_hybrid=0/340 wide_hybrid=0/340 unit_hybrid=0/340
+stream single mix_new_tiny59 calls 8 batches 8 hits 0 drops 0 emit_changes 0 fresh=0/13688 held=0/13547 walk=0/10637 fused=0/10392 early=0/10395 span=0/10243 emit=0/10243 hybrid=0/10243 cold_span=0/12224 cold_emit=0/12224 cold_hybrid=0/12224 exposed_hybrid=0/13492 half_hybrid=0/11879 stored_hybrid=0/10243 spill_hybrid=0/10243 wide_hybrid=0/10243 unit_hybrid=0/10243
+stream single mix_new_tiny100 calls 8 batches 8 hits 0 drops 0 emit_changes 0 fresh=0/22159 held=0/22018 walk=0/19108 fused=0/18863 early=0/18866 span=0/18714 emit=0/18714 hybrid=0/18714 cold_span=0/20695 cold_emit=0/20695 cold_hybrid=0/20695 exposed_hybrid=0/21963 half_hybrid=0/20350 stored_hybrid=0/18714 spill_hybrid=0/18714 wide_hybrid=0/18714 unit_hybrid=0/18714
+stream single mix_new_tiny113 calls 8 batches 8 hits 0 drops 0 emit_changes 0 fresh=0/24117 held=0/23976 walk=0/21066 fused=0/20821 early=0/20824 span=0/20672 emit=0/20672 hybrid=0/20672 cold_span=0/22653 cold_emit=0/22653 cold_hybrid=0/22653 exposed_hybrid=0/23921 half_hybrid=0/22308 stored_hybrid=0/20672 spill_hybrid=0/20672 wide_hybrid=0/20672 unit_hybrid=0/20672
+stream single mix_new_tiny114 calls 40 batches 8 hits 7 drops 0 emit_changes 0 fresh=0/10805 held=0/5289 walk=0/2637 fused=0/2271 early=0/2274 span=1/1918 emit=0/2109 hybrid=1/1842 cold_span=0/5901 cold_emit=0/4965 cold_hybrid=0/5293 exposed_hybrid=0/5091 half_hybrid=1/3478 stored_hybrid=1/2162 spill_hybrid=1/2162 wide_hybrid=1/2029 unit_hybrid=0/8922
+stream single mix_new_forward128 calls 250 batches 101 hits 53 drops 2 emit_changes 1 fresh=32/4183 held=29/19970 walk=47/-65970 fused=47/-69904 early=47/-70110 span=47/-73398 emit=47/-71722 hybrid=47/-73612 cold_span=39/-33203 cold_emit=42/-39616 cold_hybrid=42/-37085 exposed_hybrid=41/-32404 half_hybrid=43/-53212 stored_hybrid=47/-71972 spill_hybrid=47/-71972 wide_hybrid=47/-60679 unit_hybrid=35/-17602
+stream single mix_new_reverse128 calls 250 batches 101 hits 53 drops 2 emit_changes 1 fresh=32/4183 held=29/19970 walk=46/-65964 fused=46/-69898 early=46/-70104 span=46/-73392 emit=47/-71720 hybrid=47/-73606 cold_span=39/-33203 cold_emit=42/-39616 cold_hybrid=42/-37085 exposed_hybrid=42/-32398 half_hybrid=43/-53206 stored_hybrid=47/-71966 spill_hybrid=47/-71966 wide_hybrid=47/-60673 unit_hybrid=35/-17596
+stream single mix_new_shuffle128 calls 250 batches 101 hits 19 drops 36 emit_changes 31 fresh=32/4183 held=29/19970 walk=45/-55770 fused=45/-59976 early=45/-60182 span=45/-63334 emit=47/-69530 hybrid=47/-65930 cold_span=39/-33203 cold_emit=42/-39616 cold_hybrid=42/-37085 exposed_hybrid=38/-24722 half_hybrid=43/-45530 stored_hybrid=46/-64290 spill_hybrid=46/-64290 wide_hybrid=46/-52997 unit_hybrid=34/-9920
+stream single mix_new_draws128 calls 288 batches 64 hits 37 drops 21 emit_changes 0 fresh=0/74643 held=0/82306 walk=6/22800 fused=7/19819 early=7/19623 span=9/16973 emit=11/13116 hybrid=10/15323 cold_span=2/43181 cold_emit=2/36242 cold_hybrid=2/38721 exposed_hybrid=4/35291 half_hybrid=7/25307 stored_hybrid=8/17587 spill_hybrid=2/43187 wide_hybrid=8/16705 unit_hybrid=0/75881
+stream single mix_new_forward256 calls 250 batches 101 hits 53 drops 2 emit_changes 1 fresh=39/-77207 held=38/-61420 walk=49/-147360 fused=49/-151294 early=49/-151500 span=50/-154788 emit=49/-153112 hybrid=50/-155002 cold_span=46/-114593 cold_emit=46/-121006 cold_hybrid=46/-118475 exposed_hybrid=46/-113794 half_hybrid=47/-134602 stored_hybrid=49/-153362 spill_hybrid=49/-153362 wide_hybrid=49/-129262 unit_hybrid=34/-42421
+stream single mix_new_reverse256 calls 250 batches 101 hits 53 drops 2 emit_changes 1 fresh=39/-77207 held=38/-61420 walk=48/-147354 fused=48/-151288 early=48/-151494 span=49/-154782 emit=49/-153110 hybrid=49/-154996 cold_span=46/-114593 cold_emit=46/-121006 cold_hybrid=46/-118475 exposed_hybrid=46/-113788 half_hybrid=47/-134596 stored_hybrid=48/-153356 spill_hybrid=48/-153356 wide_hybrid=48/-129256 unit_hybrid=34/-42415
+stream single mix_new_shuffle256 calls 250 batches 101 hits 19 drops 36 emit_changes 31 fresh=39/-77207 held=38/-61420 walk=46/-137160 fused=46/-141366 early=46/-141572 span=46/-144724 emit=49/-150920 hybrid=47/-147320 cold_span=46/-114593 cold_emit=46/-121006 cold_hybrid=46/-118475 exposed_hybrid=46/-106112 half_hybrid=46/-126920 stored_hybrid=47/-145680 spill_hybrid=47/-145680 wide_hybrid=46/-121580 unit_hybrid=33/-34739
+stream single mix_new_draws256 calls 288 batches 64 hits 37 drops 21 emit_changes 0 fresh=3/70500 held=3/78163 walk=15/18657 fused=17/15676 early=17/15480 span=19/12830 emit=18/8973 hybrid=19/11180 cold_span=7/39038 cold_emit=8/32099 cold_hybrid=8/34578 exposed_hybrid=9/31148 half_hybrid=13/21164 stored_hybrid=18/13444 spill_hybrid=6/39044 wide_hybrid=18/13931 unit_hybrid=0/130445
+stream single mix_short_runs58 calls 0 batches 11 hits 0 drops 0 emit_changes 0 fresh=0/110 held=0/277 walk=0/661 fused=0/491 early=0/465 span=0/465 emit=0/465 hybrid=0/465 cold_span=0/825 cold_emit=0/825 cold_hybrid=0/825 exposed_hybrid=0/553 half_hybrid=0/505 stored_hybrid=0/465 spill_hybrid=0/465 wide_hybrid=0/465 unit_hybrid=0/465
+stream single mix_short_draws58 calls 0 batches 8 hits 0 drops 0 emit_changes 0 fresh=0/80 held=0/211 walk=0/1258 fused=0/1136 early=0/332 span=0/332 emit=0/332 hybrid=0/332 cold_span=0/584 cold_emit=0/584 cold_hybrid=0/584 exposed_hybrid=0/404 half_hybrid=0/368 stored_hybrid=0/332 spill_hybrid=0/332 wide_hybrid=0/332 unit_hybrid=0/332
+stream single mix_short_runs59 calls 11 batches 11 hits 0 drops 0 emit_changes 0 fresh=0/8855 held=0/10136 walk=1/4595 fused=1/4260 early=1/4234 span=1/4025 emit=1/4025 hybrid=1/4025 cold_span=0/6545 cold_emit=0/6545 cold_hybrid=0/6545 exposed_hybrid=0/8513 half_hybrid=1/6065 stored_hybrid=1/4025 spill_hybrid=1/4025 wide_hybrid=1/4025 unit_hybrid=1/4025
+stream single mix_short_draws59 calls 8 batches 8 hits 0 drops 0 emit_changes 0 fresh=0/10385 held=0/11315 walk=0/8115 fused=0/7873 early=0/7845 span=0/7693 emit=0/7693 hybrid=0/7693 cold_span=0/9457 cold_emit=0/9457 cold_hybrid=0/9457 exposed_hybrid=0/10189 half_hybrid=0/8941 stored_hybrid=0/7693 spill_hybrid=0/10893 wide_hybrid=0/7693 unit_hybrid=0/7693
+stream single mix_short_runs114 calls 27 batches 11 hits 3 drops 2 emit_changes 1 fresh=3/3420 held=2/5127 walk=4/-3151 fused=4/-3595 early=4/-3621 span=4/-3966 emit=5/-4390 hybrid=4/-4180 cold_span=4/-621 cold_emit=4/-1308 cold_hybrid=4/-1037 exposed_hybrid=4/308 half_hybrid=4/-2140 stored_hybrid=4/-4004 spill_hybrid=4/-4004 wide_hybrid=4/-2933 unit_hybrid=3/599
+stream single mix_short_draws114 calls 38 batches 8 hits 5 drops 2 emit_changes 0 fresh=0/9664 held=0/11162 walk=2/3098 fused=2/2719 early=2/2691 span=2/2345 emit=2/1937 hybrid=2/2119 cold_span=0/5518 cold_emit=1/4576 cold_hybrid=1/4914 exposed_hybrid=0/4615 half_hybrid=1/3367 stored_hybrid=2/2423 spill_hybrid=0/5623 wide_hybrid=2/2275 unit_hybrid=0/9742
+stream single mix_new_forward512 calls 250 batches 101 hits 53 drops 2 emit_changes 1 fresh=45/-220620 held=45/-204833 walk=49/-290773 fused=50/-294707 early=50/-294913 span=51/-298201 emit=50/-296525 hybrid=51/-298415 cold_span=46/-258006 cold_emit=48/-264419 cold_hybrid=46/-261888 exposed_hybrid=47/-257207 half_hybrid=50/-278015 stored_hybrid=50/-296775 spill_hybrid=50/-296775 wide_hybrid=49/-246911 unit_hybrid=33/-73337
+stream single mix_new_reverse512 calls 250 batches 101 hits 53 drops 2 emit_changes 1 fresh=45/-220620 held=45/-204833 walk=49/-290767 fused=50/-294701 early=50/-294907 span=51/-298195 emit=50/-296523 hybrid=51/-298409 cold_span=46/-258006 cold_emit=48/-264419 cold_hybrid=46/-261888 exposed_hybrid=47/-257201 half_hybrid=49/-278009 stored_hybrid=50/-296769 spill_hybrid=50/-296769 wide_hybrid=49/-246905 unit_hybrid=34/-73331
+stream single mix_new_shuffle512 calls 250 batches 101 hits 19 drops 36 emit_changes 31 fresh=45/-220620 held=45/-204833 walk=48/-280573 fused=48/-284779 early=48/-284985 span=48/-288137 emit=49/-294333 hybrid=48/-290733 cold_span=46/-258006 cold_emit=48/-264419 cold_hybrid=46/-261888 exposed_hybrid=46/-249525 half_hybrid=47/-270333 stored_hybrid=48/-289093 spill_hybrid=48/-289093 wide_hybrid=48/-239229 unit_hybrid=33/-65655
+first single alt512 16 16 median_ms span=8.934 emit=8.993 hybrid=9.052
+hybrid_faster first single alt512 span=1/4 emit=2/4
+first single alt128 64 64 median_ms span=34.096 emit=38.152 hybrid=36.459
+hybrid_faster first single alt128 span=2/4 emit=4/4
+first single shuffle 101 101 median_ms span=61.384 emit=58.603 hybrid=60.771
+hybrid_faster first single shuffle span=2/4 emit=1/4
+first single draws 64 64 median_ms span=39.479 emit=41.523 hybrid=41.218
+hybrid_faster first single draws span=0/4 emit=2/4
+cpu single alt512 8 4096 median_ms recursive=1836.246 raw=1968.046 span=1829.885 emit=1836.184 hybrid=1851.800
+hybrid_faster cpu single alt512 recursive=2/4 raw=4/4 span=2/4 emit=2/4
+with_build_ms single alt512 recursive=1836.246 raw=2549.566 span=2411.406 emit=2417.705 hybrid=2433.321
+cpu single alt128 8 1024 median_ms recursive=461.720 raw=480.786 span=453.635 emit=448.057 hybrid=413.738
+hybrid_faster cpu single alt128 recursive=2/4 raw=4/4 span=3/4 emit=3/4
+with_build_ms single alt128 recursive=461.720 raw=1062.307 span=1035.156 emit=1029.578 hybrid=995.259
+cpu single shuffle 101 12928 median_ms recursive=5831.942 raw=6081.986 span=5558.302 emit=5585.897 hybrid=5697.151
+hybrid_faster cpu single shuffle recursive=4/4 raw=4/4 span=1/4 emit=1/4
+with_build_ms single shuffle recursive=5831.942 raw=6663.507 span=6139.823 emit=6167.418 hybrid=6278.672
+cpu single draws 64 8192 median_ms recursive=3708.440 raw=3886.985 span=3699.495 emit=3740.008 hybrid=3736.738
+hybrid_faster cpu single draws recursive=2/4 raw=4/4 span=3/4 emit=2/4
+with_build_ms single draws recursive=3708.440 raw=4468.506 span=4281.016 emit=4321.529 hybrid=4318.259
+boundary single runs58 11 638 median_ms recursive=291.424 raw=288.166 span=288.119 emit=294.464 hybrid=312.366
+hybrid_faster boundary single runs58 recursive=1/4 raw=1/4 span=1/4 emit=0/4
+boundary single draws58 8 464 median_ms recursive=222.497 raw=242.813 span=226.622 emit=226.325 hybrid=218.669
+hybrid_faster boundary single draws58 recursive=2/4 raw=4/4 span=3/4 emit=3/4
+boundary single draws114 8 912 median_ms recursive=407.358 raw=424.981 span=410.551 emit=424.423 hybrid=420.707
+hybrid_faster boundary single draws114 recursive=1/4 raw=2/4 span=2/4 emit=2/4
+boundary single alt256 8 2048 median_ms recursive=921.702 raw=913.243 span=875.028 emit=910.958 hybrid=894.850
+hybrid_faster boundary single alt256 recursive=2/4 raw=3/4 span=1/4 emit=2/4
+tall streams 229 batches 7112 items 1932266 calls 29720
+calls tall mix_new_forward128 1 batches 29 body=0 fused=3334 early=3275 span=2724 emit=2724 hybrid=2724
+calls tall mix_new_forward128 3 batches 28 body=-114769 fused=-109039 early=-109098 span=-110302 emit=-109187 hybrid=-110302
+calls tall mix_new_forward128 4 batches 19 body=-27136 fused=-22766 early=-22804 span=-23636 emit=-23165 hybrid=-23700
+calls tall mix_new_forward128 5 batches 9 body=-5801 fused=-3749 early=-3767 span=-4172 emit=-3812 hybrid=-4172
+calls tall mix_new_forward128 6 batches 5 body=809 fused=2298 early=2288 span=2062 emit=1974 hybrid=1996
+calls tall mix_new_forward128 7 batches 4 body=2617 fused=3918 early=3910 span=3726 emit=3672 hybrid=3658
+calls tall mix_new_forward128 8 batches 3 body=1623 fused=2424 early=2418 span=2274 emit=2406 hybrid=2274
+calls tall mix_new_forward128 9 batches 2 body=591 fused=1151 early=1147 span=1049 emit=1137 hybrid=1049
+calls tall mix_new_forward128 10 batches 1 body=506 fused=799 early=797 span=747 emit=791 hybrid=747
+calls tall mix_new_forward128 11 batches 1 body=661 fused=1209 early=1207 span=1160 emit=1046 hybrid=1082
+draws tall mix_new_draws128 min 36 max 61
+calls tall mix_new_forward256 1 batches 29 body=0 fused=3334 early=3275 span=2724 emit=2724 hybrid=2724
+calls tall mix_new_forward256 3 batches 28 body=-221657 fused=-215927 early=-215986 span=-217190 emit=-216075 hybrid=-217190
+calls tall mix_new_forward256 4 batches 19 body=-57123 fused=-52753 early=-52791 span=-53623 emit=-53152 hybrid=-53687
+calls tall mix_new_forward256 5 batches 9 body=-11180 fused=-9128 early=-9146 span=-9551 emit=-9191 hybrid=-9551
+calls tall mix_new_forward256 6 batches 5 body=1263 fused=2752 early=2742 span=2516 emit=2428 hybrid=2450
+calls tall mix_new_forward256 7 batches 4 body=4148 fused=5449 early=5441 span=5257 emit=5203 hybrid=5189
+calls tall mix_new_forward256 8 batches 3 body=2777 fused=3578 early=3572 span=3428 emit=3560 hybrid=3428
+calls tall mix_new_forward256 9 batches 2 body=1707 fused=2267 early=2263 span=2165 emit=2253 hybrid=2165
+calls tall mix_new_forward256 10 batches 1 body=1055 fused=1348 early=1346 span=1296 emit=1340 hybrid=1296
+calls tall mix_new_forward256 11 batches 1 body=1398 fused=1946 early=1944 span=1897 emit=1783 hybrid=1819
+draws tall mix_new_draws256 min 36 max 61
+tall streams 3 batches 303 items 155136 calls 1065
+calls tall mix_new_forward512 1 batches 29 body=0 fused=3334 early=3275 span=2724 emit=2724 hybrid=2724
+calls tall mix_new_forward512 3 batches 28 body=-432066 fused=-426336 early=-426395 span=-427599 emit=-426484 hybrid=-427599
+calls tall mix_new_forward512 4 batches 19 body=-138693 fused=-134323 early=-134361 span=-135193 emit=-134722 hybrid=-135257
+calls tall mix_new_forward512 5 batches 9 body=-19850 fused=-17798 early=-17816 span=-18221 emit=-17861 hybrid=-18221
+calls tall mix_new_forward512 6 batches 5 body=2076 fused=3565 early=3555 span=3329 emit=3241 hybrid=3263
+calls tall mix_new_forward512 7 batches 4 body=8051 fused=9352 early=9344 span=9160 emit=9106 hybrid=9092
+calls tall mix_new_forward512 8 batches 3 body=4091 fused=4892 early=4886 span=4742 emit=4874 hybrid=4742
+calls tall mix_new_forward512 9 batches 2 body=3788 fused=4348 early=4344 span=4246 emit=4334 hybrid=4246
+calls tall mix_new_forward512 10 batches 1 body=2531 fused=2824 early=2822 span=2772 emit=2816 hybrid=2772
+calls tall mix_new_forward512 11 batches 1 body=2494 fused=3042 early=3040 span=2993 emit=2879 hybrid=2915
+combined tall batches=7415 n=2087402 calls=30785
+live tall mix_next0_512 8192 1076 3342
+live tall mix_next1_512 8192 1106 3342
+live tall mix_next2_512 8192 1102 3342
+live tall mix_next3_512 8192 1140 3342
+live tall mix_new_shuffle256 18432 2309 24332
+live tall mix_new_draws256 16384 2169 23697
+live tall mix_new_shuffle512 36864 4644 24332
+whole tall mix_next0_8192 plain 6359219 starts 1076 body -35669 hybrid_fee 672 hybrid -34997
+whole tall mix_next1_8192 plain 6379781 starts 1106 body -37268 hybrid_fee 672 hybrid -36596
+whole tall mix_next2_8192 plain 6395582 starts 1102 body -36815 hybrid_fee 672 hybrid -36143
+whole tall mix_next3_8192 plain 6425321 starts 1140 body -37159 hybrid_fee 672 hybrid -36487
+alt tall initial 128 batches 1024 body -604115 profitable_streams/batches/net fresh=0/58/788525 held=11/514/-29075 walk=16/750/-319843 fused=16/786/-366019 early=16/786/-366867 span=16/818/-412883 emit=16/792/-374291 hybrid=16/820/-413939 cold_span=0/358/151597 cold_emit=5/448/41005 cold_hybrid=0/416/84013 exposed_hybrid=8/483/4509 half_hybrid=16/649/-204531 stored_hybrid=16/790/-372979 spill_hybrid=16/790/-372979 wide_hybrid=1/424/82214 unit_hybrid=0/104/617575
+spread tall initial 128 min -30964 max -19487 one_extra_per_batch -412915
+alt tall previous 128 batches 1280 body -757640 profitable_streams/batches/net fresh=0/73/983160 held=15/644/-38840 walk=20/943/-402300 fused=20/983/-460020 early=20/983/-461080 span=20/1024/-518600 emit=20/990/-470360 hybrid=20/1026/-519920 cold_span=0/452/187000 cold_emit=6/563/48760 cold_hybrid=0/524/102520 exposed_hybrid=10/607/3140 half_hybrid=20/818/-258160 stored_hybrid=20/988/-468720 spill_hybrid=20/988/-468720 wide_hybrid=1/534/100292 unit_hybrid=0/134/766123
+spread tall previous 128 min -30964 max -19487 one_extra_per_batch -518640
+alt tall new 128 batches 256 body -146911 profitable_streams/batches/net fresh=0/12/201249 held=3/126/-3151 walk=4/186/-75843 fused=4/193/-87387 early=4/194/-87599 span=4/196/-99103 emit=4/194/-89455 hybrid=4/196/-99367 cold_span=0/95/42017 cold_emit=0/110/14369 cold_hybrid=0/103/25121 exposed_hybrid=0/115/5245 half_hybrid=4/161/-47015 stored_hybrid=4/194/-89127 spill_hybrid=4/194/-89127 wide_hybrid=0/100/24227 unit_hybrid=0/24/157367
+spread tall new 128 min -25382 max -23783 one_extra_per_batch -99111
+alt tall all 128 batches 1536 body -904551 profitable_streams/batches/net fresh=0/85/1184409 held=18/770/-41991 walk=24/1129/-478143 fused=24/1176/-547407 early=24/1177/-548679 span=24/1220/-617703 emit=24/1184/-559815 hybrid=24/1222/-619287 cold_span=0/547/229017 cold_emit=6/673/63129 cold_hybrid=0/627/127641 exposed_hybrid=10/722/8385 half_hybrid=24/979/-305175 stored_hybrid=24/1182/-557847 spill_hybrid=24/1182/-557847 wide_hybrid=1/634/124519 unit_hybrid=0/158/923490
+spread tall all 128 min -30964 max -19487 one_extra_per_batch -617751
+alt tall initial 256 batches 512 body -604115 profitable_streams/batches/net fresh=0/184/92205 held=16/416/-308627 walk=16/472/-457571 fused=16/477/-480707 early=16/477/-481043 span=16/484/-504019 emit=16/481/-485907 hybrid=16/485/-505075 cold_span=16/385/-226259 cold_emit=16/403/-281555 cold_hybrid=16/400/-260051 exposed_hybrid=16/412/-296035 half_hybrid=16/452/-400371 stored_hybrid=16/479/-484595 spill_hybrid=16/479/-484595 wide_hybrid=9/246/-8922 unit_hybrid=0/33/526439
+spread tall initial 256 min -36660 max -25183 one_extra_per_batch -504563
+alt tall previous 256 batches 640 body -757640 profitable_streams/batches/net fresh=0/239/112760 held=20/522/-388280 walk=20/588/-574460 fused=20/596/-603380 early=20/596/-603800 span=20/603/-632520 emit=20/600/-609880 hybrid=20/604/-633840 cold_span=20/480/-285320 cold_emit=20/506/-354440 cold_hybrid=20/501/-327560 exposed_hybrid=20/515/-372540 half_hybrid=20/565/-502960 stored_hybrid=20/598/-608240 spill_hybrid=20/598/-608240 wide_hybrid=11/313/-13628 unit_hybrid=0/44/652203
+spread tall previous 256 min -36660 max -25183 one_extra_per_batch -633200
+alt tall new 256 batches 128 body -146911 profitable_streams/batches/net fresh=0/43/27169 held=4/100/-73039 walk=4/115/-110275 fused=4/118/-116059 early=4/118/-116143 span=4/120/-121887 emit=4/119/-117359 hybrid=4/121/-122151 cold_span=4/90/-52447 cold_emit=4/98/-66271 cold_hybrid=4/96/-60895 exposed_hybrid=4/100/-69891 half_hybrid=4/110/-95975 stored_hybrid=4/118/-117031 spill_hybrid=4/118/-117031 wide_hybrid=1/62/1443 unit_hybrid=0/10/134583
+spread tall new 256 min -31078 max -29479 one_extra_per_batch -122023
+alt tall all 256 batches 768 body -904551 profitable_streams/batches/net fresh=0/282/139929 held=24/622/-461319 walk=24/703/-684735 fused=24/714/-719439 early=24/714/-719943 span=24/723/-754407 emit=24/719/-727239 hybrid=24/725/-755991 cold_span=24/570/-337767 cold_emit=24/604/-420711 cold_hybrid=24/597/-388455 exposed_hybrid=24/615/-442431 half_hybrid=24/675/-598935 stored_hybrid=24/716/-725271 spill_hybrid=24/716/-725271 wide_hybrid=12/375/-12185 unit_hybrid=0/54/786786
+spread tall all 256 min -36660 max -25183 one_extra_per_batch -755223
+segment tall prior_block0_512 body=-34946 span=-31538 emit=-31046 hybrid=-31604 stored_hybrid=-30964 first -2035 -2101
+segment tall prior_block1_512 body=-32284 span=-28876 emit=-28384 hybrid=-28942 stored_hybrid=-28302 first -2057 -2123
+segment tall prior_block2_512 body=-37797 span=-34389 emit=-33897 hybrid=-34455 stored_hybrid=-33815 first -1777 -1843
+segment tall prior_block3_512 body=-40792 span=-37384 emit=-36892 hybrid=-37450 stored_hybrid=-36810 first -2229 -2295
+segment tall block0_512 body=-36933 span=-33525 emit=-33033 hybrid=-33591 stored_hybrid=-32951 first -1113 -1179
+segment tall block1_512 body=-35663 span=-32255 emit=-31763 hybrid=-32321 stored_hybrid=-31681 first -905 -971
+segment tall block2_512 body=-42850 span=-39442 emit=-38950 hybrid=-39508 stored_hybrid=-38868 first -1471 -1537
+segment tall block3_512 body=-40480 span=-37072 emit=-36580 hybrid=-37138 stored_hybrid=-36498 first -1737 -1803
+segment tall next0_512 body=-36284 span=-32876 emit=-32384 hybrid=-32942 stored_hybrid=-32302 first -1736 -1802
+segment tall next1_512 body=-41664 span=-38256 emit=-37764 hybrid=-38322 stored_hybrid=-37682 first -1495 -1561
+segment tall next2_512 body=-38423 span=-35015 emit=-34523 hybrid=-35081 stored_hybrid=-34441 first -1149 -1215
+segment tall next3_512 body=-32969 span=-29561 emit=-29069 hybrid=-29627 stored_hybrid=-28987 first -1510 -1576
+segment tall trial_next0_512 body=-39315 span=-35907 emit=-35415 hybrid=-35973 stored_hybrid=-35333 first -2609 -2675
+segment tall trial_next1_512 body=-31373 span=-27965 emit=-27473 hybrid=-28031 stored_hybrid=-27391 first -2092 -2158
+segment tall trial_next2_512 body=-42483 span=-39075 emit=-38583 hybrid=-39141 stored_hybrid=-38501 first -977 -1043
+segment tall trial_next3_512 body=-39859 span=-36451 emit=-35959 hybrid=-36517 stored_hybrid=-35877 first -2304 -2370
+segment tall gate_next0_512 body=-36725 span=-33317 emit=-32825 hybrid=-33383 stored_hybrid=-32743 first -2433 -2499
+segment tall gate_next1_512 body=-36455 span=-33047 emit=-32555 hybrid=-33113 stored_hybrid=-32473 first -420 -486
+segment tall gate_next2_512 body=-41464 span=-38056 emit=-37564 hybrid=-38122 stored_hybrid=-37482 first 17 -49
+segment tall gate_next3_512 body=-38881 span=-35473 emit=-34981 hybrid=-35539 stored_hybrid=-34899 first -1136 -1202
+segment tall mix_next0_512 body=-35669 span=-32261 emit=-31769 hybrid=-32327 stored_hybrid=-31687 first -1880 -1946
+segment tall mix_next1_512 body=-37268 span=-33860 emit=-33368 hybrid=-33926 stored_hybrid=-33286 first -2836 -2902
+segment tall mix_next2_512 body=-36815 span=-33407 emit=-32915 hybrid=-33473 stored_hybrid=-32833 first -3714 -3780
+segment tall mix_next3_512 body=-37159 span=-33751 emit=-33259 hybrid=-33817 stored_hybrid=-33177 first -1537 -1603
+alt tall initial 512 batches 256 body -604115 profitable_streams/batches/net fresh=16/220/-255955 held=16/253/-448403 walk=16/253/-526435 fused=16/254/-538051 early=16/254/-538131 span=16/254/-549587 emit=16/254/-541715 hybrid=16/254/-550643 cold_span=16/248/-415187 cold_emit=16/251/-442835 cold_hybrid=16/250/-432083 exposed_hybrid=16/253/-446307 half_hybrid=16/254/-498291 stored_hybrid=16/254/-540403 spill_hybrid=16/254/-540403 wide_hybrid=13/151/-54490 unit_hybrid=0/3/480871
+spread tall initial 512 min -39508 max -28031 one_extra_per_batch -550387
+alt tall previous 512 batches 320 body -757640 profitable_streams/batches/net fresh=20/276/-322440 held=20/313/-563000 walk=20/315/-660540 fused=20/316/-675060 early=20/316/-675160 span=20/317/-689480 emit=20/317/-679640 hybrid=20/318/-690800 cold_span=20/308/-521480 cold_emit=20/313/-556040 cold_hybrid=20/310/-542600 exposed_hybrid=20/314/-560380 half_hybrid=20/317/-625360 stored_hybrid=20/317/-678000 spill_hybrid=20/317/-678000 wide_hybrid=17/192/-70588 unit_hybrid=0/4/595243
+spread tall previous 512 min -39508 max -28031 one_extra_per_batch -690480
+alt tall new 512 batches 64 body -146911 profitable_streams/batches/net fresh=4/53/-59871 held=4/63/-107983 walk=4/63/-127491 fused=4/63/-130395 early=4/63/-130415 span=4/63/-133279 emit=4/63/-131311 hybrid=4/63/-133543 cold_span=4/63/-99679 cold_emit=4/63/-106591 cold_hybrid=4/63/-103903 exposed_hybrid=4/63/-107459 half_hybrid=4/63/-120455 stored_hybrid=4/63/-130983 spill_hybrid=4/63/-130983 wide_hybrid=4/34/-9949 unit_hybrid=0/1/123191
+spread tall new 512 min -33926 max -32327 one_extra_per_batch -133479
+alt tall all 512 batches 384 body -904551 profitable_streams/batches/net fresh=24/329/-382311 held=24/376/-670983 walk=24/378/-788031 fused=24/379/-805455 early=24/379/-805575 span=24/380/-822759 emit=24/380/-810951 hybrid=24/381/-824343 cold_span=24/371/-621159 cold_emit=24/376/-662631 cold_hybrid=24/373/-646503 exposed_hybrid=24/377/-667839 half_hybrid=24/380/-745815 stored_hybrid=24/380/-808983 spill_hybrid=24/380/-808983 wide_hybrid=21/226/-80537 unit_hybrid=0/5/718434
+spread tall all 512 min -39508 max -28031 one_extra_per_batch -823959
+alt tall initial 1024 batches 128 body -604115 profitable_streams/batches/net fresh=16/128/-430035 held=16/128/-518291 walk=16/128/-560867 fused=16/128/-566723 early=16/128/-566675 span=16/128/-572371 emit=16/128/-569619 hybrid=16/128/-573427 cold_span=16/128/-509651 cold_emit=16/128/-523475 cold_hybrid=16/128/-518099 exposed_hybrid=16/128/-521443 half_hybrid=16/128/-547251 stored_hybrid=16/128/-568307 spill_hybrid=16/128/-568307 wide_hybrid=13/88/-77274 unit_hybrid=0/0/458087
+spread tall initial 1024 min -40932 max -29455 one_extra_per_batch -573299
+alt tall previous 1024 batches 160 body -757640 profitable_streams/batches/net fresh=20/160/-540040 held=20/160/-650360 walk=20/160/-703580 fused=20/160/-710900 early=20/160/-710840 span=20/160/-717960 emit=20/160/-714520 hybrid=20/160/-719280 cold_span=20/160/-639560 cold_emit=20/160/-656840 cold_hybrid=20/160/-650120 exposed_hybrid=20/160/-654300 half_hybrid=20/160/-686560 stored_hybrid=20/160/-712880 spill_hybrid=20/160/-712880 wide_hybrid=17/111/-99068 unit_hybrid=0/0/566763
+spread tall previous 1024 min -40932 max -29455 one_extra_per_batch -719120
+alt tall new 1024 batches 32 body -146911 profitable_streams/batches/net fresh=4/32/-103391 held=4/32/-125455 walk=4/32/-136099 fused=4/32/-137563 early=4/32/-137551 span=4/32/-138975 emit=4/32/-138287 hybrid=4/32/-139239 cold_span=4/32/-123295 cold_emit=4/32/-126751 cold_hybrid=4/32/-125407 exposed_hybrid=4/32/-126243 half_hybrid=4/32/-132695 stored_hybrid=4/32/-137959 spill_hybrid=4/32/-137959 wide_hybrid=4/19/-15645 unit_hybrid=0/0/117495
+spread tall new 1024 min -35350 max -33751 one_extra_per_batch -139207
+alt tall all 1024 batches 192 body -904551 profitable_streams/batches/net fresh=24/192/-643431 held=24/192/-775815 walk=24/192/-839679 fused=24/192/-848463 early=24/192/-848391 span=24/192/-856935 emit=24/192/-852807 hybrid=24/192/-858519 cold_span=24/192/-762855 cold_emit=24/192/-783591 cold_hybrid=24/192/-775527 exposed_hybrid=24/192/-780543 half_hybrid=24/192/-819255 stored_hybrid=24/192/-850839 spill_hybrid=24/192/-850839 wide_hybrid=21/130/-114713 unit_hybrid=0/0/684258
+spread tall all 1024 min -40932 max -29455 one_extra_per_batch -858327
+alt tall initial 2048 batches 64 body -604115 profitable_streams/batches/net fresh=16/64/-517075 held=16/64/-553235 walk=16/64/-578083 fused=16/64/-581059 early=16/64/-580947 span=16/64/-583763 emit=16/64/-583571 hybrid=16/64/-584819 cold_span=16/64/-556883 cold_emit=16/64/-563795 cold_hybrid=16/64/-561107 exposed_hybrid=16/64/-559011 half_hybrid=16/64/-571731 stored_hybrid=16/64/-582259 spill_hybrid=16/64/-582259 wide_hybrid=14/52/-88666 unit_hybrid=0/0/446695
+spread tall initial 2048 min -41644 max -30167 one_extra_per_batch -584755
+alt tall previous 2048 batches 80 body -757640 profitable_streams/batches/net fresh=20/80/-648840 held=20/80/-694040 walk=20/80/-725100 fused=20/80/-728820 early=20/80/-728680 span=20/80/-732200 emit=20/80/-731960 hybrid=20/80/-733520 cold_span=20/80/-698600 cold_emit=20/80/-707240 cold_hybrid=20/80/-703880 exposed_hybrid=20/80/-701260 half_hybrid=20/80/-717160 stored_hybrid=20/80/-730320 spill_hybrid=20/80/-730320 wide_hybrid=18/65/-113308 unit_hybrid=0/0/552523
+spread tall previous 2048 min -41644 max -30167 one_extra_per_batch -733440
+alt tall new 2048 batches 16 body -146911 profitable_streams/batches/net fresh=4/16/-125151 held=4/16/-134191 walk=4/16/-140403 fused=4/16/-141147 early=4/16/-141119 span=4/16/-141823 emit=4/16/-141775 hybrid=4/16/-142087 cold_span=4/16/-135103 cold_emit=4/16/-136831 cold_hybrid=4/16/-136159 exposed_hybrid=4/16/-135635 half_hybrid=4/16/-138815 stored_hybrid=4/16/-141447 spill_hybrid=4/16/-141447 wide_hybrid=4/11/-18493 unit_hybrid=0/0/114647
+spread tall new 2048 min -36062 max -34463 one_extra_per_batch -142071
+alt tall all 2048 batches 96 body -904551 profitable_streams/batches/net fresh=24/96/-773991 held=24/96/-828231 walk=24/96/-865503 fused=24/96/-869967 early=24/96/-869799 span=24/96/-874023 emit=24/96/-873735 hybrid=24/96/-875607 cold_span=24/96/-833703 cold_emit=24/96/-844071 cold_hybrid=24/96/-840039 exposed_hybrid=24/96/-836895 half_hybrid=24/96/-855975 stored_hybrid=24/96/-871767 spill_hybrid=24/96/-871767 wide_hybrid=22/76/-131801 unit_hybrid=0/0/667170
+spread tall all 2048 min -41644 max -30167 one_extra_per_batch -875511
+alt tall initial 8192 batches 16 body -604115 profitable_streams/batches/net fresh=16/16/-582355 held=16/16/-579443 walk=16/16/-590995 fused=16/16/-591811 early=16/16/-591651 span=16/16/-592307 emit=16/16/-594035 hybrid=16/16/-593363 cold_span=16/16/-592307 cold_emit=16/16/-594035 cold_hybrid=16/16/-593363 exposed_hybrid=16/16/-587187 half_hybrid=16/16/-593363 stored_hybrid=16/16/-592723 spill_hybrid=16/16/-592723 wide_hybrid=15/15/-97210 unit_hybrid=0/0/438151
+spread tall initial 8192 min -42178 max -30701 one_extra_per_batch -593347
+alt tall previous 8192 batches 20 body -757640 profitable_streams/batches/net fresh=20/20/-730440 held=20/20/-726800 walk=20/20/-741240 fused=20/20/-742260 early=20/20/-742060 span=20/20/-742880 emit=20/20/-745040 hybrid=20/20/-744200 cold_span=20/20/-742880 cold_emit=20/20/-745040 cold_hybrid=20/20/-744200 exposed_hybrid=20/20/-736480 half_hybrid=20/20/-744200 stored_hybrid=20/20/-743400 spill_hybrid=20/20/-743400 wide_hybrid=19/19/-123988 unit_hybrid=0/0/541843
+spread tall previous 8192 min -42178 max -30701 one_extra_per_batch -744180
+alt tall new 8192 batches 4 body -146911 profitable_streams/batches/net fresh=4/4/-141471 held=4/4/-140743 walk=4/4/-143631 fused=4/4/-143835 early=4/4/-143795 span=4/4/-143959 emit=4/4/-144391 hybrid=4/4/-144223 cold_span=4/4/-143959 cold_emit=4/4/-144391 cold_hybrid=4/4/-144223 exposed_hybrid=4/4/-142679 half_hybrid=4/4/-144223 stored_hybrid=4/4/-144063 spill_hybrid=4/4/-144063 wide_hybrid=4/4/-20629 unit_hybrid=0/0/112511
+spread tall new 8192 min -36596 max -34997 one_extra_per_batch -144219
+alt tall all 8192 batches 24 body -904551 profitable_streams/batches/net fresh=24/24/-871911 held=24/24/-867543 walk=24/24/-884871 fused=24/24/-886095 early=24/24/-885855 span=24/24/-886839 emit=24/24/-889431 hybrid=24/24/-888423 cold_span=24/24/-886839 cold_emit=24/24/-889431 cold_hybrid=24/24/-888423 exposed_hybrid=24/24/-879159 half_hybrid=24/24/-888423 stored_hybrid=24/24/-887463 spill_hybrid=24/24/-887463 wide_hybrid=23/23/-144617 unit_hybrid=0/0/654354
+spread tall all 8192 min -42178 max -30701 one_extra_per_batch -888399
+stream tall last_bit calls 320 batches 64 hits 63 drops 0 emit_changes 0 fresh=29/11465 held=21/23491 walk=50/-31312 fused=52/-34262 early=52/-34594 span=53/-37470 emit=52/-35058 hybrid=53/-37536 cold_span=36/-3639 cold_emit=38/-10551 cold_hybrid=37/-7863 exposed_hybrid=53/-37536 half_hybrid=53/-37536 stored_hybrid=52/-34976 spill_hybrid=52/-34976 wide_hybrid=21/25143 unit_hybrid=0/90417
+stream tall shape calls 80 batches 16 hits 0 drops 15 emit_changes 15 fresh=2/14302 held=2/16884 walk=6/1789 fused=6/943 early=6/938 span=6/282 emit=7/-2433 hybrid=6/-854 cold_span=3/4422 cold_emit=6/2622 cold_hybrid=6/3286 exposed_hybrid=3/5667 half_hybrid=6/2418 stored_hybrid=6/-214 spill_hybrid=6/-214 wide_hybrid=2/7484 unit_hybrid=0/32062
+stream tall budget calls 23 batches 8 hits 3 drops 0 emit_changes 0 fresh=0/8428 held=1/7380 walk=2/3413 fused=2/3118 early=2/3122 span=2/2889 emit=2/2901 hybrid=2/2823 cold_span=1/5462 cold_emit=1/5030 cold_hybrid=1/5198 exposed_hybrid=1/5671 half_hybrid=2/4459 stored_hybrid=2/2983 spill_hybrid=2/2983 wide_hybrid=1/5169 unit_hybrid=0/7629
+stream tall draws128 calls 316 batches 64 hits 40 drops 23 emit_changes 0 fresh=5/63375 held=3/72395 walk=26/7663 fused=28/4596 early=28/4400 span=29/1620 emit=31/-2628 hybrid=30/60 cold_span=13/28305 cold_emit=15/21375 cold_hybrid=15/24117 exposed_hybrid=15/20028 half_hybrid=24/10044 stored_hybrid=29/2588 spill_hybrid=11/28188 wide_hybrid=11/31239 unit_hybrid=2/65046
+stream tall draws256 calls 316 batches 64 hits 40 drops 23 emit_changes 0 fresh=20/28034 held=20/37054 walk=41/-27678 fused=43/-30745 early=43/-30941 span=44/-33721 emit=45/-37969 hybrid=45/-35281 cold_span=34/-7036 cold_emit=35/-13966 cold_hybrid=35/-11224 exposed_hybrid=36/-15313 half_hybrid=41/-25297 stored_hybrid=45/-32753 spill_hybrid=33/-7153 wide_hybrid=20/27090 unit_hybrid=7/91265
+stream tall new_draws128 calls 310 batches 64 hits 39 drops 24 emit_changes 0 fresh=5/47673 held=7/54689 walk=35/-7105 fused=36/-10180 early=36/-10376 span=36/-13146 emit=40/-17682 hybrid=36/-14772 cold_span=22/13251 cold_emit=25/6321 cold_hybrid=23/9063 exposed_hybrid=24/5196 half_hybrid=29/-4788 stored_hybrid=36/-12292 spill_hybrid=22/13308 wide_hybrid=21/16379 unit_hybrid=6/47634
+stream tall new_draws256 calls 310 batches 64 hits 39 drops 24 emit_changes 0 fresh=27/8119 held=25/15135 walk=49/-46659 fused=49/-49734 early=49/-49930 span=50/-52700 emit=50/-57236 hybrid=50/-54326 cold_span=41/-26303 cold_emit=45/-33233 cold_hybrid=44/-30491 exposed_hybrid=46/-34358 half_hybrid=48/-44342 stored_hybrid=49/-51846 spill_hybrid=43/-26246 wide_hybrid=26/8086 unit_hybrid=8/71002
+stream tall trial_new_draws128 calls 315 batches 64 hits 41 drops 22 emit_changes 0 fresh=9/50551 held=7/60693 walk=35/-5349 fused=37/-8408 early=37/-8604 span=38/-11387 emit=39/-15344 hybrid=38/-12883 cold_span=22/15585 cold_emit=26/8659 cold_hybrid=24/11389 exposed_hybrid=26/7085 half_hybrid=29/-2899 stored_hybrid=38/-10363 spill_hybrid=21/15237 wide_hybrid=19/18100 unit_hybrid=5/51935
+stream tall trial_new_draws256 calls 315 batches 64 hits 41 drops 22 emit_changes 0 fresh=23/16465 held=18/26607 walk=42/-39435 fused=44/-42494 early=44/-42690 span=45/-45473 emit=46/-49430 hybrid=45/-46969 cold_span=38/-18501 cold_emit=39/-25427 cold_hybrid=38/-22697 exposed_hybrid=40/-27001 half_hybrid=43/-36985 stored_hybrid=45/-44449 spill_hybrid=37/-18849 wide_hybrid=22/15183 unit_hybrid=10/82055
+stream tall gate_new_draws128 calls 307 batches 64 hits 28 drops 35 emit_changes 0 fresh=5/51412 held=3/61434 walk=29/185 fused=31/-2978 early=31/-3174 span=32/-5897 emit=40/-13619 hybrid=33/-8237 cold_span=19/17317 cold_emit=22/10384 cold_hybrid=19/13135 exposed_hybrid=24/11731 half_hybrid=29/1747 stored_hybrid=33/-5781 spill_hybrid=16/19819 wide_hybrid=13/22725 unit_hybrid=4/56275
+stream tall gate_new_draws256 calls 307 batches 64 hits 28 drops 35 emit_changes 0 fresh=23/10494 held=21/20516 walk=48/-40733 fused=49/-43896 early=49/-44092 span=50/-46815 emit=52/-54537 hybrid=50/-49155 cold_span=39/-23601 cold_emit=44/-30534 cold_hybrid=42/-27783 exposed_hybrid=42/-29187 half_hybrid=47/-39171 stored_hybrid=50/-46699 spill_hybrid=40/-21099 wide_hybrid=25/12894 unit_hybrid=5/79791
+stream tall mix_new_tiny1 calls 0 batches 8 hits 0 drops 0 emit_changes 0 fresh=0/80 held=0/211 walk=0/477 fused=0/352 early=0/340 span=0/340 emit=0/340 hybrid=0/340 cold_span=0/648 cold_emit=0/648 cold_hybrid=0/648 exposed_hybrid=0/404 half_hybrid=0/372 stored_hybrid=0/340 spill_hybrid=0/340 wide_hybrid=0/340 unit_hybrid=0/340
+stream tall mix_new_tiny58 calls 0 batches 8 hits 0 drops 0 emit_changes 0 fresh=0/80 held=0/211 walk=0/477 fused=0/352 early=0/340 span=0/340 emit=0/340 hybrid=0/340 cold_span=0/648 cold_emit=0/648 cold_hybrid=0/648 exposed_hybrid=0/404 half_hybrid=0/372 stored_hybrid=0/340 spill_hybrid=0/340 wide_hybrid=0/340 unit_hybrid=0/340
+stream tall mix_new_tiny59 calls 8 batches 8 hits 0 drops 0 emit_changes 0 fresh=0/8956 held=0/8815 walk=0/5905 fused=0/5660 early=0/5663 span=0/5511 emit=0/5511 hybrid=0/5511 cold_span=0/7492 cold_emit=0/7492 cold_hybrid=0/7492 exposed_hybrid=0/8760 half_hybrid=0/7147 stored_hybrid=0/5511 spill_hybrid=0/5511 wide_hybrid=0/5511 unit_hybrid=0/5511
+stream tall mix_new_tiny100 calls 8 batches 8 hits 0 drops 0 emit_changes 0 fresh=0/12650 held=0/12509 walk=0/9599 fused=0/9354 early=0/9357 span=0/9205 emit=0/9205 hybrid=0/9205 cold_span=0/11186 cold_emit=0/11186 cold_hybrid=0/11186 exposed_hybrid=0/12454 half_hybrid=0/10841 stored_hybrid=0/9205 spill_hybrid=0/9205 wide_hybrid=0/9205 unit_hybrid=0/9205
+stream tall mix_new_tiny113 calls 8 batches 8 hits 0 drops 0 emit_changes 0 fresh=0/13122 held=0/12981 walk=0/10071 fused=0/9826 early=0/9829 span=0/9677 emit=0/9677 hybrid=0/9677 cold_span=0/11658 cold_emit=0/11658 cold_hybrid=0/11658 exposed_hybrid=0/12926 half_hybrid=0/11313 stored_hybrid=0/9677 spill_hybrid=0/9677 wide_hybrid=0/9677 unit_hybrid=0/9677
+stream tall mix_new_tiny114 calls 40 batches 8 hits 7 drops 0 emit_changes 0 fresh=1/5721 held=4/205 walk=4/-2456 fused=4/-2822 early=4/-2819 span=4/-3175 emit=4/-3003 hybrid=4/-3241 cold_span=3/745 cold_emit=3/-119 cold_hybrid=3/217 exposed_hybrid=3/8 half_hybrid=4/-1605 stored_hybrid=4/-2921 spill_hybrid=4/-2921 wide_hybrid=3/219 unit_hybrid=2/3713
+stream tall mix_new_forward128 calls 355 batches 101 hits 68 drops 3 emit_changes 1 fresh=37/-31168 held=36/-14245 walk=54/-116255 fused=55/-120421 early=55/-120627 span=55/-124368 emit=55/-122414 hybrid=55/-124644 cold_span=48/-80254 cold_emit=48/-88158 cold_hybrid=48/-85004 exposed_hybrid=48/-83436 half_hybrid=53/-104244 stored_hybrid=55/-122036 spill_hybrid=55/-122036 wide_hybrid=48/-93086 unit_hybrid=39/-50403
+stream tall mix_new_reverse128 calls 355 batches 101 hits 68 drops 3 emit_changes 1 fresh=37/-31168 held=36/-14245 walk=55/-116247 fused=55/-120413 early=55/-120619 span=55/-124360 emit=55/-122412 hybrid=55/-124636 cold_span=48/-80254 cold_emit=48/-88158 cold_hybrid=48/-85004 exposed_hybrid=48/-83428 half_hybrid=53/-104236 stored_hybrid=55/-122028 spill_hybrid=55/-122028 wide_hybrid=48/-93078 unit_hybrid=38/-50395
+stream tall mix_new_shuffle128 calls 355 batches 101 hits 32 drops 39 emit_changes 12 fresh=37/-31168 held=36/-14245 walk=50/-105626 fused=51/-110080 early=51/-110286 span=51/-113883 emit=55/-121607 hybrid=55/-116567 cold_span=48/-80254 cold_emit=48/-88158 cold_hybrid=48/-85004 exposed_hybrid=47/-75359 half_hybrid=53/-96167 stored_hybrid=54/-113959 spill_hybrid=54/-113959 wide_hybrid=45/-85009 unit_hybrid=34/-42326
+stream tall mix_new_draws128 calls 317 batches 64 hits 38 drops 25 emit_changes 0 fresh=9/53871 held=10/59885 walk=30/-1360 fused=35/-4443 early=35/-4639 span=36/-7412 emit=40/-12240 hybrid=39/-9112 cold_span=19/18694 cold_emit=22/11763 cold_hybrid=20/14496 exposed_hybrid=21/10856 half_hybrid=31/872 stored_hybrid=36/-6576 spill_hybrid=19/19024 wide_hybrid=18/21927 unit_hybrid=6/56024
+stream tall mix_new_forward256 calls 355 batches 101 hits 68 drops 3 emit_changes 1 fresh=47/-167881 held=47/-150958 walk=56/-252968 fused=57/-257134 early=57/-257340 span=57/-261081 emit=57/-259127 hybrid=57/-261357 cold_span=55/-216967 cold_emit=56/-224871 cold_hybrid=55/-221717 exposed_hybrid=56/-220149 half_hybrid=57/-240957 stored_hybrid=57/-258749 spill_hybrid=57/-258749 wide_hybrid=51/-197735 unit_hybrid=42/-112470
+stream tall mix_new_reverse256 calls 355 batches 101 hits 68 drops 3 emit_changes 1 fresh=47/-167881 held=47/-150958 walk=56/-252960 fused=57/-257126 early=57/-257332 span=57/-261073 emit=57/-259125 hybrid=57/-261349 cold_span=55/-216967 cold_emit=56/-224871 cold_hybrid=55/-221717 exposed_hybrid=56/-220141 half_hybrid=57/-240949 stored_hybrid=57/-258741 spill_hybrid=57/-258741 wide_hybrid=50/-197727 unit_hybrid=42/-112462
+stream tall mix_new_shuffle256 calls 355 batches 101 hits 32 drops 39 emit_changes 12 fresh=47/-167881 held=47/-150958 walk=56/-242339 fused=57/-246793 early=57/-246999 span=57/-250596 emit=57/-258320 hybrid=57/-253280 cold_span=55/-216967 cold_emit=56/-224871 cold_hybrid=55/-221717 exposed_hybrid=55/-212072 half_hybrid=56/-232880 stored_hybrid=57/-250672 spill_hybrid=57/-250672 wide_hybrid=48/-189658 unit_hybrid=39/-104393
+stream tall mix_new_draws256 calls 317 batches 64 hits 38 drops 25 emit_changes 0 fresh=24/17968 held=22/23982 walk=43/-37263 fused=45/-40346 early=45/-40542 span=46/-43315 emit=47/-48143 hybrid=46/-45015 cold_span=36/-17209 cold_emit=40/-24140 cold_hybrid=37/-21407 exposed_hybrid=41/-25047 half_hybrid=44/-35031 stored_hybrid=45/-42479 spill_hybrid=36/-16879 wide_hybrid=26/16830 unit_hybrid=10/81384
+stream tall mix_short_runs58 calls 0 batches 11 hits 0 drops 0 emit_changes 0 fresh=0/110 held=0/277 walk=0/661 fused=0/491 early=0/465 span=0/465 emit=0/465 hybrid=0/465 cold_span=0/825 cold_emit=0/825 cold_hybrid=0/825 exposed_hybrid=0/553 half_hybrid=0/505 stored_hybrid=0/465 spill_hybrid=0/465 wide_hybrid=0/465 unit_hybrid=0/465
+stream tall mix_short_draws58 calls 0 batches 8 hits 0 drops 0 emit_changes 0 fresh=0/80 held=0/211 walk=0/1258 fused=0/1136 early=0/332 span=0/332 emit=0/332 hybrid=0/332 cold_span=0/584 cold_emit=0/584 cold_hybrid=0/584 exposed_hybrid=0/404 half_hybrid=0/368 stored_hybrid=0/332 spill_hybrid=0/332 wide_hybrid=0/332 unit_hybrid=0/332
+stream tall mix_short_runs59 calls 11 batches 11 hits 0 drops 0 emit_changes 0 fresh=3/3330 held=2/4611 walk=4/-930 fused=5/-1265 early=5/-1291 span=5/-1500 emit=5/-1500 hybrid=5/-1500 cold_span=3/1020 cold_emit=3/1020 cold_hybrid=3/1020 exposed_hybrid=3/2988 half_hybrid=4/540 stored_hybrid=5/-1500 spill_hybrid=5/-1500 wide_hybrid=5/-1500 unit_hybrid=5/-1500
+stream tall mix_short_draws59 calls 8 batches 8 hits 0 drops 0 emit_changes 0 fresh=0/9289 held=0/10219 walk=1/7019 fused=1/6777 early=1/6749 span=1/6597 emit=1/6597 hybrid=1/6597 cold_span=0/8361 cold_emit=0/8361 cold_hybrid=0/8361 exposed_hybrid=0/9093 half_hybrid=1/7845 stored_hybrid=1/6597 spill_hybrid=0/9797 wide_hybrid=1/6597 unit_hybrid=1/6597
+stream tall mix_short_runs114 calls 41 batches 11 hits 5 drops 2 emit_changes 1 fresh=6/-2296 held=5/-447 walk=6/-10872 fused=6/-11344 early=6/-11370 span=6/-11773 emit=6/-12114 hybrid=6/-11981 cold_span=6/-7886 cold_emit=6/-8766 cold_hybrid=6/-8416 exposed_hybrid=6/-7493 half_hybrid=6/-9941 stored_hybrid=6/-11677 spill_hybrid=6/-11677 wide_hybrid=6/-8840 unit_hybrid=6/-4739
+stream tall mix_short_draws114 calls 38 batches 8 hits 6 drops 1 emit_changes 0 fresh=3/3748 held=1/5246 walk=5/-3139 fused=5/-3510 early=5/-3538 span=5/-3888 emit=5/-4007 hybrid=5/-4018 cold_span=3/-474 cold_emit=4/-1340 cold_hybrid=4/-998 exposed_hybrid=4/-1522 half_hybrid=5/-2770 stored_hybrid=5/-3714 spill_hybrid=3/-514 wide_hybrid=3/-550 unit_hybrid=3/3875
+stream tall mix_new_forward512 calls 355 batches 101 hits 68 drops 3 emit_changes 1 fresh=54/-457847 held=53/-440924 walk=56/-542934 fused=56/-547100 early=56/-547306 span=56/-551047 emit=56/-549093 hybrid=56/-551323 cold_span=55/-506933 cold_emit=55/-514837 cold_hybrid=55/-511683 exposed_hybrid=55/-510115 half_hybrid=56/-530923 stored_hybrid=56/-548715 spill_hybrid=56/-548715 wide_hybrid=51/-425156 unit_hybrid=45/-260569
+stream tall mix_new_reverse512 calls 355 batches 101 hits 68 drops 3 emit_changes 1 fresh=54/-457847 held=53/-440924 walk=56/-542926 fused=56/-547092 early=56/-547298 span=56/-551039 emit=56/-549091 hybrid=56/-551315 cold_span=55/-506933 cold_emit=55/-514837 cold_hybrid=55/-511683 exposed_hybrid=55/-510107 half_hybrid=56/-530915 stored_hybrid=56/-548707 spill_hybrid=56/-548707 wide_hybrid=51/-425148 unit_hybrid=45/-260561
+stream tall mix_new_shuffle512 calls 355 batches 101 hits 32 drops 39 emit_changes 12 fresh=54/-457847 held=53/-440924 walk=56/-532305 fused=56/-536759 early=56/-536965 span=56/-540562 emit=56/-548286 hybrid=56/-543246 cold_span=55/-506933 cold_emit=55/-514837 cold_hybrid=55/-511683 exposed_hybrid=54/-502038 half_hybrid=56/-522846 stored_hybrid=56/-540638 spill_hybrid=56/-540638 wide_hybrid=51/-417079 unit_hybrid=45/-252492
+first tall alt512 16 16 median_ms span=10.690 emit=10.955 hybrid=11.333
+hybrid_faster first tall alt512 span=0/4 emit=2/4
+first tall alt128 64 64 median_ms span=44.273 emit=42.199 hybrid=44.412
+hybrid_faster first tall alt128 span=2/4 emit=0/4
+first tall shuffle 101 101 median_ms span=79.036 emit=80.641 hybrid=78.330
+hybrid_faster first tall shuffle span=2/4 emit=2/4
+first tall draws 64 64 median_ms span=52.394 emit=55.067 hybrid=55.751
+hybrid_faster first tall draws span=1/4 emit=2/4
+cpu tall alt512 8 4096 median_ms recursive=2747.223 raw=2776.735 span=2697.855 emit=2674.069 hybrid=2654.334
+hybrid_faster cpu tall alt512 recursive=4/4 raw=4/4 span=2/4 emit=3/4
+with_build_ms tall alt512 recursive=2747.223 raw=3358.183 span=3279.304 emit=3255.518 hybrid=3235.782
+cpu tall alt128 8 1024 median_ms recursive=686.506 raw=692.884 span=649.561 emit=646.658 hybrid=636.914
+hybrid_faster cpu tall alt128 recursive=4/4 raw=4/4 span=2/4 emit=2/4
+with_build_ms tall alt128 recursive=686.506 raw=1274.333 span=1231.009 emit=1228.106 hybrid=1218.363
+cpu tall shuffle 101 12928 median_ms recursive=8440.253 raw=8806.391 span=8160.076 emit=8040.393 hybrid=8258.096
+hybrid_faster cpu tall shuffle recursive=3/4 raw=4/4 span=1/4 emit=1/4
+with_build_ms tall shuffle recursive=8440.253 raw=9387.840 span=8741.525 emit=8621.842 hybrid=8839.544
+cpu tall draws 64 8192 median_ms recursive=5384.649 raw=5462.752 span=5285.050 emit=5293.930 hybrid=5118.433
+hybrid_faster cpu tall draws recursive=3/4 raw=3/4 span=4/4 emit=3/4
+with_build_ms tall draws recursive=5384.649 raw=6044.201 span=5866.498 emit=5875.379 hybrid=5699.881
+boundary tall runs58 11 638 median_ms recursive=396.708 raw=412.922 span=431.771 emit=407.939 hybrid=416.033
+hybrid_faster boundary tall runs58 recursive=1/4 raw=2/4 span=3/4 emit=2/4
+boundary tall draws58 8 464 median_ms recursive=311.284 raw=305.784 span=313.921 emit=305.530 hybrid=300.460
+hybrid_faster boundary tall draws58 recursive=2/4 raw=3/4 span=4/4 emit=3/4
+boundary tall draws114 8 912 median_ms recursive=628.987 raw=627.522 span=607.435 emit=618.078 hybrid=592.197
+hybrid_faster boundary tall draws114 recursive=4/4 raw=4/4 span=3/4 emit=4/4
+boundary tall alt256 8 2048 median_ms recursive=1341.849 raw=1437.644 span=1299.476 emit=1320.950 hybrid=1308.288
+hybrid_faster boundary tall alt256 recursive=2/4 raw=3/4 span=2/4 emit=3/4

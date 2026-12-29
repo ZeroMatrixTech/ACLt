@@ -1,0 +1,15 @@
+cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+_native_source bytes 16976 build_cpu_ms 560.17
+_count_source bytes 17088 build_cpu_ms 576.18
+cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+_root_source bytes 16912 build_cpu_ms 616.35
+_count_root bytes 17032 build_cpu_ms 640.45
+cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+_flat_source bytes 16968 build_cpu_ms 563.33
+_count_flat bytes 17088 build_cpu_ms 547.56
+cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+_fused_source bytes 16912 build_cpu_ms 596.91
+_count_fused bytes 17032 build_cpu_ms 612.5
+cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+_tail_source bytes 16912 build_cpu_ms 591.21
+_count_tail bytes 17032 build_cpu_ms 583.45

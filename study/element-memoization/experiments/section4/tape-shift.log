@@ -1,0 +1,4 @@
+batch sparse
+first 1300000 count 20000 hits 30 plain=15029829 starts=1763 setup=2439 emit=499 slots=44 peak=7 stack=1285110 fetch=954302 test=56866 hit=9521 kind_exit=0 move=9521 fee=162884 reject=134112 after=-76904 pair=114358 tape=88419 strict=88419 combined=462 wide=88467
+batch single_full
+first 1320000 count 20000 hits 100 plain=14754799 starts=4681 setup=1582 emit=499 slots=44 peak=7 stack=1290978 fetch=977858 test=57164 hit=9512 kind_exit=0 move=9512 fee=127160 reject=67931 after=-640511 pair=-465570 tape=-511769 strict=-491769 combined=41 wide=-511723

@@ -1,0 +1,19 @@
+price checks 1717 and 3 full producer bills matched
+batch single
+first_seed 20421226 count 20000 shape (3, 2, True) record 100 50 plain 12149360
+dispatch starts=2446 fee=313319 build_extra=283900 search=119854 rewrite=24460 run=-454148 fallback=0 win_after_gate=1671 win_with_gate=640 gross=13235
+previous dispatch setup 3322 total 12440067 delta 290707 free_pairs 348147 stress 468147
+largest dispatch setup 1436 total 12438181 delta 288821 free_pairs 346261 stress 466261
+bill {'bill': 60, 'budget': 5, 'compare': 4, 'describe': 85, 'fixed': 4, 'lengths': 4, 'limits': 9, 'next': 12, 'publish': 8, 'record': 409, 'route': 1, 'score': 395, 'select': 8, 'shape': 8, 'tables': 389, 'test': 35}
+base dispatch setup 1436 total 12438181 delta 288821 free_pairs 346261 stress 466261
+bill {'bill': 60, 'budget': 5, 'compare': 4, 'describe': 85, 'fixed': 4, 'lengths': 4, 'limits': 9, 'next': 12, 'publish': 8, 'record': 409, 'route': 1, 'score': 395, 'select': 8, 'shape': 8, 'tables': 389, 'test': 35}
+done
+batch deeper
+first_seed 20401226 count 20000 shape (4, 3, False) record 100 50 plain 24309782
+dispatch starts=2715 fee=397491 build_extra=562373 search=133035 rewrite=27150 run=-1218697 fallback=0 win_after_gate=2152 win_with_gate=1983 gross=459992
+previous dispatch setup 3322 total 24214456 delta -95326 free_pairs 26766 stress 146766
+largest dispatch setup 1444 total 24212578 delta -97204 free_pairs 24888 stress 144888
+bill {'bill': 60, 'budget': 5, 'compare': 4, 'describe': 85, 'fixed': 4, 'lengths': 4, 'limits': 9, 'next': 12, 'outer': 8, 'publish': 8, 'record': 409, 'route': 1, 'score': 395, 'select': 8, 'shape': 8, 'tables': 389, 'test': 35}
+base dispatch setup 1436 total 24212570 delta -97212 free_pairs 24880 stress 144880
+bill {'bill': 60, 'budget': 5, 'compare': 4, 'describe': 85, 'fixed': 4, 'lengths': 4, 'limits': 9, 'next': 12, 'publish': 8, 'record': 409, 'route': 1, 'score': 395, 'select': 8, 'shape': 8, 'tables': 389, 'test': 35}
+done

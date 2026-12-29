@@ -1,0 +1,10 @@
+batch sparse
+first 1300000 count 20000 hits 30 plain 15029829 old 11 floor 9 potential 2088 local NoneType
+split setup=1930 fee=217994 after=-76904 pruned=0 avoided=0 net 143020
+defer setup=2090 fee=406455 after=-78407 pruned=80 avoided=1503 net 330138
+local setup=1936 fee=217994 after=-76904 pruned=0 avoided=0 net 143026
+batch single_full
+first 1320000 count 20000 hits 100 plain 14754799 old 4 floor 4 potential 4899 local OneMore
+split setup=1073 fee=200555 after=-640511 pruned=0 avoided=0 net -438883
+defer setup=1115 fee=677539 after=-645410 pruned=1009 avoided=4899 net 33244
+local setup=1099 fee=208491 after=-645303 pruned=992 avoided=4792 net -435713

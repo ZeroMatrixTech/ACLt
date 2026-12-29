@@ -1,0 +1,2 @@
+batch full
+first 1300000 count 20000 hits 100 plain=24215299 starts=4860 setup=1084 fee=205117 reject=121830 reject_saved=23881 after=-2049042 returns=26707 marks=8149 split=-1807991 pair=-1842841 guarded=-1807944 combined=-1842794 wide=-1842793 jump -1816134 spill -1736013

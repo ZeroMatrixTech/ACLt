@@ -1,0 +1,35 @@
+batch checks
+task 120000 codes 1 alias 11 restore 22 E2 positions matched
+task 120001 codes 0 alias 42 restore 42 E2 positions matched
+task 120072 codes 0 alias 5 restore 6 E2 positions matched
+task 120074 codes 0 alias 14 restore 14 E2 positions matched
+task 120086 codes 1 alias 39 restore 50 E2 positions matched
+task 120256 codes 2 alias 27 restore 48 E2 positions matched
+full none visits 0 plain 214016 fixed=-52444 minimum=-52859 tagged=-52696 alias=-47703 restore=-47709
+full 1 visits 512 plain 214016 fixed=4004 minimum=3461 tagged=2984 alias=3497 restore=6179
+full 2 visits 512 plain 214016 fixed=4004 minimum=3461 tagged=2984 alias=3625 restore=6307
+full 3 visits 512 plain 214016 fixed=4004 minimum=3461 tagged=3240 alias=4393 restore=7075
+full 4 visits 512 plain 214016 fixed=4004 minimum=3461 tagged=3240 alias=4521 restore=7203
+full 5 visits 512 plain 214016 fixed=4004 minimum=3461 tagged=3752 alias=5929 restore=8611
+full 6 visits 512 plain 214016 fixed=4004 minimum=3461 tagged=3752 alias=6057 restore=8739
+full 7 visits 512 plain 214016 fixed=4004 minimum=3461 tagged=4008 alias=6825 restore=9507
+full 8 visits 512 plain 214016 fixed=4004 minimum=3461 tagged=4008 alias=6953 restore=9635
+full 9 visits 256 plain 214016 fixed=4004 minimum=5125 tagged=5416 alias=9257 restore=11939
+full 10 visits 256 plain 214016 fixed=4004 minimum=5125 tagged=5416 alias=9385 restore=12067
+full 11 visits 256 plain 214016 fixed=4004 minimum=5125 tagged=5672 alias=10153 restore=12835
+full 12 visits 256 plain 214016 fixed=4004 minimum=5125 tagged=5672 alias=10281 restore=12963
+full all visits 512 plain 214016 fixed=6820 minimum=5253 tagged=2984 alias=3497 restore=6179
+reverse and shared matched earlier 128
+reverse and shared matched deep 128
+reverse and shared matched single 128
+reverse and shared matched middle 128
+reverse and shared matched full 128
+unchanged 1 plain-small 10
+unchanged 32 plain-small 10
+unchanged 64 whole 558
+unchanged 100 whole 558
+unchanged 113 whole 558
+prefix 120000 114 plain 103599 free 976 visits 163 fixed=-549 minimum=-960 tagged=-1160 alias=-174 restore=913
+prefix 120000 512 plain 455933 free 3704 visits 708 fixed=-3309 minimum=-4689 tagged=-5681 alias=-1413 restore=3250
+prefix 560000 114 plain 92421 free 656 visits 129 fixed=867 minimum=380 tagged=247 alias=1148 restore=2033
+prefix 560000 512 plain 450551 free 3852 visits 644 fixed=-4007 minimum=-5353 tagged=-6283 alias=-1780 restore=2454

@@ -1,0 +1,338 @@
+batch short
+first 1400000 count 128 hits 50 plain 112586 old 6 floor 5 potential 38 local NoneType
+split setup=1322 fee=1464 after=-3948 pruned=0 avoided=0 net -1162
+defer setup=1402 fee=3071 after=-3986 pruned=1 avoided=38 net 487
+local setup=1328 fee=1464 after=-3948 pruned=0 avoided=0 net -1156
+first 1400128 count 256 hits 50 plain 224275 old 6 floor 5 potential 23 local NoneType
+split setup=1322 fee=2858 after=-8509 pruned=0 avoided=0 net -4329
+defer setup=1402 fee=5769 after=-8532 pruned=1 avoided=23 net -1361
+local setup=1328 fee=2858 after=-8509 pruned=0 avoided=0 net -4323
+first 1400384 count 128 hits 50 plain 120866 old 6 floor 5 potential 28 local NoneType
+split setup=1322 fee=1492 after=-3890 pruned=0 avoided=0 net -1076
+defer setup=1402 fee=2862 after=-3918 pruned=1 avoided=28 net 346
+local setup=1328 fee=1492 after=-3890 pruned=0 avoided=0 net -1070
+first 1400512 count 256 hits 50 plain 230554 old 6 floor 5 potential 0 local NoneType
+split setup=1322 fee=2946 after=-9258 pruned=0 avoided=0 net -4990
+defer setup=1402 fee=6789 after=-9258 pruned=0 avoided=0 net -1067
+local setup=1328 fee=2946 after=-9258 pruned=0 avoided=0 net -4984
+first 1400768 count 128 hits 50 plain 119624 old 6 floor 5 potential 0 local NoneType
+split setup=1322 fee=1514 after=-4001 pruned=0 avoided=0 net -1165
+defer setup=1402 fee=2845 after=-4001 pruned=0 avoided=0 net 246
+local setup=1328 fee=1514 after=-4001 pruned=0 avoided=0 net -1159
+first 1400896 count 256 hits 50 plain 224620 old 6 floor 5 potential 211 local NoneType
+split setup=1322 fee=2937 after=-7118 pruned=0 avoided=0 net -2859
+defer setup=1402 fee=5829 after=-7309 pruned=6 avoided=191 net -78
+local setup=1328 fee=2937 after=-7118 pruned=0 avoided=0 net -2853
+first 1401152 count 128 hits 50 plain 108791 old 6 floor 5 potential 18 local NoneType
+split setup=1322 fee=1429 after=-3675 pruned=0 avoided=0 net -924
+defer setup=1402 fee=2692 after=-3693 pruned=1 avoided=18 net 401
+local setup=1328 fee=1429 after=-3675 pruned=0 avoided=0 net -918
+first 1401280 count 256 hits 50 plain 217099 old 6 floor 5 potential 59 local NoneType
+split setup=1322 fee=2766 after=-6907 pruned=0 avoided=0 net -2819
+defer setup=1402 fee=5633 after=-6961 pruned=3 avoided=54 net 74
+local setup=1328 fee=2766 after=-6907 pruned=0 avoided=0 net -2813
+first 1401536 count 128 hits 50 plain 113207 old 6 floor 5 potential 0 local NoneType
+split setup=1322 fee=1452 after=-4102 pruned=0 avoided=0 net -1328
+defer setup=1402 fee=3468 after=-4102 pruned=0 avoided=0 net 768
+local setup=1328 fee=1452 after=-4102 pruned=0 avoided=0 net -1322
+first 1401664 count 256 hits 50 plain 224758 old 6 floor 5 potential 82 local NoneType
+split setup=1322 fee=2811 after=-5304 pruned=0 avoided=0 net -1171
+defer setup=1402 fee=6187 after=-5386 pruned=4 avoided=82 net 2203
+local setup=1328 fee=2811 after=-5304 pruned=0 avoided=0 net -1165
+first 1401920 count 128 hits 50 plain 112655 old 6 floor 5 potential 51 local NoneType
+split setup=1322 fee=1408 after=-4027 pruned=0 avoided=0 net -1297
+defer setup=1402 fee=2774 after=-4078 pruned=2 avoided=51 net 98
+local setup=1328 fee=1408 after=-4027 pruned=0 avoided=0 net -1291
+first 1402048 count 256 hits 50 plain 222481 old 6 floor 5 potential 0 local NoneType
+split setup=1322 fee=2751 after=-9051 pruned=0 avoided=0 net -4978
+defer setup=1402 fee=5581 after=-9051 pruned=0 avoided=0 net -2068
+local setup=1328 fee=2751 after=-9051 pruned=0 avoided=0 net -4972
+first 1402304 count 128 hits 50 plain 116036 old 6 floor 5 potential 18 local NoneType
+split setup=1322 fee=1482 after=-4387 pruned=0 avoided=0 net -1583
+defer setup=1402 fee=2981 after=-4405 pruned=1 avoided=18 net -22
+local setup=1328 fee=1482 after=-4387 pruned=0 avoided=0 net -1577
+first 1402432 count 256 hits 50 plain 216892 old 6 floor 5 potential 23 local NoneType
+split setup=1322 fee=2691 after=-5966 pruned=0 avoided=0 net -1953
+defer setup=1402 fee=4902 after=-5989 pruned=1 avoided=23 net 315
+local setup=1328 fee=2691 after=-5966 pruned=0 avoided=0 net -1947
+first 1402688 count 128 hits 50 plain 114035 old 6 floor 5 potential 23 local NoneType
+split setup=1322 fee=1388 after=-3323 pruned=0 avoided=0 net -613
+defer setup=1402 fee=2863 after=-3346 pruned=1 avoided=23 net 919
+local setup=1328 fee=1388 after=-3323 pruned=0 avoided=0 net -607
+first 1402816 count 256 hits 50 plain 228001 old 6 floor 5 potential 51 local NoneType
+split setup=1322 fee=2815 after=-7970 pruned=0 avoided=0 net -3833
+defer setup=1402 fee=6021 after=-8021 pruned=2 avoided=51 net -598
+local setup=1328 fee=2815 after=-7970 pruned=0 avoided=0 net -3827
+first 1403072 count 128 hits 50 plain 111206 old 6 floor 5 potential 0 local NoneType
+split setup=1322 fee=1354 after=-3045 pruned=0 avoided=0 net -369
+defer setup=1402 fee=2895 after=-3045 pruned=0 avoided=0 net 1252
+local setup=1328 fee=1354 after=-3045 pruned=0 avoided=0 net -363
+first 1403200 count 256 hits 50 plain 223930 old 6 floor 5 potential 0 local NoneType
+split setup=1322 fee=2727 after=-5582 pruned=0 avoided=0 net -1533
+defer setup=1402 fee=5021 after=-5582 pruned=0 avoided=0 net 841
+local setup=1328 fee=2727 after=-5582 pruned=0 avoided=0 net -1527
+first 1403456 count 128 hits 50 plain 113690 old 6 floor 5 potential 23 local NoneType
+split setup=1322 fee=1456 after=-3806 pruned=0 avoided=0 net -1028
+defer setup=1402 fee=2841 after=-3829 pruned=1 avoided=23 net 414
+local setup=1328 fee=1456 after=-3806 pruned=0 avoided=0 net -1022
+first 1403584 count 256 hits 50 plain 210268 old 6 floor 5 potential 54 local NoneType
+split setup=1322 fee=2741 after=-8115 pruned=0 avoided=0 net -4052
+defer setup=1402 fee=6170 after=-8169 pruned=3 avoided=54 net -597
+local setup=1328 fee=2741 after=-8115 pruned=0 avoided=0 net -4046
+first 1404000 count 128 hits 50 plain 76292 old 6 floor 5 potential 18 local NoneType
+split setup=1317 fee=1112 after=-630 pruned=0 avoided=0 net 1799
+defer setup=1397 fee=3413 after=-648 pruned=1 avoided=18 net 4162
+local setup=1320 fee=1112 after=-630 pruned=0 avoided=0 net 1802
+first 1404128 count 256 hits 50 plain 153550 old 6 floor 5 potential 74 local NoneType
+split setup=1317 fee=2133 after=-923 pruned=0 avoided=0 net 2527
+defer setup=1397 fee=5598 after=-997 pruned=3 avoided=74 net 5998
+local setup=1320 fee=2133 after=-923 pruned=0 avoided=0 net 2530
+first 1404384 count 128 hits 50 plain 74705 old 6 floor 5 potential 18 local NoneType
+split setup=1317 fee=999 after=-553 pruned=0 avoided=0 net 1763
+defer setup=1397 fee=3137 after=-571 pruned=1 avoided=18 net 3963
+local setup=1320 fee=999 after=-553 pruned=0 avoided=0 net 1766
+first 1404512 count 256 hits 50 plain 154447 old 6 floor 5 potential 138 local NoneType
+split setup=1317 fee=2213 after=-778 pruned=0 avoided=0 net 2752
+defer setup=1397 fee=6507 after=-916 pruned=6 avoided=138 net 6988
+local setup=1320 fee=2213 after=-778 pruned=0 avoided=0 net 2755
+first 1404768 count 128 hits 50 plain 75878 old 6 floor 5 potential 23 local NoneType
+split setup=1317 fee=1041 after=-339 pruned=0 avoided=0 net 2019
+defer setup=1397 fee=2383 after=-362 pruned=1 avoided=23 net 3418
+local setup=1320 fee=1041 after=-339 pruned=0 avoided=0 net 2022
+first 1404896 count 256 hits 50 plain 156172 old 6 floor 5 potential 84 local NoneType
+split setup=1317 fee=2310 after=-1389 pruned=0 avoided=0 net 2238
+defer setup=1397 fee=7628 after=-1473 pruned=3 avoided=84 net 7552
+local setup=1320 fee=2310 after=-1389 pruned=0 avoided=0 net 2241
+first 1405152 count 128 hits 50 plain 77948 old 6 floor 5 potential 23 local NoneType
+split setup=1317 fee=1114 after=-722 pruned=0 avoided=0 net 1709
+defer setup=1397 fee=3128 after=-745 pruned=1 avoided=23 net 3780
+local setup=1320 fee=1114 after=-722 pruned=0 avoided=0 net 1712
+first 1405280 count 256 hits 50 plain 159553 old 6 floor 5 potential 61 local NoneType
+split setup=1317 fee=2346 after=-1313 pruned=0 avoided=0 net 2350
+defer setup=1397 fee=7032 after=-1374 pruned=1 avoided=61 net 7055
+local setup=1320 fee=2346 after=-1313 pruned=0 avoided=0 net 2353
+first 1405536 count 128 hits 50 plain 71462 old 6 floor 5 potential 0 local NoneType
+split setup=1317 fee=980 after=-620 pruned=0 avoided=0 net 1677
+defer setup=1397 fee=2559 after=-620 pruned=0 avoided=0 net 3336
+local setup=1320 fee=980 after=-620 pruned=0 avoided=0 net 1680
+first 1405664 count 256 hits 50 plain 158380 old 6 floor 5 potential 115 local NoneType
+split setup=1317 fee=2347 after=-1153 pruned=0 avoided=0 net 2511
+defer setup=1397 fee=7112 after=-1268 pruned=4 avoided=115 net 7241
+local setup=1320 fee=2347 after=-1153 pruned=0 avoided=0 net 2514
+first 1405920 count 128 hits 50 plain 79121 old 6 floor 5 potential 28 local NoneType
+split setup=1317 fee=1197 after=-724 pruned=0 avoided=0 net 1790
+defer setup=1397 fee=3635 after=-752 pruned=1 avoided=28 net 4280
+local setup=1320 fee=1197 after=-724 pruned=0 avoided=0 net 1793
+first 1406048 count 256 hits 50 plain 153067 old 6 floor 5 potential 74 local NoneType
+split setup=1317 fee=2043 after=-964 pruned=0 avoided=0 net 2396
+defer setup=1397 fee=6304 after=-1038 pruned=3 avoided=74 net 6663
+local setup=1320 fee=2043 after=-964 pruned=0 avoided=0 net 2399
+first 1406304 count 128 hits 50 plain 76706 old 6 floor 5 potential 0 local NoneType
+split setup=1317 fee=1083 after=-761 pruned=0 avoided=0 net 1639
+defer setup=1397 fee=3334 after=-761 pruned=0 avoided=0 net 3970
+local setup=1320 fee=1083 after=-761 pruned=0 avoided=0 net 1642
+first 1406432 count 256 hits 50 plain 153826 old 6 floor 5 potential 59 local NoneType
+split setup=1317 fee=2134 after=-958 pruned=0 avoided=0 net 2493
+defer setup=1397 fee=5899 after=-1017 pruned=3 avoided=59 net 6279
+local setup=1320 fee=2134 after=-958 pruned=0 avoided=0 net 2496
+first 1406688 count 128 hits 50 plain 75878 old 6 floor 5 potential 28 local NoneType
+split setup=1317 fee=1025 after=-433 pruned=0 avoided=0 net 1909
+defer setup=1397 fee=2641 after=-461 pruned=1 avoided=28 net 3577
+local setup=1320 fee=1025 after=-433 pruned=0 avoided=0 net 1912
+first 1406816 count 256 hits 50 plain 150997 old 6 floor 5 potential 92 local NoneType
+split setup=1317 fee=2107 after=-983 pruned=0 avoided=0 net 2441
+defer setup=1397 fee=6588 after=-1075 pruned=4 avoided=92 net 6910
+local setup=1320 fee=2107 after=-983 pruned=0 avoided=0 net 2444
+first 1407072 count 128 hits 50 plain 74774 old 6 floor 5 potential 33 local NoneType
+split setup=1317 fee=1042 after=-605 pruned=0 avoided=0 net 1754
+defer setup=1397 fee=2893 after=-638 pruned=1 avoided=33 net 3652
+local setup=1320 fee=1042 after=-605 pruned=0 avoided=0 net 1757
+first 1407200 count 256 hits 50 plain 157207 old 6 floor 5 potential 23 local NoneType
+split setup=1317 fee=2255 after=-1177 pruned=0 avoided=0 net 2395
+defer setup=1397 fee=5848 after=-1200 pruned=1 avoided=23 net 6045
+local setup=1320 fee=2255 after=-1177 pruned=0 avoided=0 net 2398
+first 1407456 count 128 hits 50 plain 76982 old 6 floor 5 potential 36 local NoneType
+split setup=1317 fee=1082 after=-394 pruned=0 avoided=0 net 2005
+defer setup=1397 fee=2944 after=-430 pruned=2 avoided=36 net 3911
+local setup=1320 fee=1082 after=-394 pruned=0 avoided=0 net 2008
+first 1407584 count 256 hits 50 plain 152239 old 6 floor 5 potential 38 local NoneType
+split setup=1317 fee=2166 after=-1061 pruned=0 avoided=0 net 2422
+defer setup=1397 fee=6020 after=-1094 pruned=1 avoided=33 net 6323
+local setup=1320 fee=2166 after=-1061 pruned=0 avoided=0 net 2425
+first 1408000 count 128 hits 50 plain 160334 old 6 floor 5 potential 74 local SmallTail
+split setup=1318 fee=1823 after=-2537 pruned=0 avoided=0 net 604
+defer setup=1398 fee=2946 after=-2611 pruned=2 avoided=74 net 1733
+local setup=1347 fee=1841 after=-2588 pruned=1 avoided=51 net 600
+first 1408128 count 256 hits 50 plain 309214 old 6 floor 5 potential 5 local SmallTail
+split setup=1318 fee=3706 after=-9356 pruned=0 avoided=0 net -4332
+defer setup=1398 fee=6250 after=-9356 pruned=0 avoided=0 net -1708
+local setup=1347 fee=3790 after=-9356 pruned=0 avoided=0 net -4219
+first 1408384 count 128 hits 50 plain 156125 old 6 floor 5 potential 69 local SmallTail
+split setup=1318 fee=1730 after=-2246 pruned=0 avoided=0 net 802
+defer setup=1398 fee=2822 after=-2315 pruned=2 avoided=69 net 1905
+local setup=1347 fee=1741 after=-2246 pruned=0 avoided=0 net 842
+first 1408512 count 256 hits 50 plain 314527 old 6 floor 5 potential 0 local SmallTail
+split setup=1318 fee=3543 after=-9283 pruned=0 avoided=0 net -4422
+defer setup=1398 fee=6292 after=-9283 pruned=0 avoided=0 net -1593
+local setup=1347 fee=3593 after=-9283 pruned=0 avoided=0 net -4343
+first 1408768 count 128 hits 50 plain 157712 old 6 floor 5 potential 0 local SmallTail
+split setup=1318 fee=1807 after=-3690 pruned=0 avoided=0 net -565
+defer setup=1398 fee=3040 after=-3690 pruned=0 avoided=0 net 748
+local setup=1347 fee=1838 after=-3690 pruned=0 avoided=0 net -505
+first 1408896 count 256 hits 50 plain 313147 old 6 floor 5 potential 122 local SmallTail
+split setup=1318 fee=3553 after=-8434 pruned=0 avoided=0 net -3563
+defer setup=1398 fee=6294 after=-8556 pruned=3 avoided=122 net -864
+local setup=1347 fee=3645 after=-8434 pruned=0 avoided=0 net -3442
+first 1409152 count 128 hits 50 plain 164267 old 6 floor 5 potential 28 local SmallTail
+split setup=1318 fee=1938 after=-4479 pruned=0 avoided=0 net -1223
+defer setup=1398 fee=3708 after=-4507 pruned=1 avoided=28 net 599
+local setup=1347 fee=1951 after=-4479 pruned=0 avoided=0 net -1181
+first 1409280 count 256 hits 50 plain 295621 old 6 floor 5 potential 92 local SmallTail
+split setup=1318 fee=3608 after=-6485 pruned=0 avoided=0 net -1559
+defer setup=1398 fee=6483 after=-6577 pruned=4 avoided=92 net 1304
+local setup=1347 fee=3649 after=-6485 pruned=0 avoided=0 net -1489
+first 1409536 count 128 hits 50 plain 168200 old 6 floor 5 potential 18 local SmallTail
+split setup=1318 fee=1985 after=-6523 pruned=0 avoided=0 net -3220
+defer setup=1398 fee=3752 after=-6541 pruned=1 avoided=18 net -1391
+local setup=1347 fee=1998 after=-6523 pruned=0 avoided=0 net -3178
+first 1409664 count 256 hits 50 plain 284926 old 6 floor 5 potential 105 local SmallTail
+split setup=1318 fee=3512 after=-7838 pruned=0 avoided=0 net -3008
+defer setup=1398 fee=6672 after=-7943 pruned=5 avoided=105 net 127
+local setup=1347 fee=3574 after=-7838 pruned=0 avoided=0 net -2917
+first 1409920 count 128 hits 50 plain 155849 old 6 floor 5 potential 145 local SmallTail
+split setup=1318 fee=1825 after=-4795 pruned=0 avoided=0 net -1652
+defer setup=1398 fee=3286 after=-4940 pruned=3 avoided=145 net -256
+local setup=1347 fee=1863 after=-4851 pruned=1 avoided=56 net -1641
+first 1410048 count 256 hits 50 plain 301141 old 6 floor 5 potential 64 local SmallTail
+split setup=1318 fee=3564 after=-6219 pruned=0 avoided=0 net -1337
+defer setup=1398 fee=6442 after=-6283 pruned=3 avoided=64 net 1557
+local setup=1347 fee=3640 after=-6219 pruned=0 avoided=0 net -1232
+first 1410304 count 128 hits 50 plain 140324 old 6 floor 5 potential 28 local SmallTail
+split setup=1318 fee=1725 after=-3461 pruned=0 avoided=0 net -418
+defer setup=1398 fee=3384 after=-3489 pruned=1 avoided=28 net 1293
+local setup=1347 fee=1755 after=-3461 pruned=0 avoided=0 net -359
+first 1410432 count 256 hits 50 plain 302590 old 6 floor 5 potential 166 local SmallTail
+split setup=1318 fee=3829 after=-9270 pruned=0 avoided=0 net -4123
+defer setup=1398 fee=7542 after=-9436 pruned=5 avoided=166 net -496
+local setup=1347 fee=3925 after=-9321 pruned=1 avoided=51 net -4049
+first 1410688 count 128 hits 50 plain 137909 old 6 floor 5 potential 18 local SmallTail
+split setup=1318 fee=1881 after=-4492 pruned=0 avoided=0 net -1293
+defer setup=1398 fee=3775 after=-4510 pruned=1 avoided=18 net 663
+local setup=1347 fee=1909 after=-4492 pruned=0 avoided=0 net -1236
+first 1410816 count 256 hits 50 plain 303694 old 6 floor 5 potential 112 local SmallTail
+split setup=1318 fee=3567 after=-8746 pruned=0 avoided=0 net -3861
+defer setup=1398 fee=6426 after=-8853 pruned=3 avoided=107 net -1029
+local setup=1347 fee=3655 after=-8797 pruned=1 avoided=51 net -3795
+first 1411072 count 128 hits 50 plain 157022 old 6 floor 5 potential 120 local SmallTail
+split setup=1318 fee=1865 after=-5101 pruned=0 avoided=0 net -1918
+defer setup=1398 fee=3721 after=-5221 pruned=4 avoided=120 net -102
+local setup=1347 fee=1885 after=-5152 pruned=1 avoided=51 net -1920
+first 1411200 count 256 hits 50 plain 310594 old 6 floor 5 potential 74 local SmallTail
+split setup=1318 fee=3598 after=-6305 pruned=0 avoided=0 net -1389
+defer setup=1398 fee=5969 after=-6379 pruned=3 avoided=74 net 988
+local setup=1347 fee=3647 after=-6305 pruned=0 avoided=0 net -1311
+first 1411456 count 128 hits 50 plain 156815 old 6 floor 5 potential 0 local SmallTail
+split setup=1318 fee=1965 after=-3886 pruned=0 avoided=0 net -603
+defer setup=1398 fee=3459 after=-3886 pruned=0 avoided=0 net 971
+local setup=1347 fee=1978 after=-3886 pruned=0 avoided=0 net -561
+first 1411584 count 256 hits 50 plain 305212 old 6 floor 5 potential 41 local SmallTail
+split setup=1318 fee=3541 after=-6538 pruned=0 avoided=0 net -1679
+defer setup=1398 fee=5960 after=-6579 pruned=2 avoided=41 net 779
+local setup=1347 fee=3588 after=-6538 pruned=0 avoided=0 net -1603
+first 1412000 count 128 hits 50 plain 99752 old 6 floor 5 potential 56 local OneMore
+split setup=1313 fee=1586 after=-2032 pruned=0 avoided=0 net 867
+defer setup=1393 fee=3977 after=-2088 pruned=2 avoided=56 net 3282
+local setup=1339 fee=1618 after=-2032 pruned=0 avoided=0 net 925
+first 1412128 count 256 hits 50 plain 199021 old 6 floor 5 potential 171 local OneMore
+split setup=1313 fee=3243 after=-3769 pruned=0 avoided=0 net 787
+defer setup=1393 fee=8384 after=-3940 pruned=6 avoided=171 net 5837
+local setup=1339 fee=3315 after=-3825 pruned=1 avoided=56 net 829
+first 1412384 count 128 hits 50 plain 97199 old 6 floor 5 potential 97 local OneMore
+split setup=1313 fee=1536 after=-798 pruned=0 avoided=0 net 2051
+defer setup=1393 fee=3361 after=-895 pruned=3 avoided=97 net 3859
+local setup=1339 fee=1584 after=-854 pruned=1 avoided=56 net 2069
+first 1412512 count 256 hits 50 plain 202264 old 6 floor 5 potential 125 local OneMore
+split setup=1313 fee=3098 after=-3972 pruned=0 avoided=0 net 439
+defer setup=1393 fee=7572 after=-4097 pruned=5 avoided=125 net 4868
+local setup=1339 fee=3154 after=-3972 pruned=0 avoided=0 net 521
+first 1412768 count 128 hits 50 plain 92093 old 6 floor 5 potential 138 local OneMore
+split setup=1313 fee=1388 after=-643 pruned=0 avoided=0 net 2058
+defer setup=1393 fee=3000 after=-781 pruned=5 avoided=138 net 3612
+local setup=1339 fee=1444 after=-694 pruned=1 avoided=51 net 2089
+first 1412896 count 256 hits 50 plain 201919 old 6 floor 5 potential 92 local OneMore
+split setup=1313 fee=3107 after=-2815 pruned=0 avoided=0 net 1605
+defer setup=1393 fee=7119 after=-2907 pruned=4 avoided=92 net 5605
+local setup=1339 fee=3179 after=-2815 pruned=0 avoided=0 net 1703
+first 1413152 count 128 hits 50 plain 101063 old 6 floor 5 potential 117 local OneMore
+split setup=1313 fee=1516 after=-945 pruned=0 avoided=0 net 1884
+defer setup=1393 fee=3399 after=-1062 pruned=2 avoided=117 net 3730
+local setup=1339 fee=1572 after=-1062 pruned=2 avoided=117 net 1849
+first 1413280 count 256 hits 50 plain 202126 old 6 floor 5 potential 64 local OneMore
+split setup=1313 fee=3100 after=-2467 pruned=0 avoided=0 net 1946
+defer setup=1393 fee=6951 after=-2531 pruned=3 avoided=64 net 5813
+local setup=1339 fee=3156 after=-2467 pruned=0 avoided=0 net 2028
+first 1413536 count 128 hits 50 plain 101201 old 6 floor 5 potential 46 local OneMore
+split setup=1313 fee=1562 after=-904 pruned=0 avoided=0 net 1971
+defer setup=1393 fee=3294 after=-950 pruned=2 avoided=46 net 3737
+local setup=1339 fee=1602 after=-904 pruned=0 avoided=0 net 2037
+first 1413664 count 256 hits 50 plain 204955 old 6 floor 5 potential 64 local OneMore
+split setup=1313 fee=3038 after=-2957 pruned=0 avoided=0 net 1394
+defer setup=1393 fee=6948 after=-3021 pruned=3 avoided=64 net 5320
+local setup=1339 fee=3102 after=-2957 pruned=0 avoided=0 net 1484
+first 1413920 count 128 hits 50 plain 98786 old 6 floor 5 potential 5 local OneMore
+split setup=1313 fee=1442 after=-1007 pruned=0 avoided=0 net 1748
+defer setup=1393 fee=2695 after=-1007 pruned=0 avoided=0 net 3081
+local setup=1339 fee=1458 after=-1007 pruned=0 avoided=0 net 1790
+first 1414048 count 256 hits 50 plain 206404 old 6 floor 5 potential 163 local OneMore
+split setup=1313 fee=3161 after=-2162 pruned=0 avoided=0 net 2312
+defer setup=1393 fee=7064 after=-2325 pruned=5 avoided=163 net 6132
+local setup=1339 fee=3233 after=-2218 pruned=1 avoided=56 net 2354
+first 1414304 count 128 hits 50 plain 98717 old 6 floor 5 potential 59 local OneMore
+split setup=1313 fee=1500 after=-1425 pruned=0 avoided=0 net 1388
+defer setup=1393 fee=3217 after=-1484 pruned=3 avoided=59 net 3126
+local setup=1339 fee=1524 after=-1425 pruned=0 avoided=0 net 1438
+first 1414432 count 256 hits 50 plain 197227 old 6 floor 5 potential 194 local OneMore
+split setup=1313 fee=3013 after=-3265 pruned=0 avoided=0 net 1061
+defer setup=1393 fee=7780 after=-3459 pruned=7 avoided=194 net 5714
+local setup=1339 fee=3109 after=-3321 pruned=1 avoided=56 net 1127
+first 1414688 count 128 hits 50 plain 96716 old 6 floor 5 potential 18 local OneMore
+split setup=1313 fee=1500 after=-1679 pruned=0 avoided=0 net 1134
+defer setup=1393 fee=3593 after=-1697 pruned=1 avoided=18 net 3289
+local setup=1339 fee=1532 after=-1679 pruned=0 avoided=0 net 1192
+first 1414816 count 256 hits 50 plain 201781 old 6 floor 5 potential 82 local OneMore
+split setup=1313 fee=3218 after=-2958 pruned=0 avoided=0 net 1573
+defer setup=1393 fee=7348 after=-3040 pruned=4 avoided=82 net 5701
+local setup=1339 fee=3282 after=-2958 pruned=0 avoided=0 net 1663
+first 1415072 count 128 hits 50 plain 100994 old 6 floor 5 potential 28 local OneMore
+split setup=1313 fee=1546 after=-1798 pruned=0 avoided=0 net 1061
+defer setup=1393 fee=3985 after=-1826 pruned=1 avoided=28 net 3552
+local setup=1339 fee=1594 after=-1798 pruned=0 avoided=0 net 1135
+first 1415200 count 256 hits 50 plain 201160 old 6 floor 5 potential 125 local OneMore
+split setup=1313 fee=3227 after=-2697 pruned=0 avoided=0 net 1843
+defer setup=1393 fee=8164 after=-2822 pruned=5 avoided=125 net 6735
+local setup=1339 fee=3339 after=-2697 pruned=0 avoided=0 net 1981
+first 1415456 count 128 hits 50 plain 102236 old 6 floor 5 potential 23 local OneMore
+split setup=1313 fee=1683 after=-1541 pruned=0 avoided=0 net 1455
+defer setup=1393 fee=4174 after=-1564 pruned=1 avoided=23 net 4003
+local setup=1339 fee=1723 after=-1541 pruned=0 avoided=0 net 1521
+first 1415584 count 256 hits 50 plain 198400 old 6 floor 5 potential 97 local OneMore
+split setup=1313 fee=3021 after=-1508 pruned=0 avoided=0 net 2826
+defer setup=1393 fee=5564 after=-1605 pruned=3 avoided=97 net 5352
+local setup=1339 fee=3069 after=-1564 pruned=1 avoided=56 net 2844
+batch fresh
+first 1450000 count 5000 hits 50 plain 4434176 old 6 floor 5 potential 697 local NoneType
+split setup=1322 fee=55865 after=-158492 pruned=0 avoided=0 net -101305
+defer setup=1402 fee=115871 after=-159174 pruned=27 avoided=682 net -41901
+local setup=1328 fee=55865 after=-158492 pruned=0 avoided=0 net -101299
+first 1455000 count 5000 hits 50 plain 3020021 old 6 floor 5 potential 1795 local NoneType
+split setup=1317 fee=42306 after=-20304 pruned=0 avoided=0 net 23319
+defer setup=1397 fee=124965 after=-22079 pruned=68 avoided=1775 net 104283
+local setup=1320 fee=42306 after=-20304 pruned=0 avoided=0 net 23322
+first 1460000 count 5000 hits 50 plain 6068993 old 6 floor 5 potential 1510 local SmallTail
+split setup=1318 fee=71228 after=-146545 pruned=0 avoided=0 net -73999
+defer setup=1398 fee=121877 after=-148040 pruned=48 avoided=1495 net -24765
+local setup=1347 fee=72137 after=-146942 pruned=7 avoided=397 net -73458
+first 1465000 count 5000 hits 50 plain 3915227 old 6 floor 5 potential 2689 local OneMore
+split setup=1313 fee=61991 after=-56371 pruned=0 avoided=0 net 6933
+defer setup=1393 fee=147812 after=-59045 pruned=94 avoided=2674 net 90160
+local setup=1339 fee=63447 after=-57048 pruned=12 avoided=677 net 7738

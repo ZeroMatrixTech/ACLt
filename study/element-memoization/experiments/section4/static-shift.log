@@ -1,0 +1,6 @@
+batch sparse
+first 1300000 count 20000 hits 30 plain=15029829 starts=1763 setup=1959 emit=523 fee=153363 reject=124591 after=-76904 slots=428370 copies=56866 prefix=74303 jump=-2323 hit=9521 kind_exit=0 legacy=0 pair=114358 folded=78922 direct=78418 copy=135284 traffic=207264 guarded=462 wide=78466
+batch single_full
+first 1320000 count 20000 hits 100 plain=14754799 starts=4681 setup=1102 emit=523 fee=117648 reject=58419 after=-640511 slots=430326 copies=57164 prefix=74775 jump=-2288 hit=9512 kind_exit=0 legacy=20000 pair=-465570 folded=-521257 direct=-521761 copy=-464597 traffic=-392110 guarded=41 wide=-521715
+batch full
+first 1300000 count 20000 hits 100 plain=24215299 starts=4860 setup=1107 emit=523 fee=173224 reject=96156 after=-2049042 slots=428370 copies=56866 prefix=74303 jump=-2323 hit=9521 kind_exit=0 legacy=0 pair=-1838771 folded=-1874207 direct=-1874711 copy=-1817845 traffic=-1745865 guarded=-1874664 wide=-1874663

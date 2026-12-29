@@ -1,0 +1,26 @@
+batch unseen
+first 400000 first_seed 20661226 count 20000 shape (3, 2, False) record 100 50 plain 17712278
+common starts=3635 fallback=0 build_extra=668868 search=178115 rewrite=36350 run=-1390927 free=143812
+fixed setup 1444 fee 334592 reject 245099 total 17540720 net -171558 free_pairs -27746 extra_word -171558 stress 92254
+fees children=24645 dispatch=20000 flag=60000 init=40000 inspect=3635 kind=8568 leaf=110615 lookup=24645 mark=36382 outer=3639 possible=1635 tail=828
+late setup 1556 fee 287715 reject 211444 total 17493955 net -218323 free_pairs -74511 extra_word -218323 stress 45489
+fees dispatch=20000 flag=45171 init=30114 inspect=1719 kinds=11350 leaf=91920 mark=30340 outer=9324 possible=4941 root=20000 row=17025 tail_flag=5811
+shape setup 1313 fee 289009 reject 212738 total 17495006 net -217272 free_pairs -73460 extra_word -205922 stress 46540
+fees dispatch=20000 flag=45171 init=30114 kinds=11350 leaf=91920 mark=30340 outer=9783 possible=4941 repeat=2554 root=20000 tail_flag=5811 target=17025
+setup adapter=7 arguments=24 bill=60 bind=12 budget=5 compare=4 describe=85 fixed=4 lengths=4 limits=9 next=12 outer=8 possible=5 prefix=140 prefix_test=32 publish=8 record=409 route=1 score=395 select=8 shape=8 slots=34 table=4 test=35
+form setup 1303 fee 287064 reject 212077 total 17493051 net -219227 free_pairs -75415 extra_word -207877 stress 44585
+fees children=16799 dispatch=20000 flag=45171 init=30114 leaf=91920 mark=30340 outer=4943 possible=4941 root=20000 tail_flag=5811 target=17025
+setup adapter=7 arguments=30 bill=60 bind=12 budget=5 compare=4 describe=85 fixed=4 lengths=4 limits=9 next=12 outer=8 possible=5 prefix=140 prefix_test=24 publish=8 record=409 route=1 score=395 select=8 shape=8 slots=26 table=4 test=35
+batch next
+first 420000 first_seed 20681226 count 20000 shape (3, 2, False) record 100 50 plain 17592425
+common starts=3537 fallback=0 build_extra=645747 search=173313 rewrite=35370 run=-1338399 free=138708
+fixed setup 1444 fee 333158 reject 246182 total 17443058 net -149367 free_pairs -10659 extra_word -149367 stress 109341
+fees children=24175 dispatch=20000 flag=60000 init=40000 inspect=3537 kind=8499 leaf=109905 lookup=24175 mark=36624 outer=3664 possible=1701 tail=878
+late setup 1556 fee 285847 reject 211805 total 17395859 net -196566 free_pairs -57858 extra_word -196566 stress 62142
+fees dispatch=20000 flag=44904 init=29936 inspect=1664 kinds=11116 leaf=91211 mark=30412 outer=9292 possible=5049 root=20000 row=16674 tail_flag=5589
+shape setup 1313 fee 287145 reject 213103 total 17396914 net -195511 free_pairs -56803 extra_word -184395 stress 63197
+fees dispatch=20000 flag=44904 init=29936 kinds=11116 leaf=91211 mark=30412 outer=9730 possible=5049 repeat=2524 root=20000 tail_flag=5589 target=16674
+setup adapter=7 arguments=24 bill=60 bind=12 budget=5 compare=4 describe=85 fixed=4 lengths=4 limits=9 next=12 outer=8 possible=5 prefix=140 prefix_test=32 publish=8 record=409 route=1 score=395 select=8 shape=8 slots=34 table=4 test=35
+form setup 1303 fee 285436 reject 212571 total 17395195 net -197230 free_pairs -58522 extra_word -186114 stress 61478
+fees children=16629 dispatch=20000 flag=44904 init=29936 leaf=91211 mark=30412 outer=5032 possible=5049 root=20000 tail_flag=5589 target=16674
+setup adapter=7 arguments=30 bill=60 bind=12 budget=5 compare=4 describe=85 fixed=4 lengths=4 limits=9 next=12 outer=8 possible=5 prefix=140 prefix_test=24 publish=8 record=409 route=1 score=395 select=8 shape=8 slots=26 table=4 test=35

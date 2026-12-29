@@ -1,0 +1,9 @@
+batch contrast
+first 1020000 seed 21281226 count 20000 shape 3 2 True hits 50 plain 12120932 path dispatch starts 2410 free 56092 fixed=292734 minimum=243946 tagged=207759 closed=145105 pop=149933 reduce=121887 spine=41 tail=41 fork=461
+spine no-headroom setup 41 total 12120973 free_pairs 41 stress 41 vs_closed -145064 missed 0
+tail no-headroom setup 41 total 12120973 free_pairs 41 stress 41 vs_closed -145064 missed 0
+fork no-margin setup 461 total 12121393 free_pairs 461 stress 461 vs_closed -144644 missed 0
+first 1020000 seed 21281226 count 20000 shape 3 2 True hits 100 plain 14672332 path dispatch starts 4731 free 89220 fixed=-183388 minimum=-227323 tagged=-263510 closed=-386510 pop=-377040 reduce=-421650 spine=41 tail=41 fork=-386464
+spine no-headroom setup 41 total 14672373 free_pairs 41 stress 41 vs_closed 386551 missed 386510
+tail no-headroom setup 41 total 14672373 free_pairs 41 stress 41 vs_closed 386551 missed 386510
+fork dispatch setup 1120 total 14285868 free_pairs -297244 stress -177244 vs_closed 46 missed 0

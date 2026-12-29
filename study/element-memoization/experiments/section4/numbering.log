@@ -1,0 +1,44 @@
+position allocator prefixes 1..8 passed
+case N hits output nodes 0 0 0 67
+Plain core 638 extra 0 run 0 total 638
+Reserve core 507 extra 344 run 0 total 851
+Pairs core 506 extra 1281 run 0 total 1787
+LinkedConsecutive build guard template metadata search rewrite plan run total 514 541 178 54 2417 0 0 0 3704
+sensitivity free_pairs 506 delta 3198 separate_write_delta 3229
+case N hits output nodes 97 97 2751308 67
+Plain core 638 extra 0 run 3492 total 4130
+Reserve core 507 extra 344 run 3492 total 4343
+Pairs core 506 extra 1281 run 3492 total 5279
+LinkedConsecutive build guard template metadata search rewrite plan run total 514 541 178 54 60 34 2 2619 4002
+sensitivity free_pairs 3998 delta 4 separate_write_delta 35
+case N hits output nodes 98 98 2833768 67
+Plain core 638 extra 0 run 3528 total 4166
+Reserve core 507 extra 344 run 3528 total 4379
+Pairs core 506 extra 1281 run 3528 total 5315
+LinkedConsecutive build guard template metadata search rewrite plan run total 514 541 178 54 60 34 2 2646 4029
+sensitivity free_pairs 4034 delta -5 separate_write_delta 26
+case N hits output nodes 100 100 3003600 67
+Plain core 638 extra 0 run 3600 total 4238
+{'counter_init': 2, 'counter': 335, 'nodes': 301} {}
+Reserve core 507 extra 344 run 3600 total 4451
+{'counter_init': 2, 'counter': 204, 'nodes': 301} {'init': 2, 'read_test': 201, 'write': 134, 'tail': 7}
+Pairs core 506 extra 1281 run 3600 total 5387
+{'counter_init': 2, 'counter': 203, 'nodes': 301} {'init': 2, 'ordinal': 134, 'record': 234, 'transfer': 268, 'workspace': 2, 'length': 2, 'pair_count': 1, 'loop': 67, 'fetch': 234, 'dispatch': 67, 'store': 134, 'resolve': 132, 'tail': 2, 'root': 2}
+LinkedConsecutive build guard template metadata search rewrite plan run total 514 541 178 54 60 34 2 2700 4083
+sensitivity free_pairs 4106 delta -23 separate_write_delta 8
+case N hits output nodes 100 50 1482750 67
+Plain core 638 extra 0 run 2000 total 2638
+Reserve core 507 extra 344 run 2000 total 2851
+Pairs core 506 extra 1281 run 2000 total 3787
+LinkedConsecutive build guard template metadata search rewrite plan run total 514 541 178 54 72 34 4 1950 3347
+sensitivity free_pairs 2506 delta 841 separate_write_delta 872
+100 rounds hits delta_plain delta_reserve delta_pairs sensitivity_free_pairs
+hits 94 1 -212 -1148 133
+hits 95 -25 -238 -1174 107
+hits 96 -51 -264 -1200 81
+hits 97 -77 -290 -1226 55
+hits 98 -103 -316 -1252 29
+hits 99 -129 -342 -1278 3
+hits 100 -155 -368 -1304 -23
+samples 20000 first_seed 20261226 trace generated {'fallback': 19575, 'chosen': 1649, 'sensitivity_split_paid': 0, 'plain_paid': 0, 'plain_delta': 15850164, 'reserve_paid': 0, 'reserve_delta': 14635302, 'pairs_paid': 425, 'pairs_delta': 10125946, 'free_pairs_paid': 0, 'free_pairs_delta': 16460072}
+samples 20000 first_seed 20281226 trace 100 all taken {'fallback': 15988, 'chosen': 8929, 'sensitivity_split_paid': 2143, 'plain_paid': 2354, 'plain_delta': 8643384, 'reserve_paid': 2766, 'reserve_delta': 7441644, 'pairs_paid': 5298, 'pairs_delta': 2993524, 'free_pairs_paid': 2168, 'free_pairs_delta': 9244544}

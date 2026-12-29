@@ -1,0 +1,21 @@
+batch checks
+prefix profiles 684 branches 98496 matched
+common 1 50 plain-small plain 1327 setup 10 net 10
+common 32 50 plain-small plain 29630 setup 10 net 10
+common 64 50 whole plain 60571 setup 558 net -1217
+common 100 50 whole plain 90196 setup 558 net -1023
+common 113 50 whole plain 101996 setup 558 net -1093
+common 128 25 plain-price plain 93100 setup 554 net 554
+short 120000 114 plain 103599 fixed=-549 late=-689 shape=-926 form=-940 minimum=-960
+short 120000 128 plain 114725 fixed=-355 late=-532 shape=-768 form=-781 minimum=-803
+short 120000 256 plain 227173 fixed=-399 late=-910 shape=-1136 form=-1163 minimum=-1181
+short 120000 512 plain 455933 fixed=-3309 late=-4418 shape=-4629 form=-4700 minimum=-4689
+short 480000 114 plain 108705 fixed=1242 late=1140 shape=904 form=885 minimum=869
+short 480000 128 plain 119831 fixed=973 late=842 shape=607 form=589 minimum=571
+short 480000 256 plain 242284 fixed=134 late=-198 shape=-426 form=-480 minimum=-469
+short 480000 512 plain 459383 fixed=-1290 late=-2259 shape=-2466 form=-2525 minimum=-2530
+copies 120000 256 starts 0 fixed=6308 late=5396 shape=5153 form=5143 minimum=5125
+copies 120072 256 starts 0 fixed=4516 late=4884 shape=4641 form=4631 minimum=4613
+copies 120074 256 starts 256 fixed=23204 late=22804 shape=22561 form=21783 minimum=22533
+copies 120001 256 starts 256 fixed=-51804 late=-52972 shape=-53215 form=-52969 minimum=-53243
+reverse matched 128

@@ -1,0 +1,10 @@
+span coverage, hidden audit fields and ties checked
+batch live
+switch pilot count 512 paths {'sample': 16, 'plain': 496} plain 856064 paid 860878 delta 4814 matched
+switch recent count 512 paths {'sample': 32, 'plain': 240, 'reuse': 240} plain 856064 paid 770620 delta -85444 matched
+switch history count 512 paths {'sample': 32, 'plain': 120, 'reuse': 360} plain 856064 paid 775684 delta -80380 matched
+switch spread count 512 paths {'sample': 32, 'reuse': 240, 'plain': 240} plain 856064 paid 828139 delta -27925 matched
+random pilot count 512 paths {'sample': 16, 'reuse': 496} plain 451655 paid 453191 delta 1536 matched
+random recent count 512 paths {'sample': 32, 'plain': 420, 'reuse': 60} plain 451655 paid 457603 delta 5948 matched
+random history count 512 paths {'sample': 32, 'plain': 420, 'reuse': 60} plain 451655 paid 457627 delta 5972 matched
+random spread count 512 paths {'sample': 32, 'reuse': 240, 'plain': 240} plain 451655 paid 460011 delta 8356 matched

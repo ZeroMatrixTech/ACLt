@@ -1,0 +1,228 @@
+reuse single shape row 0 16 after_quote 4799
+reuse single shape bank 0 16 after_quote 6015
+reuse single shape direct 0 16 after_quote 2732
+reuse single shape span 0 16 after_quote 3847
+reuse single shape bound 0 16 after_quote 6395
+reuse single shape inline 0 16 after_quote 5745
+reuse single shape static_bound 0 16 after_quote 6171
+reuse single shape static_inline 0 16 after_quote 5521
+reuse single up256 row 53 3 after_quote 5757
+reuse single up256 bank 53 3 after_quote 5618
+reuse single up256 direct 0 56 after_quote 9687
+reuse single up256 span 53 3 after_quote 5588
+reuse single up256 bound 53 3 after_quote 9082
+reuse single up256 inline 53 3 after_quote 4915
+reuse single up256 static_bound 53 3 after_quote 9252
+reuse single up256 static_inline 53 3 after_quote 5085
+reuse single permuted256 row 27 29 after_quote 11331
+reuse single permuted256 bank 53 3 after_quote 5618
+reuse single permuted256 direct 0 56 after_quote 9687
+reuse single permuted256 span 27 29 after_quote 9682
+reuse single permuted256 bound 27 29 after_quote 17754
+reuse single permuted256 inline 27 29 after_quote 12719
+reuse single permuted256 static_bound 27 29 after_quote 17168
+reuse single permuted256 static_inline 27 29 after_quote 12421
+reuse single changed256 row 16 40 after_quote 13682
+reuse single changed256 bank 53 3 after_quote 5618
+reuse single changed256 direct 0 56 after_quote 9687
+reuse single changed256 span 16 40 after_quote 11398
+reuse single changed256 bound 16 40 after_quote 19474
+reuse single changed256 inline 16 40 after_quote 16010
+reuse single changed256 static_bound 16 40 after_quote 18888
+reuse single changed256 static_inline 16 40 after_quote 15514
+live single reserve0_256 16384 1952 63 71538
+live single reserve1_256 16384 1905 63 71538
+live single reserve2_256 16384 2017 63 71538
+live single reserve3_256 16384 1932 63 71538
+live single changed256 14336 2524 16 90288
+alt single 128 body -5837 before_table 128179 saving_vs_fresh row=17836 bank=18165 direct=6908 span=17891 bound=22116 inline=31310
+alt single 256 body -5837 before_table 61171 saving_vs_fresh row=8812 bank=8949 direct=3452 span=8867 bound=10916 inline=15502
+alt single 512 body -5837 before_table 27667 saving_vs_fresh row=4300 bank=4341 direct=1724 span=4355 bound=5316 inline=7598
+alt single 1024 body -5837 before_table 10915 saving_vs_fresh row=2044 bank=2037 direct=860 span=2099 bound=2516 inline=3646
+alt single 16384 body -5837 before_table -4790 saving_vs_fresh row=-71 bank=-123 direct=50 span=-16 bound=-109 inline=-59
+reserve single 128 profitable_streams/total fresh=0/670361 index=0/277433 held=0/257577 bank=0/597701 span=0/598797 bound=0/581897 inline=0/545121 static_inline=0/542356 before_table=0/510105
+reserve single 256 profitable_streams/total fresh=0/322201 index=0/128697 held=0/117801 bank=0/286405 span=0/286733 bound=0/278537 inline=0/260193 static_inline=0/256404 before_table=0/242073
+reserve single 512 profitable_streams/total fresh=0/148121 index=0/54329 held=0/47913 bank=0/130757 span=0/130701 bound=0/126857 inline=0/117729 static_inline=0/113428 before_table=0/108057
+floor single up128 0 0 44 fresh=0/24646 bank=0/24787 span=0/24787 bound=0/25202 inline=0/24967
+floor single up128 6 45 53 fresh=0/12170 bank=0/11084 span=0/11031 bound=0/10815 inline=0/10213
+floor single up128 5 54 72 fresh=5/8706 bank=5/6167 span=5/6190 bound=5/5651 inline=5/4317
+floor single up128 4 73 100 fresh=24/-30167 bank=26/-33833 span=26/-33833 bound=26/-34759 inline=27/-36755
+floor single up256 0 0 44 fresh=0/24646 bank=0/24787 span=0/24787 bound=0/25202 inline=0/24967
+floor single up256 6 45 53 fresh=0/12855 bank=0/11769 span=0/11716 bound=0/11500 inline=0/10898
+floor single up256 5 54 72 fresh=14/-7800 bank=14/-10339 span=14/-10316 bound=14/-10855 inline=14/-12189
+floor single up256 4 73 100 fresh=28/-91960 bank=28/-95626 span=28/-95626 bound=28/-96552 inline=28/-98548
+archive single 6 fresh=-42474 row=-43108 bank=-43071 direct=-42794 span=-43163
+setup single up256 101 25856 median_ms fresh=17.598 last=19.237 index=18.230 row=13.500 bank=14.346 direct=14.327 span=13.848
+faster_than_fresh setup single up256 last=0/4 index=1/4 row=4/4 bank=3/4 direct=4/4 span=4/4
+setup single permuted256 101 25856 median_ms fresh=15.355 last=18.822 index=18.927 row=15.288 bank=13.140 direct=14.405 span=15.736
+faster_than_fresh setup single permuted256 last=0/4 index=0/4 row=2/4 bank=4/4 direct=4/4 span=1/4
+setup single again256 64 16384 median_ms fresh=16.910 last=1.781 index=1.779 row=13.571 bank=14.101 direct=14.947 span=14.522
+faster_than_fresh setup single again256 last=4/4 index=4/4 row=4/4 bank=4/4 direct=4/4 span=4/4
+setup single distinct 21 5376 median_ms fresh=3.020 last=3.717 index=3.542 row=2.872 bank=2.803 direct=2.647 span=2.587
+faster_than_fresh setup single distinct last=0/4 index=0/4 row=4/4 bank=4/4 direct=4/4 span=4/4
+setup single last_bit 64 16384 median_ms fresh=17.600 last=19.804 index=2.133 row=15.154 bank=14.810 direct=16.215 span=15.327
+faster_than_fresh setup single last_bit last=0/4 index=4/4 row=4/4 bank=4/4 direct=4/4 span=4/4
+setup single shape 16 4096 median_ms fresh=4.723 last=5.432 index=6.374 row=5.376 bank=5.569 direct=4.146 span=4.497
+faster_than_fresh setup single shape last=0/4 index=0/4 row=0/4 bank=0/4 direct=4/4 span=4/4
+setup single cycle 22 11264 median_ms fresh=3.289 last=3.731 index=2.281 row=3.496 bank=2.977 direct=2.952 span=3.080
+faster_than_fresh setup single cycle last=1/4 index=4/4 row=1/4 bank=4/4 direct=4/4 span=4/4
+cpu single again128 8 1024 median_ms recursive=459.364 raw=487.702 fresh=460.358 last=462.197 index=457.792 direct=490.734 span=484.211 bound=506.516 static=484.075 static_bound=464.757
+faster_than_fresh cpu single again128 recursive=1/4 raw=0/4 last=1/4 index=2/4 direct=1/4 span=2/4 bound=1/4 static=2/4 static_bound=2/4
+faster_than_raw cpu single again128 recursive=3/4 fresh=4/4 last=3/4 index=3/4 direct=2/4 span=3/4 bound=3/4 static=2/4 static_bound=3/4
+faster_than_recursive cpu single again128 raw=1/4 fresh=3/4 last=2/4 index=1/4 direct=1/4 span=2/4 bound=2/4 static=1/4 static_bound=1/4
+with_build_ms cpu single again128 recursive=459.364 raw=1058.246 fresh=1030.902 last=1032.741 index=1028.335 direct=1061.278 span=1054.755 bound=1077.060 static=992.154 static_bound=972.835
+cpu single again256 8 2048 median_ms recursive=908.475 raw=966.117 fresh=943.335 last=947.339 index=919.519 direct=925.315 span=945.784 bound=890.752 static=855.026 static_bound=907.376
+faster_than_fresh cpu single again256 recursive=3/4 raw=1/4 last=0/4 index=3/4 direct=2/4 span=2/4 bound=3/4 static=3/4 static_bound=3/4
+faster_than_raw cpu single again256 recursive=2/4 fresh=3/4 last=3/4 index=3/4 direct=3/4 span=2/4 bound=4/4 static=3/4 static_bound=3/4
+faster_than_recursive cpu single again256 raw=2/4 fresh=1/4 last=1/4 index=1/4 direct=2/4 span=1/4 bound=3/4 static=3/4 static_bound=3/4
+with_build_ms cpu single again256 recursive=908.475 raw=1536.660 fresh=1513.879 last=1517.882 index=1490.062 direct=1495.859 span=1516.327 bound=1461.295 static=1363.104 static_bound=1415.455
+cpu single last_bit 8 2048 median_ms recursive=907.621 raw=997.026 fresh=881.510 last=870.321 index=875.861 direct=865.324 span=914.971 bound=871.164 static=884.376 static_bound=939.735
+faster_than_fresh cpu single last_bit recursive=1/4 raw=1/4 last=2/4 index=2/4 direct=3/4 span=1/4 bound=3/4 static=1/4 static_bound=1/4
+faster_than_raw cpu single last_bit recursive=3/4 fresh=3/4 last=4/4 index=4/4 direct=3/4 span=3/4 bound=4/4 static=3/4 static_bound=4/4
+faster_than_recursive cpu single last_bit raw=1/4 fresh=3/4 last=3/4 index=4/4 direct=3/4 span=1/4 bound=3/4 static=2/4 static_bound=2/4
+with_build_ms cpu single last_bit recursive=907.621 raw=1567.570 fresh=1452.054 last=1440.864 index=1446.404 direct=1435.868 span=1485.514 bound=1441.708 static=1392.454 static_bound=1447.813
+cpu single distinct 21 5376 median_ms recursive=2478.399 raw=2450.927 fresh=2301.105 last=2282.025 index=2385.652 direct=2238.803 span=2331.694 bound=2302.203 static=2219.945 static_bound=2217.577
+faster_than_fresh cpu single distinct recursive=0/4 raw=0/4 last=2/4 index=1/4 direct=3/4 span=2/4 bound=3/4 static=3/4 static_bound=3/4
+faster_than_raw cpu single distinct recursive=2/4 fresh=4/4 last=3/4 index=2/4 direct=4/4 span=3/4 bound=3/4 static=4/4 static_bound=4/4
+faster_than_recursive cpu single distinct raw=2/4 fresh=4/4 last=3/4 index=4/4 direct=4/4 span=4/4 bound=4/4 static=4/4 static_bound=4/4
+with_build_ms cpu single distinct recursive=2478.399 raw=3021.470 fresh=2871.648 last=2852.569 index=2956.196 direct=2809.346 span=2902.238 bound=2872.746 static=2728.024 static_bound=2725.655
+inline single again128 8 1024 median_ms recursive=465.316 raw=517.017 fresh=528.899 bank=456.081 bound=451.573 inline=468.304 static_inline=439.116
+faster_than_fresh inline single again128 recursive=3/4 raw=2/4 bank=4/4 bound=4/4 inline=3/4 static_inline=4/4
+faster_than_raw inline single again128 recursive=3/4 fresh=2/4 bank=3/4 bound=4/4 inline=3/4 static_inline=4/4
+faster_than_recursive inline single again128 raw=1/4 fresh=1/4 bank=3/4 bound=2/4 inline=2/4 static_inline=3/4
+with_build_ms inline single again128 recursive=465.316 raw=1087.640 fresh=1099.521 bank=1026.704 bound=1022.196 inline=1038.926 static_inline=950.355
+inline single again256 8 2048 median_ms recursive=966.475 raw=983.934 fresh=947.880 bank=938.243 bound=966.779 inline=949.195 static_inline=919.005
+faster_than_fresh inline single again256 recursive=1/4 raw=0/4 bank=3/4 bound=1/4 inline=3/4 static_inline=4/4
+faster_than_raw inline single again256 recursive=2/4 fresh=4/4 bank=3/4 bound=2/4 inline=4/4 static_inline=4/4
+faster_than_recursive inline single again256 raw=2/4 fresh=3/4 bank=2/4 bound=2/4 inline=3/4 static_inline=3/4
+with_build_ms inline single again256 recursive=966.475 raw=1554.556 fresh=1518.502 bank=1508.866 bound=1537.402 inline=1519.818 static_inline=1430.243
+inline single last_bit 8 2048 median_ms recursive=1002.485 raw=967.847 fresh=932.492 bank=942.239 bound=962.704 inline=1015.420 static_inline=1024.587
+faster_than_fresh inline single last_bit recursive=1/4 raw=1/4 bank=2/4 bound=1/4 inline=1/4 static_inline=1/4
+faster_than_raw inline single last_bit recursive=0/4 fresh=3/4 bank=3/4 bound=3/4 inline=1/4 static_inline=0/4
+faster_than_recursive inline single last_bit raw=4/4 fresh=3/4 bank=3/4 bound=3/4 inline=2/4 static_inline=3/4
+with_build_ms inline single last_bit recursive=1002.485 raw=1538.469 fresh=1503.114 bank=1512.861 bound=1533.326 inline=1586.043 static_inline=1535.826
+inline single distinct 21 5376 median_ms recursive=2420.858 raw=2528.726 fresh=2280.811 bank=2296.156 bound=2433.631 inline=2342.378 static_inline=2298.216
+faster_than_fresh inline single distinct recursive=1/4 raw=0/4 bank=2/4 bound=0/4 inline=2/4 static_inline=2/4
+faster_than_raw inline single distinct recursive=4/4 fresh=4/4 bank=4/4 bound=3/4 inline=4/4 static_inline=4/4
+faster_than_recursive inline single distinct raw=0/4 fresh=3/4 bank=4/4 bound=1/4 inline=2/4 static_inline=3/4
+with_build_ms inline single distinct recursive=2420.858 raw=3099.348 fresh=2851.434 bank=2866.778 bound=3004.253 inline=2913.000 static_inline=2809.454
+reuse tall shape row 0 16 after_quote 4799
+reuse tall shape bank 0 16 after_quote 6015
+reuse tall shape direct 0 16 after_quote 2732
+reuse tall shape span 0 16 after_quote 3847
+reuse tall shape bound 0 16 after_quote 6395
+reuse tall shape inline 0 16 after_quote 5745
+reuse tall shape static_bound 0 16 after_quote 6171
+reuse tall shape static_inline 0 16 after_quote 5521
+reuse tall up256 row 63 9 after_quote 8407
+reuse tall up256 bank 63 9 after_quote 8190
+reuse tall up256 direct 0 72 after_quote 12048
+reuse tall up256 span 68 4 after_quote 7097
+reuse tall up256 bound 68 4 after_quote 11346
+reuse tall up256 inline 68 4 after_quote 6141
+reuse tall up256 static_bound 68 4 after_quote 11562
+reuse tall up256 static_inline 68 4 after_quote 6357
+reuse tall permuted256 row 20 52 after_quote 17538
+reuse tall permuted256 bank 63 9 after_quote 8190
+reuse tall permuted256 direct 0 72 after_quote 12048
+reuse tall permuted256 span 35 37 after_quote 12075
+reuse tall permuted256 bound 35 37 after_quote 21410
+reuse tall permuted256 inline 35 37 after_quote 15884
+reuse tall permuted256 static_bound 35 37 after_quote 20798
+reuse tall permuted256 static_inline 35 37 after_quote 15506
+reuse tall changed256 row 18 54 after_quote 17954
+reuse tall changed256 bank 63 9 after_quote 8190
+reuse tall changed256 direct 0 72 after_quote 12048
+reuse tall changed256 span 36 36 after_quote 11899
+reuse tall changed256 bound 36 36 after_quote 20572
+reuse tall changed256 inline 36 36 after_quote 15571
+reuse tall changed256 static_bound 36 36 after_quote 20068
+reuse tall changed256 static_inline 36 36 after_quote 15211
+live tall reserve0_256 16384 2102 63 71529
+live tall reserve1_256 16384 2152 63 71529
+live tall reserve2_256 16384 2201 63 71529
+live tall reserve3_256 16384 2245 63 71529
+live tall changed256 18432 2308 36 102766
+alt tall 128 body -71743 before_table 62273 saving_vs_fresh row=17328 bank=17609 direct=7804 span=17392 bound=22125 inline=31319
+alt tall 256 body -71743 before_table -4735 saving_vs_fresh row=8560 bank=8649 direct=3900 span=8624 bound=10925 inline=15511
+alt tall 512 body -71743 before_table -38239 saving_vs_fresh row=4176 bank=4169 direct=1948 span=4240 bound=5325 inline=7607
+alt tall 1024 body -71743 before_table -54991 saving_vs_fresh row=1984 bank=1929 direct=972 span=2048 bound=2525 inline=3655
+alt tall 16384 body -71743 before_table -70696 saving_vs_fresh row=-71 bank=-171 direct=57 span=-7 bound=-100 inline=-50
+reserve tall 128 profitable_streams/total fresh=0/397580 index=1/6684 held=3/-15204 bank=0/327144 span=0/328012 bound=0/309080 inline=0/272304 static_inline=0/265268 before_table=0/237324
+reserve tall 256 profitable_streams/total fresh=0/49420 index=4/-143076 held=4/-154980 bank=1/14824 span=1/14924 bound=1/5720 inline=3/-12624 static_inline=3/-20684 before_table=4/-30708
+reserve tall 512 profitable_streams/total fresh=4/-124660 index=4/-217956 held=4/-224868 bank=4/-141336 span=4/-141620 bound=4/-145960 inline=4/-155088 static_inline=4/-163660 before_table=4/-164724
+floor tall up128 0 0 28 fresh=0/15891 bank=0/15984 span=0/15984 bound=0/16255 inline=0/16100
+floor tall up128 12 29 29 fresh=0/2573 bank=0/2655 span=0/2564 bound=0/2620 inline=0/2594
+floor tall up128 11 30 30 fresh=0/2604 bank=0/2657 span=0/2463 bound=0/2429 inline=0/2357
+floor tall up128 10 31 32 fresh=0/4453 bank=0/4362 span=0/4171 bound=0/4103 inline=0/3959
+floor tall up128 9 33 35 fresh=0/5824 bank=0/5589 span=0/5401 bound=0/5299 inline=0/5083
+floor tall up128 8 36 39 fresh=0/8005 bank=0/7638 span=0/7605 bound=0/7564 inline=0/7310
+floor tall up128 7 40 44 fresh=0/7809 bank=0/7302 span=0/7271 bound=0/7192 inline=0/6866
+floor tall up128 6 45 53 fresh=0/6907 bank=1/5840 span=1/5674 bound=1/5332 inline=1/4684
+floor tall up128 5 54 72 fresh=11/-6391 bank=13/-8858 span=13/-8846 bound=15/-9457 inline=15/-10791
+floor tall up128 4 73 100 fresh=27/-74607 bank=28/-78211 span=28/-78422 bound=28/-79459 inline=28/-81489
+floor tall up256 0 0 28 fresh=0/15891 bank=0/15984 span=0/15984 bound=0/16255 inline=0/16100
+floor tall up256 12 29 29 fresh=0/3262 bank=0/3344 span=0/3253 bound=0/3309 inline=0/3283
+floor tall up256 11 30 30 fresh=0/3254 bank=0/3307 span=0/3113 bound=0/3079 inline=0/3007
+floor tall up256 10 31 32 fresh=0/5233 bank=0/5142 span=0/4951 bound=0/4883 inline=0/4739
+floor tall up256 9 33 35 fresh=0/6878 bank=0/6643 span=0/6455 bound=0/6353 inline=0/6137
+floor tall up256 8 36 39 fresh=0/10396 bank=0/10029 span=0/9996 bound=0/9955 inline=0/9701
+floor tall up256 7 40 44 fresh=0/7984 bank=0/7477 span=0/7446 bound=0/7367 inline=0/7041
+floor tall up256 6 45 53 fresh=4/4179 bank=4/3112 span=4/2946 bound=4/2604 inline=4/1956
+floor tall up256 5 54 72 fresh=18/-42105 bank=18/-44572 span=18/-44560 bound=18/-45171 inline=19/-46505
+floor tall up256 4 73 100 fresh=28/-184800 bank=28/-188404 span=28/-188615 bound=28/-189652 inline=28/-191682
+archive tall 6 fresh=-542217 row=-542831 bank=-542746 direct=-542579 span=-542895
+setup tall up256 101 25856 median_ms fresh=20.113 last=23.923 index=24.488 row=17.285 bank=19.034 direct=19.519 span=18.064
+faster_than_fresh setup tall up256 last=0/4 index=0/4 row=4/4 bank=3/4 direct=3/4 span=4/4
+setup tall permuted256 101 25856 median_ms fresh=21.805 last=27.060 index=26.387 row=23.033 bank=17.689 direct=18.419 span=18.220
+faster_than_fresh setup tall permuted256 last=0/4 index=0/4 row=1/4 bank=4/4 direct=4/4 span=4/4
+setup tall again256 64 16384 median_ms fresh=18.119 last=1.990 index=1.984 row=15.401 bank=14.978 direct=14.978 span=15.382
+faster_than_fresh setup tall again256 last=4/4 index=4/4 row=4/4 bank=4/4 direct=4/4 span=4/4
+setup tall distinct 21 5376 median_ms fresh=4.525 last=5.350 index=5.131 row=4.274 bank=4.155 direct=3.794 span=3.761
+faster_than_fresh setup tall distinct last=0/4 index=0/4 row=2/4 bank=4/4 direct=4/4 span=4/4
+setup tall last_bit 64 16384 median_ms fresh=17.678 last=19.621 index=2.178 row=14.736 bank=14.399 direct=15.989 span=14.515
+faster_than_fresh setup tall last_bit last=0/4 index=4/4 row=4/4 bank=4/4 direct=3/4 span=4/4
+setup tall shape 16 4096 median_ms fresh=4.407 last=4.928 index=5.982 row=4.896 bank=5.095 direct=3.843 span=4.267
+faster_than_fresh setup tall shape last=0/4 index=0/4 row=1/4 bank=1/4 direct=4/4 span=3/4
+setup tall cycle 22 11264 median_ms fresh=4.893 last=5.615 index=3.090 row=5.094 bank=4.771 direct=4.570 span=4.344
+faster_than_fresh setup tall cycle last=0/4 index=4/4 row=0/4 bank=2/4 direct=3/4 span=4/4
+cpu tall again128 8 1024 median_ms recursive=603.537 raw=638.484 fresh=599.918 last=589.127 index=609.847 direct=630.088 span=609.945 bound=608.966 static=590.693 static_bound=594.861
+faster_than_fresh cpu tall again128 recursive=1/4 raw=1/4 last=3/4 index=1/4 direct=2/4 span=2/4 bound=2/4 static=2/4 static_bound=3/4
+faster_than_raw cpu tall again128 recursive=3/4 fresh=3/4 last=3/4 index=4/4 direct=3/4 span=2/4 bound=4/4 static=4/4 static_bound=4/4
+faster_than_recursive cpu tall again128 raw=1/4 fresh=3/4 last=2/4 index=2/4 direct=2/4 span=1/4 bound=1/4 static=3/4 static_bound=2/4
+with_build_ms cpu tall again128 recursive=603.537 raw=1209.016 fresh=1170.449 last=1159.658 index=1180.379 direct=1200.620 span=1180.477 bound=1179.498 static=1112.532 static_bound=1116.700
+cpu tall again256 8 2048 median_ms recursive=1344.307 raw=1296.521 fresh=1161.281 last=1250.550 index=1361.050 direct=1297.427 span=1299.406 bound=1351.739 static=1297.080 static_bound=1256.585
+faster_than_fresh cpu tall again256 recursive=0/4 raw=0/4 last=0/4 index=0/4 direct=0/4 span=0/4 bound=0/4 static=0/4 static_bound=0/4
+faster_than_raw cpu tall again256 recursive=0/4 fresh=4/4 last=3/4 index=1/4 direct=2/4 span=2/4 bound=0/4 static=2/4 static_bound=3/4
+faster_than_recursive cpu tall again256 raw=4/4 fresh=4/4 last=4/4 index=2/4 direct=2/4 span=3/4 bound=3/4 static=4/4 static_bound=4/4
+with_build_ms cpu tall again256 recursive=1344.307 raw=1867.053 fresh=1731.813 last=1821.082 index=1931.582 direct=1867.959 span=1869.938 bound=1922.271 static=1818.919 static_bound=1778.424
+cpu tall last_bit 8 2048 median_ms recursive=1367.421 raw=1386.506 fresh=1334.248 last=1346.576 index=1375.890 direct=1345.761 span=1317.744 bound=1317.126 static=1358.741 static_bound=1228.340
+faster_than_fresh cpu tall last_bit recursive=1/4 raw=0/4 last=2/4 index=1/4 direct=2/4 span=3/4 bound=3/4 static=2/4 static_bound=4/4
+faster_than_raw cpu tall last_bit recursive=2/4 fresh=4/4 last=3/4 index=1/4 direct=2/4 span=4/4 bound=4/4 static=3/4 static_bound=4/4
+faster_than_recursive cpu tall last_bit raw=2/4 fresh=3/4 last=2/4 index=2/4 direct=2/4 span=3/4 bound=3/4 static=3/4 static_bound=4/4
+with_build_ms cpu tall last_bit recursive=1367.421 raw=1957.038 fresh=1904.780 last=1917.108 index=1946.421 direct=1916.293 span=1888.276 bound=1887.658 static=1880.580 static_bound=1750.179
+cpu tall distinct 21 5376 median_ms recursive=3617.079 raw=3605.768 fresh=3405.989 last=3479.994 index=3545.414 direct=3447.454 span=3459.532 bound=3531.569 static=3403.954 static_bound=3417.064
+faster_than_fresh cpu tall distinct recursive=0/4 raw=0/4 last=1/4 index=1/4 direct=2/4 span=2/4 bound=1/4 static=2/4 static_bound=1/4
+faster_than_raw cpu tall distinct recursive=3/4 fresh=4/4 last=2/4 index=2/4 direct=3/4 span=3/4 bound=2/4 static=3/4 static_bound=4/4
+faster_than_recursive cpu tall distinct raw=1/4 fresh=4/4 last=3/4 index=3/4 direct=3/4 span=3/4 bound=3/4 static=3/4 static_bound=3/4
+with_build_ms cpu tall distinct recursive=3617.079 raw=4176.300 fresh=3976.521 last=4050.526 index=4115.946 direct=4017.986 span=4030.064 bound=4102.101 static=3925.793 static_bound=3938.903
+inline tall again128 8 1024 median_ms recursive=631.615 raw=644.179 fresh=625.876 bank=604.841 bound=627.432 inline=669.468 static_inline=648.126
+faster_than_fresh inline tall again128 recursive=1/4 raw=1/4 bank=3/4 bound=2/4 inline=1/4 static_inline=0/4
+faster_than_raw inline tall again128 recursive=4/4 fresh=3/4 bank=3/4 bound=3/4 inline=2/4 static_inline=2/4
+faster_than_recursive inline tall again128 raw=0/4 fresh=3/4 bank=3/4 bound=2/4 inline=2/4 static_inline=1/4
+with_build_ms inline tall again128 recursive=631.615 raw=1214.808 fresh=1196.504 bank=1175.470 bound=1198.060 inline=1240.097 static_inline=1135.211
+inline tall again256 8 2048 median_ms recursive=1344.429 raw=1393.081 fresh=1316.218 bank=1340.784 bound=1314.801 inline=1354.412 static_inline=1290.022
+faster_than_fresh inline tall again256 recursive=0/4 raw=0/4 bank=1/4 bound=2/4 inline=1/4 static_inline=1/4
+faster_than_raw inline tall again256 recursive=4/4 fresh=4/4 bank=4/4 bound=4/4 inline=3/4 static_inline=4/4
+faster_than_recursive inline tall again256 raw=0/4 fresh=4/4 bank=2/4 bound=3/4 inline=2/4 static_inline=2/4
+with_build_ms inline tall again256 recursive=1344.429 raw=1963.710 fresh=1886.847 bank=1911.413 bound=1885.430 inline=1925.040 static_inline=1777.107
+inline tall last_bit 8 2048 median_ms recursive=1375.210 raw=1410.172 fresh=1346.090 bank=1367.095 bound=1352.536 inline=1360.329 static_inline=1343.332
+faster_than_fresh inline tall last_bit recursive=1/4 raw=1/4 bank=1/4 bound=2/4 inline=2/4 static_inline=2/4
+faster_than_raw inline tall last_bit recursive=4/4 fresh=3/4 bank=3/4 bound=3/4 inline=3/4 static_inline=3/4
+faster_than_recursive inline tall last_bit raw=0/4 fresh=3/4 bank=1/4 bound=2/4 inline=2/4 static_inline=3/4
+with_build_ms inline tall last_bit recursive=1375.210 raw=1980.801 fresh=1916.719 bank=1937.724 bound=1923.165 inline=1930.957 static_inline=1830.417
+inline tall distinct 21 5376 median_ms recursive=3491.849 raw=3469.644 fresh=3380.878 bank=3437.006 bound=3500.682 inline=3413.777 static_inline=3407.784
+faster_than_fresh inline tall distinct recursive=1/4 raw=0/4 bank=2/4 bound=1/4 inline=2/4 static_inline=3/4
+faster_than_raw inline tall distinct recursive=1/4 fresh=4/4 bank=3/4 bound=1/4 inline=3/4 static_inline=4/4
+faster_than_recursive inline tall distinct raw=3/4 fresh=3/4 bank=3/4 bound=1/4 inline=3/4 static_inline=3/4
+with_build_ms inline tall distinct recursive=3491.849 raw=4040.273 fresh=3951.506 bank=4007.635 bound=4071.311 inline=3984.406 static_inline=3894.869
