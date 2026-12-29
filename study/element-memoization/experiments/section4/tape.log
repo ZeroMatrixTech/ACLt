@@ -1,0 +1,4 @@
+batch mix
+first 1300000 count 20000 hits 50 plain=17654249 starts=3501 setup=1831 emit=499 slots=44 peak=7 stack=1285110 fetch=954302 test=56866 hit=9521 kind_exit=0 move=9521 fee=166408 reject=113115 after=-575523 pair=-381345 tape=-407284 strict=-407284 combined=-407237 wide=-407236
+batch single
+first 1320000 count 20000 hits 50 plain=12168749 starts=2385 setup=1822 emit=499 slots=44 peak=7 stack=1290978 fetch=977858 test=44761 hit=7454 kind_exit=5187 move=7454 fee=84856 reject=66141 after=-86250 pair=60951 tape=428 strict=41491 combined=41 wide=461

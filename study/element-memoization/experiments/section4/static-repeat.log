@@ -1,0 +1,4 @@
+batch new_single
+first 1700000 count 20000 hits 50 plain=12139562 starts=2400 setup=1342 emit=515 fee=77111 reject=58244 after=-87976 slots=427788 copies=44472 prefix=66200 jump=-6412 hit=7366 kind_exit=5273 legacy=41095 pair=58768 folded=-9027 direct=-9523 copy=34949 traffic=94737 guarded=41 wide=461
+batch new_tall
+first 1720000 count 20000 hits 50 plain=15716936 starts=2745 setup=1342 emit=1099 fee=121712 reject=78371 after=-221288 slots=738864 copies=69123 prefix=134039 jump=-3442 hit=11505 kind_exit=0 legacy=20000 pair=-35524 folded=-97154 direct=-98234 copy=-29111 traffic=101486 guarded=460 wide=-98188

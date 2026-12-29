@@ -1,0 +1,16 @@
+batch reserve_a
+first 480000 first_seed 20741226 count 20000 shape (3, 2, False) record 100 50 plain 17609813
+common starts=3538 fallback=0 build_extra=646251 search=173362 rewrite=35380 run=-1338493 free=138724
+fixed setup 1444 fee 333352 reject 246352 total 17461109 net -148704 free_pairs -9980 extra_word -148704 stress 110020
+fees children=24190 dispatch=20000 flag=60000 init=40000 inspect=3538 kind=8415 leaf=110185 lookup=24190 mark=36804 outer=3577 possible=1632 tail=821
+late setup 1556 fee 285666 reject 211728 total 17413535 net -196278 free_pairs -57554 extra_word -196278 stress 62446
+fees dispatch=20000 flag=44961 init=29974 inspect=1640 kinds=11094 leaf=91247 mark=30340 outer=9260 possible=5070 root=20000 row=16641 tail_flag=5439
+shape setup 1313 fee 286966 reject 213028 total 17414592 net -195221 free_pairs -56497 extra_word -184127 stress 63503
+fees dispatch=20000 flag=44961 init=29974 kinds=11094 leaf=91247 mark=30340 outer=9720 possible=5070 repeat=2480 root=20000 tail_flag=5439 target=16641
+setup adapter=7 arguments=24 bill=60 bind=12 budget=5 compare=4 describe=85 fixed=4 lengths=4 limits=9 next=12 outer=8 possible=5 prefix=140 prefix_test=32 publish=8 record=409 route=1 score=395 select=8 shape=8 slots=34 table=4 test=35
+form setup 1303 fee 285475 reject 212507 total 17413091 net -196722 free_pairs -57998 extra_word -185628 stress 62002
+fees children=16790 dispatch=20000 flag=44961 init=29974 leaf=91247 mark=30340 outer=5013 possible=5070 root=20000 tail_flag=5439 target=16641
+setup adapter=7 arguments=30 bill=60 bind=12 budget=5 compare=4 describe=85 fixed=4 lengths=4 limits=9 next=12 outer=8 possible=5 prefix=140 prefix_test=24 publish=8 record=409 route=1 score=395 select=8 shape=8 slots=26 table=4 test=35
+minimum setup 1285 fee 285666 reject 211728 total 17413264 net -196549 free_pairs -57825 extra_word -196549 stress 62175
+fees cut=16641 dispatch=20000 flag=44961 init=29974 inspect=1640 kinds=11094 leaf=91247 mark=30340 outer=9260 possible=5070 root=20000 tail_flag=5439
+setup adapter=7 arguments=12 bill=60 bind=12 budget=5 compare=4 describe=85 fixed=4 lengths=4 limits=9 next=12 outer=8 possible=5 prefix=140 prefix_test=24 publish=8 record=409 route=1 score=395 select=8 shape=8 slots=26 table=4 test=35

@@ -1,0 +1,4 @@
+batch mix
+first 1300000 count 20000 hits 50 plain=17654249 starts=3501 setup=1328 fee=188780 reject=130021 reject_saved=24124 after=-575523 returns=25295 marks=7755 split=-352371 pair=-385415 guarded=-352324 combined=-385368 wide=-385367 jump -360120 spill -284235
+batch single
+first 1320000 count 20000 hits 50 plain=12168749 starts=2385 setup=1323 fee=145878 reject=115238 reject_saved=20284 after=-86250 returns=20744 marks=6330 split=88019 pair=60951 guarded=41 combined=41 wide=461 jump 81695 spill 143927

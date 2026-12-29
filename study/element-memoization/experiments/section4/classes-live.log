@@ -1,0 +1,46 @@
+batch live
+batch same-key
+forced 20000 record 100 50 setup 1444 small 99 large -29
+order half-small plain 14120000 static 701444 free_pairs 1101444
+form recent sample=160 updates=160 disabled=10160 classify=60160 state=1245 observe=69920 scale=50 control=430 overhead=131805 avoid=912640 miss=9600 total 14050209 net -69791 free_pairs 204449 stress 324449
+form history sample=160 updates=160 disabled=19840 classify=60160 state=1166 observe=69920 scale=50 control=430 overhead=131726 avoid=912640 miss=396800 total 14437330 net 317330 free_pairs 320530 stress 440530
+table recent sample=160 updates=160 disabled=10160 classify=2720 state=2148 observe=64160 scale=50 control=430 overhead=69508 avoid=773760 miss=12960 total 14130152 net 10152 free_pairs 284392 stress 404392
+table history sample=160 updates=160 disabled=19840 classify=2720 state=2029 observe=64160 scale=50 control=430 overhead=69389 avoid=773760 miss=535680 total 14652753 net 532753 free_pairs 535953 stress 655953
+order half-large plain 14120000 static 701444 free_pairs 1101444
+form recent sample=160 updates=160 disabled=9680 classify=60160 state=1245 observe=69920 scale=50 control=430 overhead=131805 avoid=890560 miss=0 total 14062689 net -57311 free_pairs 226529 stress 346529
+form history sample=160 updates=160 disabled=5616 classify=60160 state=1166 observe=69920 scale=50 control=430 overhead=131726 avoid=516672 miss=0 total 14436498 net 316498 free_pairs 649106 stress 769106
+table recent sample=160 updates=160 disabled=9680 classify=2720 state=2148 observe=64160 scale=50 control=430 overhead=69508 avoid=755040 miss=0 total 14135912 net 15912 free_pairs 299752 stress 419752
+table history sample=160 updates=160 disabled=3584 classify=2720 state=2093 observe=64160 scale=50 control=430 overhead=69453 avoid=279552 miss=0 total 14611345 net 491345 free_pairs 848337 stress 968337
+order stripe-small plain 14120000 static 701444 free_pairs 1101444
+form recent sample=160 updates=160 disabled=19840 classify=60160 state=1245 observe=57120 scale=50 control=430 overhead=119005 avoid=905280 miss=400000 total 14435169 net 315169 free_pairs 317089 stress 437089
+form history sample=160 updates=160 disabled=19840 classify=60160 state=1166 observe=57120 scale=50 control=430 overhead=118926 avoid=905280 miss=400000 total 14435090 net 315090 free_pairs 317010 stress 437010
+table recent sample=160 updates=160 disabled=19840 classify=2720 state=2108 observe=51360 scale=50 control=430 overhead=56668 avoid=767520 miss=540000 total 14650592 net 530592 free_pairs 532512 stress 652512
+table history sample=160 updates=160 disabled=19840 classify=2720 state=2029 observe=51360 scale=50 control=430 overhead=56589 avoid=767520 miss=540000 total 14650513 net 530513 free_pairs 532433 stress 652433
+order stripe-large plain 14120000 static 701444 free_pairs 1101444
+form recent sample=160 updates=160 disabled=0 classify=60160 state=1245 observe=82720 scale=50 control=430 overhead=144605 avoid=0 miss=0 total 14966049 net 846049 free_pairs 1246049 stress 1366049
+form history sample=160 updates=160 disabled=0 classify=60160 state=1166 observe=82720 scale=50 control=430 overhead=144526 avoid=0 miss=0 total 14965970 net 845970 free_pairs 1245970 stress 1365970
+table recent sample=160 updates=160 disabled=0 classify=2720 state=2188 observe=76960 scale=50 control=430 overhead=82348 avoid=0 miss=0 total 14903792 net 783792 free_pairs 1183792 stress 1303792
+table history sample=160 updates=160 disabled=0 classify=2720 state=2109 observe=76960 scale=50 control=430 overhead=82269 avoid=0 miss=0 total 14903713 net 783713 free_pairs 1183713 stress 1303713
+order interleave-small plain 14120000 static 701444 free_pairs 1101444
+form recent sample=160 updates=160 disabled=19840 classify=60160 state=1245 observe=69920 scale=50 control=430 overhead=131805 avoid=912640 miss=396800 total 14437409 net 317409 free_pairs 320609 stress 440609
+form history sample=160 updates=160 disabled=19840 classify=60160 state=1166 observe=69920 scale=50 control=430 overhead=131726 avoid=912640 miss=396800 total 14437330 net 317330 free_pairs 320530 stress 440530
+table recent sample=160 updates=160 disabled=19840 classify=2720 state=2108 observe=64160 scale=50 control=430 overhead=69468 avoid=773760 miss=535680 total 14652832 net 532832 free_pairs 536032 stress 656032
+table history sample=160 updates=160 disabled=19840 classify=2720 state=2029 observe=64160 scale=50 control=430 overhead=69389 avoid=773760 miss=535680 total 14652753 net 532753 free_pairs 535953 stress 655953
+order interleave-large plain 14120000 static 701444 free_pairs 1101444
+form recent sample=160 updates=160 disabled=19840 classify=60160 state=1245 observe=69920 scale=50 control=430 overhead=131805 avoid=912640 miss=396800 total 14437409 net 317409 free_pairs 320609 stress 440609
+form history sample=160 updates=160 disabled=19840 classify=60160 state=1166 observe=69920 scale=50 control=430 overhead=131726 avoid=912640 miss=396800 total 14437330 net 317330 free_pairs 320530 stress 440530
+table recent sample=160 updates=160 disabled=19840 classify=2720 state=2108 observe=64160 scale=50 control=430 overhead=69468 avoid=773760 miss=535680 total 14652832 net 532832 free_pairs 536032 stress 656032
+table history sample=160 updates=160 disabled=19840 classify=2720 state=2029 observe=64160 scale=50 control=430 overhead=69389 avoid=773760 miss=535680 total 14652753 net 532753 free_pairs 535953 stress 655953
+single path checks 512
+random form recent disabled 275 paid 449551 delta 8798 matched
+random form history disabled 296 paid 449481 delta 8728 matched
+random table recent disabled 0 paid 443572 delta 2819 matched
+random table history disabled 0 paid 443662 delta 2909 matched
+same-key form recent disabled 240 paid 374841 delta 13369 matched
+same-key form history disabled 480 paid 384410 delta 22938 matched
+same-key table recent disabled 240 paid 376344 delta 14872 matched
+same-key table history disabled 480 paid 389257 delta 27785 matched
+binding form recent disabled 240 paid 776441 delta -79623 matched
+binding form history disabled 120 paid 778210 delta -77854 matched
+binding table recent disabled 0 paid 776848 delta -79216 matched
+binding table history disabled 0 paid 776855 delta -79209 matched

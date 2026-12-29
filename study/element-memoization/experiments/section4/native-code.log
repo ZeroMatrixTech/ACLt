@@ -1,0 +1,233 @@
+cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+_native_source bytes 16976 build_cpu_ms 610.18
+_count_source bytes 17088 build_cpu_ms 551.94
+raw bytes 19 jumps 5
+  4 endbr64
+  3 mov rdi,rsi
+  7 lea rsi,[rip+0x266] # 1873 <ordinary>
+  5 jmp 1328 <generate>
+single bytes 19 jumps 5
+  4 endbr64
+  3 mov rdi,rsi
+  7 lea rsi,[rip+0x217] # 1811 <watch>
+  5 jmp 1328 <generate>
+both bytes 19 jumps 5
+  4 endbr64
+  3 mov rdi,rsi
+  7 lea rsi,[rip+0x2a4] # 188b <require_both>
+  5 jmp 1328 <generate>
+late bytes 19 jumps 5
+  4 endbr64
+  3 mov rdi,rsi
+  7 lea rsi,[rip+0x26a] # 183e <late_both>
+  5 jmp 1328 <generate>
+ordinary bytes 24 jumps 2
+  4 endbr64
+  1 push rbx
+  3 mov rbx,rdi
+  3 mov rdi,rbx
+  5 call 1717 <next_leaf>
+  2 test eax,eax
+  2 jns 187b <ordinary+0x8>
+  2 inc eax
+  1 pop rbx
+  1 ret
+watch bytes 45 jumps 2 2 2 2
+  4 endbr64
+  1 push rbx
+  3 mov rbx,rdi
+  3 mov rdi,rbx
+  5 call 1717 <next_leaf>
+  2 test eax,eax
+  2 js 1839 <watch+0x28>
+  2 dec eax
+  2 jne 1819 <watch+0x8>
+  3 mov rdi,rbx
+  5 call 1717 <next_leaf>
+  2 test eax,eax
+  2 jns 1829 <watch+0x18>
+  2 inc eax
+  2 jmp 183c <watch+0x2b>
+  3 add eax,0x2
+  1 pop rbx
+  1 ret
+require_both bytes 45 jumps 2 2 2 2
+  4 endbr64
+  1 push rbx
+  3 mov rbx,rdi
+  3 mov rdi,rbx
+  5 call 1612 <next_both>
+  2 test eax,eax
+  2 js 18b3 <require_both+0x28>
+  2 dec eax
+  2 jne 1893 <require_both+0x8>
+  3 mov rdi,rbx
+  5 call 1717 <next_leaf>
+  2 test eax,eax
+  2 jns 18a3 <require_both+0x18>
+  2 inc eax
+  2 jmp 18b6 <require_both+0x2b>
+  3 add eax,0x2
+  1 pop rbx
+  1 ret
+late_both bytes 53 jumps 2 2
+  4 endbr64
+  1 push rbx
+  3 mov rbx,rdi
+  5 call 1811 <watch>
+  3 cmp eax,0x1
+  2 jne 1871 <late_both+0x33>
+  4 mov rcx,QWORD PTR [rbx+0x8]
+  7 mov rdx,QWORD PTR [rip+0x275d] # 3fb8 <PyTuple_Type>
+  2 xor eax,eax
+  4 cmp QWORD PTR [rcx+0x8],rdx
+  2 jne 1871 <late_both+0x33>
+  4 mov rax,QWORD PTR [rbx+0x10]
+  4 cmp QWORD PTR [rax+0x8],rdx
+  3 sete al
+  3 movzx eax,al
+  1 pop rbx
+  1 ret
+next_leaf bytes 250 jumps 2 6 2 5 2 2 2 2 2 6 2 2
+  1 push rbp
+  3 mov rbp,rdi
+  1 push rbx
+  1 push rcx
+  6 mov eax,DWORD PTR [rdi+0xa0]
+  3 lea ebx,[rax-0x1]
+  3 movsxd rbx,ebx
+  4 shl rbx,0x5
+  3 add rbx,rdi
+  4 cmp DWORD PTR [rbx+0x18],0x3
+  2 jne 17b4 <next_leaf+0x9d>
+  7 cmp DWORD PTR [rbp+0xa0],0x1
+  6 je 1808 <next_leaf+0xf1>
+  5 mov edi,0x3
+  5 call 1140 <PyTuple_New@plt>
+  3 test rax,rax
+  2 jne 175c <next_leaf+0x45>
+  5 mov eax,0xfffffffd
+  5 jmp 180d <next_leaf+0xf6>
+  3 mov rdx,QWORD PTR [rbx]
+  4 sub rbx,0x20
+  4 mov QWORD PTR [rax+0x20],rdx
+  4 mov rdx,QWORD PTR [rbx+0x28]
+  4 mov QWORD PTR [rax+0x28],rdx
+  4 mov rdx,QWORD PTR [rbx+0x30]
+  4 mov QWORD PTR [rax+0x30],rdx
+  6 dec DWORD PTR [rbp+0xa0]
+  4 movsxd rdx,DWORD PTR [rbx+0x18]
+  3 lea ecx,[rdx+0x1]
+  3 mov DWORD PTR [rbx+0x18],ecx
+  4 mov QWORD PTR [rbx+rdx*8],rax
+  2 jmp 1730 <next_leaf+0x19>
+  7 mov rdi,QWORD PTR [rbp+0xa8]
+  5 mov esi,0x4
+  5 call 1259 <pick.isra.0>
+  2 test eax,eax
+  2 js 1752 <next_leaf+0x3b>
+  2 je 17c2 <next_leaf+0xab>
+  3 mov rdi,rbp
+  5 call 12c9 <push>
+  2 test eax,eax
+  2 jne 1752 <next_leaf+0x3b>
+  4 add rbx,0x20
+  6 mov eax,DWORD PTR [rbp+0xa4]
+  6 cmp DWORD PTR [rbp+0xa0],eax
+  2 jl 178d <next_leaf+0x76>
+  7 mov rdi,QWORD PTR [rbp+0xa8]
+  5 mov esi,0x6
+  5 call 1259 <pick.isra.0>
+  2 test eax,eax
+  6 js 1752 <next_leaf+0x3b>
+  7 mov rdx,QWORD PTR [rbp+0xb0]
+  3 movsxd rcx,eax
+  5 mov rsi,QWORD PTR [rdx+rcx*8+0x20]
+  4 movsxd rdx,DWORD PTR [rbx+0x18]
+  3 lea ecx,[rdx+0x1]
+  3 mov DWORD PTR [rbx+0x18],ecx
+  2 mov ecx,DWORD PTR [rsi]
+  6 cmp ecx,0xbfffffff
+  2 ja 1802 <next_leaf+0xeb>
+  2 inc ecx
+  2 mov DWORD PTR [rsi],ecx
+  4 mov QWORD PTR [rbx+rdx*8],rsi
+  2 jmp 180d <next_leaf+0xf6>
+  5 mov eax,0xffffffff
+  1 pop rdx
+  1 pop rbx
+  1 pop rbp
+  1 ret
+next_both bytes 261 jumps 2 6 2 5 2 2 2 2 2 6 2 2
+  1 push rbp
+  3 mov rbp,rdi
+  1 push rbx
+  1 push rcx
+  6 mov eax,DWORD PTR [rdi+0xa0]
+  3 lea ebx,[rax-0x1]
+  3 movsxd rbx,ebx
+  4 shl rbx,0x5
+  3 add rbx,rdi
+  4 cmp DWORD PTR [rbx+0x18],0x3
+  2 jne 16af <next_both+0x9d>
+  7 cmp DWORD PTR [rbp+0xa0],0x1
+  6 je 170e <next_both+0xfc>
+  5 mov edi,0x3
+  5 call 1140 <PyTuple_New@plt>
+  3 test rax,rax
+  2 jne 1657 <next_both+0x45>
+  5 mov eax,0xfffffffd
+  5 jmp 1713 <next_both+0x101>
+  3 mov rdx,QWORD PTR [rbx]
+  4 sub rbx,0x20
+  4 mov QWORD PTR [rax+0x20],rdx
+  4 mov rdx,QWORD PTR [rbx+0x28]
+  4 mov QWORD PTR [rax+0x28],rdx
+  4 mov rdx,QWORD PTR [rbx+0x30]
+  4 mov QWORD PTR [rax+0x30],rdx
+  6 dec DWORD PTR [rbp+0xa0]
+  4 movsxd rdx,DWORD PTR [rbx+0x18]
+  3 lea ecx,[rdx+0x1]
+  3 mov DWORD PTR [rbx+0x18],ecx
+  4 mov QWORD PTR [rbx+rdx*8],rax
+  2 jmp 162b <next_both+0x19>
+  7 mov rdi,QWORD PTR [rbp+0xa8]
+  5 mov esi,0x4
+  5 call 1259 <pick.isra.0>
+  2 test eax,eax
+  2 js 164d <next_both+0x3b>
+  2 je 16bd <next_both+0xab>
+  3 mov rdi,rbp
+  5 call 12c9 <push>
+  2 test eax,eax
+  2 jne 164d <next_both+0x3b>
+  4 add rbx,0x20
+  6 mov eax,DWORD PTR [rbp+0xa4]
+  6 cmp DWORD PTR [rbp+0xa0],eax
+  2 jl 1688 <next_both+0x76>
+  7 mov rdi,QWORD PTR [rbp+0xa8]
+  5 mov esi,0x6
+  5 call 1259 <pick.isra.0>
+  2 test eax,eax
+  6 js 164d <next_both+0x3b>
+  7 mov rdx,QWORD PTR [rbp+0xb0]
+  3 movsxd rcx,eax
+  5 mov rsi,QWORD PTR [rdx+rcx*8+0x20]
+  4 movsxd rdx,DWORD PTR [rbx+0x18]
+  3 lea ecx,[rdx+0x1]
+  3 mov DWORD PTR [rbx+0x18],ecx
+  2 mov ecx,DWORD PTR [rsi]
+  6 cmp ecx,0xbfffffff
+  2 ja 16fd <next_both+0xeb>
+  2 inc ecx
+  2 mov DWORD PTR [rsi],ecx
+  4 mov QWORD PTR [rbx+rdx*8],rsi
+  3 cmp rbx,rbp
+  5 mov edx,0x1
+  3 cmove eax,edx
+  2 jmp 1713 <next_both+0x101>
+  5 mov eax,0xffffffff
+  1 pop rdx
+  1 pop rbx
+  1 pop rbp
+  1 ret

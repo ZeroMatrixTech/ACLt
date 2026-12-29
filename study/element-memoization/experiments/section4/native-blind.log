@@ -1,0 +1,4 @@
+batch blind_single
+first 1800000 count 20000 hits 50 plain=12151844 starts=2466 setup=1356 ops=71476 roots=15037 leaves=86513 checks=49851 switch=12571 extra=149553 later=57346 exit_late=9455 wrapper=210518 first=5582 second=3692 other=20000 reject=161769 after=-90547 pair=56081 folded=-11551 direct=-12047 early=142784 late=284210 split_early=192635 split_late=341556 bridge=463301
+batch blind_tall
+first 1820000 count 20000 hits 50 plain=15663599 starts=2643 setup=1356 ops=122371 roots=15069 leaves=137440 checks=68595 switch=11560 extra=0 later=68595 exit_late=11560 wrapper=0 first=0 second=0 other=41034 reject=79370 after=-206567 pair=-21915 folded=-82956 direct=-84036 early=-84022 late=-84022 split_early=-15427 split_late=-15427 bridge=255815

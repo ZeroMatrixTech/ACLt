@@ -1,0 +1,334 @@
+archive 1320000 fresh -5928 exact=-5658 last=-5868 index=-5660
+archive 1700000 fresh -8076 exact=-8563 last=-8852 index=-8855
+archive 1800000 fresh -10542 exact=-11029 last=-11318 index=-11321
+archive 1900000 fresh -4795 exact=-5282 last=-5571 index=-5574
+archive 2000000 fresh -6796 exact=-7283 last=-7572 index=-7575
+archive 2100000 fresh -6337 exact=-6795 last=-7086 index=-6683
+net single old128 10 count=1280 plain=759746 starts=145 body=-927 static=0/12434 early=0/25181 fresh=0/12673 exact=0/8589 last=0/5776 index=0/6363 held=0/5529 static_last=0/5537 early_last=0/18284 static_held=0/5492 plain_move=10/-6715 fresh_move=0/5958 last_move=7/-939 index_move=7/-352 held_move=8/-1186 last_wide=0/6025 held_wide=0/5778 held_unit=0/14562
+bill single old128 exact hit=9 invalid=0 miss=1 build=858 close=29 copy=206 equal=6687 header=100 init=8 key=120 lookup=95 restore=144 save=30 scan=409
+bill single old128 last hit=9 invalid=0 miss=1 build=858 close=27 equal=387 header=100 init=8 key=120 lookup=113 restore=144 save=26 scan=4090
+bill single old128 index hit=9 invalid=0 miss=1 allocate=205 build=858 close=433 equal=333 header=100 init=8 key=120 lookup=143 restore=144 save=26 scan=4090
+bill single old128 held clear=270 install=83 other=5887 probe=180 release=29 retain=7 total=6456
+net single old256 10 count=2560 plain=1549438 starts=319 body=-618 static=0/12614 early=0/39003 fresh=0/12982 exact=0/8898 last=0/6085 index=0/6672 held=0/5838 static_last=0/5717 early_last=0/32106 static_held=0/5672 plain_move=10/-11195 fresh_move=1/1787 last_move=9/-5110 index_move=9/-4523 held_move=9/-5357 last_wide=0/6525 held_wide=0/6278 held_unit=0/26637
+bill single old256 exact hit=9 invalid=0 miss=1 build=858 close=29 copy=206 equal=6687 header=100 init=8 key=120 lookup=95 restore=144 save=30 scan=409
+bill single old256 last hit=9 invalid=0 miss=1 build=858 close=27 equal=387 header=100 init=8 key=120 lookup=113 restore=144 save=26 scan=4090
+bill single old256 index hit=9 invalid=0 miss=1 allocate=205 build=858 close=433 equal=333 header=100 init=8 key=120 lookup=143 restore=144 save=26 scan=4090
+bill single old256 held clear=270 install=83 other=5887 probe=180 release=29 retain=7 total=6456
+net single mixed_size 20 count=3840 plain=2309184 starts=464 body=-1545 static=0/25048 early=0/64184 fresh=0/25655 exact=0/16701 last=0/10998 index=0/11555 held=0/10371 static_last=0/10391 early_last=0/49527 static_held=0/10186 plain_move=20/-17910 fresh_move=1/7745 last_move=17/-6912 index_move=17/-6355 held_move=18/-7539 last_wide=0/11687 held_wide=0/11060 held_unit=0/40203
+bill single mixed_size exact hit=19 invalid=0 miss=1 build=858 close=29 copy=206 equal=14117 header=200 init=8 key=240 lookup=185 restore=304 save=30 scan=409
+bill single mixed_size last hit=19 invalid=0 miss=1 build=858 close=27 equal=817 header=200 init=8 key=240 lookup=223 restore=304 save=26 scan=8180
+bill single mixed_size index hit=19 invalid=0 miss=1 allocate=205 build=858 close=433 equal=703 header=200 init=8 key=240 lookup=283 restore=304 save=26 scan=8180
+bill single mixed_size held clear=540 install=83 other=10897 probe=360 release=29 retain=7 total=11916
+net single alt128 128 count=16384 plain=9960853 starts=1979 body=-4808 static=0/165766 early=0/335789 fresh=0/169272 exact=0/107722 last=0/70807 index=0/71040 held=0/66076 static_last=0/67301 early_last=0/237324 static_held=0/65368 plain_move=128/-79148 fresh_move=0/90124 last_move=82/-8341 index_move=83/-8108 held_move=87/-13072 last_wide=0/73916 held_wide=0/69185 held_unit=0/196432
+bill single alt128 exact hit=127 invalid=0 miss=1 build=858 close=29 copy=206 equal=94361 header=1280 init=8 key=1536 lookup=1157 restore=2032 save=30 scan=409
+bill single alt128 last hit=127 invalid=0 miss=1 build=858 close=27 equal=5461 header=1280 init=8 key=1536 lookup=1411 restore=2032 save=26 scan=52352
+bill single alt128 index hit=127 invalid=0 miss=1 allocate=205 build=858 close=433 equal=4699 header=1280 init=8 key=1536 lookup=1795 restore=2032 save=26 scan=52352
+bill single alt128 held clear=3456 install=83 other=65005 probe=2304 release=29 retain=7 total=70884
+net single alt256 64 count=16384 plain=9960853 starts=1979 body=-4808 static=0/79878 early=0/249005 fresh=0/82232 exact=0/51850 last=2/33431 index=2/33856 held=3/31132 static_last=3/31077 early_last=0/200204 static_held=4/30168 plain_move=64/-79148 fresh_move=31/3084 last_move=62/-45717 index_move=61/-45292 held_move=62/-48016 last_wide=1/36540 held_wide=2/34241 held_unit=0/161488
+bill single alt256 exact hit=63 invalid=0 miss=1 build=858 close=29 copy=206 equal=46809 header=640 init=8 key=768 lookup=581 restore=1008 save=30 scan=409
+bill single alt256 last hit=63 invalid=0 miss=1 build=858 close=27 equal=2709 header=640 init=8 key=768 lookup=707 restore=1008 save=26 scan=26176
+bill single alt256 index hit=63 invalid=0 miss=1 allocate=205 build=858 close=433 equal=2331 header=640 init=8 key=768 lookup=899 restore=1008 save=26 scan=26176
+bill single alt256 held clear=1728 install=83 other=32941 probe=1152 release=29 retain=7 total=35940
+net single alt512 32 count=16384 plain=9960853 starts=1979 body=-4808 static=0/36934 early=0/205613 fresh=0/38712 exact=0/23914 last=5/14743 index=5/15264 held=5/13660 static_last=5/12965 early_last=0/181644 static_held=6/12568 plain_move=32/-79148 fresh_move=31/-40436 last_move=31/-64405 index_move=31/-63884 held_move=31/-65488 last_wide=3/17852 held_wide=4/16769 held_unit=0/144016
+bill single alt512 exact hit=31 invalid=0 miss=1 build=858 close=29 copy=206 equal=23033 header=320 init=8 key=384 lookup=293 restore=496 save=30 scan=409
+bill single alt512 last hit=31 invalid=0 miss=1 build=858 close=27 equal=1333 header=320 init=8 key=384 lookup=355 restore=496 save=26 scan=13088
+bill single alt512 index hit=31 invalid=0 miss=1 allocate=205 build=858 close=433 equal=1147 header=320 init=8 key=384 lookup=451 restore=496 save=26 scan=13088
+bill single alt512 held clear=864 install=83 other=16909 probe=576 release=29 retain=7 total=18468
+net single alt1024 16 count=16384 plain=9960853 starts=1979 body=-4808 static=0/15462 early=0/183917 fresh=0/16952 exact=4/9946 last=5/5399 index=5/5968 held=5/4924 static_last=5/3909 early_last=0/172364 static_held=5/3768 plain_move=16/-79148 fresh_move=16/-62196 last_move=16/-73749 index_move=16/-73180 held_move=16/-74224 last_wide=4/8508 held_wide=5/8033 held_unit=0/135280
+bill single alt1024 exact hit=15 invalid=0 miss=1 build=858 close=29 copy=206 equal=11145 header=160 init=8 key=192 lookup=149 restore=240 save=30 scan=409
+bill single alt1024 last hit=15 invalid=0 miss=1 build=858 close=27 equal=645 header=160 init=8 key=192 lookup=179 restore=240 save=26 scan=6544
+bill single alt1024 index hit=15 invalid=0 miss=1 allocate=205 build=858 close=433 equal=555 header=160 init=8 key=192 lookup=227 restore=240 save=26 scan=6544
+bill single alt1024 held clear=432 install=83 other=8893 probe=288 release=29 retain=7 total=9732
+net single alt16384 1 count=16384 plain=9960853 starts=1979 body=-4808 static=1/-4668 early=0/163577 fresh=1/-3448 exact=1/-3149 last=1/-3361 index=1/-2747 held=1/-3266 static_last=1/-4581 early_last=0/163664 static_held=1/-4482 plain_move=1/-79148 fresh_move=1/-82596 last_move=1/-82509 index_move=1/-81895 held_move=1/-82414 last_wide=1/-252 held_wide=1/-157 held_unit=0/127090
+bill single alt16384 exact hit=False invalid=False miss=True build=858 close=29 copy=206 header=10 init=8 key=12 lookup=14 save=30 scan=409
+bill single alt16384 last hit=False invalid=False miss=True build=858 close=27 header=10 init=8 key=12 lookup=14 save=26 scan=409
+bill single alt16384 index hit=False invalid=False miss=True allocate=205 build=858 close=433 header=10 init=8 key=12 lookup=17 save=26 scan=409
+bill single alt16384 held clear=27 install=83 other=1378 probe=18 release=29 retain=7 total=1542
+net single fixed256 64 count=16384 plain=9960853 starts=1979 body=-4808 static=0/79878 early=0/249005 fresh=0/82232 exact=26/7626 last=2/33431 index=2/33856 held=32/170 static_last=3/31077 early_last=0/200204 static_held=34/-794 plain_move=64/-79148 fresh_move=31/3084 last_move=62/-45717 index_move=61/-45292 held_move=63/-78978 last_wide=1/36540 held_wide=31/3279 held_unit=0/130526
+bill single fixed256 exact hit=63 invalid=0 miss=1 build=858 close=31 copy=206 equal=2583 header=640 init=8 key=768 lookup=581 restore=1008 save=30 scan=409
+bill single fixed256 last hit=63 invalid=0 miss=1 build=858 close=27 equal=2709 header=640 init=8 key=768 lookup=707 restore=1008 save=26 scan=26176
+bill single fixed256 index hit=63 invalid=0 miss=1 allocate=205 build=858 close=433 equal=2331 header=640 init=8 key=768 lookup=899 restore=1008 save=26 scan=26176
+bill single fixed256 held clear=1728 install=83 other=1586 probe=1533 release=35 retain=13 total=4978
+net single reverse256 64 count=16384 plain=9960853 starts=1979 body=-4808 static=0/79878 early=0/249005 fresh=0/82232 exact=0/51850 last=2/33431 index=2/33856 held=3/31132 static_last=3/31077 early_last=0/200204 static_held=4/30168 plain_move=64/-79148 fresh_move=31/3084 last_move=62/-45717 index_move=62/-45292 held_move=62/-48016 last_wide=1/36540 held_wide=2/34241 held_unit=0/161488
+bill single reverse256 exact hit=63 invalid=0 miss=1 build=858 close=29 copy=206 equal=46809 header=640 init=8 key=768 lookup=581 restore=1008 save=30 scan=409
+bill single reverse256 last hit=63 invalid=0 miss=1 build=858 close=27 equal=2709 header=640 init=8 key=768 lookup=707 restore=1008 save=26 scan=26176
+bill single reverse256 index hit=63 invalid=0 miss=1 allocate=205 build=858 close=433 equal=2331 header=640 init=8 key=768 lookup=899 restore=1008 save=26 scan=26176
+bill single reverse256 held clear=1728 install=83 other=32941 probe=1152 release=29 retain=7 total=35940
+net single shuffle 64 count=16384 plain=9960853 starts=1979 body=-4808 static=0/79878 early=0/249005 fresh=0/82232 exact=0/103664 last=2/33431 index=2/33856 held=3/31132 static_last=3/31077 early_last=0/200204 static_held=4/30168 plain_move=64/-79148 fresh_move=31/3084 last_move=62/-45717 index_move=61/-45292 held_move=62/-48016 last_wide=1/36540 held_wide=2/34241 held_unit=0/161488
+bill single shuffle exact hit=0 invalid=63 miss=64 build=54912 close=29 copy=13184 equal=3367 header=640 init=8 invalidate=1575 key=768 lookup=707 save=1794 scan=26176
+bill single shuffle last hit=63 invalid=0 miss=1 build=858 close=27 equal=2709 header=640 init=8 key=768 lookup=707 restore=1008 save=26 scan=26176
+bill single shuffle index hit=63 invalid=0 miss=1 allocate=205 build=858 close=433 equal=2331 header=640 init=8 key=768 lookup=899 restore=1008 save=26 scan=26176
+bill single shuffle held clear=1728 install=83 other=32941 probe=1152 release=29 retain=7 total=35940
+net single last_bit 64 count=16384 plain=9981905 starts=1979 body=-8417 static=0/76269 early=0/245396 fresh=0/78623 exact=0/143434 last=0/85829 index=3/31123 held=0/90649 static_last=0/83475 early_last=0/252602 static_held=0/88551 plain_move=64/-79148 fresh_move=37/-525 last_move=25/6681 index_move=62/-48025 held_move=20/11501 last_wide=0/88938 held_wide=0/93758 held_unit=0/221005
+bill single last_bit exact hit=0 invalid=63 miss=64 build=54912 close=29 copy=13184 equal=46746 header=640 init=8 invalidate=1575 key=768 lookup=707 save=1794 scan=26176
+bill single last_bit last hit=0 invalid=63 miss=64 build=54912 close=27 equal=2709 header=640 init=8 invalidate=1449 key=768 lookup=707 save=1538 scan=26176
+bill single last_bit index hit=62 invalid=0 miss=2 allocate=205 build=1716 close=443 equal=2331 header=640 init=8 key=768 lookup=899 restore=992 save=50 scan=26176
+bill single last_bit held clear=1728 install=5312 other=88948 probe=1152 release=1478 retain=448 total=99066
+net single distinct 21 count=5376 plain=3248145 starts=556 body=-34262 static=9/-15058 early=5/5141 fresh=9/-14929 exact=6/-1432 last=9/-12654 index=9/-12360 held=8/-11626 static_last=9/-12783 early_last=5/7416 static_held=8/-11707 plain_move=12/-14812 fresh_move=10/-29741 last_move=10/-27466 index_move=10/-27172 held_move=10/-26438 last_wide=7/-7223 held_wide=7/-6195 held_unit=5/12128
+bill single distinct exact hit=0 invalid=20 miss=21 build=9514 close=29 copy=4326 equal=7630 header=210 init=8 invalidate=500 key=252 lookup=234 save=518 scan=8589
+bill single distinct last hit=0 invalid=20 miss=21 build=9514 close=27 equal=860 header=210 init=8 invalidate=460 key=252 lookup=234 save=434 scan=8589
+bill single distinct index hit=0 invalid=0 miss=21 allocate=205 build=9514 close=633 equal=740 header=210 init=8 key=252 lookup=297 save=434 scan=8589
+bill single distinct held clear=324 install=1020 other=20602 probe=270 release=336 retain=84 total=22636
+net single grid 11 count=5632 plain=3355355 starts=438 body=-23667 static=3/-14339 early=2/4752 fresh=3/-14172 exact=3/-8602 last=3/-13003 index=3/-12549 held=3/-12536 static_last=3/-13170 early_last=2/5921 static_held=3/-12683 plain_move=5/-8670 fresh_move=4/-22842 last_move=4/-21673 index_move=4/-21219 held_move=4/-21206 last_wide=3/-9314 held_wide=3/-8847 held_unit=2/10654
+bill single grid exact hit=0 invalid=10 miss=11 build=4463 close=29 copy=2266 equal=2499 header=110 init=8 invalidate=250 key=132 lookup=124 save=262 scan=4499
+bill single grid last hit=0 invalid=10 miss=11 build=4463 close=27 equal=430 header=110 init=8 invalidate=230 key=132 lookup=124 save=218 scan=4499
+bill single grid index hit=0 invalid=0 miss=11 allocate=205 build=4463 close=533 equal=370 header=110 init=8 key=132 lookup=157 save=218 scan=4499
+bill single grid held clear=135 install=423 other=10255 probe=126 release=157 retain=35 total=11131
+grid single hits=0 fresh=565 exact=827 last=617 index=825 held=639
+grid single hits=20 fresh=546 exact=869 last=651 index=625 held=663
+grid single hits=25 fresh=546 exact=1009 last=651 index=625 held=663
+grid single hits=30 fresh=546 exact=1044 last=651 index=625 held=663
+grid single hits=35 fresh=546 exact=1079 last=651 index=625 held=663
+grid single hits=40 fresh=546 exact=1114 last=651 index=625 held=663
+grid single hits=45 fresh=2127 exact=2738 last=2240 index=2214 held=2298
+grid single hits=50 fresh=822 exact=1160 last=935 index=909 held=1010
+grid single hits=60 fresh=-1908 exact=-1570 last=-1795 index=-1821 held=-1720
+grid single hits=75 fresh=-4979 exact=-4228 last=-4866 index=-4892 held=-4791
+grid single hits=100 fresh=-13529 exact=-12644 last=-13389 index=-12909 held=-13287
+net single cycle 22 count=11264 plain=6663328 starts=887 body=-43008 static=6/-24167 early=4/13995 fresh=6/-24018 exact=6/-11831 last=6/-21654 index=6/-25983 held=6/-20740 static_last=6/-21803 early_last=4/16359 static_held=6/-20849 plain_move=10/-25311 fresh_move=10/-49329 last_move=9/-46965 index_move=10/-51294 held_move=8/-46051 last_wide=6/-14057 held_wide=6/-13143 held_unit=4/19556
+bill single cycle exact hit=0 invalid=21 miss=22 build=8926 close=29 copy=4532 equal=6062 header=220 init=8 invalidate=525 key=264 lookup=245 save=522 scan=8998
+bill single cycle last hit=0 invalid=21 miss=22 build=8926 close=27 equal=903 header=220 init=8 invalidate=483 key=264 lookup=245 save=434 scan=8998
+bill single cycle index hit=11 invalid=0 miss=11 allocate=205 build=4463 close=533 equal=777 header=220 init=8 key=264 lookup=311 restore=182 save=218 scan=8998
+bill single cycle held clear=270 install=846 other=20522 probe=252 release=308 retain=70 total=22268
+net single shape 16 count=4096 plain=2847202 starts=524 body=-11370 static=5/9673 early=1/38021 fresh=4/10390 exact=3/15144 last=4/11752 index=1/21576 held=3/12972 static_last=4/11035 early_last=0/39383 static_held=4/12319 plain_move=16/-40386 fresh_move=11/-29996 last_move=11/-28634 index_move=8/-18810 held_move=11/-27414 last_wide=0/19837 held_wide=0/21057 held_unit=0/45597
+bill single shape exact hit=0 invalid=15 miss=16 build=13696 close=29 copy=3296 equal=120 header=160 init=8 invalidate=405 key=192 lookup=224 save=480 scan=6544
+bill single shape last hit=0 invalid=15 miss=16 build=13696 close=27 equal=120 header=160 init=8 invalidate=375 key=192 lookup=224 save=416 scan=6544
+bill single shape index hit=0 invalid=15 miss=16 allocate=3280 build=13696 close=433 equal=120 header=160 init=8 invalidate=6465 key=192 lookup=272 save=416 scan=6544
+bill single shape held clear=432 install=1360 other=21776 probe=288 release=374 retain=112 total=24342
+net single budget 8 count=920 plain=555335 starts=122 body=6108 static=0/13104 early=0/19570 fresh=0/13208 exact=0/13733 last=0/12018 index=0/14465 held=0/12160 static_last=0/11914 early_last=0/18380 static_held=0/12108 plain_move=4/-2602 fresh_move=0/10606 last_move=1/9416 index_move=0/11863 held_move=1/9558 last_wide=0/12153 held_wide=0/12295 held_unit=0/17224
+bill single budget exact hit=3 invalid=3 miss=4 build=1978 close=29 copy=824 equal=2337 header=80 init=8 invalidate=81 key=84 lookup=83 restore=49 save=104 scan=1636
+bill single budget last hit=3 invalid=3 miss=4 build=1978 close=27 equal=237 header=80 init=8 invalidate=75 key=84 lookup=89 restore=49 save=88 scan=2863
+bill single budget index hit=3 invalid=3 miss=4 allocate=820 build=1978 close=433 equal=219 header=80 init=8 invalidate=1293 key=84 lookup=110 restore=49 save=88 scan=2863
+bill single budget held clear=108 install=166 other=5592 probe=96 release=76 retain=14 total=6052
+net single fixed_new128 128 count=16384 plain=9932011 starts=1942 body=-8657 static=0/161960 early=0/329392 fresh=0/165423 exact=38/14721 last=0/66958 index=0/67191 held=66/-415 static_last=0/63495 early_last=0/230927 static_held=65/-1080 plain_move=128/-84365 fresh_move=0/81058 last_move=90/-17407 index_move=90/-17174 held_move=127/-84780 last_wide=0/70089 held_wide=61/2716 held_unit=0/125300
+bill single fixed_new128 exact hit=127 invalid=0 miss=1 build=858 close=31 copy=206 equal=5207 header=1280 init=8 key=1536 lookup=1157 restore=2032 save=30 scan=409
+bill single fixed_new128 last hit=127 invalid=0 miss=1 build=858 close=27 equal=5461 header=1280 init=8 key=1536 lookup=1411 restore=2032 save=26 scan=52352
+bill single fixed_new128 index hit=127 invalid=0 miss=1 allocate=205 build=858 close=433 equal=4699 header=1280 init=8 key=1536 lookup=1795 restore=2032 save=26 scan=52352
+bill single fixed_new128 held clear=3456 install=83 other=1586 probe=3069 release=35 retain=13 total=8242
+net single fixed_new256 64 count=16384 plain=9932011 starts=1942 body=-8657 static=0/76072 early=0/242608 fresh=0/78383 exact=29/3777 last=0/29582 index=0/30007 held=42/-3679 static_last=1/27271 early_last=0/193807 static_held=42/-4600 plain_move=64/-84365 fresh_move=43/-5982 last_move=64/-54783 index_move=63/-54358 held_move=63/-88044 last_wide=0/32713 held_wide=38/-548 held_unit=0/122036
+bill single fixed_new256 exact hit=63 invalid=0 miss=1 build=858 close=31 copy=206 equal=2583 header=640 init=8 key=768 lookup=581 restore=1008 save=30 scan=409
+bill single fixed_new256 last hit=63 invalid=0 miss=1 build=858 close=27 equal=2709 header=640 init=8 key=768 lookup=707 restore=1008 save=26 scan=26176
+bill single fixed_new256 index hit=63 invalid=0 miss=1 allocate=205 build=858 close=433 equal=2331 header=640 init=8 key=768 lookup=899 restore=1008 save=26 scan=26176
+bill single fixed_new256 held clear=1728 install=83 other=1586 probe=1533 release=35 retain=13 total=4978
+net single fixed_new512 32 count=16384 plain=9932011 starts=1942 body=-8657 static=0/33128 early=0/199216 fresh=0/34863 exact=21/-1695 last=6/10894 index=6/11415 held=24/-5311 static_last=6/9159 early_last=0/175247 static_held=25/-6360 plain_move=32/-84365 fresh_move=32/-49502 last_move=32/-73471 index_move=32/-72950 held_move=32/-89676 last_wide=4/14025 held_wide=21/-2180 held_unit=0/120404
+bill single fixed_new512 exact hit=31 invalid=0 miss=1 build=858 close=31 copy=206 equal=1271 header=320 init=8 key=384 lookup=293 restore=496 save=30 scan=409
+bill single fixed_new512 last hit=31 invalid=0 miss=1 build=858 close=27 equal=1333 header=320 init=8 key=384 lookup=355 restore=496 save=26 scan=13088
+bill single fixed_new512 index hit=31 invalid=0 miss=1 allocate=205 build=858 close=433 equal=1147 header=320 init=8 key=384 lookup=451 restore=496 save=26 scan=13088
+bill single fixed_new512 held clear=864 install=83 other=1586 probe=765 release=35 retain=13 total=3346
+net single fixed_new1024 16 count=16384 plain=9932011 starts=1942 body=-8657 static=1/11656 early=0/177520 fresh=1/13103 exact=11/-4431 last=9/1550 index=9/2119 held=12/-6127 static_last=9/103 early_last=0/165967 static_held=12/-7240 plain_move=16/-84365 fresh_move=16/-71262 last_move=16/-82815 index_move=16/-82246 held_move=16/-90492 last_wide=4/4681 held_wide=9/-2996 held_unit=0/119588
+bill single fixed_new1024 exact hit=15 invalid=0 miss=1 build=858 close=31 copy=206 equal=615 header=160 init=8 key=192 lookup=149 restore=240 save=30 scan=409
+bill single fixed_new1024 last hit=15 invalid=0 miss=1 build=858 close=27 equal=645 header=160 init=8 key=192 lookup=179 restore=240 save=26 scan=6544
+bill single fixed_new1024 index hit=15 invalid=0 miss=1 allocate=205 build=858 close=433 equal=555 header=160 init=8 key=192 lookup=227 restore=240 save=26 scan=6544
+bill single fixed_new1024 held clear=432 install=83 other=1586 probe=381 release=35 retain=13 total=2530
+setup single old128 10 1280 median_ms fresh=2.689 exact=0.768 last=0.566 index=0.598 faster_than_fresh exact=4/4 last=4/4 index=4/4
+setup single old256 10 2560 median_ms fresh=2.968 exact=0.787 last=0.552 index=0.575 faster_than_fresh exact=4/4 last=4/4 index=4/4
+setup single mixed_size 20 3840 median_ms fresh=5.564 exact=1.737 last=0.919 index=0.966 faster_than_fresh exact=4/4 last=4/4 index=4/4
+setup single alt128 128 16384 median_ms fresh=34.739 exact=6.143 last=3.335 index=3.085 faster_than_fresh exact=4/4 last=4/4 index=4/4
+setup single alt256 64 16384 median_ms fresh=15.095 exact=3.190 last=1.699 index=1.774 faster_than_fresh exact=4/4 last=4/4 index=4/4
+setup single alt512 32 16384 median_ms fresh=7.629 exact=1.622 last=1.110 index=1.007 faster_than_fresh exact=4/4 last=4/4 index=4/4
+setup single alt1024 16 16384 median_ms fresh=3.906 exact=0.942 last=0.635 index=0.688 faster_than_fresh exact=4/4 last=4/4 index=4/4
+setup single alt16384 1 16384 median_ms fresh=0.257 exact=0.293 last=0.291 index=0.346 faster_than_fresh exact=0/4 last=0/4 index=0/4
+setup single fixed256 64 16384 median_ms fresh=16.850 exact=1.546 last=1.775 index=1.764 faster_than_fresh exact=4/4 last=4/4 index=4/4
+setup single reverse256 64 16384 median_ms fresh=16.393 exact=3.236 last=1.746 index=1.744 faster_than_fresh exact=4/4 last=4/4 index=4/4
+setup single shuffle 64 16384 median_ms fresh=16.305 exact=19.316 last=1.551 index=1.720 faster_than_fresh exact=0/4 last=4/4 index=4/4
+setup single last_bit 64 16384 median_ms fresh=16.163 exact=20.921 last=19.148 index=2.196 faster_than_fresh exact=0/4 last=0/4 index=4/4
+setup single distinct 21 5376 median_ms fresh=3.289 exact=3.905 last=3.961 index=4.116 faster_than_fresh exact=0/4 last=0/4 index=0/4
+setup single grid 11 5632 median_ms fresh=1.357 exact=1.723 last=1.735 index=1.947 faster_than_fresh exact=0/4 last=0/4 index=0/4
+setup single cycle 22 11264 median_ms fresh=2.489 exact=3.752 last=3.061 index=1.905 faster_than_fresh exact=0/4 last=0/4 index=4/4
+setup single shape 16 4096 median_ms fresh=3.723 exact=4.275 last=4.204 index=5.226 faster_than_fresh exact=0/4 last=0/4 index=0/4
+setup single budget 8 920 median_ms fresh=1.127 exact=0.896 last=0.797 index=1.035 faster_than_fresh exact=4/4 last=4/4 index=4/4
+cpu single alt128 8 1024 median_ms recursive=451.609 static=418.247 raw=465.293 fresh=443.427 exact=467.270 last=439.414 index=435.260 static_last=414.867 faster_than_fresh recursive=1/4 static=2/4 raw=0/4 exact=1/4 last=2/4 index=3/4 static_last=3/4
+with_build_ms single alt128 recursive=451.609 static=890.496 fresh=1037.185 last=1033.172 index=1029.018
+faster_than_plain cpu single alt128 static=4/4 raw=1/4 fresh=3/4 exact=1/4 last=3/4 index=3/4 static_last=4/4
+cpu single alt256 8 2048 median_ms recursive=957.063 static=883.450 raw=965.219 fresh=889.652 exact=903.738 last=872.001 index=884.622 static_last=897.843 faster_than_fresh recursive=0/4 static=2/4 raw=0/4 exact=0/4 last=3/4 index=1/4 static_last=2/4
+with_build_ms single alt256 recursive=957.063 static=1355.699 fresh=1483.411 last=1465.759 index=1478.381
+faster_than_plain cpu single alt256 static=4/4 raw=2/4 fresh=4/4 exact=3/4 last=4/4 index=4/4 static_last=4/4
+cpu single fixed256 8 2048 median_ms recursive=953.221 static=923.540 raw=994.521 fresh=968.203 exact=976.211 last=912.880 index=965.131 static_last=889.358 faster_than_fresh recursive=2/4 static=3/4 raw=1/4 exact=1/4 last=3/4 index=2/4 static_last=4/4
+with_build_ms single fixed256 recursive=953.221 static=1395.789 fresh=1561.961 last=1506.638 index=1558.889
+faster_than_plain cpu single fixed256 static=3/4 raw=0/4 fresh=2/4 exact=1/4 last=2/4 index=2/4 static_last=3/4
+cpu single shuffle 8 2048 median_ms recursive=969.263 static=932.079 raw=982.825 fresh=962.991 exact=943.650 last=951.202 index=968.071 static_last=936.614 faster_than_fresh recursive=3/4 static=3/4 raw=2/4 exact=2/4 last=2/4 index=2/4 static_last=2/4
+with_build_ms single shuffle recursive=969.263 static=1404.328 fresh=1556.749 last=1544.961 index=1561.830
+faster_than_plain cpu single shuffle static=3/4 raw=1/4 fresh=1/4 exact=2/4 last=2/4 index=1/4 static_last=3/4
+cpu single last_bit 8 2048 median_ms recursive=1008.190 static=860.701 raw=972.471 fresh=917.789 exact=965.701 last=926.549 index=983.576 static_last=947.733 faster_than_fresh recursive=1/4 static=4/4 raw=1/4 exact=1/4 last=2/4 index=0/4 static_last=2/4
+with_build_ms single last_bit recursive=1008.190 static=1332.950 fresh=1511.547 last=1520.308 index=1577.335
+faster_than_plain cpu single last_bit static=4/4 raw=2/4 fresh=3/4 exact=2/4 last=3/4 index=2/4 static_last=3/4
+cpu single distinct 21 5376 median_ms recursive=2502.110 static=2357.022 raw=2575.483 fresh=2312.622 exact=2297.462 last=2347.120 index=2293.797 static_last=2328.153 faster_than_fresh recursive=0/4 static=2/4 raw=0/4 exact=2/4 last=1/4 index=2/4 static_last=2/4
+with_build_ms single distinct recursive=2502.110 static=2829.271 fresh=2906.380 last=2940.878 index=2887.556
+faster_than_plain cpu single distinct static=4/4 raw=1/4 fresh=4/4 exact=3/4 last=3/4 index=4/4 static_last=3/4
+timed single alt256 8 2048 median_ms recursive=1010.726 fresh=972.695 held=1010.048 static_held=993.427 faster_than_fresh recursive=1/4 held=2/4 static_held=2/4
+faster_than_plain timed single alt256 fresh=3/4 held=3/4 static_held=2/4
+timed single last_bit 8 2048 median_ms recursive=969.756 fresh=923.615 held=942.119 static_held=955.409 faster_than_fresh recursive=1/4 held=1/4 static_held=1/4
+faster_than_plain timed single last_bit fresh=3/4 held=3/4 static_held=3/4
+timed single fixed_new128 8 1024 median_ms recursive=454.943 fresh=469.340 held=492.065 static_held=473.643 faster_than_fresh recursive=3/4 held=1/4 static_held=2/4
+faster_than_plain timed single fixed_new128 fresh=1/4 held=1/4 static_held=1/4
+timed single fixed_new256 8 2048 median_ms recursive=934.619 fresh=929.070 held=913.760 static_held=880.742 faster_than_fresh recursive=1/4 held=3/4 static_held=3/4
+faster_than_plain timed single fixed_new256 fresh=3/4 held=4/4 static_held=4/4
+timed single fixed_new512 8 4096 median_ms recursive=1869.470 fresh=1860.671 held=1871.170 static_held=1820.968 faster_than_fresh recursive=3/4 held=1/4 static_held=3/4
+faster_than_plain timed single fixed_new512 fresh=1/4 held=1/4 static_held=3/4
+archive 1360000 fresh -86739 exact=-86469 last=-86679 index=-86471
+archive 1720000 fresh -95294 exact=-95777 last=-96066 index=-96069
+archive 1820000 fresh -80902 exact=-81385 last=-81674 index=-81677
+archive 1920000 fresh -99662 exact=-100145 last=-100434 index=-100437
+archive 2020000 fresh -89687 exact=-90170 last=-90459 index=-90462
+archive 2120000 fresh -89933 exact=-90387 last=-90678 index=-90275
+net tall old128 10 count=1280 plain=988757 starts=158 body=-4964 static=0/8250 early=0/12606 fresh=0/8636 exact=2/4588 last=4/1775 index=3/2362 held=4/1492 static_last=4/1389 early_last=1/5745 static_held=4/1308 plain_move=10/-19484 fresh_move=10/-10848 last_move=10/-17709 index_move=10/-17122 held_move=10/-17992 last_wide=0/6651 held_wide=0/6368 held_unit=0/10936
+bill tall old128 exact hit=9 invalid=0 miss=1 build=854 close=29 copy=206 equal=6687 header=100 init=8 key=120 lookup=95 restore=144 save=30 scan=409
+bill tall old128 last hit=9 invalid=0 miss=1 build=854 close=27 equal=387 header=100 init=8 key=120 lookup=113 restore=144 save=26 scan=4090
+bill tall old128 index hit=9 invalid=0 miss=1 allocate=205 build=854 close=433 equal=333 header=100 init=8 key=120 lookup=143 restore=144 save=26 scan=4090
+bill tall old128 held clear=270 install=87 other=5883 probe=180 release=29 retain=7 total=6456
+net tall old256 10 count=2560 plain=2015257 starts=340 body=-12853 static=5/217 early=1/9102 fresh=4/747 exact=8/-3301 last=8/-6114 index=8/-5527 held=9/-6397 static_last=9/-6644 early_last=3/2241 static_held=9/-6725 plain_move=10/-38451 fresh_move=10/-37704 last_move=10/-44565 index_move=10/-43978 held_move=10/-44848 last_wide=2/3539 held_wide=2/3256 held_unit=0/14261
+bill tall old256 exact hit=9 invalid=0 miss=1 build=854 close=29 copy=206 equal=6687 header=100 init=8 key=120 lookup=95 restore=144 save=30 scan=409
+bill tall old256 last hit=9 invalid=0 miss=1 build=854 close=27 equal=387 header=100 init=8 key=120 lookup=113 restore=144 save=26 scan=4090
+bill tall old256 index hit=9 invalid=0 miss=1 allocate=205 build=854 close=433 equal=333 header=100 init=8 key=120 lookup=143 restore=144 save=26 scan=4090
+bill tall old256 held clear=270 install=87 other=5883 probe=180 release=29 retain=7 total=6456
+net tall mixed_size 20 count=3840 plain=3004014 starts=498 body=-17817 static=5/8467 early=1/21708 fresh=4/9383 exact=10/505 last=12/-5198 index=12/-4641 held=13/-5901 static_last=13/-6114 early_last=5/7127 static_held=13/-6395 plain_move=20/-57935 fresh_move=20/-48552 last_move=20/-63133 index_move=20/-62576 held_move=20/-63836 last_wide=3/9331 held_wide=3/8628 held_unit=0/24201
+bill tall mixed_size exact hit=19 invalid=0 miss=1 build=854 close=29 copy=206 equal=14117 header=200 init=8 key=240 lookup=185 restore=304 save=30 scan=409
+bill tall mixed_size last hit=19 invalid=0 miss=1 build=854 close=27 equal=817 header=200 init=8 key=240 lookup=223 restore=304 save=26 scan=8180
+bill tall mixed_size index hit=19 invalid=0 miss=1 allocate=205 build=854 close=433 equal=703 header=200 init=8 key=240 lookup=283 restore=304 save=26 scan=8180
+bill tall mixed_size held clear=540 install=87 other=10893 probe=360 release=29 retain=7 total=11916
+net tall alt128 128 count=16384 plain=12814624 starts=2154 body=-69844 static=7/99510 early=0/157342 fresh=7/104236 exact=33/43194 last=59/6279 index=59/6512 held=62/1040 static_last=62/1553 early_last=16/59385 static_held=62/-888 plain_move=128/-248233 fresh_move=128/-143997 last_move=128/-241954 index_move=128/-241721 held_move=128/-247193 last_wide=13/68958 held_wide=18/63719 held_unit=3/128993
+bill tall alt128 exact hit=127 invalid=0 miss=1 build=854 close=29 copy=206 equal=94361 header=1280 init=8 key=1536 lookup=1157 restore=2032 save=30 scan=409
+bill tall alt128 last hit=127 invalid=0 miss=1 build=854 close=27 equal=5461 header=1280 init=8 key=1536 lookup=1411 restore=2032 save=26 scan=52352
+bill tall alt128 index hit=127 invalid=0 miss=1 allocate=205 build=854 close=433 equal=4699 header=1280 init=8 key=1536 lookup=1795 restore=2032 save=26 scan=52352
+bill tall alt128 held clear=3456 install=87 other=65001 probe=2304 release=29 retain=7 total=70884
+net tall alt256 64 count=16384 plain=12814624 starts=2154 body=-69844 static=27/13622 early=0/70558 fresh=24/17196 exact=38/-12934 last=50/-31353 index=49/-30928 held=52/-33904 static_last=52/-34927 early_last=21/22009 static_held=53/-36088 plain_move=64/-248233 fresh_move=64/-231037 last_move=64/-279586 index_move=64/-279161 held_move=64/-282137 last_wide=15/31326 held_wide=18/28775 held_unit=0/94049
+bill tall alt256 exact hit=63 invalid=0 miss=1 build=854 close=29 copy=206 equal=46809 header=640 init=8 key=768 lookup=581 restore=1008 save=30 scan=409
+bill tall alt256 last hit=63 invalid=0 miss=1 build=854 close=27 equal=2709 header=640 init=8 key=768 lookup=707 restore=1008 save=26 scan=26176
+bill tall alt256 index hit=63 invalid=0 miss=1 allocate=205 build=854 close=433 equal=2331 header=640 init=8 key=768 lookup=899 restore=1008 save=26 scan=26176
+bill tall alt256 held clear=1728 install=87 other=32937 probe=1152 release=29 retain=7 total=35940
+net tall alt512 32 count=16384 plain=12814624 starts=2154 body=-69844 static=27/-29322 early=4/27166 fresh=25/-26324 exact=31/-40998 last=31/-50169 index=31/-49648 held=31/-51376 static_last=32/-53167 early_last=14/3321 static_held=32/-53688 plain_move=32/-248233 fresh_move=32/-274557 last_move=32/-298402 index_move=32/-297881 held_move=32/-299609 last_wide=11/12510 held_wide=11/11303 held_unit=0/76577
+bill tall alt512 exact hit=31 invalid=0 miss=1 build=854 close=29 copy=206 equal=23033 header=320 init=8 key=384 lookup=293 restore=496 save=30 scan=409
+bill tall alt512 last hit=31 invalid=0 miss=1 build=854 close=27 equal=1333 header=320 init=8 key=384 lookup=355 restore=496 save=26 scan=13088
+bill tall alt512 index hit=31 invalid=0 miss=1 allocate=205 build=854 close=433 equal=1147 header=320 init=8 key=384 lookup=451 restore=496 save=26 scan=13088
+bill tall alt512 held clear=864 install=87 other=16905 probe=576 release=29 retain=7 total=18468
+net tall alt1024 16 count=16384 plain=12814624 starts=2154 body=-69844 static=16/-50794 early=6/5470 fresh=16/-48084 exact=16/-55030 last=16/-59577 index=16/-59008 held=16/-60112 static_last=16/-62287 early_last=11/-6023 static_held=16/-62488 plain_move=16/-248233 fresh_move=16/-296317 last_move=16/-307810 index_move=16/-307241 held_move=16/-308345 last_wide=8/3102 held_wide=8/2567 held_unit=0/67841
+bill tall alt1024 exact hit=15 invalid=0 miss=1 build=854 close=29 copy=206 equal=11145 header=160 init=8 key=192 lookup=149 restore=240 save=30 scan=409
+bill tall alt1024 last hit=15 invalid=0 miss=1 build=854 close=27 equal=645 header=160 init=8 key=192 lookup=179 restore=240 save=26 scan=6544
+bill tall alt1024 index hit=15 invalid=0 miss=1 allocate=205 build=854 close=433 equal=555 header=160 init=8 key=192 lookup=227 restore=240 save=26 scan=6544
+bill tall alt1024 held clear=432 install=87 other=8889 probe=288 release=29 retain=7 total=9732
+net tall alt16384 1 count=16384 plain=12814624 starts=2154 body=-69844 static=1/-70924 early=1/-14870 fresh=1/-68484 exact=1/-68185 last=1/-68397 index=1/-67783 held=1/-68302 static_last=1/-70837 early_last=1/-14783 static_held=1/-70738 plain_move=1/-248233 fresh_move=1/-316717 last_move=1/-316630 index_move=1/-316016 held_move=1/-316535 last_wide=1/-5718 held_wide=1/-5623 held_unit=0/59651
+bill tall alt16384 exact hit=False invalid=False miss=True build=854 close=29 copy=206 header=10 init=8 key=12 lookup=14 save=30 scan=409
+bill tall alt16384 last hit=False invalid=False miss=True build=854 close=27 header=10 init=8 key=12 lookup=14 save=26 scan=409
+bill tall alt16384 index hit=False invalid=False miss=True allocate=205 build=854 close=433 header=10 init=8 key=12 lookup=17 save=26 scan=409
+bill tall alt16384 held clear=27 install=87 other=1374 probe=18 release=29 retain=7 total=1542
+net tall fixed256 64 count=16384 plain=12814624 starts=2154 body=-69844 static=27/13622 early=0/70558 fresh=24/17196 exact=58/-57158 last=50/-31353 index=49/-30928 held=60/-64866 static_last=52/-34927 early_last=21/22009 static_held=60/-67050 plain_move=64/-248233 fresh_move=64/-231037 last_move=64/-279586 index_move=64/-279161 held_move=64/-313099 last_wide=15/31326 held_wide=37/-2187 held_unit=3/63087
+bill tall fixed256 exact hit=63 invalid=0 miss=1 build=854 close=31 copy=206 equal=2583 header=640 init=8 key=768 lookup=581 restore=1008 save=30 scan=409
+bill tall fixed256 last hit=63 invalid=0 miss=1 build=854 close=27 equal=2709 header=640 init=8 key=768 lookup=707 restore=1008 save=26 scan=26176
+bill tall fixed256 index hit=63 invalid=0 miss=1 allocate=205 build=854 close=433 equal=2331 header=640 init=8 key=768 lookup=899 restore=1008 save=26 scan=26176
+bill tall fixed256 held clear=1728 install=87 other=1582 probe=1533 release=35 retain=13 total=4978
+net tall reverse256 64 count=16384 plain=12814624 starts=2154 body=-69844 static=27/13622 early=0/70558 fresh=24/17196 exact=38/-12934 last=49/-31353 index=49/-30928 held=51/-33904 static_last=51/-34927 early_last=21/22009 static_held=52/-36088 plain_move=64/-248233 fresh_move=64/-231037 last_move=64/-279586 index_move=64/-279161 held_move=64/-282137 last_wide=15/31326 held_wide=18/28775 held_unit=0/94049
+bill tall reverse256 exact hit=63 invalid=0 miss=1 build=854 close=29 copy=206 equal=46809 header=640 init=8 key=768 lookup=581 restore=1008 save=30 scan=409
+bill tall reverse256 last hit=63 invalid=0 miss=1 build=854 close=27 equal=2709 header=640 init=8 key=768 lookup=707 restore=1008 save=26 scan=26176
+bill tall reverse256 index hit=63 invalid=0 miss=1 allocate=205 build=854 close=433 equal=2331 header=640 init=8 key=768 lookup=899 restore=1008 save=26 scan=26176
+bill tall reverse256 held clear=1728 install=87 other=32937 probe=1152 release=29 retain=7 total=35940
+net tall shuffle 64 count=16384 plain=12814624 starts=2154 body=-69844 static=27/13622 early=0/70558 fresh=24/17196 exact=13/38705 last=50/-31353 index=49/-30928 held=52/-33904 static_last=52/-34927 early_last=21/22009 static_held=53/-36088 plain_move=64/-248233 fresh_move=64/-231037 last_move=64/-279586 index_move=64/-279161 held_move=64/-282137 last_wide=15/31326 held_wide=18/28775 held_unit=0/94049
+bill tall shuffle exact hit=0 invalid=63 miss=64 build=54656 close=29 copy=13184 equal=3444 header=640 init=8 invalidate=1575 key=768 lookup=707 save=1794 scan=26176
+bill tall shuffle last hit=63 invalid=0 miss=1 build=854 close=27 equal=2709 header=640 init=8 key=768 lookup=707 restore=1008 save=26 scan=26176
+bill tall shuffle index hit=63 invalid=0 miss=1 allocate=205 build=854 close=433 equal=2331 header=640 init=8 key=768 lookup=899 restore=1008 save=26 scan=26176
+bill tall shuffle held clear=1728 install=87 other=32937 probe=1152 release=29 retain=7 total=35940
+net tall last_bit 64 count=16384 plain=12855981 starts=2154 body=-75575 static=30/7891 early=0/64827 fresh=29/11465 exact=0/76276 last=27/18671 index=52/-35787 held=21/23491 static_last=27/15097 early_last=0/72033 static_held=26/20173 plain_move=64/-248233 fresh_move=64/-236768 last_move=64/-229562 index_move=64/-284020 held_move=64/-224742 last_wide=0/81350 held_wide=0/86170 held_unit=0/151444
+bill tall last_bit exact hit=0 invalid=63 miss=64 build=54656 close=29 copy=13184 equal=46746 header=640 init=8 invalidate=1575 key=768 lookup=707 save=1794 scan=26176
+bill tall last_bit last hit=0 invalid=63 miss=64 build=54656 close=27 equal=2709 header=640 init=8 invalidate=1449 key=768 lookup=707 save=1538 scan=26176
+bill tall last_bit index hit=62 invalid=0 miss=2 allocate=205 build=1708 close=443 equal=2331 header=640 init=8 key=768 lookup=899 restore=992 save=50 scan=26176
+bill tall last_bit held clear=1728 install=5568 other=88692 probe=1152 release=1478 retain=448 total=99066
+net tall distinct 21 count=5376 plain=4204539 starts=449 body=-59439 static=10/-37473 early=10/-19760 fresh=10/-36584 exact=10/-23063 last=10/-34285 index=10/-33991 held=10/-33068 static_last=10/-35174 early_last=10/-17461 static_held=10/-33897 plain_move=15/-57550 fresh_move=15/-94134 last_move=15/-91835 index_move=15/-91541 held_move=15/-90618 last_wide=9/-21429 held_wide=9/-20212 held_unit=7/-2690
+bill tall distinct exact hit=0 invalid=20 miss=21 build=12759 close=29 copy=4326 equal=7630 header=210 init=8 invalidate=500 key=252 lookup=234 save=542 scan=8589
+bill tall distinct last hit=0 invalid=20 miss=21 build=12759 close=27 equal=860 header=210 init=8 invalidate=460 key=252 lookup=234 save=458 scan=8589
+bill tall distinct index hit=0 invalid=0 miss=21 allocate=205 build=12759 close=633 equal=740 header=210 init=8 key=252 lookup=297 save=458 scan=8589
+bill tall distinct held clear=405 install=1297 other=23871 probe=306 release=387 retain=105 total=26371
+net tall grid 11 count=5632 plain=4393678 starts=546 body=-50566 static=5/-38391 early=4/-12535 fresh=5/-37549 exact=4/-31955 last=5/-36356 index=5/-35902 held=5/-35700 static_last=5/-37198 early_last=4/-11342 static_held=5/-36510 plain_move=8/-61672 fresh_move=8/-99221 last_move=8/-98028 index_move=8/-97574 held_move=8/-97372 last_wide=4/-24160 held_wide=4/-23504 held_unit=3/2028
+bill tall grid exact hit=0 invalid=10 miss=11 build=7720 close=29 copy=2266 equal=2499 header=110 init=8 invalidate=250 key=132 lookup=124 save=286 scan=4499
+bill tall grid last hit=0 invalid=10 miss=11 build=7720 close=27 equal=430 header=110 init=8 invalidate=230 key=132 lookup=124 save=242 scan=4499
+bill tall grid index hit=0 invalid=0 miss=11 allocate=205 build=7720 close=533 equal=370 header=110 init=8 key=132 lookup=157 save=242 scan=4499
+bill tall grid held clear=216 install=688 other=13536 probe=162 release=208 retain=56 total=14866
+grid tall hits=0 fresh=565 exact=827 last=617 index=825 held=639
+grid tall hits=20 fresh=546 exact=869 last=651 index=625 held=663
+grid tall hits=25 fresh=546 exact=1009 last=651 index=625 held=663
+grid tall hits=30 fresh=4398 exact=4904 last=4511 index=4485 held=4569
+grid tall hits=35 fresh=2708 exact=3249 last=2821 index=2795 held=2896
+grid tall hits=40 fresh=1993 exact=2569 last=2106 index=2080 held=2181
+grid tall hits=45 fresh=-322 exact=289 last=-209 index=-235 held=-134
+grid tall hits=50 fresh=-2517 exact=-2179 last=-2404 index=-2430 held=-2329
+grid tall hits=60 fresh=-7027 exact=-6689 last=-6914 index=-6940 held=-6839
+grid tall hits=75 fresh=-13732 exact=-12981 last=-13619 index=-13645 held=-13544
+grid tall hits=100 fresh=-24707 exact=-23822 last=-24567 index=-24087 held=-24465
+net tall cycle 22 count=11264 plain=8430230 starts=904 body=-71965 static=8/-47505 early=6/-2095 fresh=8/-45931 exact=8/-33696 last=8/-43519 index=8/-51132 held=8/-42227 static_last=8/-45093 early_last=6/317 static_held=8/-43737 plain_move=16/-124109 fresh_move=16/-170040 last_move=16/-167628 index_move=16/-175241 held_move=16/-166336 last_wide=6/-19781 held_wide=6/-18489 held_unit=5/21418
+bill tall cycle exact hit=0 invalid=21 miss=22 build=15440 close=29 copy=4532 equal=6062 header=220 init=8 invalidate=525 key=264 lookup=245 save=570 scan=8998
+bill tall cycle last hit=0 invalid=21 miss=22 build=15440 close=27 equal=903 header=220 init=8 invalidate=483 key=264 lookup=245 save=482 scan=8998
+bill tall cycle index hit=11 invalid=0 miss=11 allocate=205 build=7720 close=533 equal=777 header=220 init=8 key=264 lookup=311 restore=179 save=242 scan=8998
+bill tall cycle held clear=432 install=1376 other=27084 probe=324 release=410 retain=112 total=29738
+net tall shape 16 count=4096 plain=2874871 starts=483 body=-7458 static=2/13508 early=0/41667 fresh=2/14302 exact=1/19056 last=2/15664 index=0/25488 held=2/16884 static_last=2/14870 early_last=0/43029 static_held=2/16154 plain_move=16/-41710 fresh_move=13/-27408 last_move=11/-26046 index_move=8/-16222 held_move=10/-24826 last_wide=0/24002 held_wide=0/25222 held_unit=0/49800
+bill tall shape exact hit=0 invalid=15 miss=16 build=13696 close=29 copy=3296 equal=120 header=160 init=8 invalidate=405 key=192 lookup=224 save=480 scan=6544
+bill tall shape last hit=0 invalid=15 miss=16 build=13696 close=27 equal=120 header=160 init=8 invalidate=375 key=192 lookup=224 save=416 scan=6544
+bill tall shape index hit=0 invalid=15 miss=16 allocate=3280 build=13696 close=433 equal=120 header=160 init=8 invalidate=6465 key=192 lookup=272 save=416 scan=6544
+bill tall shape held clear=432 install=1360 other=21776 probe=288 release=374 retain=112 total=24342
+net tall budget 8 count=920 plain=717416 starts=114 body=1328 static=0/8263 early=0/10489 fresh=0/8428 exact=1/8961 last=1/7246 index=1/9693 held=1/7380 static_last=1/7081 early_last=0/9307 static_held=1/7267 plain_move=4/-9390 fresh_move=4/-962 last_move=4/-2144 index_move=4/303 held_move=4/-2010 last_wide=0/9592 held_wide=0/9726 held_unit=0/12186
+bill tall budget exact hit=3 invalid=3 miss=4 build=1970 close=29 copy=824 equal=2337 header=80 init=8 invalidate=81 key=84 lookup=83 restore=49 save=104 scan=1636
+bill tall budget last hit=3 invalid=3 miss=4 build=1970 close=27 equal=237 header=80 init=8 invalidate=75 key=84 lookup=89 restore=49 save=88 scan=2863
+bill tall budget index hit=3 invalid=3 miss=4 allocate=820 build=1970 close=433 equal=219 header=80 init=8 invalidate=1293 key=84 lookup=110 restore=49 save=88 scan=2863
+bill tall budget held clear=108 install=174 other=5584 probe=96 release=76 retain=14 total=6052
+net tall fixed_new128 128 count=16384 plain=12827044 starts=2156 body=-69607 static=8/99758 early=0/157796 fresh=7/104473 exact=99/-45721 last=56/6516 index=55/6749 held=104/-61365 static_last=63/1801 early_last=15/59839 static_held=107/-63282 plain_move=128/-244184 fresh_move=128/-139711 last_move=128/-237668 index_move=128/-237435 held_move=128/-305549 last_wide=13/68835 held_wide=63/954 held_unit=14/69690
+bill tall fixed_new128 exact hit=127 invalid=0 miss=1 build=854 close=31 copy=206 equal=5207 header=1280 init=8 key=1536 lookup=1157 restore=2032 save=30 scan=409
+bill tall fixed_new128 last hit=127 invalid=0 miss=1 build=854 close=27 equal=5461 header=1280 init=8 key=1536 lookup=1411 restore=2032 save=26 scan=52352
+bill tall fixed_new128 index hit=127 invalid=0 miss=1 allocate=205 build=854 close=433 equal=4699 header=1280 init=8 key=1536 lookup=1795 restore=2032 save=26 scan=52352
+bill tall fixed_new128 held clear=3456 install=87 other=1582 probe=3069 release=35 retain=13 total=8242
+net tall fixed_new256 64 count=16384 plain=12827044 starts=2156 body=-69607 static=23/13870 early=2/71012 fresh=23/17433 exact=59/-56921 last=50/-31116 index=50/-30691 held=60/-64629 static_last=50/-34679 early_last=17/22463 static_held=60/-66802 plain_move=64/-244184 fresh_move=64/-226751 last_move=64/-275300 index_move=64/-274875 held_move=64/-308813 last_wide=14/31203 held_wide=33/-2310 held_unit=3/66426
+bill tall fixed_new256 exact hit=63 invalid=0 miss=1 build=854 close=31 copy=206 equal=2583 header=640 init=8 key=768 lookup=581 restore=1008 save=30 scan=409
+bill tall fixed_new256 last hit=63 invalid=0 miss=1 build=854 close=27 equal=2709 header=640 init=8 key=768 lookup=707 restore=1008 save=26 scan=26176
+bill tall fixed_new256 index hit=63 invalid=0 miss=1 allocate=205 build=854 close=433 equal=2331 header=640 init=8 key=768 lookup=899 restore=1008 save=26 scan=26176
+bill tall fixed_new256 held clear=1728 install=87 other=1582 probe=1533 release=35 retain=13 total=4978
+net tall fixed_new512 32 count=16384 plain=12827044 starts=2156 body=-69607 static=26/-29074 early=5/27620 fresh=26/-26087 exact=31/-62521 last=31/-49932 index=31/-49411 held=31/-66261 static_last=31/-52919 early_last=14/3775 static_held=31/-68562 plain_move=32/-244184 fresh_move=32/-270271 last_move=32/-294116 index_move=32/-293595 held_move=32/-310445 last_wide=11/12387 held_wide=16/-3942 held_unit=1/64794
+bill tall fixed_new512 exact hit=31 invalid=0 miss=1 build=854 close=31 copy=206 equal=1271 header=320 init=8 key=384 lookup=293 restore=496 save=30 scan=409
+bill tall fixed_new512 last hit=31 invalid=0 miss=1 build=854 close=27 equal=1333 header=320 init=8 key=384 lookup=355 restore=496 save=26 scan=13088
+bill tall fixed_new512 index hit=31 invalid=0 miss=1 allocate=205 build=854 close=433 equal=1147 header=320 init=8 key=384 lookup=451 restore=496 save=26 scan=13088
+bill tall fixed_new512 held clear=864 install=87 other=1582 probe=765 release=35 retain=13 total=3346
+net tall fixed_new1024 16 count=16384 plain=12827044 starts=2156 body=-69607 static=16/-50546 early=6/5924 fresh=16/-47847 exact=16/-65321 last=16/-59340 index=16/-58771 held=16/-67077 static_last=16/-62039 early_last=8/-5569 static_held=16/-69442 plain_move=16/-244184 fresh_move=16/-292031 last_move=16/-303524 index_move=16/-302955 held_move=16/-311261 last_wide=7/2979 held_wide=7/-4758 held_unit=0/63978
+bill tall fixed_new1024 exact hit=15 invalid=0 miss=1 build=854 close=31 copy=206 equal=615 header=160 init=8 key=192 lookup=149 restore=240 save=30 scan=409
+bill tall fixed_new1024 last hit=15 invalid=0 miss=1 build=854 close=27 equal=645 header=160 init=8 key=192 lookup=179 restore=240 save=26 scan=6544
+bill tall fixed_new1024 index hit=15 invalid=0 miss=1 allocate=205 build=854 close=433 equal=555 header=160 init=8 key=192 lookup=227 restore=240 save=26 scan=6544
+bill tall fixed_new1024 held clear=432 install=87 other=1582 probe=381 release=35 retain=13 total=2530
+setup tall old128 10 1280 median_ms fresh=2.333 exact=0.709 last=0.479 index=0.525 faster_than_fresh exact=4/4 last=4/4 index=4/4
+setup tall old256 10 2560 median_ms fresh=2.569 exact=0.733 last=0.494 index=0.559 faster_than_fresh exact=4/4 last=4/4 index=4/4
+setup tall mixed_size 20 3840 median_ms fresh=5.390 exact=1.207 last=0.771 index=0.814 faster_than_fresh exact=4/4 last=4/4 index=4/4
+setup tall alt128 128 16384 median_ms fresh=33.838 exact=5.940 last=3.266 index=3.165 faster_than_fresh exact=4/4 last=4/4 index=4/4
+setup tall alt256 64 16384 median_ms fresh=16.894 exact=3.259 last=1.806 index=1.777 faster_than_fresh exact=4/4 last=4/4 index=4/4
+setup tall alt512 32 16384 median_ms fresh=8.485 exact=1.956 last=1.020 index=1.048 faster_than_fresh exact=4/4 last=4/4 index=4/4
+setup tall alt1024 16 16384 median_ms fresh=4.310 exact=1.093 last=0.671 index=0.723 faster_than_fresh exact=4/4 last=4/4 index=4/4
+setup tall alt16384 1 16384 median_ms fresh=0.301 exact=0.349 last=0.324 index=0.387 faster_than_fresh exact=0/4 last=0/4 index=0/4
+setup tall fixed256 64 16384 median_ms fresh=16.944 exact=1.496 last=1.780 index=1.775 faster_than_fresh exact=4/4 last=4/4 index=4/4
+setup tall reverse256 64 16384 median_ms fresh=17.643 exact=3.302 last=1.819 index=1.819 faster_than_fresh exact=4/4 last=4/4 index=4/4
+setup tall shuffle 64 16384 median_ms fresh=16.262 exact=19.878 last=2.065 index=2.046 faster_than_fresh exact=0/4 last=4/4 index=4/4
+setup tall last_bit 64 16384 median_ms fresh=18.681 exact=23.083 last=21.415 index=2.470 faster_than_fresh exact=0/4 last=0/4 index=4/4
+setup tall distinct 21 5376 median_ms fresh=4.482 exact=5.808 last=5.138 index=5.133 faster_than_fresh exact=0/4 last=0/4 index=0/4
+setup tall grid 11 5632 median_ms fresh=2.541 exact=3.237 last=2.945 index=2.965 faster_than_fresh exact=0/4 last=0/4 index=0/4
+setup tall cycle 22 11264 median_ms fresh=5.030 exact=6.255 last=5.759 index=3.138 faster_than_fresh exact=0/4 last=0/4 index=4/4
+setup tall shape 16 4096 median_ms fresh=4.411 exact=4.850 last=5.170 index=6.173 faster_than_fresh exact=0/4 last=1/4 index=0/4
+setup tall budget 8 920 median_ms fresh=1.425 exact=1.137 last=1.043 index=1.270 faster_than_fresh exact=4/4 last=4/4 index=4/4
+cpu tall alt128 8 1024 median_ms recursive=673.936 static=615.475 raw=686.089 fresh=640.466 exact=613.768 last=576.591 index=578.568 static_last=583.659 faster_than_fresh recursive=1/4 static=3/4 raw=1/4 exact=3/4 last=4/4 index=4/4 static_last=4/4
+with_build_ms tall alt128 recursive=673.936 static=1041.612 fresh=1234.167 last=1170.291 index=1172.269
+faster_than_plain cpu tall alt128 static=4/4 raw=2/4 fresh=3/4 exact=3/4 last=4/4 index=4/4 static_last=4/4
+cpu tall alt256 8 2048 median_ms recursive=1338.085 static=1328.009 raw=1377.848 fresh=1271.971 exact=1375.039 last=1356.561 index=1327.942 static_last=1328.779 faster_than_fresh recursive=2/4 static=3/4 raw=0/4 exact=1/4 last=1/4 index=1/4 static_last=1/4
+with_build_ms tall alt256 recursive=1338.085 static=1754.146 fresh=1865.672 last=1950.262 index=1921.643
+faster_than_plain cpu tall alt256 static=2/4 raw=0/4 fresh=2/4 exact=2/4 last=1/4 index=2/4 static_last=2/4
+cpu tall fixed256 8 2048 median_ms recursive=1415.233 static=1363.703 raw=1412.904 fresh=1319.270 exact=1353.599 last=1330.160 index=1344.532 static_last=1350.360 faster_than_fresh recursive=1/4 static=2/4 raw=1/4 exact=1/4 last=2/4 index=1/4 static_last=1/4
+with_build_ms tall fixed256 recursive=1415.233 static=1789.840 fresh=1912.971 last=1923.861 index=1938.233
+faster_than_plain cpu tall fixed256 static=3/4 raw=3/4 fresh=3/4 exact=3/4 last=4/4 index=3/4 static_last=4/4
+cpu tall shuffle 8 2048 median_ms recursive=1340.070 static=1302.912 raw=1409.476 fresh=1338.085 exact=1349.944 last=1391.847 index=1276.113 static_last=1309.926 faster_than_fresh recursive=2/4 static=3/4 raw=0/4 exact=1/4 last=0/4 index=3/4 static_last=4/4
+with_build_ms tall shuffle recursive=1340.070 static=1729.050 fresh=1931.786 last=1985.548 index=1869.814
+faster_than_plain cpu tall shuffle static=3/4 raw=0/4 fresh=2/4 exact=2/4 last=1/4 index=4/4 static_last=3/4
+cpu tall last_bit 8 2048 median_ms recursive=1378.032 static=1401.550 raw=1470.424 fresh=1370.939 exact=1331.209 last=1353.851 index=1384.450 static_last=1271.410 faster_than_fresh recursive=1/4 static=2/4 raw=1/4 exact=3/4 last=2/4 index=1/4 static_last=3/4
+with_build_ms tall last_bit recursive=1378.032 static=1827.688 fresh=1964.640 last=1947.552 index=1978.150
+faster_than_plain cpu tall last_bit static=1/4 raw=1/4 fresh=3/4 exact=2/4 last=3/4 index=2/4 static_last=4/4
+cpu tall distinct 21 5376 median_ms recursive=3641.925 static=3470.803 raw=3644.420 fresh=3630.918 exact=3524.772 last=3449.258 index=3596.012 static_last=3390.916 faster_than_fresh recursive=2/4 static=2/4 raw=1/4 exact=3/4 last=3/4 index=3/4 static_last=3/4
+with_build_ms tall distinct recursive=3641.925 static=3896.940 fresh=4224.618 last=4042.958 index=4189.713
+faster_than_plain cpu tall distinct static=3/4 raw=2/4 fresh=2/4 exact=3/4 last=4/4 index=3/4 static_last=4/4
+timed tall alt256 8 2048 median_ms recursive=1455.292 fresh=1376.936 held=1390.746 static_held=1363.765 faster_than_fresh recursive=1/4 held=2/4 static_held=3/4
+faster_than_plain timed tall alt256 fresh=3/4 held=2/4 static_held=4/4
+timed tall last_bit 8 2048 median_ms recursive=1430.885 fresh=1389.839 held=1365.597 static_held=1348.464 faster_than_fresh recursive=1/4 held=3/4 static_held=3/4
+faster_than_plain timed tall last_bit fresh=3/4 held=4/4 static_held=4/4
+timed tall fixed_new128 8 1024 median_ms recursive=689.660 fresh=682.990 held=653.118 static_held=650.302 faster_than_fresh recursive=2/4 held=3/4 static_held=4/4
+faster_than_plain timed tall fixed_new128 fresh=2/4 held=2/4 static_held=2/4
+timed tall fixed_new256 8 2048 median_ms recursive=1388.328 fresh=1351.154 held=1325.854 static_held=1273.835 faster_than_fresh recursive=2/4 held=2/4 static_held=3/4
+faster_than_plain timed tall fixed_new256 fresh=2/4 held=3/4 static_held=4/4
+timed tall fixed_new512 8 4096 median_ms recursive=2747.680 fresh=2639.462 held=2686.813 static_held=2664.248 faster_than_fresh recursive=0/4 held=2/4 static_held=2/4
+faster_than_plain timed tall fixed_new512 fresh=4/4 held=3/4 static_held=3/4

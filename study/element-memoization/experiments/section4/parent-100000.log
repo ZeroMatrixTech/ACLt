@@ -1,0 +1,21 @@
+controls passed: variant tail, zero hits, repeated parent, double consumption
+first_seed 20361226 count 20000 record alternate plain 17713244
+T starts=1004 fallback=0 fee=215670 reject=196506 build_extra=275536 search=59236 rewrite=22264 run=-383470 reads=100400 paid=616 delta=189236 total 17902480 free_pairs 241720 stress 374568
+linked_parent starts=1004 fallback=0 fee=215670 reject=196506 build_extra=275536 search=57698 rewrite=12224 run=-527144 reads=50200 paid=996 delta=33984 total 17747228 free_pairs 86468 stress 219316
+direct_parent starts=1004 fallback=0 fee=215670 reject=196506 build_extra=266747 search=53212 rewrite=12224 run=-527144 reads=50200 paid=999 delta=20709 total 17733953 free_pairs 73193 stress 193193
+whole starts=5023 fallback=0 fee=482998 reject=319196 build_extra=776100 search=246127 rewrite=50230 run=-1496409 reads=251150 paid=2825 delta=59046 total 17772290 free_pairs 223026 stress 343026
+inline starts=5023 fallback=0 fee=307353 reject=219670 build_extra=776100 search=246127 rewrite=50230 run=-1496409 reads=251150 paid=2861 delta=-116599 total 17596645 free_pairs 47381 stress 167381
+inline fee {'both': 3580, 'children': 8950, 'dispatch': 20000, 'flag': 60000, 'form': 8426, 'grandchildren': 4890, 'init': 40000, 'kind': 8426, 'leaf': 111126, 'mark': 36826, 'one': 2048, 'outer': 2242, 'tail': 839}
+inline form 0 {'count': 6670, 'plain': 4043308, 'starts': 1514, 'delta': 144429}
+inline form 1 {'count': 6480, 'plain': 5950050, 'starts': 1791, 'delta': -146789}
+inline form 2 {'count': 6850, 'plain': 7719886, 'starts': 1718, 'delta': -114239}
+first_seed 20361226 count 20000 record all plain 24317044
+T starts=1004 fallback=0 fee=215670 reject=196506 build_extra=275536 search=59236 rewrite=22264 run=-774870 reads=200800 paid=996 delta=-202164 total 24114880 free_pairs -149680 stress -16832
+linked_parent starts=1004 fallback=0 fee=215670 reject=196506 build_extra=275536 search=57698 rewrite=12224 run=-1069144 reads=100400 paid=1004 delta=-508016 total 23809028 free_pairs -455532 stress -322684
+direct_parent starts=1004 fallback=0 fee=215670 reject=196506 build_extra=266747 search=53212 rewrite=12224 run=-1069144 reads=100400 paid=1004 delta=-521291 total 23795753 free_pairs -468807 stress -348807
+whole starts=5023 fallback=0 fee=482998 reject=319196 build_extra=776100 search=246127 rewrite=50230 run=-3043859 reads=502300 paid=4487 delta=-1488404 total 22828640 free_pairs -1324424 stress -1204424
+inline starts=5023 fallback=0 fee=307353 reject=219670 build_extra=776100 search=246127 rewrite=50230 run=-3043859 reads=502300 paid=4488 delta=-1664049 total 22652995 free_pairs -1500069 stress -1380069
+inline fee {'both': 3580, 'children': 8950, 'dispatch': 20000, 'flag': 60000, 'form': 8426, 'grandchildren': 4890, 'init': 40000, 'kind': 8426, 'leaf': 111126, 'mark': 36826, 'one': 2048, 'outer': 2242, 'tail': 839}
+inline form 0 {'count': 6670, 'plain': 4894908, 'starts': 1514, 'delta': -63471}
+inline form 1 {'count': 6480, 'plain': 8242550, 'starts': 1791, 'delta': -825339}
+inline form 2 {'count': 6850, 'plain': 11179586, 'starts': 1718, 'delta': -775239}

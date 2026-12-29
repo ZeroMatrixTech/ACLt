@@ -1,0 +1,20 @@
+Joint checks 2020 calls 3244 zero 14 misses 48 ('dispatch', 516) ('plain-entry', 48) ('plain-price', 536) ('plain-small', 404) ('whole', 516)
+Joint depth 2..6 260 quotes 634 full reused 2
+Joint isolated forced loop only, excluded 64 quotes 36 misses
+Joint 58 50 plain-small fee 4 floor []
+Joint 59 0 plain-entry fee 287 floor [] 7=None
+Joint 59 50 whole fee 45 floor [] 7=-55
+Joint 114 50 dispatch fee 92 floor [6] 7=-55 3=77 4=44 5=11 6=-22
+Joint 128 51 dispatch fee 92 floor [6] 7=-60 3=76 4=42 5=8 6=-26
+Joint 128 72 dispatch fee 81 floor [5] 7=-165 3=55 4=0 5=-55
+Joint 128 73 dispatch fee 70 floor [4] 7=-170 3=54 4=-2
+Walk checks 2020 calls 3244 zero 14 misses 48 ('dispatch', 516) ('plain-entry', 48) ('plain-price', 536) ('plain-small', 404) ('whole', 516)
+Walk depth 2..6 260 quotes 634 full reused 2
+Walk isolated forced loop only, excluded 64 quotes 36 misses
+Walk 58 50 plain-small fee 4 floor []
+Walk 59 0 plain-entry fee 287 floor [] 7=None
+Walk 59 50 whole fee 45 floor [] 7=-55
+Walk 114 50 dispatch fee 83 floor [6] 7=-55 3=77 4=44 5=11 6=-22
+Walk 128 51 dispatch fee 83 floor [6] 7=-60 3=76 4=42 5=8 6=-26
+Walk 128 72 dispatch fee 75 floor [5] 7=-165 3=55 4=0 5=-55
+Walk 128 73 dispatch fee 67 floor [4] 7=-170 3=54 4=-2

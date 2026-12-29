@@ -1,0 +1,65 @@
+batch challenge
+first 1000000 seed 21261226 count 1024 shape 3 2 False hits 30 plain 767248 path dispatch starts 99 free 5084 fixed=17234 minimum=14508 tagged=12762 closed=10194 pop=10400 reduce=7858 spine=462 tail=467 fork=10242
+spine no-margin setup 462 total 767710 free_pairs 462 stress 462 vs_closed -9732 missed 0
+tail no-margin setup 467 total 767715 free_pairs 467 stress 467 vs_closed -9727 missed 0
+fork dispatch setup 1982 total 777490 free_pairs 15326 stress 21470 vs_closed 48 missed 0
+first 1000000 seed 21261226 count 1024 shape 3 2 False hits 50 plain 900688 path dispatch starts 188 free 7564 fixed=-8973 minimum=-11602 tagged=-13357 closed=-18239 pop=-17855 reduce=-21637 spine=-18192 tail=-18187 fork=-18191
+spine dispatch setup 1373 total 882496 free_pairs -10628 stress -4484 vs_closed 47 missed 0
+tail dispatch setup 1378 total 882501 free_pairs -10623 stress -4479 vs_closed 52 missed 0
+fork dispatch setup 1374 total 882497 free_pairs -10627 stress -4483 vs_closed 48 missed 0
+first 1000000 seed 21261226 count 1024 shape 3 2 False hits 75 plain 1067488 path dispatch starts 256 free 8664 fixed=-47023 minimum=-48903 tagged=-50763 closed=-57413 pop=-56893 reduce=-61225 spine=-57366 tail=-57361 fork=-57365
+spine dispatch setup 1129 total 1010122 free_pairs -48702 stress -42558 vs_closed 47 missed 0
+tail dispatch setup 1134 total 1010127 free_pairs -48697 stress -42553 vs_closed 52 missed 0
+fork dispatch setup 1130 total 1010123 free_pairs -48701 stress -42557 vs_closed 48 missed 0
+first 1000000 seed 21261226 count 1024 shape 3 2 False hits 100 plain 1234288 path dispatch starts 256 free 8664 fixed=-88373 minimum=-90253 tagged=-92113 closed=-98763 pop=-98243 reduce=-102575 spine=-98716 tail=-98711 fork=-98715
+spine dispatch setup 1129 total 1135572 free_pairs -90052 stress -83908 vs_closed 47 missed 0
+tail dispatch setup 1134 total 1135577 free_pairs -90047 stress -83903 vs_closed 52 missed 0
+fork dispatch setup 1130 total 1135573 free_pairs -90051 stress -83907 vs_closed 48 missed 0
+first 1002000 seed 21263226 count 1024 shape 3 2 True hits 30 plain 566642 path plain-price starts 0 free 0 fixed=546 minimum=546 tagged=546 closed=546 pop=546 reduce=546 spine=41 tail=41 fork=461
+spine no-headroom setup 41 total 566683 free_pairs 41 stress 41 vs_closed -505 missed 0
+tail no-headroom setup 41 total 566683 free_pairs 41 stress 41 vs_closed -505 missed 0
+fork no-margin setup 461 total 567103 free_pairs 461 stress 461 vs_closed -85 missed 0
+first 1002000 seed 21263226 count 1024 shape 3 2 True hits 50 plain 618202 path dispatch starts 110 free 2548 fixed=16258 minimum=13659 tagged=11853 closed=8999 pop=9227 reduce=7953 spine=41 tail=41 fork=461
+spine no-headroom setup 41 total 618243 free_pairs 41 stress 41 vs_closed -8958 missed 0
+tail no-headroom setup 41 total 618243 free_pairs 41 stress 41 vs_closed -8958 missed 0
+fork no-margin setup 461 total 618663 free_pairs 461 stress 461 vs_closed -8538 missed 0
+first 1002000 seed 21263226 count 1024 shape 3 2 True hits 75 plain 682652 path dispatch starts 220 free 4064 fixed=9972 minimum=7596 tagged=5790 closed=76 pop=524 reduce=-1508 spine=41 tail=41 fork=122
+spine no-headroom setup 41 total 682693 free_pairs 41 stress 41 vs_closed -35 missed 0
+tail no-headroom setup 41 total 682693 free_pairs 41 stress 41 vs_closed -35 missed 0
+fork dispatch setup 1120 total 682774 free_pairs 4186 stress 10330 vs_closed 46 missed 0
+first 1002000 seed 21263226 count 1024 shape 3 2 True hits 100 plain 747102 path dispatch starts 220 free 4064 fixed=-4428 minimum=-6804 tagged=-8610 closed=-14324 pop=-13876 reduce=-15908 spine=41 tail=41 fork=-14278
+spine no-headroom setup 41 total 747143 free_pairs 41 stress 41 vs_closed 14365 missed 14324
+tail no-headroom setup 41 total 747143 free_pairs 41 stress 41 vs_closed 14365 missed 14324
+fork dispatch setup 1120 total 732824 free_pairs -10214 stress -4070 vs_closed 46 missed 0
+first 1004000 seed 21265226 count 1024 shape 4 3 False hits 30 plain 1015629 path dispatch starts 101 free 5184 fixed=20399 minimum=17348 tagged=15608 closed=12988 pop=13198 reduce=10606 spine=462 tail=13040 fork=13036
+spine no-margin setup 462 total 1016091 free_pairs 462 stress 462 vs_closed -12526 missed 0
+tail dispatch setup 1978 total 1028669 free_pairs 18224 stress 24368 vs_closed 52 missed 0
+fork dispatch setup 1974 total 1028665 free_pairs 18220 stress 24364 vs_closed 48 missed 0
+first 1004000 seed 21265226 count 1024 shape 4 3 False hits 50 plain 1250449 path dispatch starts 143 free 6220 fixed=-2643 minimum=-4824 tagged=-6550 closed=-10262 pop=-9968 reduce=-13078 spine=-10215 tail=-10210 fork=-10214
+spine dispatch setup 1369 total 1240234 free_pairs -3995 stress 2149 vs_closed 47 missed 0
+tail dispatch setup 1374 total 1240239 free_pairs -3990 stress 2154 vs_closed 52 missed 0
+fork dispatch setup 1370 total 1240235 free_pairs -3994 stress 2150 vs_closed 48 missed 0
+first 1004000 seed 21265226 count 1024 shape 4 3 False hits 75 plain 1543974 path dispatch starts 143 free 6220 fixed=-34608 minimum=-36789 tagged=-38515 closed=-42227 pop=-41933 reduce=-45043 spine=-42180 tail=-42175 fork=-42179
+spine dispatch setup 1129 total 1501794 free_pairs -35960 stress -29816 vs_closed 47 missed 0
+tail dispatch setup 1134 total 1501799 free_pairs -35955 stress -29811 vs_closed 52 missed 0
+fork dispatch setup 1130 total 1501795 free_pairs -35959 stress -29815 vs_closed 48 missed 0
+first 1004000 seed 21265226 count 1024 shape 4 3 False hits 100 plain 1837499 path dispatch starts 143 free 6220 fixed=-66333 minimum=-68514 tagged=-70240 closed=-73952 pop=-73658 reduce=-76768 spine=-73905 tail=-73900 fork=-73904
+spine dispatch setup 1129 total 1763594 free_pairs -67685 stress -61541 vs_closed 47 missed 0
+tail dispatch setup 1134 total 1763599 free_pairs -67680 stress -61536 vs_closed 52 missed 0
+fork dispatch setup 1130 total 1763595 free_pairs -67684 stress -61540 vs_closed 48 missed 0
+first 1006000 seed 21267226 count 1024 shape 4 2 True hits 30 plain 678313 path dispatch starts 51 free 1904 fixed=21073 minimum=18876 tagged=17355 closed=16035 pop=16145 reduce=15193 spine=460 tail=460 fork=461
+spine no-margin setup 460 total 678773 free_pairs 460 stress 460 vs_closed -15575 missed 0
+tail no-margin setup 460 total 678773 free_pairs 460 stress 460 vs_closed -15575 missed 0
+fork no-margin setup 461 total 678774 free_pairs 461 stress 461 vs_closed -15574 missed 0
+first 1006000 seed 21267226 count 1024 shape 4 2 True hits 50 plain 775453 path dispatch starts 129 free 3620 fixed=13763 minimum=11728 tagged=10207 closed=6859 pop=7125 reduce=5315 spine=460 tail=460 fork=6905
+spine no-margin setup 460 total 775913 free_pairs 460 stress 460 vs_closed -6399 missed 0
+tail no-margin setup 460 total 775913 free_pairs 460 stress 460 vs_closed -6399 missed 0
+fork dispatch setup 1360 total 782358 free_pairs 10525 stress 16669 vs_closed 46 missed 0
+first 1006000 seed 21267226 count 1024 shape 4 2 True hits 75 plain 896878 path dispatch starts 129 free 3620 fixed=-2652 minimum=-4687 tagged=-6208 closed=-9556 pop=-9290 reduce=-11100 spine=-9511 tail=-9511 fork=-9510
+spine dispatch setup 1119 total 887367 free_pairs -5891 stress 253 vs_closed 45 missed 0
+tail dispatch setup 1119 total 887367 free_pairs -5891 stress 253 vs_closed 45 missed 0
+fork dispatch setup 1120 total 887368 free_pairs -5890 stress 254 vs_closed 46 missed 0
+first 1006000 seed 21267226 count 1024 shape 4 2 True hits 100 plain 1018303 path dispatch starts 129 free 3620 fixed=-18827 minimum=-20862 tagged=-22383 closed=-25731 pop=-25465 reduce=-27275 spine=-25686 tail=-25686 fork=-25685
+spine dispatch setup 1119 total 992617 free_pairs -22066 stress -15922 vs_closed 45 missed 0
+tail dispatch setup 1119 total 992617 free_pairs -22066 stress -15922 vs_closed 45 missed 0
+fork dispatch setup 1120 total 992618 free_pairs -22065 stress -15921 vs_closed 46 missed 0

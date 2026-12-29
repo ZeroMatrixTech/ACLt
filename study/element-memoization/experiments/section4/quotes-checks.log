@@ -1,0 +1,8 @@
+constant fields 8 2 8 56 quotes 24240 first-use continuations 606 entry ties 32 price ties 40
+decisions 4136 calls 6684 dispatch plain-entry plain-price plain-small whole
+hits 0 plain-entry floor [] prices 7=None
+hits 1 plain-entry floor [] prices 7=None
+hits 50 dispatch floor [6] prices 7=-55 3=77 4=44 5=11 6=-22
+hits 51 dispatch floor [6] prices 7=-60 3=76 4=42 5=8 6=-26
+hits 72 dispatch floor [5] prices 7=-165 3=55 4=0 5=-55
+hits 73 dispatch floor [4] prices 7=-170 3=54 4=-2

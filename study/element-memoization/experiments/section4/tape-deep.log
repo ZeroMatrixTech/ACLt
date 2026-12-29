@@ -1,0 +1,4 @@
+batch deep
+first 1340000 count 20000 hits 50 plain=24349526 starts=2744 setup=2371 emit=1043 slots=92 peak=9 stack=2206368 fetch=1602432 test=69709 hit=11507 kind_exit=0 move=11507 fee=187917 reject=136440 after=-577294 pair=-357177 tape=-387006 strict=-387006 combined=-386959 wide=-386958
+batch tall
+first 1360000 count 20000 hits 50 plain=15544781 starts=2658 setup=2366 emit=1043 slots=92 peak=9 stack=2171682 fetch=1599436 test=68395 hit=11396 kind_exit=0 move=11396 fee=131877 reject=90115 after=-211299 pair=-27651 tape=-77056 strict=-57056 combined=460 wide=-77010

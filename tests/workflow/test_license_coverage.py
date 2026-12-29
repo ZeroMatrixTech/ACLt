@@ -193,6 +193,12 @@ class LicenseCoverageTests(unittest.TestCase):
         self.write("example.py", "# SPDX-License-Identifier: Apache-2.0\nprint(1)\n")
         self.assertEqual(self.result().headers, 2)
 
+    def test_c_source_requires_a_license(self):
+        self.write("example.c", "int value;\n")
+        self.assert_rejected("missing licenses")
+        self.write("example.c", "// SPDX-License-Identifier: Apache-2.0\nint value;\n")
+        self.assertEqual(self.result().headers, 2)
+
     def test_explicit_declaration_covers_source(self):
         self.write("example.py", "print(1)\n")
         self.write_reuse("version = 1\n" + self.declaration("example.py"))

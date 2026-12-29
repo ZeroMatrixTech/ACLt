@@ -1,0 +1,23 @@
+batch checks
+full none child 21 ordinary leaves [] old 29 new 29
+full 1 child 3 ordinary leaves [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] old 13 new 10
+full 2 child 4 ordinary leaves [3, 4, 5, 6, 7, 8, 9, 10, 11, 12] old 13 new 10
+full 3 child 6 ordinary leaves [4, 5, 6, 7, 8, 9, 10, 11, 12] old 15 new 12
+full 4 child 7 ordinary leaves [5, 6, 7, 8, 9, 10, 11, 12] old 15 new 12
+full 5 child 10 ordinary leaves [6, 7, 8, 9, 10, 11, 12] old 19 new 16
+full 6 child 11 ordinary leaves [7, 8, 9, 10, 11, 12] old 19 new 16
+full 7 child 13 ordinary leaves [8, 9, 10, 11, 12] old 21 new 18
+full 8 child 14 ordinary leaves [9, 10, 11, 12] old 21 new 18
+full 9 child 17 ordinary leaves [10, 11, 12] old 32 new 29
+full 10 child 18 ordinary leaves [11, 12] old 32 new 29
+full 11 child 20 ordinary leaves [12] old 34 new 31
+full 12 child 21 ordinary leaves [] old 34 new 31
+full all child 3 ordinary leaves [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] old 13 new 10
+same descriptor none spine -55971 guarded -55975
+same descriptor all spine 3037 guarded 2649
+single left leaf old 13 both 4
+producer paths ['Both', 'Edge', 'Single']
+reverse and clustered matched (3, 2, False)
+reverse and clustered matched (3, 2, True)
+reverse and clustered matched (4, 3, False)
+reverse and clustered matched (4, 2, True)

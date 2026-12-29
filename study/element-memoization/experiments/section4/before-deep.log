@@ -1,0 +1,8 @@
+batch deep
+first 860000 seed 21121226 count 20000 shape 4 3 False hits 50 plain 24403484 path dispatch starts 2842 free 130848 fixed=-142893 minimum=-178769 tagged=-211112 closed=-284998 pop=-279306 reduce=-344730 spine=-284951 tail=-284946
+spine dispatch setup 1369 total 24118533 free_pairs -154103 stress -34103 vs_closed 47 missed 0
+tail dispatch setup 1374 total 24118538 free_pairs -154098 stress -34098 vs_closed 52 missed 0
+batch tall
+first 880000 seed 21141226 count 20000 shape 4 2 True hits 50 plain 15594254 path dispatch starts 2612 free 75460 fixed=229721 minimum=196516 tagged=163048 closed=95142 pop=100374 reduce=62644 spine=460 tail=460
+spine no-margin setup 460 total 15594714 free_pairs 460 stress 460 vs_closed -94682 missed 0
+tail no-margin setup 460 total 15594714 free_pairs 460 stress 460 vs_closed -94682 missed 0

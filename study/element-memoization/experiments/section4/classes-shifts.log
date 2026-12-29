@@ -1,0 +1,59 @@
+batch shifts
+forced 20000 record 100 50 setup 1444
+order half-literal plain 33440000 static -3788556 free_pairs -3028556
+form recent sample=160 updates=160 disabled=9680 classify=60160 state=1245 observe=87280 scale=50 control=430 overhead=149165 avoid=145200 miss=0 total 29655409 net -3784591 free_pairs -3024591 stress -2904591
+form history sample=160 updates=160 disabled=0 classify=60160 state=1166 observe=87280 scale=50 control=430 overhead=149086 avoid=0 miss=0 total 29800530 net -3639470 free_pairs -2879470 stress -2759470
+table recent sample=160 updates=80 disabled=0 classify=1760 state=1209 observe=76880 scale=50 control=430 overhead=80329 avoid=0 miss=0 total 29731773 net -3708227 free_pairs -2948227 stress -2828227
+table history sample=160 updates=80 disabled=0 classify=1760 state=1309 observe=76880 scale=50 control=430 overhead=80429 avoid=0 miss=0 total 29731873 net -3708127 free_pairs -2948127 stress -2828127
+order half-variant plain 33440000 static -3788556 free_pairs -3028556
+form recent sample=160 updates=160 disabled=10160 classify=60160 state=1245 observe=87280 scale=50 control=430 overhead=149165 avoid=148800 miss=103680 total 29755489 net -3684511 free_pairs -2942751 stress -2822751
+form history sample=160 updates=160 disabled=10160 classify=60160 state=1166 observe=87280 scale=50 control=430 overhead=149086 avoid=148800 miss=103680 total 29755410 net -3684590 free_pairs -2942830 stress -2822830
+table recent sample=160 updates=80 disabled=0 classify=1760 state=1208 observe=76880 scale=50 control=430 overhead=80328 avoid=0 miss=0 total 29731772 net -3708228 free_pairs -2948228 stress -2828228
+table history sample=160 updates=80 disabled=0 classify=1760 state=1139 observe=76880 scale=50 control=430 overhead=80259 avoid=0 miss=0 total 29731703 net -3708297 free_pairs -2948297 stress -2828297
+order stripe-literal plain 33440000 static -3788556 free_pairs -3028556
+form recent sample=160 updates=160 disabled=0 classify=60160 state=1245 observe=163360 scale=50 control=430 overhead=225245 avoid=0 miss=0 total 29876689 net -3563311 free_pairs -2803311 stress -2683311
+form history sample=160 updates=160 disabled=0 classify=60160 state=1166 observe=163360 scale=50 control=430 overhead=225166 avoid=0 miss=0 total 29876610 net -3563390 free_pairs -2803390 stress -2683390
+table recent sample=160 updates=160 disabled=0 classify=2720 state=2188 observe=153760 scale=50 control=430 overhead=159148 avoid=0 miss=0 total 29810592 net -3629408 free_pairs -2869408 stress -2749408
+table history sample=160 updates=160 disabled=0 classify=2720 state=2109 observe=153760 scale=50 control=430 overhead=159069 avoid=0 miss=0 total 29810513 net -3629487 free_pairs -2869487 stress -2749487
+order stripe-variant plain 33440000 static -3788556 free_pairs -3028556
+form recent sample=160 updates=160 disabled=19840 classify=60160 state=1245 observe=11200 scale=50 control=430 overhead=73085 avoid=147600 miss=4320000 total 33896929 net 456929 free_pairs 456929 stress 576929
+form history sample=160 updates=160 disabled=19840 classify=60160 state=1166 observe=11200 scale=50 control=430 overhead=73006 avoid=147600 miss=4320000 total 33896850 net 456850 free_pairs 456850 stress 576850
+table recent sample=160 updates=0 disabled=0 classify=800 state=229 observe=0 scale=50 control=430 overhead=1509 avoid=0 miss=0 total 29652953 net -3787047 free_pairs -3027047 stress -2907047
+table history sample=160 updates=0 disabled=0 classify=800 state=169 observe=0 scale=50 control=430 overhead=1449 avoid=0 miss=0 total 29652893 net -3787107 free_pairs -3027107 stress -2907107
+order interleave-literal plain 33440000 static -3788556 free_pairs -3028556
+form recent sample=160 updates=160 disabled=0 classify=60160 state=1245 observe=87280 scale=50 control=430 overhead=149165 avoid=0 miss=0 total 29800609 net -3639391 free_pairs -2879391 stress -2759391
+form history sample=160 updates=160 disabled=0 classify=60160 state=1166 observe=87280 scale=50 control=430 overhead=149086 avoid=0 miss=0 total 29800530 net -3639470 free_pairs -2879470 stress -2759470
+table recent sample=160 updates=80 disabled=0 classify=1760 state=1388 observe=76880 scale=50 control=430 overhead=80508 avoid=0 miss=0 total 29731952 net -3708048 free_pairs -2948048 stress -2828048
+table history sample=160 updates=80 disabled=0 classify=1760 state=1309 observe=76880 scale=50 control=430 overhead=80429 avoid=0 miss=0 total 29731873 net -3708127 free_pairs -2948127 stress -2828127
+order interleave-variant plain 33440000 static -3788556 free_pairs -3028556
+form recent sample=160 updates=160 disabled=0 classify=60160 state=1245 observe=87280 scale=50 control=430 overhead=149165 avoid=0 miss=0 total 29800609 net -3639391 free_pairs -2879391 stress -2759391
+form history sample=160 updates=160 disabled=0 classify=60160 state=1166 observe=87280 scale=50 control=430 overhead=149086 avoid=0 miss=0 total 29800530 net -3639470 free_pairs -2879470 stress -2759470
+table recent sample=160 updates=80 disabled=0 classify=1760 state=1388 observe=76880 scale=50 control=430 overhead=80508 avoid=0 miss=0 total 29731952 net -3708048 free_pairs -2948048 stress -2828048
+table history sample=160 updates=80 disabled=0 classify=1760 state=1309 observe=76880 scale=50 control=430 overhead=80429 avoid=0 miss=0 total 29731873 net -3708127 free_pairs -2948127 stress -2828127
+batch middle
+first_seed 20481226 count 20000 shape (3, 2, False) record 100 30 setup 2044
+order forward plain 15119499 static 303773 free_pairs 397949
+form recent sample=160 updates=160 disabled=18839 classify=60160 state=1643 observe=16490 scale=50 control=430 overhead=78773 avoid=133204 miss=21882 total 15390723 net 271224 free_pairs 280424 stress 400424
+form history sample=160 updates=160 disabled=19199 classify=60160 state=1526 observe=16490 scale=50 control=430 overhead=78656 avoid=136454 miss=23470 total 15388944 net 269445 free_pairs 274869 stress 394869
+table recent sample=160 updates=13 disabled=488 classify=982 state=566 observe=10006 scale=50 control=430 overhead=12034 avoid=1762 miss=9942 total 15443486 net 323987 free_pairs 392995 stress 512995
+table history sample=160 updates=13 disabled=526 classify=982 state=982 observe=10006 scale=50 control=430 overhead=12450 avoid=1964 miss=10464 total 15444222 net 324723 free_pairs 391843 stress 511843
+order reverse plain 15119499 static 303773 free_pairs 397949
+form recent sample=160 updates=160 disabled=17755 classify=60160 state=1633 observe=15569 scale=50 control=430 overhead=77842 avoid=127491 miss=21559 total 15395182 net 275683 free_pairs 289871 stress 409871
+form history sample=160 updates=160 disabled=19840 classify=60160 state=1526 observe=15569 scale=50 control=430 overhead=77735 avoid=142575 miss=24657 total 15383089 net 263590 free_pairs 264246 stress 384246
+table recent sample=160 updates=13 disabled=203 classify=988 state=575 observe=9402 scale=50 control=430 overhead=11445 avoid=2468 miss=2067 total 15434316 net 314817 free_pairs 399753 stress 519753
+table history sample=160 updates=13 disabled=251 classify=988 state=995 observe=9402 scale=50 control=430 overhead=11865 avoid=2630 miss=3095 total 15435602 net 316103 free_pairs 398543 stress 518543
+order shuffle plain 15119499 static 303773 free_pairs 397949
+form recent sample=160 updates=160 disabled=18119 classify=60160 state=1613 observe=17946 scale=50 control=430 overhead=80199 avoid=127145 miss=20541 total 15396867 net 277368 free_pairs 291100 stress 411100
+form history sample=160 updates=160 disabled=19503 classify=60160 state=1526 observe=17946 scale=50 control=430 overhead=80112 avoid=139775 miss=23931 total 15387540 net 268041 free_pairs 270925 stress 390925
+table recent sample=160 updates=16 disabled=777 classify=1010 state=635 observe=11649 scale=50 control=430 overhead=13774 avoid=8926 miss=8341 total 15436461 net 316962 free_pairs 375646 stress 495646
+table history sample=160 updates=16 disabled=662 classify=1010 state=1427 observe=11649 scale=50 control=430 overhead=14566 avoid=8716 miss=5653 total 15434775 net 315276 free_pairs 380084 stress 500084
+order T-first plain 15119499 static 303773 free_pairs 397949
+form recent sample=160 updates=160 disabled=16728 classify=60160 state=1245 observe=13441 scale=50 control=430 overhead=75326 avoid=118980 miss=19067 total 15398685 net 279186 free_pairs 300850 stress 420850
+form history sample=160 updates=160 disabled=17264 classify=60160 state=1337 observe=13441 scale=50 control=430 overhead=75418 avoid=123959 miss=20488 total 15395219 net 275720 free_pairs 293092 stress 413092
+table recent sample=160 updates=10 disabled=279 classify=949 state=478 observe=7216 scale=50 control=430 overhead=9123 avoid=2956 miss=5120 total 15434559 net 315060 free_pairs 395740 stress 515740
+table history sample=160 updates=10 disabled=279 classify=949 state=632 observe=7216 scale=50 control=430 overhead=9277 avoid=2956 miss=5120 total 15434713 net 315214 free_pairs 395894 stress 515894
+order T-last plain 15119499 static 303773 free_pairs 397949
+form recent sample=160 updates=160 disabled=17376 classify=60160 state=1245 observe=15088 scale=50 control=430 overhead=76973 avoid=127697 miss=22703 total 15395251 net 275752 free_pairs 286220 stress 406220
+form history sample=160 updates=160 disabled=18392 classify=60160 state=1337 observe=15088 scale=50 control=430 overhead=77065 avoid=133720 miss=23937 total 15390554 net 271055 free_pairs 275555 stress 395555
+table recent sample=160 updates=12 disabled=62 classify=975 state=539 observe=8853 scale=50 control=430 overhead=10847 avoid=1045 miss=231 total 15433305 net 313806 free_pairs 405382 stress 525382
+table history sample=160 updates=12 disabled=62 classify=975 state=1385 observe=8853 scale=50 control=430 overhead=11693 avoid=1045 miss=231 total 15434151 net 314652 free_pairs 406228 stress 526228

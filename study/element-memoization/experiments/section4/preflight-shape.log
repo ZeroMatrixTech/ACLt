@@ -1,0 +1,19 @@
+controls 140 passed
+batch deeper
+first_seed 20401226 count 20000 shape (4, 3, False) rounds/hits (100, 50) plain 24309782 floor 6
+setup {'chain': 62, 'choice': 12, 'compare': 48, 'limits': 14, 'meter': 1072, 'probe': 1002, 'publish': 8, 'record': 409, 'tiny': 6, 'totals': 300} table 140 actions 249
+old setup 0 fee=379589 reject=322394 starts=2961 excluded=0 missed=0 avoided=0 losing_starts=809 fallback=0 build_extra=578901 search=145089 rewrite=29610 run=-1229767 total 24213204 delta -96578 free_pairs 28466 stress 148466
+exact setup 2933 fee=760465 reject=411300 starts=2153 excluded=808 missed=0 avoided=40480 losing_starts=1 fallback=0 build_extra=511660 search=105497 rewrite=21530 run=-1155334 total 24556533 delta 246751 free_pairs 358991 stress 478991
+prefix setup 3073 fee=411336 reject=335378 starts=2715 excluded=246 missed=0 avoided=19972 losing_starts=563 fallback=0 build_extra=562373 search=133035 rewrite=27150 run=-1218697 total 24228052 delta -81730 free_pairs 40362 stress 160362
+dispatch setup 3322 fee=397491 reject=325575 starts=2715 excluded=246 missed=0 avoided=19972 losing_starts=563 fallback=0 build_extra=562373 search=133035 rewrite=27150 run=-1218697 total 24214456 delta -95326 free_pairs 26766 stress 146766
+prefix fees {'both': 1882, 'children': 14140, 'dispatch': 20000, 'flag': 60000, 'form': 2361, 'grandchildren': 3300, 'init': 40000, 'kind': 6294, 'leaf': 173327, 'lookup': 30832, 'mark': 57940, 'one': 550, 'tail': 710}
+dispatch fees {'children': 14140, 'dispatch': 20000, 'flag': 60000, 'grandchildren': 3300, 'init': 40000, 'inspect': 2361, 'kind': 6294, 'leaf': 173327, 'lookup': 14140, 'mark': 57940, 'one': 550, 'outer': 3466, 'possible': 1263, 'tail': 710}
+batch single
+first_seed 20421226 count 20000 shape (3, 2, True) rounds/hits (100, 50) plain 12149360 floor 6
+setup {'chain': 62, 'choice': 12, 'compare': 48, 'limits': 14, 'meter': 1072, 'probe': 1002, 'publish': 8, 'record': 409, 'tiny': 6, 'totals': 300} table 140 actions 249
+old setup 0 fee=320747 reject=204918 starts=4708 excluded=0 missed=0 avoided=0 losing_starts=3037 fallback=0 build_extra=456795 search=230692 rewrite=47080 run=-617629 total 12587045 delta 437685 free_pairs 527305 stress 647305
+exact setup 2933 fee=736625 reject=516087 starts=1672 excluded=3036 missed=0 avoided=162190 losing_starts=1 fallback=0 build_extra=208533 search=81928 rewrite=16720 run=-352433 total 12843666 delta 694306 free_pairs 736998 stress 856998
+prefix setup 3073 fee=336196 reject=268024 starts=2446 excluded=2262 missed=0 avoided=142872 losing_starts=775 fallback=0 build_extra=283900 search=119854 rewrite=24460 run=-454148 total 12462695 delta 313335 free_pairs 370775 stress 490775
+dispatch setup 3322 fee=313319 reject=252485 starts=2446 excluded=2262 missed=0 avoided=142872 losing_starts=775 fallback=0 build_extra=283900 search=119854 rewrite=24460 run=-454148 total 12440067 delta 290707 free_pairs 348147 stress 468147
+prefix fees {'both': 4892, 'children': 27585, 'dispatch': 20000, 'flag': 60000, 'form': 2446, 'init': 40000, 'kind': 9673, 'leaf': 91440, 'lookup': 49726, 'mark': 30434}
+dispatch fees {'children': 27585, 'dispatch': 20000, 'flag': 60000, 'init': 40000, 'inspect': 2446, 'kind': 9673, 'leaf': 91440, 'lookup': 27585, 'mark': 30434, 'outer': 4156}

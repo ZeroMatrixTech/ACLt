@@ -1,0 +1,6 @@
+batch full
+first 1300000 count 20000 shape 3 2 False hits 100 path Edge plain 24215299 split=-1807991 old=-1420988 literal=-1420956 carry=-1807991 guarded=-1807944 wide=-1807943
+split setup=1078 fee=239973 reject=145711 after=-2049042 starts=4860 floor=0 shrink=0 cuts=0 switch=15949 required=0 pruned=0 avoided=0 wins_lost=0 missed=0
+old setup=1110 fee=628773 reject=368714 after=-2050871 starts=4486 floor=4 shrink=123730 cuts=709 switch=15949 required=0 pruned=374 avoided=1829 wins_lost=0 missed=0
+literal setup=1142 fee=628773 reject=368714 after=-2050871 starts=4486 floor=4 shrink=123730 cuts=709 switch=15949 required=0 pruned=374 avoided=1829 wins_lost=0 missed=0
+carry setup=1078 fee=239973 reject=145711 after=-2049042 starts=4860 floor=0 shrink=0 cuts=0 switch=15949 required=0 pruned=0 avoided=0 wins_lost=0 missed=0

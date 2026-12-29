@@ -1,0 +1,2 @@
+batch full
+first 1300000 count 20000 hits 100 plain=24215299 starts=4860 setup=1587 emit=499 slots=44 peak=7 stack=1285110 fetch=954302 test=56866 hit=9521 kind_exit=0 move=9521 fee=182745 reject=105677 after=-2049042 pair=-1838771 tape=-1864710 strict=-1864710 combined=-1864663 wide=-1864662

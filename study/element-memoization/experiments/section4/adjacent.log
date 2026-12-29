@@ -1,0 +1,80 @@
+rejected Address duplicate foreign or already consumed subtree
+rejected Address foreign foreign or already consumed subtree
+rejected Address foreign_root foreign or already consumed subtree
+rejected Address discard unconsumed right subtree
+rejected Address missing_right missing or already consumed right subtree
+rejected Address left_root foreign or already consumed subtree
+rejected Address right_root foreign or already consumed subtree
+rejected Address bad_binding unsupported binding
+rejected Address bad_literal expected integer
+third copy Address positions 60 61 93 reads 300
+rejected Consecutive duplicate foreign or already consumed subtree
+rejected Consecutive foreign foreign or already consumed subtree
+rejected Consecutive foreign_root foreign or already consumed subtree
+rejected Consecutive discard unconsumed right subtree
+rejected Consecutive missing_right missing or already consumed right subtree
+rejected Consecutive left_root foreign or already consumed subtree
+rejected Consecutive right_root foreign or already consumed subtree
+rejected Consecutive bad_binding unsupported binding
+rejected Consecutive bad_literal expected integer
+third copy Consecutive positions 60 61 93 reads 300
+mode construction guard template metadata search rewrite plan run no_search total vs_plain fallback
+mixed N hits output common run total 0 0 0 638 0 638
+Fused 638 541 178 54 2417 0 0 0 1357 3828 3190 1
+Address 638 639 147 54 2417 0 0 0 1424 3895 3257 1
+LinkedConsecutive 514 541 178 54 2417 0 0 0 1233 3704 3066 1
+Consecutive 514 639 147 54 2417 0 0 0 1300 3771 3133 1
+mixed N hits output common run total 90 90 2218440 638 3240 3878
+Fused 638 541 178 54 60 34 2 2430 4597 3937 59 0
+Address 638 639 147 54 60 34 2 2430 4664 4004 126 0
+LinkedConsecutive 514 541 178 54 60 34 2 2430 4473 3813 -65 0
+Consecutive 514 639 147 54 60 34 2 2430 4540 3880 2 0
+mixed N hits output common run total 91 91 2289924 638 3276 3914
+Fused 638 541 178 54 60 34 2 2457 4633 3964 50 0
+Address 638 639 147 54 60 34 2 2457 4700 4031 117 0
+LinkedConsecutive 514 541 178 54 60 34 2 2457 4509 3840 -74 0
+Consecutive 514 639 147 54 60 34 2 2457 4576 3907 -7 0
+mixed N hits output common run total 96 96 2670464 638 3456 4094
+Fused 638 541 178 54 60 34 2 2592 4813 4099 5 0
+Address 638 639 147 54 60 34 2 2592 4880 4166 72 0
+LinkedConsecutive 514 541 178 54 60 34 2 2592 4689 3975 -119 0
+Consecutive 514 639 147 54 60 34 2 2592 4756 4042 -52 0
+mixed N hits output common run total 97 97 2751308 638 3492 4130
+Fused 638 541 178 54 60 34 2 2619 4849 4126 -4 0
+Address 638 639 147 54 60 34 2 2619 4916 4193 63 0
+LinkedConsecutive 514 541 178 54 60 34 2 2619 4725 4002 -128 0
+Consecutive 514 639 147 54 60 34 2 2619 4792 4069 -61 0
+mixed N hits output common run total 100 100 3003600 638 3600 4238
+Fused 638 541 178 54 60 34 2 2700 4957 4207 -31 0
+{'counter_init': 2, 'counter': 335, 'nodes': 301} {'set_init': 2, 'insert': 134, 'type_test': 67, 'lookup_test': 201, 'erase': 134, 'empty_test': 3} {'context': 4, 'descriptor': 6, 'start': 4, 'track': 10, 'binding': 16, 'mate_field': 31, 'literal': 8, 'pair_test': 31, 'mate_read': 62, 'roots': 6}
+Address 638 639 147 54 60 34 2 2700 5024 4274 36 0
+{'counter_init': 2, 'counter': 335, 'nodes': 301} {'set_init': 2, 'right_init': 2, 'insert': 72, 'right_insert': 93, 'type_test': 67, 'lookup_test': 108, 'erase': 72, 'right_lookup_test': 124, 'right_erase': 93, 'right_empty': 3, 'empty_test': 3} {'context': 4, 'descriptor': 6, 'start': 4, 'track': 10, 'binding': 16, 'literal': 8, 'address': 93, 'roots': 6}
+LinkedConsecutive 514 541 178 54 60 34 2 2700 4833 4083 -155 0
+{'counter_init': 2, 'counter': 211, 'nodes': 301} {'set_init': 2, 'insert': 134, 'type_test': 67, 'lookup_test': 201, 'erase': 134, 'empty_test': 3} {'context': 4, 'descriptor': 6, 'start': 4, 'track': 10, 'binding': 16, 'mate_field': 31, 'literal': 8, 'pair_test': 31, 'mate_read': 62, 'roots': 6}
+Consecutive 514 639 147 54 60 34 2 2700 4900 4150 -88 0
+{'counter_init': 2, 'counter': 211, 'nodes': 301} {'set_init': 2, 'right_init': 2, 'insert': 72, 'right_insert': 93, 'type_test': 67, 'lookup_test': 108, 'erase': 72, 'right_lookup_test': 124, 'right_erase': 93, 'right_empty': 3, 'empty_test': 3} {'context': 4, 'descriptor': 6, 'start': 4, 'track': 10, 'binding': 16, 'literal': 8, 'address': 93, 'roots': 6}
+equal counter savings (sensitivity only) vs_plain 36
+mixed N hits output common run total 104 104 3363360 638 3744 4382
+Fused 638 541 178 54 60 34 2 2808 5101 4315 -67 0
+Address 638 639 147 54 60 34 2 2808 5168 4382 0 0
+LinkedConsecutive 514 541 178 54 60 34 2 2808 4977 4191 -191 0
+Consecutive 514 639 147 54 60 34 2 2808 5044 4258 -124 0
+mixed N hits output common run total 105 105 3457580 638 3780 4418
+Fused 638 541 178 54 60 34 2 2835 5137 4342 -76 0
+Address 638 639 147 54 60 34 2 2835 5204 4409 -9 0
+LinkedConsecutive 514 541 178 54 60 34 2 2835 5013 4218 -200 0
+Consecutive 514 639 147 54 60 34 2 2835 5080 4285 -133 0
+mixed N hits output common run total 100 50 1482750 638 2000 2638
+Fused 638 541 178 54 72 34 4 1950 3357 3471 833 0
+Address 638 639 147 54 72 34 4 1950 3424 3538 900 0
+LinkedConsecutive 514 541 178 54 72 34 4 1950 3233 3347 709 0
+Consecutive 514 639 147 54 72 34 4 1950 3300 3414 776 0
+100 rounds hits vs_plain Fused Address LinkedConsecutive Consecutive
+hits 94 125 192 1 68
+hits 95 99 166 -25 42
+hits 96 73 140 -51 16
+hits 97 47 114 -77 -10
+hits 98 21 88 -103 -36
+hits 99 -5 62 -129 -62
+hits 100 -31 36 -155 -88
+paired samples 20000 seed 20261226 {'fallback': 19575, 'chosen': 1649, 'Fused_vs_plain': 16289608, 'Fused_paid': 0, 'Address_vs_plain': 16576615, 'Address_paid': 0, 'LinkedConsecutive_vs_plain': 15850164, 'LinkedConsecutive_paid': 0, 'Consecutive_vs_plain': 16137171, 'Consecutive_paid': 0, 'cheaper_than_Fused': 10100, 'costlier_than_Fused': 3357}
