@@ -25,8 +25,10 @@ import sys
 import tarfile
 import unicodedata
 
-from baseline import LIMITS, PROBE, ROOT, Verdict, solve, verify
-from job import HEADER, VALUE, admit_stats_root, merge_job, prepare_job, record_verdict
+from baseline import PROBE, ROOT, Verdict, solve, verify
+from job import (
+    HEADER, VALUE, admit_stats_root, merge_job, prepare_job, record_verdict, stats_success_candidate, stats_vector,
+)
 from lan import TIMEOUT, decode_answer, handle_request, operations, request, run_job, serve
 from tools.verification_profile import codec
 from tree import prepare_tree
@@ -71,11 +73,10 @@ def snapshot() -> tuple[str, bytes, dict]:
 
 
 def fixture() -> tuple[bytes, bytes, dict]:
-    vectors = json.loads((PROBE / "tests/independent-vectors.json").read_text())["vectors"]
-    stats = next(row for row in vectors if row["id"] == "stats")
+    artifact, limits = stats_vector()
     values = (3, -1, 5, 8, -2)
     data = HEADER.pack(2, len(values)) + b"".join(VALUE.pack(value) for value in values)
-    return bytes.fromhex(stats["artifact_hex"]), data, {key: stats["limits"][key] for key in LIMITS}
+    return artifact, data, dict(limits)
 
 
 def run(peer: str, address: str, remote_root: str, output: Path, *, solve_budget: int | None = None,
@@ -234,10 +235,10 @@ def replay_baseline(evidence: Path, executor: Path, output: Path, *, reverse_sch
         return merge_job(plan, artifact, data, limits, submissions, allocate_gas=True)
 
     combined = compose(accepted)
+    candidate = stats_success_candidate(artifact, data, limits, combined)
     reference = solve(admit_stats_root(artifact, data, limits), artifact, data)
-    outcome = codec.decode(reference.outcome)
-    codec.need(outcome["outcome"] == "OK" and combined == outcome["output"]
-               == (a / "merged-output.bin").read_bytes() == (a / "reference-output.bin").read_bytes(),
+    codec.need(candidate is not None and candidate == reference.outcome, "whole-task outcome mismatch")
+    codec.need(combined == (a / "merged-output.bin").read_bytes() == (a / "reference-output.bin").read_bytes(),
                "replayed output differs from retained output or single-machine reference")
     (output / "merged-output.bin").write_bytes(combined)
     first, second = accepted

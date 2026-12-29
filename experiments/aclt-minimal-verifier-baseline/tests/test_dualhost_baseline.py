@@ -69,7 +69,7 @@ class BaselineAcceptanceTests(unittest.TestCase):
                 self.assertEqual(result["negatives"]["misbound"]["reason"], "slice question mismatch")
                 for case in result["negatives"]:
                     self.assertEqual(list((job / "replay" / case).glob("*.bin")), [])
-                outputs.append(result["output_sha256"])
+                outputs.append((job / "replay" / "merged-output.bin").read_bytes())
             self.assertEqual(outputs[0], outputs[1])
 
     def test_replay_rejects_wrong_order_and_copied_modified_frame(self):

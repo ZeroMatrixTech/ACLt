@@ -55,6 +55,8 @@
 ### 工程证据与维护
 
 - [ACLt 最简验证机](07-roadmap/minimal-verifier-baseline.md)：当前开发重心、切片验证内核与可信多机验收。
+- [资源推导、部署对照和执行记录重放](testing/RESOURCE-OUTCOMES-AND-REPLAY-20261227.md)，汇总 #122、#214、#246 与 Monte Carlo 的实现范围和复跑入口。
+- [TG-9 单机、分片和交付记录的有限对照](testing/DEPLOYMENT-OBSERVATIONS-TG9-20261227.md)，含七组本机 TCP 实验和历史来宾记录重放。
 - [通用分布式作业契约](07-roadmap/distributed-job-contract.md)：整题声明、分片计划和执行实例的绑定，以及通用验收规则。
 - [首次公开阶段安全层与 R4 验收规格](07-roadmap/first-public-release-safety-plan.md)：S1–S7、五类跨主机故障、固定种子与证据要求，是 R4 的唯一验收依据。
 
@@ -307,6 +309,7 @@ v0.5 是当前 ProtocolVersion 语义基线，V1 是建立在其上的首个 Con
 - [P0-1B Profile 注册上下文第二片](testing/PROFILE-REGISTRATION-R2-20261107.md)：嵌套字段、显式 schema lock、注册/事件快照摘要与闭合 DAG；限定 audit Phase R。
 
 - [P0-1B Profile 排除声明与注册引用第三片](testing/PROFILE-REFERENCES-R3-20261108.md)：14 项基线、选择集/注册对象/快照绑定、正式摘要，以及 R3 TimeRange/ExternalTypedObject wire。
+- [SV-08 排除项注册表引用的跨实现对照](testing/PROFILE-REFERENCES-SV08-20261227.md)，含 #246 两个入口的判定和 R8 四种注册样例。
 
 - [P0-1B 共同注册规则第四片](testing/PROFILE-RULES-R4-20261108.md)：四种方法的假设/撤销/scope、必需类、supersedes/降级声明与静态 AssumptionSet 摘要；固定 audit 集成。
 

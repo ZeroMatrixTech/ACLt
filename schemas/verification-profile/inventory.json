@@ -134,9 +134,10 @@
       "tests": [
         "tests/verification_profile/test_references.py#test_membership_uses_explicit_registry_content",
         "tests/verification_profile/test_references.py#test_frozen_vectors",
+        "tests/verification_profile/test_references.py#test_registry_reference_record_and_structure",
         "tests/verification_profile/test_references.py#test_digest_preimages_match_frozen_tags_with_openssl"
       ],
-      "gap": "方法无关排除选择/注册对象 helper 与限定 audit R3 入口已实现，独立 Python/Rust 固定字节对拍通过；完整 Profile/注册授权/五相位仍待验收。"
+      "gap": "排除项选择与限定 Audit R3 入口按 ID 和完整版本解析引用。#246 双语言对照包含快照缺项、身份不符与引用结构错误。完整 Profile、注册授权及五相位仍待验收。"
     },
     {
       "id": "SV-09",

@@ -15,10 +15,10 @@ from pathlib import Path
 import socket
 import time
 
-from baseline import ARTIFACT_TAG, LIMITS, QUESTION_TAG, Answer, solve, verify
+from baseline import LIMITS, QUESTION_TAG, Answer, solve, verify
 from job import (
-    BOUNDED_RULE, HEADER, JOB_TAG, RULE, STATS_RIR_ID, VALUE, Slice, merge_job, prepare_job,
-    admit_stats_root, record_verdict, stats_gas_bound,
+    BOUNDED_RULE, JOB_TAG, RULE, STATS_RIR_ID, Slice, merge_job, prepare_job,
+    admit_stats_root, record_verdict, stats_gas_bound, stats_input, stats_success_candidate,
 )
 from tools.formal_migration.s2_transport import receive, send
 from tools.verification_profile import codec
@@ -87,13 +87,11 @@ def handle_request(raw: bytes, expected_action: str, executor: Path, *, prior_pl
     codec.need(start == codec.uint(slot["start"]), "LAN slice position mismatch")
     count = codec.uint(slot["stop"]) - start
     artifact, question, data = (message[key] for key in ("artifact", "question", "data"))
-    codec.need(type(artifact) is bytes and digest_consistency(codec.domain_hash(ARTIFACT_TAG, artifact) == STATS_RIR_ID),
-               "LAN artifact mismatch")
+    local_chunk, local_count, _ = stats_input(artifact, data)
     codec.need(type(question) is bytes and digest_consistency(codec.domain_hash(QUESTION_TAG, question) == slot["question_id"]),
                "LAN question mismatch")
     chunk = codec.uint(meta["chunk"])
-    codec.need(type(data) is bytes and count > 0 and len(data) == HEADER.size + count * VALUE.size
-               and HEADER.unpack_from(data) == (chunk, count), "LAN slice shape mismatch")
+    codec.need((local_chunk, local_count) == (chunk, count), "LAN slice shape mismatch")
     if rule in (BOUNDED_RULE, TREE_RULE):
         frozen = codec.decode(question)
         codec.fields(frozen, ("rule", "artifact_digest", "input_digest", "limits"))
@@ -197,7 +195,6 @@ def run_job(connection: socket.socket, artifact: bytes, data: bytes, limits: dic
         codec.need(combined == tree.flat_output == reverse.flat_output, "flat and recursive outputs differ")
         codec.need(tree.leaf_gas_used == tree.flat_gas_used == reverse.leaf_gas_used,
                    "flat and recursive leaf gas differ")
-        (output / "flat-output.bin").write_bytes(tree.flat_output)
         (output / "tree-merge-order.json").write_text(json.dumps(tree.merge_order) + "\n")
     else:
         combined = merge_job(plan, artifact, data, limits, submissions, allocate_gas=True,
@@ -206,11 +203,14 @@ def run_job(connection: socket.socket, artifact: bytes, data: bytes, limits: dic
                                     solve_budget=solve_budget)
 
     # Acceptance reference runs only after composition from the verified slices.
+    candidate = stats_success_candidate(artifact, data, limits, combined)
     reference = solve(reference_question, artifact, data)
+    codec.need(candidate is not None and candidate == reference.outcome, "whole-task outcome mismatch")
+    codec.need(combined == reversed_output, "composition output mismatch")
     reference_outcome = codec.decode(reference.outcome)
-    codec.need(reference_outcome["outcome"] == "OK", "reference execution did not return OK")
+    if recursive:
+        (output / "flat-output.bin").write_bytes(tree.flat_output)
     (output / "reference-output.bin").write_bytes(reference_outcome["output"])
-    codec.need(combined == reversed_output == reference_outcome["output"], "composition output mismatch")
     (output / "merged-output.bin").write_bytes(combined)
 
     ordered = {receipt["start"]: (answer, receipt) for answer, receipt in submissions}

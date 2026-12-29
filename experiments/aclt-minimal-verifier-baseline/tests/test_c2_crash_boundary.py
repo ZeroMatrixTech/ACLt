@@ -6,15 +6,12 @@ processes on loopback, driven through the same dispatch and supervision code as 
 """
 from functools import partial
 import json
-import os
 from pathlib import Path
 import shutil
-import socket
 import subprocess
 import sys
 import tarfile
 from tempfile import TemporaryDirectory
-import time
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -22,57 +19,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from baseline import PROBE, ROOT
 import crash_boundary
 import general_vm
-from general_job import Journal, c
-import guest_multivm
+from general_job import INT, Journal, c
+from loopback_workers import ROLES, WORKERS, loopback_workers
 from test_baseline import build_executor
 
-ROLES = ("A", "B", "C", "D")
-WORKERS = ROLES[1:]
 ORDER = (1, 0, 2, 3)
 CAPS = general_vm.CAPS
 ARCHIVE = ROOT / "docs/testing/public-evidence/C2-COORDINATOR-CRASH-public-evidence.tar.gz"
 
 
-def free_ports(count):
-    listeners = [socket.create_server(("127.0.0.1", 0)) for _ in range(count)]
-    try:
-        return [listener.getsockname()[1] for listener in listeners]
-    finally:
-        for listener in listeners:
-            listener.close()
-
-
 def play(base, executor, boundary):
     """Crash one coordinator at the boundary and return the job and evidence roots."""
-    roots = {role: base / role for role in ROLES}
-    for root in roots.values():
-        root.mkdir(parents=True)
-    ports = dict(zip(WORKERS, free_ports(len(WORKERS))))
-    environment = dict(os.environ, PYTHONPATH=str(PROBE.parents[1]))
-    workers = [subprocess.Popen(
-        [sys.executable, "-B", "-c",
-         "import sys; from pathlib import Path; from general_vm import serve; "
-         "serve(sys.argv[1], int(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]), "
-         "drop_first_b=False, address='127.0.0.1', peer='127.0.0.1')",
-         role, str(ports[role]), str(executor), str(roots[role])],
-        cwd=Path(general_vm.__file__).parent, env=environment) for role in WORKERS]
-
-    def connect(owner):
-        deadline = time.monotonic() + 30
-        while True:
-            try:
-                connection = socket.create_connection(("127.0.0.1", ports[owner]), timeout=5)
-            except OSError:
-                if time.monotonic() >= deadline:
-                    raise
-                time.sleep(0.05)
-            else:
-                connection.settimeout(30)
-                return connection
-
     job = general_vm.fixture(bytes(32), general_vm.DEFAULT_BUDGET)
-    output = roots["A"]
-    dispatch = guest_multivm.C1Dispatch(connect, output, "A")
+    output = base / "A"
     point = crash_boundary.CrashPoint(boundary, output)
 
     def coordinate():
@@ -81,18 +40,8 @@ def play(base, executor, boundary):
                        retry_worker=general_vm.retry_after(WORKERS),
                        journal_factory=partial(crash_boundary.CrashJournal, crash=point))
 
-    try:
+    with loopback_workers(base, executor) as (roots, dispatch):
         crash = crash_boundary.supervise(job, output, coordinate)
-        for role in WORKERS:
-            dispatch.stop(role)
-        codes = [worker.wait(30) for worker in workers]
-    finally:
-        for worker in workers:
-            if worker.poll() is None:
-                worker.kill()
-                worker.wait()
-    if codes != [0, 0, 0]:
-        raise RuntimeError(f"workers failed: {codes}")
     (output / "guest.json").write_text(json.dumps(
         dict(general_status=crash_boundary.SAFE_STOP, c2_crash=crash)), encoding="utf-8")
     return job, roots
@@ -276,6 +225,13 @@ class CrashBoundaryTests(unittest.TestCase):
                 self.assertEqual((record["status"], record["output"]), ("SAFE_STOP", None))
                 self.assertEqual(record["c2_evidence"], crash_boundary.check(
                     job, roots, self.executor, record["c2"]))
+                if record["c2"] == "publish":
+                    # TG-9: a matching committed value can still lack a delivery.
+                    ledger = roots["A"] / "journal.cbor"
+                    published = Journal(job, ledger, c.decode(ledger.read_bytes())).final
+                    single = general_vm.standalone_probe(job, job.budget)
+                    self.assertEqual(single["output"], b"".join(INT.pack(i) for i in published["output"]))
+                    self.assertFalse(record["c2_evidence"]["stop"]["delivered"])
 
 
 if __name__ == "__main__":

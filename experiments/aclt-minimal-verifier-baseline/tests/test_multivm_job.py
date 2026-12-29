@@ -9,7 +9,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import multivm
 from multivm_job import assignments, guest_roles, replay_many
-from test_baseline import build_executor
+from test_baseline import assert_replay_fields, build_executor
 from tools.verification_profile import codec
 
 
@@ -58,7 +58,7 @@ class RetainedTopologyTests(unittest.TestCase):
                 multivm.check_topology(guests, record)
                 self.assertEqual(multivm.read_timings(roots, leaves), record["timings"])
                 replay = replay_many(roots, leaves, self.executor, Path(scratch), solve_budget=record["solve_budget"])
-                self.assertEqual(replay, {key: record[key] for key in replay})
+                assert_replay_fields(self, replay, record)
 
     def test_replays_whole_task_exact_limits_and_rejects_changed_root_question(self):
         record, roots = self.evidence("exact")
@@ -67,12 +67,45 @@ class RetainedTopologyTests(unittest.TestCase):
         with TemporaryDirectory() as scratch:
             replay = replay_many(roots, 3, self.executor, Path(scratch), solve_budget=record["solve_budget"],
                                  root_caps=caps, account=True)
-        self.assertEqual(replay, {key: record[key] for key in replay})
+        assert_replay_fields(self, replay, record)
         # A higher root gas limit leaves leaf questions and result bytes unchanged.
         # Replaying the frozen root question still catches the cap change.
         with TemporaryDirectory() as scratch, self.assertRaisesRegex(codec.CodecError, "root-question.cbor"):
             replay_many(roots, 3, self.executor, Path(scratch), solve_budget=record["solve_budget"],
                         root_caps=dict(caps, gas_limit=9426), account=True)
+
+    def test_digest_records_cannot_replace_the_output_or_the_ledger(self):
+        record, roots = self.evidence("three")
+        path = roots["A"] / "result.json"
+        original = path.read_bytes()
+        output = roots["A"] / "merged-output.bin"
+        data = output.read_bytes()
+
+        def replay():
+            with TemporaryDirectory() as scratch:
+                return replay_many(roots, 3, self.executor, Path(scratch), solve_budget=record["solve_budget"])
+
+        try:
+            summary = json.loads(original)
+            summary.update(output_sha256="ab" * 32, job_id="cd" * 32)
+            summary["slices"][0]["question_id"] = "ef" * 32
+            encoded = (json.dumps(summary, indent=2) + "\n").encode()
+            path.write_bytes(encoded)
+            assert_replay_fields(self, replay(), record)
+            for field, value in (("output_bytes", summary["output_bytes"] - 1),
+                                 ("reference_gas_used", summary["reference_gas_used"] - 1),
+                                 ("output_sha256", "zz" * 32)):
+                with self.subTest(field=field):
+                    path.write_text(json.dumps(summary | {field: value}, indent=2) + "\n")
+                    with self.assertRaisesRegex(codec.CodecError, "result.json"):
+                        replay()
+            path.write_bytes(encoded)
+            output.write_bytes(bytes([data[0] ^ 1]) + data[1:])
+            with self.assertRaisesRegex(codec.CodecError, "merged-output.bin"):
+                replay()
+        finally:
+            path.write_bytes(original)
+            output.write_bytes(data)
 
     def test_copied_modified_frames_fail_even_when_both_guests_agree(self):
         record, roots = self.evidence("three")

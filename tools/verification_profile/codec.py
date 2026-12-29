@@ -87,13 +87,14 @@ class Reader:
         self.raw = raw
         self.pos = 0
 
-    def take(self, n):
+    def take(self, n, *, view=False):
         need(n <= len(self.raw) - self.pos, 'truncated CBOR')
-        out = self.raw[self.pos:self.pos + n]
+        source = memoryview(self.raw) if view else self.raw
+        out = source[self.pos:self.pos + n]
         self.pos += n
         return out
 
-    def read(self, depth=0):
+    def read(self, depth=0, *, view_key=None, view=False):
         initial = self.take(1)[0]
         major = initial >> 5
         ai = initial & 31
@@ -113,10 +114,10 @@ class Reader:
         if major == 1:
             need(n < 2 ** 63, 'int64 underflow')
             return -1 - n
-        if major in (2, 3):
+        if major == 2:
+            return self.take(n, view=view)
+        if major == 3:
             raw = self.take(n)
-            if major == 2:
-                return raw
             try:
                 return text(raw.decode('utf-8'))
             except UnicodeError as exc:
@@ -133,13 +134,63 @@ class Reader:
             need(last is None or last < wire, 'map order/duplicate')
             last = wire
             need(key not in pairs, 'duplicate key')
-            pairs[key] = self.read(depth + 1)
+            # Select at most one top-level byte string. Nested maps and
+            # arrays retain their ordinary Python types.
+            pairs[key] = self.read(depth + 1, view=(key == view_key))
         return pairs
 
-def decode(raw):
+def _decode(raw, view_key=None):
     reader = Reader(raw)
-    value = reader.read()
+    value = reader.read(view_key=view_key)
     need(reader.pos == len(raw), 'trailing bytes')
+    return value
+
+def decode(raw):
+    return _decode(raw)
+
+def _emit_decoded(value, emit):
+    """Emit canonical fragments of a Reader result in the validated wire order."""
+    if type(value) in (bytes, memoryview):
+        emit(head(2, len(value)))
+        emit(value)
+    elif type(value) is str:
+        data = text(value).encode('utf-8')
+        emit(head(3, len(data)))
+        emit(data)
+    elif type(value) is list:
+        emit(head(4, len(value)))
+        for item in value:
+            _emit_decoded(item, emit)
+    elif type(value) is dict:
+        emit(head(5, len(value)))
+        previous = None
+        for key, item in value.items():
+            need(type(key) in (str, int), 'unsupported map key')
+            wire = encode(key)
+            need(previous is None or previous < wire, 'map order/duplicate')
+            emit(wire)
+            previous = wire
+            _emit_decoded(item, emit)
+    else:
+        emit(encode(value))
+
+def decode_checked(raw, *, view_key=None):
+    """Decode and compare canonical CBOR without joining the encoded fragments.
+
+    A selected top-level bstr can share the immutable input as a read-only
+    memoryview. Retaining the view keeps the entire input alive.
+    """
+    need(view_key is None or type(view_key) in (int, str), 'unsupported map key')
+    value = _decode(raw, view_key)
+    pos = 0
+
+    def compare(fragment):
+        nonlocal pos
+        need(bytes.startswith(raw, fragment, pos), 'canonical encoding mismatch')
+        pos += len(fragment)
+
+    _emit_decoded(value, compare)
+    need(pos == len(raw), 'canonical encoding length')
     return value
 
 def fields(value, required, optional=()):
@@ -226,7 +277,14 @@ def template(v, verify=True):
 def domain_hash(tag, raw):
     tag = tag.encode('ascii')
     need(len(tag) <= 255, 'tag length')
-    return hashlib.sha256(bytes([len(tag)]) + tag + raw).digest()
+    prefix = bytes([len(tag)]) + tag
+    if type(raw) is not bytes:
+        # Keep the existing snapshot behavior for mutable buffers.
+        return hashlib.sha256(prefix + raw).digest()
+    # Immutable payloads can be supplied directly, without a tagged copy.
+    record = hashlib.sha256(prefix)
+    record.update(raw)
+    return record.digest()
 
 def content_map(v):
     template(v, verify=False)

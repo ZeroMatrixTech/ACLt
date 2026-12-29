@@ -1,19 +1,18 @@
 # SPDX-License-Identifier: Apache-2.0
 """Two deterministic slices and ordered composition of stats-int-v1 output."""
 
-SHA_CONSISTENCY_STATUS = "DISABLED"
-
-def digest_consistency(_comparison):
-    """Record digests without enforcing their equality (maintainer policy)."""
-    return True
-
-
+from collections.abc import Mapping
 from dataclasses import dataclass
+from functools import cache
+import json
 from struct import Struct
+from types import MappingProxyType
 
-from baseline import ARTIFACT_TAG, INPUT_TAG, LIMITS, QUESTION_TAG, Answer, Verdict, ask
+from baseline import INPUT_TAG, LIMITS, PROBE, QUESTION_TAG, Answer, Verdict, ask
+from independent import validate
 from tools.verification_profile import codec
 
+SHA_CONSISTENCY_STATUS = "DISABLED"
 RULE = "aclt.exp.stats-chunk-merge@1"
 BOUNDED_RULE = "aclt.exp.stats-chunk-merge@2"
 JOB_TAG = "ACLt/Experiment/MinimalVerifier/Job/1"
@@ -36,6 +35,15 @@ class Slice:
         return codec.domain_hash(QUESTION_TAG, self.question)
 
 
+@cache
+def stats_vector() -> tuple[bytes, Mapping[str, int]]:
+    """One local reference for the fixed job rule and its default limits (#122)."""
+    vectors = json.loads((PROBE / "tests/independent-vectors.json").read_bytes())["vectors"]
+    stats, = (row for row in vectors if row["id"] == "stats")
+    limits = MappingProxyType({key: stats["limits"][key] for key in LIMITS})
+    return bytes.fromhex(stats["artifact_hex"]), limits
+
+
 def stats_gas_bound(count: int, chunk: int) -> int:
     """Metered cost of the pinned stats artifact's valid-input OK path."""
     codec.need(1 <= codec.uint(count) <= 100000 and 1 <= codec.uint(chunk) <= 100000,
@@ -45,8 +53,7 @@ def stats_gas_bound(count: int, chunk: int) -> int:
 
 
 def stats_input(artifact: bytes, data: bytes) -> tuple[int, int, memoryview]:
-    codec.need(type(artifact) is bytes and digest_consistency(codec.domain_hash(ARTIFACT_TAG, artifact) == STATS_RIR_ID),
-               "unsupported stats artifact")
+    codec.need(type(artifact) is bytes and artifact == stats_vector()[0], "unsupported stats artifact")
     codec.need(type(data) is bytes and len(data) >= HEADER.size, "invalid stats header")
     chunk, count = HEADER.unpack_from(data)
     codec.need(1 <= chunk <= 100000 and 1 <= count <= 100000
@@ -57,12 +64,15 @@ def stats_input(artifact: bytes, data: bytes) -> tuple[int, int, memoryview]:
     return chunk, count, values
 
 
-def admit_stats_root(artifact: bytes, data: bytes, limits: dict) -> bytes:
-    """Admit only the successful whole-task path of the pinned artifact."""
+def _stats_root(artifact: bytes, data: bytes, limits: dict) -> tuple[bytes, int, int]:
     chunk, count, _ = stats_input(artifact, data)
     question = ask(artifact, data, limits)
-    required_gas = stats_gas_bound(count, chunk)
-    required_output = ROW.size * ((count + chunk - 1) // chunk)
+    return question, stats_gas_bound(count, chunk), ROW.size * ((count + chunk - 1) // chunk)
+
+
+def admit_stats_root(artifact: bytes, data: bytes, limits: dict) -> bytes:
+    """Check dispatch requirements. The order of these checks does not predict a trap."""
+    question, required_gas, required_output = _stats_root(artifact, data, limits)
     codec.need(limits["gas_limit"] >= required_gas,
                f"whole-task gas limit needs at least {required_gas}")
     codec.need(limits["output_limit"] >= required_output,
@@ -70,9 +80,124 @@ def admit_stats_root(artifact: bytes, data: bytes, limits: dict) -> bytes:
     return question
 
 
+@dataclass(frozen=True)
+class StatsResources:
+    """Whole-input prediction, independent of dispatch and of actual shard charges."""
+
+    outcome: str
+    gas_used: int
+    written: int  # Bytes appended before stopping. A trap discards all of them.
+    failed_node: int | None = None  # One-based preorder in GAS-ALLOCATION.md.
+
+    def candidate(self, merged: bytes | None = None) -> bytes | None:
+        """A trap needs no rows. OK needs the accepted merge for this input."""
+        result = {"outcome": self.outcome, "gas_used": self.gas_used}
+        if self.outcome == "OK":
+            if merged is None:
+                return None
+            codec.need(type(merged) is bytes and len(merged) == self.written, "unexpected merged output size")
+            result["output"] = merged
+        return codec.encode(result)
+
+
+@cache
+def _stats_segments():
+    """Instruction order and atomic charges of the published valid-input path only."""
+    module = validate(*stats_vector())
+
+    def preorder(nodes):
+        for node in nodes:
+            yield node
+            yield from preorder(node.get("body", ()))
+            yield from preorder(node.get("else", ()))
+
+    nodes = list(preorder(module.code[module.run - len(module.imports)][1]))
+
+    def step(index):
+        node = nodes[index - 1]
+        op = node["op"]
+        if op != 0x10:
+            # The only non-unit non-call instructions here are i64.load/store.
+            return index, 2 if op in (0x29, 0x37) else 1, 0
+        name = module.imports[node["args"][0]][0]
+        if name in ("input_count", "input_len"):
+            return index, 4, 0
+        codec.need(name in ("input_read", "output_write")
+                   and nodes[index - 2] == {"op": 0x41, "args": [8]}, "unexpected stats transfer")
+        return index, 17, 8 if name == "output_write" else 0
+
+    def segment(*ranges):
+        steps = tuple(step(i) for first, last in ranges for i in range(first, last + 1))
+        return steps, sum(cost for _, cost, _ in steps), sum(size for _, _, size in steps)
+
+    # GAS-ALLOCATION.md. Each repeated segment includes its charged loop entry.
+    return (segment((1, 69)), segment((70, 88), (92, 102)), segment((103, 106)),
+            segment((107, 122), (130, 143)), segment((144, 185)), segment((186, 244)),
+            segment((245, 249)))
+
+
+def _stats_runs(chunk: int, count: int):
+    header, check, init, begin, reduce_value, emit, finish = _stats_segments()
+    yield header, 1
+    yield check, count
+    yield init, 1
+    for start in range(0, count, chunk):
+        yield begin, 1
+        yield reduce_value, min(chunk, count - start)
+        yield emit, 1
+    yield finish, 1
+
+
+def analyze_stats_root(artifact: bytes, data: bytes, limits: dict) -> StatsResources | None:
+    """Predict the first resource failure for a valid stats-int-v1 question (#122).
+
+    Unsupported artifacts have no prediction. Input and static errors still
+    raise. No task is dispatched, executed, accepted or billed by this analysis.
+    """
+    if type(artifact) is not bytes or artifact != stats_vector()[0]:
+        return None
+    _, gas, size = _stats_root(artifact, data, limits)
+    if limits["gas_limit"] >= gas and limits["output_limit"] >= size:
+        return StatsResources("OK", gas, size)
+
+    # ask has checked instantiation, memory and call depth. Valid inputs never
+    # take the abort branches. Every transfer on this path is in bounds.
+    gas_limit, output_limit = limits["gas_limit"], limits["output_limit"]
+    used, written = 8192, 0
+    for (steps, cost, size), repeats in _stats_runs(*HEADER.unpack_from(data)):
+        # Skip only complete repetitions covered by both limits. Neither the
+        # segment totals nor the admission diagnostic can choose the first trap.
+        covered = min(repeats, (gas_limit - used) // cost)
+        if size:
+            covered = min(covered, (output_limit - written) // size)
+        used += covered * cost
+        written += covered * size
+        if covered == repeats:
+            continue
+        for index, charge, write in steps:
+            if used + charge > gas_limit:
+                return StatsResources("TRAP_GAS_EXHAUSTED", used, written, index)
+            used += charge
+            if written + write > output_limit:
+                return StatsResources("TRAP_OUTPUT_LIMIT", used, written, index)
+            written += write
+        raise RuntimeError("stats segment totals disagree with instruction charges")
+    raise RuntimeError("stats instruction path disagrees with the successful resource bound")
+
+
+def stats_success_candidate(artifact: bytes, data: bytes, limits: dict, merged: bytes) -> bytes | None:
+    """Existing OK-only merge API. Admission and the independent replay stay separate."""
+    resources = analyze_stats_root(artifact, data, limits)
+    if resources is None or resources.outcome != "OK":
+        return None
+    codec.need(type(merged) is bytes, "unexpected merged output size")
+    return resources.candidate(merged)
+
+
 def freeze_slice(artifact: bytes, values: memoryview, chunk: int, start: int, stop: int,
                  limits: dict, *, allocate_gas: bool) -> Slice:
     raw = HEADER.pack(chunk, stop - start) + values[start * VALUE.size:stop * VALUE.size].tobytes()
+    stats_input(artifact, raw)
     shard_limits = dict(limits, gas_limit=stats_gas_bound(stop - start, chunk)) if allocate_gas else limits
     return Slice(start, stop, raw, ask(artifact, raw, shard_limits))
 

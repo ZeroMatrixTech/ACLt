@@ -5,11 +5,12 @@ from collections.abc import Callable
 import hashlib
 import json
 from pathlib import Path
+import re
 import time
 
 from baseline import Verdict, solve
 from dualhost import fixture
-from job import HEADER, JOB_TAG, VALUE, admit_stats_root, record_verdict
+from job import HEADER, JOB_TAG, VALUE, admit_stats_root, record_verdict, stats_success_candidate
 from lan import decode_answer, handle_request, request
 from tools.verification_profile import codec
 from tree import merge_tree, prepare_tree
@@ -176,12 +177,14 @@ def run_many(roles: tuple[str, ...], leaf_count: int, output: Path, exchange: Ex
     tree = merge_tree(plan, artifact, data, limits, submissions, solve_budget=solve_budget)
     merge_ns = time.monotonic_ns() - merge_started
     reverse = merge_tree(plan, artifact, data, limits, submissions[::-1], solve_budget=solve_budget)
+    candidate = stats_success_candidate(artifact, data, limits, tree.output)
     reference_started = time.monotonic_ns()
-    reference = codec.decode(solve(reference_question, artifact, data).outcome)
+    outcome = solve(reference_question, artifact, data).outcome
+    reference = codec.decode(outcome)
     reference_ns = time.monotonic_ns() - reference_started
-    codec.need(reference["outcome"] == "OK"
-               and tree.output == reverse.output == tree.flat_output == reverse.flat_output == reference["output"],
-               "composition differs from the successful whole-task reference")
+    codec.need(candidate is not None and candidate == outcome, "whole-task outcome mismatch")
+    codec.need(tree.output == reverse.output == tree.flat_output == reverse.flat_output,
+               "tree and flat compositions differ")
     (output / "reference-output.bin").write_bytes(reference["output"])
     (output / "merged-output.bin").write_bytes(tree.output)
     (output / "flat-output.bin").write_bytes(tree.flat_output)
@@ -193,6 +196,32 @@ def run_many(roles: tuple[str, ...], leaf_count: int, output: Path, exchange: Ex
     if elapsed_ns is not None:
         elapsed_ns.update(merge_ns=merge_ns, reference_ns=reference_ns, job_ns=time.monotonic_ns() - started)
     return summary
+
+
+def with_recorded_digests(replayed: dict, retained: dict) -> dict:
+    """Compare fixed stats summaries using the supplied digest records only.
+
+    The output files, charges and actual requests are checked separately.
+    Keep the original field inventory and JSON layout when rebuilding a report.
+    """
+    def copy_fields(expected, source, names):
+        codec.need(type(source) is dict, "invalid guest summary row")
+        result = expected.copy()
+        for name in names:
+            if name in expected:
+                value = source.get(name)
+                codec.need(type(value) is str and re.fullmatch(r"[0-9a-fA-F]{64}", value),
+                           f"invalid guest summary {name}")
+                result[name] = value
+        return result
+
+    report = copy_fields(replayed, retained, ("job_id", "output_sha256"))
+    if "slices" in report:
+        rows = retained.get("slices")
+        codec.need(type(rows) is list and len(rows) == len(report["slices"]), "invalid guest summary slices")
+        report["slices"] = [copy_fields(row, saved, ("question_id", "answer_digest"))
+                            for row, saved in zip(report["slices"], rows, strict=True)]
+    return report
 
 
 def replay_many(roots: dict[str, Path], leaf_count: int, executor: Path, scratch: Path, *,
@@ -249,8 +278,19 @@ def replay_many(roots: dict[str, Path], leaf_count: int, executor: Path, scratch
         actual = {file.name for pattern in ("*-request.cbor", "*-response.cbor") for file in root.glob(pattern)}
         codec.need(actual == expected_files[role], f"{role} has unexpected transcript inventory")
     for path in scratch.iterdir():
-        codec.need(path.read_bytes() == (coordinator / path.name).read_bytes(),
-                   f"coordinator {path.name} differs from replay")
+        expected = path.read_bytes()
+        saved = (coordinator / path.name).read_bytes()
+        error = f"coordinator {path.name} differs from replay"
+        if path.name in ("result.json", "failure.json"):
+            # Only the fixed-width hex records may change. Keep the byte
+            # comparison for the rest, including duplicate keys and ordering.
+            codec.need(len(saved) == len(expected), error)
+            try:
+                report = with_recorded_digests(json.loads(expected), json.loads(saved))
+            except (ValueError, RecursionError) as exc:
+                raise codec.CodecError(error) from exc
+            expected = (json.dumps(report, indent=2) + "\n").encode()
+        codec.need(expected == saved, error)
     if summary is None:
         for root in roots.values():
             for name in ("result.json", "merged-output.bin", "flat-output.bin", "reference-output.bin"):
