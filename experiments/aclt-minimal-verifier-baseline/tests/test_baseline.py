@@ -30,6 +30,16 @@ def fixture(name):
     )
 
 
+def assert_replay_fields(case, replayed, recorded):
+    """Fixed stats reports keep digest fields as records, not acceptance evidence."""
+    for name, value in replayed.items():
+        if name in ("job_id", "output_sha256"):
+            for row in (replayed, recorded):
+                case.assertRegex(row[name], r"\A[0-9a-fA-F]{64}\Z")
+        else:
+            case.assertEqual(value, recorded[name], name)
+
+
 def build_executor(source, executable):
     subprocess.run(
         [os.environ.get("RUSTC", "rustc"), "--edition=2021", "-D", "warnings",

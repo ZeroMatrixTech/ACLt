@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import general_vm
 import montecarlo
+import multivm
 from general_job import Journal, c, handle
 from general_vm import CAPS, CAPS_SIX, DEFAULT_BUDGET, Injection, fixture
 
@@ -91,6 +92,83 @@ class MonteCarloRegressionTests(unittest.TestCase):
         equal, differences = montecarlo.compare_campaigns(self.root, second)
         self.assertTrue(equal, differences)
         self.assertEqual(differences, [])
+
+    def test_digest_records_do_not_decide_replay_or_comparison(self):
+        _, run_dir = self.run_dir("tcp_disconnect", published=True)
+        changed = b"x" * 32
+
+        schedule = self.schedule()
+        schedule["environment"]["executor_sha256"] = "different"
+        (self.root / "schedule.cbor").write_bytes(c.encode(schedule))
+
+        job_path = run_dir / "job.cbor"
+        job = c.decode(job_path.read_bytes())
+        plan = c.decode(job["plan"])
+        plan["artifacts"]["double"] = changed
+        job["plan"] = c.encode(plan)
+        execution = c.decode(job["execution"])
+        job["execution"] = c.encode(dict(execution, plan_id=changed))
+        job_path.write_bytes(c.encode(job))
+
+        journal = run_dir / "journal.cbor"
+        events = c.decode(journal.read_bytes())
+        events[0]["execution"] = c.encode(dict(execution, declaration_id=changed))
+        reserve = next(row for row in events if row["kind"] == "RESERVE" and row["slot"] == 2)
+        request = c.decode(reserve["request"])
+        question = c.decode(request["question"])
+        request.update(dependency=changed, execution_id=changed,
+                       question=c.encode(dict(question, input_digest=changed, artifact_digest=changed)))
+        reserve["request"] = c.encode(request)
+        answer = next(row for row in events if row["kind"] == "ANSWER")
+        response = c.decode(answer["response"])
+        response["request"] = changed
+        response["answer"]["question_id"] = changed
+        answer["response"] = c.encode(response)
+        journal.write_bytes(c.encode(events))
+
+        result_path = run_dir / "result.cbor"
+        result = c.decode(result_path.read_bytes())
+        result.update(output_digest=changed, journal_digest=changed, execution_id=changed)
+        result["evidence"][0] = changed
+        result_path.write_bytes(c.encode(result))
+        self.assertEqual(montecarlo.check_campaign(self.root)["violations"], [])
+        self.assertEqual(montecarlo.compare_campaigns(self.base, self.root), (True, []))
+
+        # Keep the new record values. Changing just the actual data must fail.
+        reserve["request"] = c.encode(dict(request, data=request["data"] + b"x"))
+        journal.write_bytes(c.encode(events))
+        self.assertTrue(any("wrong frozen solve request" in item
+                            for item in montecarlo.check_campaign(self.root)["violations"]))
+        reserve["request"] = c.encode(request)
+        journal.write_bytes(c.encode(events))
+        result["charged_gas"] += 1
+        result_path.write_bytes(c.encode(result))
+        self.assertTrue(any("result differs from journal final" in item
+                            for item in montecarlo.check_campaign(self.root)["violations"]))
+        self.assertEqual(montecarlo.compare_campaigns(self.base, self.root),
+                         (False, [f"evidence differs: {run_dir.name}/result.cbor"]))
+
+    def test_real_artifact_and_fault_parameters_remain_checked(self):
+        _, run_dir = self.run_dir("worker_exit")
+        job_path = run_dir / "job.cbor"
+        job = c.decode(job_path.read_bytes())
+        job["artifacts"]["double"] += b"x"
+        job_path.write_bytes(c.encode(job))
+        self.assertTrue(any("job differs" in item
+                            for item in montecarlo.check_campaign(self.root)["violations"]))
+        _, run_dir = self.run_dir("no_reply")
+        fault_path = run_dir / "fault.cbor"
+        fault = c.decode(fault_path.read_bytes())
+        fault_path.write_bytes(c.encode(dict(fault, slot=fault["slot"] + 1)))
+        self.assertTrue(any("fault: parameters differ" in item
+                            for item in montecarlo.check_campaign(self.root)["violations"]))
+
+    def test_two_missing_schedules_cannot_establish_reproducibility(self):
+        left = Path(self.tmp.name) / "empty-left"
+        right = Path(self.tmp.name) / "empty-right"
+        left.mkdir()
+        right.mkdir()
+        self.assertFalse(montecarlo.compare_campaigns(left, right)[0])
 
     def test_compare_rejects_an_incomplete_second_campaign(self):
         second = Path(self.tmp.name) / "incomplete"
@@ -288,6 +366,14 @@ class MonteCarloRegressionTests(unittest.TestCase):
         report_path.write_text(json.dumps(report))
         violations = montecarlo.check_campaign(self.root)["violations"]
         self.assertTrue(any("environment" in item for item in violations), violations)
+
+    def test_matching_archive_toolchain_does_not_require_the_recording_host(self):
+        record = {"python": {"implementation": "CPython", "version": "archived"},
+                  "rustc": "archived", "executor_sha256": "then"}
+        violations = []
+        montecarlo._check_environment({"environment": record},
+                                     {"environment": dict(record, executor_sha256="now")}, violations)
+        self.assertEqual(violations, [])
 
     def test_parameter_draws_vary_within_a_block(self):
         schedule = montecarlo.generate_schedule(SEED, 10)
@@ -487,9 +573,8 @@ class MonteCarloRegressionTests(unittest.TestCase):
                              montecarlo.DEFAULT_BUDGET if index < 8
                              else montecarlo.DEFAULT_BUDGET_SIX)
             self.assertEqual(profile["nonce"], base["runs"][index]["nonce"])
-            job = montecarlo._profile_job(profile)
-            self.assertEqual(profile["job_sha256"],
-                             hashlib.sha256(montecarlo._job_bundle(job)).hexdigest())
+            self.assertIsInstance(profile["job_sha256"], str)
+            self.assertEqual(montecarlo._profile_job(profile).budget, profile["budget"])
             if profile["fault"] in montecarlo.DROPS:
                 expected_slot = base["runs"][index]["slot"] + (2 if index >= 8 else 0)
                 self.assertEqual(profile["slot"], expected_slot)
@@ -565,21 +650,26 @@ class MonteCarloRegressionTests(unittest.TestCase):
         montecarlo._check_campaign_topology(root, schedule, "dualhost", "t1", violations)
         self.assertEqual(violations, [])
 
+        # Actual topology and phase placement remain required without any boot-image pins.
+        del phase["topology"]["host_b_boot_hashes"]
+        del metadata["phases"][0]["initramfs_sha256"]
+        metadata["placement"] = dict(phase["topology"]["placement"])
+        (run_dir / "topology.json").write_text(json.dumps({"phases": [phase]}))
+        (run_dir / "metadata.json").write_text(json.dumps(metadata))
+        montecarlo._check_campaign_topology(root, schedule, "dualhost", "t1", violations)
+        self.assertEqual(violations, [])
+        metadata["phases"][0]["remote_roles"] = ["C"]
+        (run_dir / "metadata.json").write_text(json.dumps(metadata))
+        montecarlo._check_campaign_topology(root, schedule, "dualhost", "t1", violations)
+        self.assertTrue(any("phase metadata differs" in item for item in violations), violations)
+        metadata["phases"][0]["remote_roles"] = ["B"]
+
         metadata["locks"] = [row for row in metadata["locks"]
                              if not (row["host"] == "A" and row["state"] == "released")]
         (run_dir / "metadata.json").write_text(json.dumps(metadata))
         violations = []
         montecarlo._check_campaign_topology(root, schedule, "dualhost", "t1", violations)
         self.assertTrue(any("lock records do not cover" in item for item in violations), violations)
-
-        metadata["locks"] = []
-        phase["topology"]["host_b_boot_hashes"]["guest.cpio.gz"] = "j"
-        (run_dir / "topology.json").write_text(json.dumps({"phases": [phase]}))
-        (run_dir / "metadata.json").write_text(json.dumps(metadata))
-        violations = []
-        montecarlo._check_campaign_topology(root, schedule, "dualhost", "t1", violations)
-        self.assertFalse(any("boot image digest mismatch" in item for item in violations),
-                        violations)
 
         (run_dir / "topology.json").write_text(json.dumps({"phases": []}))
         violations = []
@@ -798,8 +888,7 @@ class MonteCarloRegressionTests(unittest.TestCase):
         record = c.decode((run_dir / "fault.cbor").read_bytes())
         record["injections"][0]["response_sha256"] = "00" * 32
         (run_dir / "fault.cbor").write_bytes(c.encode(record))
-        self.assertFalse(any("does not bind the withheld reply" in item
-                             for item in self.serving(job, spec, run_dir)))
+        self.assertEqual(self.serving(job, spec, run_dir), [])
         record["injections"] = record["injections"][1:]
         (run_dir / "fault.cbor").write_bytes(c.encode(record))
         self.assertTrue(any("has no injection record" in item
@@ -933,6 +1022,37 @@ class MonteCarloRegressionTests(unittest.TestCase):
         self.assertTrue(any("injection observations do not match" in item
                             for item in self.serving(job, spec, run_dir)))
 
+    def test_host_collection_preserves_the_injected_attempt(self):
+        job, spec, run_dir = self.guest_evidence("worker_exit", 1, "first", "timed-attempt")
+        path = run_dir / "metadata.json"
+        metadata = json.loads(path.read_text())
+        self.assertEqual(self.serving(job, spec, run_dir), [])  # Historical observations.
+        injections = c.decode((run_dir / "fault.cbor").read_bytes())["injections"]
+        for hit in injections:
+            hit.pop("request_sha256")
+        metadata.update(observations=[], attempt_observations=True)
+        multivm.observe_faults(metadata, {"injection": injections, "worker_exits": metadata["worker_exits"]})
+        path.write_text(json.dumps(metadata))
+        self.assertEqual(self.serving(job, spec, run_dir), [])
+        self.assertEqual([(row["slot"], row["attempt"]) for row in metadata["observations"]],
+                         [(1, 1), (1, 1)])
+        for index, field, value in ((0, "slot", 2), (1, "attempt", 2), (0, "attempt", True)):
+            with self.subTest(index=index, field=field, value=value):
+                changed = json.loads(json.dumps(metadata))
+                changed["observations"][index][field] = value
+                path.write_text(json.dumps(changed))
+                self.assertTrue(any("observations do not match" in item
+                                    for item in self.serving(job, spec, run_dir)))
+        for row in metadata["observations"]:
+            del row["slot"], row["attempt"]
+        path.write_text(json.dumps(metadata))
+        self.assertTrue(any("observations do not match" in item
+                            for item in self.serving(job, spec, run_dir)))
+        restart = {}
+        multivm.observe_faults(restart, {"worker_exits": [
+            {"reason": "restart", "role": "B", "exit_status": general_vm.WORKER_EXIT_CODE}]})
+        self.assertNotIn("attempt", restart["observations"][0])
+
     def test_worker_exit_status_must_be_a_nonzero_integer(self):
         for bad in ("seven", 7.0, True, 0, 256, None):
             job, spec, run_dir = self.guest_evidence("worker_exit", 1, "first", f"status-{bad!r}")
@@ -946,17 +1066,20 @@ class MonteCarloRegressionTests(unittest.TestCase):
             self.assertTrue(any("non-zero worker process exit" in item
                                 for item in self.serving(job, spec, run_dir)), bad)
 
-    def test_run_source_revision_matches_the_campaign(self):
+    def test_run_source_pins_are_records_but_host_facts_must_match(self):
         root = Path(self.tmp.name) / "source-revision"
         root.mkdir()
-        (root / "environment.json").write_text(json.dumps({"source_revision": "a" * 40}))
-        metadata = {"source_revision": "a" * 40, "source_commit": "a" * 40}
+        metadata = {"source_revision": "a" * 40, "source_commit": "b" * 40,
+                    "host_a_environment": {"machine": "x86_64"}}
+        recorded = montecarlo._host_environment(metadata, "local")
+        recorded.update(source_revision="c" * 40, kernel_sha256="historical")
+        (root / "environment.json").write_text(json.dumps(recorded))
         violations = []
         montecarlo._check_run_environment("run-0004", root, metadata, "local", violations)
-        self.assertFalse(any("source revision" in item for item in violations), violations)
-        metadata["source_revision"] = "b" * 40
+        self.assertEqual(violations, [])
+        metadata["host_a_environment"]["machine"] = "different"
         montecarlo._check_run_environment("run-0004", root, metadata, "local", violations)
-        self.assertTrue(any("source revision differs" in item for item in violations))
+        self.assertTrue(any("host_a differs" in item for item in violations), violations)
 
     def test_handoff_needs_fresh_boots_for_every_guest(self):
         before = {role: f"before-{role}" for role in montecarlo.PROFILE_ROLES}
@@ -996,7 +1119,9 @@ class MonteCarloRegressionTests(unittest.TestCase):
         self.assertEqual(montecarlo.check_campaign(root, self.executor)["violations"], [])
         bound = montecarlo.check_campaign(root, self.executor, expected_backend="dualhost")
         self.assertTrue(any("acceptance expects dualhost" in item for item in bound["violations"]))
-        self.assertTrue(any("no manifest" in item for item in bound["violations"]))
+        self.assertTrue(any("no topology record" in item for item in bound["violations"]))
+        (root / "manifest.sha256").write_bytes(b"old record")
+        self.assertEqual(montecarlo.check_campaign(root, self.executor)["violations"], [])
         (root / "environment.json").write_text(json.dumps({"backend": "dualhost"}))
         claimed = montecarlo.check_campaign(root, self.executor)
         self.assertTrue(any("in-process declaration conflicts" in item

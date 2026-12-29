@@ -40,7 +40,65 @@ def seal(value):
     return PREVIOUS['seal'](value)
 
 
-DISABLED_SHA_CASES = frozenset(['registry-digest-phase-r3','registry-digest-excluded-selection','finalized_checkpoint-unresolved-payload-schema','proof-unresolved-payload-schema', 'selection-digest-phase-r3', 'registry-text-tamper-phase-r3', 'selection-digest-excluded-selection', 'registry-text-tamper-excluded-selection', 'finalized_checkpoint-payload-hash', 'proof-payload-hash', 'wrong-pin'])
+# These historical rejection expectations are disabled. The original inputs
+# still exercise the same business outcomes as their respective baselines.
+DISABLED_SHA_CASES = frozenset({
+    'registry-digest-phase-r3', 'registry-digest-excluded-selection',
+    'selection-digest-phase-r3', 'selection-digest-excluded-selection',
+    'registry-text-tamper-phase-r3', 'registry-text-tamper-excluded-selection',
+    'finalized_checkpoint-unresolved-payload-schema', 'proof-unresolved-payload-schema',
+    'finalized_checkpoint-payload-hash', 'proof-payload-hash', 'wrong-pin',
+})
+
+
+def current_cases(rows):
+    """Apply current verdicts without rewriting the historical vectors."""
+    indexed = {row['id']: row for row in rows}
+    missing = DISABLED_SHA_CASES - indexed.keys()
+    if missing:
+        raise ValueError(f'missing historical cases: {sorted(missing)}')
+    for row in rows:
+        if row['id'] in DISABLED_SHA_CASES:
+            baseline = indexed['baseline-' + row['mode']]
+            row = dict(row, valid=True, expected=baseline['expected'])
+        yield row
+
+
+def business_result(result):
+    # Keep the output fields, but never compare recorded digest values.
+    return {key: None if key.endswith('_digest_hex') or key == 'schema_lock_sha256' else value
+            for key, value in result.items()}
+
+
+def rejection_reason(row):
+    name = row['id'].removesuffix('-' + row['mode'])
+    if name.startswith('missing-EXC-BASE-'):
+        return 'SV-07: baseline exclusions missing'
+    if name in ('registry-ref-id', 'selection-ref-version'):
+        return 'SV-08: exclusion registry identity mismatch'
+    if name in ('missing-snapshot-registry', 'snapshot-registry-version'):
+        return 'SV-08: exclusion registry not resolved in snapshot'
+    if name in ('selected-id-not-in-entries', 'unknown-selection'):
+        return 'SV-08: exclusion ID missing from registry'
+    return None
+
+
+def malformed_references(rows):
+    """Changing record values is allowed, dropping or mistyping fields is not."""
+    for row in rows:
+        if row['id'] != 'baseline-' + row['mode']:
+            continue
+        for label, value in (('missing', None), ('short', b'x' * 31), ('text', 'x' * 32)):
+            data = c.decode(bytes.fromhex(row['cbor_hex']))
+            selection = (data['selection'] if row['mode'] == 'excluded-selection'
+                         else data['envelope']['object']['excluded_claims'])
+            ref = selection['registry_ref']
+            if value is None:
+                del ref['digest']
+            else:
+                ref['digest'] = value
+            yield dict(row, id=f"ref-{label}-{row['mode']}", cbor_hex=c.encode(data).hex(), valid=False)
+
 
 def fixture():
     value,_=PREVIOUS['fixture']()
@@ -215,14 +273,19 @@ def run(binary,rows):
     outputs=[json.loads(line) for line in result.stdout.splitlines()]
     if len(outputs)!=len(rows):raise ValueError('response count')
     for row,rust in zip(rows,outputs,strict=True):
-        if row['id'] in DISABLED_SHA_CASES:
-            continue  # DISABLED: no current SHA rejection verdict.
-        try:python=evaluate(row['mode'],bytes.fromhex(row['cbor_hex']),bytes.fromhex(row.get('lock_pin','')))
-        except c.CodecError:
-            if row['valid'] or 'error' not in rust:raise ValueError('negative disagreement: '+row['id'])
+        try:
+            python = evaluate(row['mode'], bytes.fromhex(row['cbor_hex']), bytes.fromhex(row.get('lock_pin', '')))
+        except c.CodecError as error:
+            if row['valid'] or 'error' not in rust:
+                raise ValueError(f"negative disagreement: {row['id']}: {error}, Rust: {rust.get('error', 'accepted')}")
+            reason = rejection_reason(row)
+            if reason and (str(error).replace(' is not resolved', ' not resolved') != reason
+                           or rust['error'] != reason):
+                raise ValueError(f"wrong rejection: {row['id']}: {error}, Rust: {rust['error']}")
         else:
-            if not row['valid'] or python!=rust or python!=row['expected']:
-                raise ValueError('positive disagreement: '+row['id'])
+            if not row['valid'] or not (business_result(python) == business_result(rust)
+                                        == business_result(row['expected'])):
+                raise ValueError(f"positive disagreement: {row['id']}, Rust: {rust.get('error', 'accepted')}")
     return outputs
 
 
@@ -234,11 +297,14 @@ def main():
     if args.freeze_vectors:
         rows=vectors()
         with VECTOR.open('x') as f:json.dump(dict(scope='exclusion objects and scoped audit Phase R wire/import checks',vectors=rows),f,indent=2);f.write('\n')
-    rows=json.loads(VECTOR.read_text())['vectors']
+    frozen = json.loads(VECTOR.read_text())['vectors']
+    rows = list(current_cases(frozen))
+    malformed = list(malformed_references(frozen))
     with tempfile.TemporaryDirectory(prefix='aclt-profile-refs-') as directory:
         binary=Path(directory)/'codec'
         subprocess.run([os.environ.get('RUSTC','rustc'),'--edition=2021','-D','warnings',str(ROOT/'tools/verification_profile/rust/main.rs'),'-o',str(binary)],check=True,timeout=90)
         outputs=run(binary,rows)
+        run(binary,malformed)
     names=['scripts/check-profile-references.py','scripts/check-profile-registration.py','scripts/check-profile-digest.py',
       'tools/verification_profile/references.py','tools/verification_profile/registration.py','tools/verification_profile/profile.py',
       'tools/verification_profile/codec.py','tools/verification_profile/validator.py','tools/verification_profile/rust/audit_types.json','tools/verification_profile/rust/method_types.json','tools/verification_profile/rust/creation_types.json','tools/verification_profile/rust/selection_types.json','tools/verification_profile/rust/binding_types.json','tools/verification_profile/rust/runtime_types.json','tools/verification_profile/rust/object_types.json',
@@ -248,6 +314,8 @@ def main():
       'registries/verification-profile/excluded_claims.seed.json','docs/03-protocol/verification-profile-schema.md']
     names += [p.relative_to(ROOT).as_posix() for p in (ROOT/'tools/verification_profile/rust').glob('*.rs')]
     report=dict(status='PASS',sha_consistency_policy=c.SHA_CONSISTENCY_STATUS,disabled_sha_cases=sorted(DISABLED_SHA_CASES),cases=len(rows),positive=sum(row['valid'] for row in rows),
+      historical_positive=sum(row['valid'] for row in frozen),malformed_references=len(malformed),
+      checked_rejection_reasons=sum(rejection_reason(row) is not None for row in rows),
       results_sha256=hashlib.sha256(json.dumps(outputs,sort_keys=True,separators=(',',':')).encode()).hexdigest(),
       hostname=socket.gethostname(),python=sys.version.split()[0],kernel=platform.release(),
       rustc=subprocess.check_output([os.environ.get('RUSTC','rustc'),'--version'],text=True).strip(),

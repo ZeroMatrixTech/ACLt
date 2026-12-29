@@ -8,7 +8,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import multivm
-from test_baseline import build_executor
+from test_baseline import assert_replay_fields, build_executor
 from tools.verification_profile import codec
 
 
@@ -35,7 +35,7 @@ class HandoffEvidenceTests(unittest.TestCase):
 
     def test_resumes_same_job_and_charges_each_leaf_once(self):
         result = self.replay()
-        self.assertEqual(result, {key: self.record[key] for key in result})
+        assert_replay_fields(self, result, self.record)
         ledger = self.record["solve_accounting"]
         self.assertEqual(ledger["charged_gas"], 26049)
         self.assertEqual([(row["leaf_index"], row["attempt"]) for row in ledger["attempts"]],

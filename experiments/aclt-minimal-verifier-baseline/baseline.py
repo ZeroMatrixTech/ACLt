@@ -8,18 +8,22 @@ def digest_consistency(_comparison):
     return True
 
 
+from collections.abc import Iterable, Iterator
+from contextlib import nullcontext
 from dataclasses import dataclass
 import json
 from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from threading import BoundedSemaphore
 
 ROOT = Path(__file__).resolve().parents[2]
 PROBE = ROOT / "experiments/aclt-rir-stats-probe"
 sys.path[:0] = [str(ROOT), str(PROBE)]
 
-from independent import CoreReject, execute, validate, validate_static
+from independent import (CoreReject, check_artifact, execute, validate, validate_artifact,
+                         validate_limits, validate_static)
 from tools.verification_profile import codec
 
 RULE = "aclt.exp.rir-stats-exact@1"
@@ -53,35 +57,110 @@ class Verdict:
 
 def _check_limits(limits: dict) -> None:
     codec.fields(limits, LIMITS)
+    # Queries skip Question encoding. Enforce the encoder's exact key types here.
+    codec.need(all(type(key) is str for key in limits), "expected text keys")
     for value in limits.values():
         codec.uint(value)
 
 
 def ask(artifact: bytes, data: bytes, limits: dict, *, rule: str = RULE) -> bytes:
     """Return the immutable, canonical CBOR question or raise QuestionRejected."""
-    return _question(artifact, data, limits, rule, validate)
+    return _question(artifact, data, limits, rule, require_gas=True)
 
 
 def describe_reuse(artifact: bytes, data: bytes, limits: dict) -> bytes:
     """Record the target's actual limits for M9 without requesting execution."""
-    return _question(artifact, data, limits, RULE, validate_static)
+    return _question(artifact, data, limits, RULE, require_gas=False)
 
 
-def _question(artifact, data, limits, rule, validator):
-    if rule != RULE:
+def _check_material(artifact, data, rule):
+    if not isinstance(rule, str) or rule != RULE:
         raise QuestionRejected("UNSUPPORTED_RULE")
     if (type(artifact) is not bytes or len(artifact) > SUPPORT["artifact_bytes_max"]
             or type(data) is not bytes or len(data) > SUPPORT["input_bytes_max"]):
         raise QuestionRejected("RIR_REJECT_LIMITS")
+
+
+def _limit_snapshot(limits):
     try:
         codec.need(type(limits) is dict, "expected limits map")
         limits = limits.copy()
         _check_limits(limits)
-        validator(artifact, limits)
+    except codec.CodecError as exc:
+        raise QuestionRejected("INVALID_LIMITS") from exc
+    return limits
+
+
+class ArtifactParseLimiter:
+    """Bound simultaneous artifact checks for batches sharing this instance."""
+
+    def __init__(self, max_concurrent: int):
+        if type(max_concurrent) is not int or max_concurrent < 1:
+            raise ValueError("max_concurrent must be a positive integer")
+        self._slots = BoundedSemaphore(max_concurrent)
+
+
+def query_limits(artifact: bytes, data: bytes, targets: Iterable[dict], *,
+                 rule: str = RULE, parse_limiter: ArtifactParseLimiter | None = None) -> Iterator[dict | str]:
+    """Yield a checked limits snapshot or the ask rejection code for each target.
+
+    The artifact check is reached only after the row's map and integers pass.
+    Cache its success or rejection within this iterator, never across batches.
+    """
+    if parse_limiter is not None and not isinstance(parse_limiter, ArtifactParseLimiter):
+        raise TypeError("expected an ArtifactParseLimiter")
+    try:
+        _check_material(artifact, data, rule)
+    except QuestionRejected as exc:
+        reason = str(exc)
+        for _ in targets:
+            yield reason
+        return
+
+    inspected = False
+    artifact_error = None
+    for target in targets:
+        try:
+            limits = _limit_snapshot(target)
+        except QuestionRejected as exc:
+            yield str(exc)
+            continue
+        if not inspected:
+            # No slot while awaiting input, checking per-row limits or yielding.
+            # Release check metadata and any handled rejection before the slot.
+            with parse_limiter._slots if parse_limiter is not None else nullcontext():
+                try:
+                    check_artifact(artifact)
+                except CoreReject as exc:
+                    artifact_error = exc.code
+            inspected = True
+        if artifact_error is not None:
+            yield artifact_error
+            continue
+        try:
+            validate_limits(limits)
+        except CoreReject as exc:
+            yield exc.code
+        else:
+            yield limits
+
+
+def _checked_limits(artifact, data, limits, rule, *, require_gas):
+    """Validate a single question and keep the caller-independent limits snapshot."""
+    _check_material(artifact, data, rule)
+    limits = _limit_snapshot(limits)
+    try:
+        check_artifact(artifact)
+        validate_limits(limits, require_gas=require_gas)
     except CoreReject as exc:
         raise QuestionRejected(exc.code) from exc
     except codec.CodecError as exc:
         raise QuestionRejected("INVALID_LIMITS") from exc
+    return limits
+
+
+def _question(artifact, data, limits, rule, *, require_gas):
+    limits = _checked_limits(artifact, data, limits, rule, require_gas=require_gas)
     return codec.encode({
         "rule": rule,
         "artifact_digest": codec.domain_hash(ARTIFACT_TAG, artifact),
@@ -110,10 +189,12 @@ def _bind(question: bytes, artifact: bytes, data: bytes) -> tuple[bytes, dict, s
     return codec.domain_hash(QUESTION_TAG, question), value["limits"], value["artifact_digest"].hex()
 
 
-def solve(question: bytes, artifact: bytes, data: bytes) -> Answer:
+def solve(question: bytes, artifact: bytes, data: bytes, *, meter=None) -> Answer:
+    """Evaluate once, optionally observing attempted charges and resource checks."""
     question_id, limits, artifact_digest = _bind(question, artifact, data)
     # Every charged step costs at least one gas. Allow one extra attempted step.
-    result = execute(artifact, data, dict(limits, max_steps=limits["gas_limit"] + 1), artifact_digest)
+    result = execute(artifact, data, dict(limits, max_steps=limits["gas_limit"] + 1),
+                     artifact_digest, meter=meter)
     if result["status"] != "TASK_OUTCOME":
         raise ExecutionError(result["code"])
     return Answer(question_id, bytes.fromhex(result["canonical_outcome_hex"]))

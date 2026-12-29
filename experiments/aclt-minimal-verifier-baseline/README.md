@@ -14,7 +14,35 @@ make test-minimal-verifier
 
 该命令也纳入 `make test`。测试在临时目录构建 Rust 执行器，以冻结的 `stats-int-v1` 向量检验正常输出、同题的正确与错误提交、不同 gas 上限下的跨题提交，以及已有除零 trap。另有工件与输入绑定、未知规则和执行器错误的用例。阶段 2 增加手算输出、相邻 gas 上限、结果字段负例及单侧计量偏差注入，详见[语义验收](SEMANTICS.md)。这些判决与证据仅适用于本地实验。
 
+[改变上限时复用执行记录](../../docs/testing/RECORDED-RESOURCES-TG5-20261227.md)给出旧结果、旧宿主调用报告与逐步记录的复跑示例。查询返回规范结果候选或未确定，保留原有验证和交付入口。
+
+逐步记录默认在内存中分块压缩，可用 `compact=False` 保留原始数组，也可对已有数组调用 `record.compact()`。见[空间、查询耗时和边界验证](../../docs/testing/METER-COMPRESSION-TG5-20261227.md)。
+
 [双机作业切片](DISTRIBUTED.md)说明拆分、跨机交叉验证、归并、资源边界和验收命令。
+
+同一工件和输入有多组额度时，`record.predict_many(artifact, data, targets)` 按原顺序逐项返回候选、未知或拒绝。工件只在本批内复查一次，额度仍逐项检查。参见[批量查询示例与耗时](../../docs/testing/BATCH-RESOURCE-QUERIES-TG5-20261227.md)。
+
+需要跨块反复读取时，可给 `predict_many` 传入 `decoded_cache_bytes`，让三列在本批内共用指定字节数的解码数值缓存。省略时仍按列保留最近一块，设为零时用完即释放。临时解压空间和 Python 对象另计。参见[容量边界与复跑数据](../../docs/testing/BOUNDED-BLOCK-REUSE-TG5-20261227.md)。
+
+多个并发批次可显式共用 `pool = DecodedBlockPool(48000)`，分别向 `predict_many` 传 `block_pool=pool`。池仅复用解码读数，各批仍独立检查工件与输入。调用方知道某批将暂停时，可用 `pool.batch()` 的句柄主动让出空间。参见[并发示例、分配对照与内存测量](../../docs/testing/CONCURRENT-BLOCK-POOL-TG5-20261227.md)。
+
+多批同时检查工件时，可以把同一个 `ArtifactParseLimiter(2)` 作为 `parse_limiter` 传给各批，最多同时检查两个工件。省略时不限制并发。解析名额与解码池互相独立，不能用名额数推断进程内存上限。参见[八线程解析、等待时间及进程峰值](../../docs/testing/CONCURRENT-ARTIFACT-PARSING-TG5-20261227.md)。
+
+提问、复用和批量查询检查工件时，按函数逐条检查指令，不保留完整指令树。实际求解仍需完整模块。参见[单件检查的内存测量、拒绝顺序和复跑方法](../../docs/testing/STREAMING-ARTIFACT-CHECK-TG5-20261227.md)。
+
+检查外层 CBOR 时按规范编码逐段比较。只检查工件时，直接从原始字节读取 Wasm 正文。参见[外层回写、工件检查、批查和提问的分项内存测量](../../docs/testing/STREAMING-CBOR-CHECK-TG5-20261227.md)。
+
+`ask` 和 `describe_reuse` 生成题目记录时，分别传入标签前缀和原始正文，省去工件和输入的临时拼接。见[单次与八线程提问的分配测量](../../docs/testing/QUESTION-RECORDING-TG5-20261227.md)。
+
+单次 `record.predict(artifact, data, limits)` 直接使用按 `ask` 规则检查过的额度快照。每次仍检查工件并比对原始材料，题目非法时抛出 `QuestionRejected`，材料不同或记录不足时返回 `None`。参见[单次查询对照与复跑](../../docs/testing/SINGLE-PREDICTION-TG5-20261227.md)。
+
+导入已有结果的 `from_trusted_outcome` 和导入成功宿主报告的 `from_trusted_host_report` 也直接使用已检查的原额度快照。调用方仍须掌握原执行对应的规则、工件、输入和额度。见[导入检查、查询对照与性能测量](../../docs/testing/RECORD-IMPORTS-TG5-20261227.md)。
+
+核对规范结果时只借用顶层 `output` 的只读视图，记录仍保存完整的不可变结果字节。见[输出视图与原编码方式的测量](../../docs/testing/OUTCOME-OUTPUT-TG5-20261227.md)。
+
+导入成功宿主报告时，调用方仍提供完整报告。若按文本长度估计可能超限，先尝试逐段核对空白。能确认输出未超限时只解码一次，依据不足时沿用分段预检。实际超限时检查到末尾，不缓存正文。允许写入时按原顺序生成结果，补写规范 CBOR 长度。见[分段边界与错误优先级](../../docs/testing/HOST-HEX-TG5-20261227.md)、[超限峰值](../../docs/testing/HOST-HEX-LIMIT-TG5-20261227.md)和[密集空白的解码量](../../docs/testing/HOST-HEX-SEPARATORS-TG5-20261227.md)。
+
+[按行排版](../../docs/testing/HOST-HEX-LINES-TG5-20261227.md)时，可以从开头识别行宽交替的重复排版。正文中途多出空白时，先计入实际的行内分隔符。列错位时可在失配块补查，从下一块尝试重新对齐。调用记录中的写入长度只用来选择是否直接分段预检。见[交替行宽和中途多出空白的反例](../../docs/testing/HOST-HEX-LINE-GROUPS-TG5-20261227.md)和[局部补查、超限峰值与错误顺序](../../docs/testing/HOST-HEX-LOCAL-GAPS-TG5-20261227.md)。
 
 ## 本地双来宾运行
 
@@ -37,6 +65,8 @@ make test-minimal-verifier-multivm \
 多来宾入口可用 `--interrupt MODE OPERATION` 在远端保存指定请求后注入工作进程退出或 TCP 关闭。两种验收及退出码见[作业中断报告](../../docs/testing/MULTIVM-N-FAULTS-20261113.md)。
 
 派发前检查固定统计工件的[整题资源下限](../../docs/testing/MULTIVM-ROOT-LIMITS-20261113.md)。三来宾及以上可用 `--root-gas-limit` 和 `--root-output-limit` 指定整题上限，分片求解预算仍用 `--solve-budget`。
+
+可在仓库根目录执行 `python3 -B experiments/aclt-minimal-verifier-baseline/inspect_stats.py --gas-limit 9424 --output-limit 143`，只读推导整题首个失败和已用 gas。默认五元素样例会在第 18 次写出时触发输出超限，实耗 9,409 gas。查询不启动来宾或派发作业，适用条件及自定义输入见[失败路径报告](../../docs/testing/STATS-FAILURE-PATHS-TG5-20261227.md)。
 
 三来宾三叶作业可使用 `--handoff` 测试由宿主串行化的[协调器交接](../../docs/testing/MULTIVM-HANDOFF-20261113.md)，需要显式分片求解预算。
 
@@ -64,3 +94,7 @@ python3 -B experiments/aclt-minimal-verifier-baseline/multivm.py run \
 ```sh
 python3 -B -m unittest discover -s experiments/aclt-minimal-verifier-baseline/tests -p 'test_m9*.py' -v
 ```
+
+## Monte Carlo 故障实验
+
+`montecarlo.py check` 按调度、作业、日志、帧和实际结果检查运行，`--compare` 另比两轮的可复现内容。摘要仅供记录，无须提供 SHA 清单。测试范围、历史 R4 数据的重放命令和计时记录的限制见[重放与跨轮比较](../../docs/testing/MONTECARLO-CONTENT-CHECKS-20261227.md)。

@@ -33,16 +33,17 @@ import tarfile
 from tempfile import TemporaryDirectory
 import time
 
-from baseline import ROOT, ask, solve
+from baseline import ROOT, solve
 import coordination
 import crash_boundary
 import dualhost_multivm
 import general_vm
 import sort_contract
 from dualhost import fixture, snapshot
-from job import JOB_TAG, admit_stats_root, merge_job, prepare_job
+from job import JOB_TAG, admit_stats_root, merge_job, prepare_job, stats_success_candidate
 from lan import decode_answer, handle_request, operations, request
-from multivm_job import MAX_LEAVES, fault_target, guest_ip, guest_roles, job_fixture, peer_operations, replay_many
+from multivm_job import (MAX_LEAVES, fault_target, guest_ip, guest_roles, job_fixture, peer_operations,
+                          replay_many, with_recorded_digests)
 from tools.verification_profile import codec
 from tree import merge_tree, prepare_tree
 
@@ -397,10 +398,8 @@ def check_run(a_root: Path, b_root: Path, *, leaf_count: int, recursive: bool,
         }
 
     ordered = [slices[i] for i in range(leaf_count)]
-    reference = codec.decode(solve(ask(artifact, data, limits), artifact, data).outcome)
     expected = {
         "job_id": job_id.hex(), "solve_budget": solve_budget, "slices": ordered,
-        "reference_gas_used": reference["gas_used"],
         "allocated_solve_gas": sum(entry["gas_limit"] for entry in ordered),
         "reverse_order_equal": True,
     }
@@ -420,13 +419,21 @@ def check_run(a_root: Path, b_root: Path, *, leaf_count: int, recursive: bool,
         output = merge_job(plan, artifact, data, limits, submissions, solve_budget=solve_budget, allocate_gas=True)
         reversed_output = merge_job(plan, artifact, data, limits, submissions[::-1],
                                     solve_budget=solve_budget, allocate_gas=True)
-    if (reference["outcome"] != "OK" or output != reversed_output or output != reference["output"]
-            or output != (a_root / "merged-output.bin").read_bytes()
+    candidate = stats_success_candidate(artifact, data, limits, output)
+    outcome = solve(admit_stats_root(artifact, data, limits), artifact, data).outcome
+    if candidate is None or candidate != outcome:
+        raise RunError("whole-task outcome mismatch")
+    expected["reference_gas_used"] = codec.decode(outcome)["gas_used"]
+    if (output != reversed_output or output != (a_root / "merged-output.bin").read_bytes()
             or output != (a_root / "reference-output.bin").read_bytes()):
         raise RunError("guest outputs differ from the host replay or reference")
     expected.update(output_sha256=hashlib.sha256(output).hexdigest(), output_bytes=len(output))
     summary = json.loads((a_root / "result.json").read_text(encoding="utf-8"))
-    for key, value in expected.items():
+    try:
+        comparable = with_recorded_digests(expected, summary)
+    except codec.CodecError as error:
+        raise RunError(str(error)) from error
+    for key, value in comparable.items():
         if key not in summary or summary[key] != value:
             raise RunError(f"guest summary {key} differs from the host replay")
     return {
@@ -451,9 +458,23 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="microseconds")
 
 
-def observe(record: dict, event: str, role: str | None = None, frame_sha256: str | None = None) -> None:
-    record.setdefault("observations", []).append(
-        {"event": event, "role": role, "frame_sha256": frame_sha256, "observed_at": utc_now()})
+def observe(record: dict, event: str, role: str | None = None, frame_sha256: str | None = None,
+            *, dispatch: dict | None = None) -> None:
+    row = {"event": event, "role": role, "frame_sha256": frame_sha256, "observed_at": utc_now()}
+    if dispatch is not None:
+        row.update(slot=dispatch["slot"], attempt=dispatch["attempt"])
+    record.setdefault("observations", []).append(row)
+
+
+def observe_faults(record: dict, guest: dict) -> None:
+    """Timestamp collected guest observations on A, preserving the actual attempt."""
+    for hit in guest.get("injection", ()):
+        observe(record, f"injected_{hit['mode']}", hit["role"], hit.get("request_sha256"), dispatch=hit)
+    for row in guest.get("worker_exits", ()):
+        if type(row) is dict:
+            # C1 restarts concern a whole serving process, without a dispatch.
+            dispatch = None if row.get("reason") == "restart" else row
+            observe(record, f"worker_exit_{row['exit_status']}", row["role"], dispatch=dispatch)
 
 
 def check_topology(guests: dict, record: dict, *, incomplete=False) -> None:
@@ -635,11 +656,7 @@ def run_general(job, args, boot, executor, image, output, record, successor_imag
         guests = {role: json.loads((root / "guest.json").read_bytes()) for role, root in roots.items()}
         check_topology(guests, record)
         for role in sorted(guests):
-            for hit in guests[role].get("injection", ()):
-                observe(record, f"injected_{hit['mode']}", hit["role"], hit["request_sha256"])
-            for row in guests[role].get("worker_exits", ()):
-                if type(row) is dict:
-                    observe(record, f"worker_exit_{row['exit_status']}", row["role"])
+            observe_faults(record, guests[role])
         for name in ("declaration", "plan", "execution"):
             if (roots["A"] / f"{name}.cbor").read_bytes() != getattr(phase_job, name):
                 raise RunError(f"guest changed frozen {name}")

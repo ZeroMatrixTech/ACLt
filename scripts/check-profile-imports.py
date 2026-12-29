@@ -53,6 +53,13 @@ def registration_cases():
     for method, mode, original in registration_examples():
         fields = PARAMETERS[method]
         yield 'registration', method, mode, original, 'PASS'
+        # R8 forwards all four methods to the SV-08 exclusion check (#246).
+        for field, value, expected in (('digest', b'x' * 32, 'PASS'),
+                                       ('id', 'acl.ecr.other', 'SV-08'),
+                                       ('version', [1, 0, 1], 'SV-08')):
+            data = copy.deepcopy(original)
+            data['payload']['profile']['excluded_claims']['registry_ref'][field] = value
+            yield 'exclusion-ref-' + field, method, mode, data, expected
         for key, alias in fields.items():
             label = method + '/' + key
             block = 'liveness_parameters' if alias in FIXED else 'method_parameters'

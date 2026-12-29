@@ -8,7 +8,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import multivm
-from test_baseline import build_executor
+from test_baseline import assert_replay_fields, build_executor
 from tools.verification_profile import codec
 
 
@@ -44,7 +44,7 @@ class RetryEvidenceTests(unittest.TestCase):
         finally:
             if alter is not None:
                 ledger_path.write_bytes(original)
-        self.assertEqual(result, {key: record[key] for key in result})
+        assert_replay_fields(self, result, record)
         return record
 
     def test_pre_execution_exit_and_lost_reply_have_same_charge(self):
@@ -52,8 +52,9 @@ class RetryEvidenceTests(unittest.TestCase):
             with self.subTest(mode=mode):
                 record = self.replay(mode, 34768, recovered=True)
                 self.assertEqual(record["leaf_solve_gas_used"], 26049)
-                self.assertEqual(record["output_sha256"],
-                                 "1216b67718f016f305a97cc465db4f34fb268c348fde0f1e75befbf49a347d56")
+                root = self.base / f"{mode}-34768" / "A" / "A"
+                self.assertEqual((root / "merged-output.bin").read_bytes(),
+                                 (root / "reference-output.bin").read_bytes())
                 ledger = record["solve_accounting"]
                 self.assertEqual(ledger["charged_gas"], 34768)
                 self.assertEqual(ledger["attempts"][1],

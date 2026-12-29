@@ -3,10 +3,9 @@
 
 Each class has an independent case that asserts a non-empty violation list, the
 class-specific violation, and a non-zero exit code from `montecarlo.py check`.
-Classes 2-11 mutate in-process campaigns.  Class 1 (archive manifest) and
-class 12 (serving-side binding) need guest-backend evidence, so they mutate a
-local-backend profile campaign synthesized from an in-process profile campaign;
-that synthesized campaign is first shown to check clean with exit code 0.
+Classes 2-11 mutate in-process campaigns. Class 1 now checks the actual
+campaign inputs and records. Historical SHA manifests have no role in the
+decision. Guest tests use a synthesized local profile and no live guests.
 """
 
 import contextlib
@@ -207,7 +206,6 @@ def synthesize_local_campaign(source: Path, target: Path, executor: Path) -> Non
                                                        "topologies": ["t1", "t2"]}))
     report.update(backend="local", topology="profile", environment=environment)
     (target / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True))
-    montecarlo._manifest(target)
 
 
 class NegativeClassExitCodeTests(unittest.TestCase):
@@ -264,9 +262,6 @@ class NegativeClassExitCodeTests(unittest.TestCase):
                 return spec, run_dir
         self.fail(f"fixture lost its required {fault} run with outcome {outcome}")
 
-    def refresh_manifest(self, root: Path) -> None:
-        montecarlo._manifest(root)
-
     def test_baselines_check_clean_with_exit_zero(self):
         for root, backend in ((self.base, None), (self.profile, "inprocess"),
                               (self.local, "local")):
@@ -274,24 +269,62 @@ class NegativeClassExitCodeTests(unittest.TestCase):
             self.assertEqual(code, 0, output)
             self.assertIn("violations=0", output)
 
-    # Class 1: a frozen manifest or digest is tampered with.
-    def test_class_01_tampered_manifest_or_frozen_digest(self):
-        root = self.copy(self.local, "manifest")
-        lines = (root / "manifest.sha256").read_text().splitlines()
-        digest, _, name = lines[0].partition("  ")
-        lines[0] = f"{'0' * len(digest)}  {name}"
-        (root / "manifest.sha256").write_text("\n".join(lines) + "\n")
-        self.assert_rejected(root, [f"manifest: {name} differs"], "local")
-
-        root = self.copy(self.local, "manifest-file")
+    def test_record_only_fields_do_not_change_check_or_comparison(self):
+        root = self.copy(self.local, "records")
+        self.assertFalse((root / "manifest.sha256").exists())
+        # An arbitrary historical file must not be interpreted by either command.
+        (root / "manifest.sha256").write_bytes(b"\xff")
         _, run_dir = self.run_dir(root, "no_reply")
-        (run_dir / "status.cbor").write_bytes((run_dir / "status.cbor").read_bytes() + b"\0")
-        self.assert_rejected(root, ["status.cbor differs from the recorded digest"], "local")
-
-        root = self.copy(self.profile, "profile-digest")
-        path = root / "run-0000" / "profile.cbor"
+        for path in (root / "environment.json", run_dir / "metadata.json"):
+            row = json.loads(path.read_text())
+            row.update(executor_sha256="changed", kernel_sha256="record",
+                       initramfs_sha256="another", source_revision="old",
+                       source_manifest_sha256="unused")
+            if path.name == "metadata.json":
+                row["job_sha256"] = "metadata"
+                row["source_commit"] = "archived"
+                for observation in row["observations"]:
+                    observation["frame_sha256"] = "changed"
+            path.write_text(json.dumps(row))
+        path = run_dir / "profile.cbor"
         profile = c.decode(path.read_bytes())
         profile["job_sha256"] = "0" * 64
+        path.write_bytes(c.encode(profile))
+        path = run_dir / "fault.cbor"
+        fault = c.decode(path.read_bytes())
+        fault["injections"][0].update(request_sha256="request", response_sha256="response",
+                                      execution_id="1" * 64)
+        path.write_bytes(c.encode(fault))
+
+        # Change only a typed digest in a worker's copy of the real request.
+        frame = next((run_dir / "frames" / fault["injections"][0]["role"]).glob("*-SOLVE-request.cbor"))
+        request = c.decode(frame.read_bytes())
+        request["execution_id"] = b"f" * 32
+        frame.write_bytes(c.encode(request))
+        code, output = self.cli(root, "local")
+        self.assertEqual(code, 0, output)
+        self.assertEqual(montecarlo.compare_campaigns(self.local, root), (True, []))
+        request["data"] += b"x"
+        frame.write_bytes(c.encode(request))
+        violations = montecarlo.check_campaign(root, self.executor, expected_backend="local")["violations"]
+        self.assertTrue(any("request frame" in v for v in violations), violations)
+        self.assertIn(f"evidence differs: {frame.relative_to(root)}",
+                      montecarlo.compare_campaigns(self.local, root)[1])
+
+    # Class 1: change the actual records, leaving every digest field untouched.
+    def test_class_01_inconsistent_campaign_records(self):
+        root = self.copy(self.local, "records")
+        _, run_dir = self.run_dir(root, "no_reply")
+        status = run_dir / "status.cbor"
+        record = c.decode(status.read_bytes())
+        record["accepted"] += 1
+        status.write_bytes(c.encode(record))
+        self.assert_rejected(root, ["status: drop outcome or counts differ"], "local")
+
+        root = self.copy(self.profile, "profile-budget")
+        path = root / "run-0000" / "profile.cbor"
+        profile = c.decode(path.read_bytes())
+        profile["budget"] += 1
         path.write_bytes(c.encode(profile))
         self.assert_rejected(root, ["profile.cbor differs"])
 
@@ -533,7 +566,7 @@ class NegativeClassExitCodeTests(unittest.TestCase):
                 record = c.decode((run_dir / "fault.cbor").read_bytes())["injections"][0]
                 frames = run_dir / "frames" / record["role"]
                 request = next(path for path in frames.glob("*-SOLVE-request.cbor")
-                               if _sha(path.read_bytes()) == record["request_sha256"])
+                               if all(c.decode(path.read_bytes())[k] == record[k] for k in ("slot", "attempt")))
                 response = request.with_name(request.name.replace("-request.", "-response."))
                 response.write_bytes(handle(request.read_bytes(), self.executor))
                 return f"{fault} solve"
@@ -548,14 +581,6 @@ class NegativeClassExitCodeTests(unittest.TestCase):
             (run_dir / "fault.cbor").write_bytes(c.encode(record))
             return "has no injection record"
         cases.append(("no-reply-record-missing", drop_no_reply_record))
-
-        def misbind_no_reply_record(root):
-            _, run_dir = self.run_dir(root, "no_reply")
-            record = c.decode((run_dir / "fault.cbor").read_bytes())
-            record["injections"][0]["response_sha256"] = "0" * 64
-            (run_dir / "fault.cbor").write_bytes(c.encode(record))
-            return "does not bind the withheld reply"
-        # SHA response consistency DISABLED; exercised by test_montecarlo policy coverage.
 
         def pending_intent(root, mutate_message):
             _, run_dir = self.run_dir(root, "overlap")
@@ -588,7 +613,6 @@ class NegativeClassExitCodeTests(unittest.TestCase):
             with self.subTest(name):
                 root = self.copy(self.local, f"serving-{name}")
                 needle = mutate(root)
-                self.refresh_manifest(root)
                 self.assert_rejected(root, [needle], "local")
 
 

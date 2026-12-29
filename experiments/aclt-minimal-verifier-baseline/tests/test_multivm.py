@@ -122,7 +122,7 @@ class EvidenceTests(unittest.TestCase):
         original = path.read_text()
         for field, update in (("slices", {"gas_used": 0}), ("slices", {"status": "REJECT"}),
                               ("slices", {"execution_host": "B"}), ("allocated_solve_gas", 0),
-                              ("output_sha256", "00" * 32)):
+                              ("output_bytes", 0), ("output_sha256", "00" * 31)):
             with self.subTest(field=field, update=update):
                 report = json.loads(original)
                 if field == "slices":
@@ -132,6 +132,18 @@ class EvidenceTests(unittest.TestCase):
                 path.write_text(json.dumps(report))
                 with self.assertRaisesRegex(multivm.RunError, field):
                     self.check()
+
+    def test_summary_digests_are_only_records(self):
+        path = self.a / "result.json"
+        report = json.loads(path.read_bytes())
+        report.update(output_sha256="00" * 32, job_id="11" * 32)
+        report["slices"][0].update(question_id="22" * 32, answer_digest="33" * 32)
+        path.write_text(json.dumps(report))
+        self.assertEqual(self.check()["leaf_solve_gas_used"], 26049)
+        report["reference_gas_used"] -= 1
+        path.write_text(json.dumps(report))
+        with self.assertRaisesRegex(multivm.RunError, "reference_gas_used"):
+            self.check()
 
     def test_requested_budget_must_match_plan(self):
         with self.assertRaisesRegex(multivm.RunError, "differs from the host plan"):
